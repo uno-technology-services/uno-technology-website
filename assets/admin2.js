@@ -105,7 +105,8 @@ var MODS=[
  {id:"lbl",g:"النظام الداخلي / UNO Core",p:"inventory.view",ic:"tag",l:"ملصقات ميزان الباركود / Scale labels"},
  {id:"bcl",g:"النظام الداخلي / UNO Core",p:"inventory.view",ic:"tag",l:"ملصقات الباركود / Barcode labels"},
  {id:"prs",g:"النظام الداخلي / UNO Core",p:"core",ic:"kb",l:"إعدادات الطباعة / Print settings"},
- {id:"ppl",g:"النظام الداخلي / UNO Core",p:"core",ic:"kb",l:"ربط حسابات العملاء / Customer portal links"}
+ {id:"ppl",g:"النظام الداخلي / UNO Core",p:"core",ic:"kb",l:"ربط حسابات العملاء / Customer portal links"},
+ {id:"emp",g:"النظام الداخلي / UNO Core",p:"core",ic:"kb",l:"الموظفون / Employees"}
 ];
 var GR={ov:"نظرة عامة / Overview",sl:"المبيعات / Sales",pu:"المشتريات / Purchases",iv:"المخزون / Inventory",ac:"الحسابات / Accounting",cr:"العملاء / CRM",rp:"التقارير / Reports",an:"التحليلات / Analytics",st:"المتجر الإلكتروني / Online store",wb:"الموقع / Website",se:"الإعدادات / Settings"};
 var GM={dash:"ov",pos:"sl",sal:"sl",inv:"sl",pur:"pu",cin:"iv",cbr:"iv",cun:"iv",pay:"ac",tax:"ac",cpa:"cr",inst:"cr",sup:"cr",req:"cr",ins:"rp",an_ov:"an",an_sl:"an",an_pc:"an",an_iv:"an",an_br:"an",trf:"an",sw:"se",inbox:"cr",acc_chart:"ac",acc_jrn:"ac",acc_gl:"ac",acc_tb:"ac",trs:"ac",stmt:"cr",loy:"cr",rcf:"se",pl:"se",chq:"se",rec:"se",rem:"se",exb:"ac",cur:"ac",lbl:"iv",bcl:"iv",prs:"se",prod:"st",cat:"st",ord:"st",rv:"st",vari:"st",attr:"st",ship:"st",paym:"st",cpn:"st",pol:"st",sset:"st",ret:"st",ads2:"wb",content:"wb",ptn:"wb",ads:"wb",kb:"wb",cset:"se",rmx:"se",cco:"se",cdoc:"se",users:"se",aud:"se",bk:"se",log:"se"},GO=Object.keys(GR);
@@ -1775,3 +1776,43 @@ RENDER.ins=function(mn){
 
 (function(){var s=document.createElement("style");s.textContent=".ov .hr{background:#FFF6EE;color:var(--ink);border:1px solid rgba(246,90,0,.22)}.ov .hr span,.ov .hr em{color:var(--mut)}.ov .hr b{color:var(--ink);font-size:34px;font-variant-numeric:tabular-nums}.ov .hr small{color:var(--mut)}html[data-theme=dark] .ov .hr{background:rgba(246,90,0,.12);border-color:rgba(246,90,0,.3)}.ov{grid-template-columns:repeat(4,minmax(0,1fr))}.ov .hr{grid-column:span 2}.ov .card{display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:4px}.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.kpi.hero{grid-column:1/-1;background:#FFF6EE;color:var(--ink);border:1px solid rgba(246,90,0,.22)}.kpi.hero span,.kpi.hero em{color:var(--mut)}.kpi.hero b{color:var(--ink);font-variant-numeric:tabular-nums}html[data-theme=dark] .kpi.hero{background:rgba(246,90,0,.12)}.kpi{align-items:flex-start;text-align:start}.kpi b{font-variant-numeric:tabular-nums}@media(max-width:1000px){.ov{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.ov{grid-template-columns:minmax(0,1fr)}.ov .hr{grid-column:span 1}}";document.head.appendChild(s);
 })();
+
+/* Employees (round 9): HR profiles, role, status, login link. Data through emp_* functions (core permission). No passwords here. */
+RENDER.emp=function(mn){
+ var RL=[];
+ function badge(t,c){return '<span class="pill '+(c||"")+'" style="margin-inline-end:4px">'+esc(t)+"</span>"}
+ function load(){Promise.all([api("POST","rpc/emp_list",{}),api("GET","staff_roles?select=key,name_ar,name_en&order=created_at.asc")]).then(function(r){
+  var L=r[0]||[];RL=r[1]||[];var real=L.filter(function(x){return !x.is_test}),tst=L.filter(function(x){return x.is_test});
+  function card(x){var nm=x.name_ar||x.name_en||x.email;
+   return '<div class="empc" data-id="'+esc(x.id)+'"><div class="empa">'+esc((nm||"?").trim().charAt(0).toUpperCase())+'</div><div class="empb"><b>'+esc(nm)+'</b><div dir="ltr" class="hint" style="word-break:break-all">'+esc(x.email||"")+'</div><div style="margin-top:6px">'
+   +badge(window.UNO_LANG==="en"?(x.role_en||x.role_key):(x.role_ar||x.role_key),"o")+(x.status==="active"?badge("نشط / Active","g"):badge("موقوف / Suspended","r"))+(x.linked?badge("مربوط بحساب / Login linked","g"):badge("بدون حساب دخول / No login yet",""))+(x.is_test?badge("TEST",""):"")+(x.is_protected?badge("محمي / Protected",""):"")+'</div></div></div>'}
+  mn.innerHTML='<h2>'+bi("الموظفون","Employees")+'</h2><p class="hint">'+bi("ملفات الموظفين والأدوار. الصلاحيات التفصيلية في شاشة المستخدمين والصلاحيات. كلمات السر لا تُكتب هنا أبدًا.","Employee profiles and roles. Detailed permissions live in Users and roles. Passwords are never typed here.")+'</p><div class="tb"><button id="em-add" type="button">+ '+bi("موظف جديد","New employee")+"</button></div>"
+   +'<div class="empg">'+(real.length?real.map(card).join(""):'<p class="hint">'+bi("لا يوجد موظفون","No employees")+"</p>")+"</div>"
+   +(tst.length?'<h3 style="margin-top:22px">'+bi("حسابات تجريبية (TEST)","Test profiles (TEST)")+'</h3><div class="empg">'+tst.map(card).join("")+'</div>'+(ROLE==="owner"?'<div class="tb"><button class="dg" id="em-wipe" type="button">'+bi("مسح كل بيانات الاختبار","Wipe all test data")+"</button></div>":""):"");
+  $("#em-add").onclick=function(){form(null)};
+  var w=$("#em-wipe");if(w)w.onclick=function(){if(confirm("مسح كل ملفات الاختبار؟ / Delete all TEST profiles?"))api("POST","rpc/test_data_wipe",{}).then(function(x){status("تم ✓ / Done ✓");load()}).catch(function(e){status(perr(e),1)})};
+  [].forEach.call(mn.querySelectorAll(".empc"),function(c){c.onclick=function(){form(L.filter(function(x){return x.id===c.getAttribute("data-id")})[0])}});
+ }).catch(function(e){mn.innerHTML='<p class="dirty">'+esc(perr(e))+"</p>"})}
+ function form(x){x=x||{};var prot=!!x.is_protected;
+  openDlg('<h2>'+(x.id?bi("تعديل موظف","Edit employee"):bi("موظف جديد","New employee"))+'</h2>'
+   +'<label class="f"><span>'+bi("الاسم بالعربي","Name (Arabic)")+'</span><input id="ef-na" type="text" value="'+esc(x.name_ar||"")+'" style="min-height:44px;font-size:16px;width:100%"></label>'
+   +'<label class="f"><span>'+bi("الاسم بالإنجليزي","Name (English)")+'</span><input id="ef-ne" type="text" dir="ltr" value="'+esc(x.name_en||"")+'" style="min-height:44px;font-size:16px;width:100%"></label>'
+   +'<label class="f"><span>'+bi("الإيميل","Email")+'</span><input id="ef-em" type="text" dir="ltr" value="'+esc(x.email||"")+'" '+(prot?"disabled":"")+' style="min-height:44px;font-size:16px;width:100%"></label>'
+   +'<label class="f"><span>'+bi("الموبايل","Phone")+'</span><input id="ef-ph" type="text" dir="ltr" value="'+esc(x.phone||"")+'" style="min-height:44px;font-size:16px;width:100%"></label>'
+   +'<label class="f"><span>'+bi("الدور","Role")+'</span><select id="ef-ro" '+(prot?"disabled":"")+' style="min-height:44px;font-size:16px;width:100%">'+RL.map(function(r){return '<option value="'+esc(r.key)+'"'+(r.key===x.role_key?" selected":"")+">"+esc(r.name_ar+" / "+r.name_en)+"</option>"}).join("")+'</select></label>'
+   +'<label class="f"><span>'+bi("تاريخ التعيين","Hire date")+'</span><input id="ef-hd" type="date" value="'+esc(x.hire_date||"")+'" style="min-height:44px;font-size:16px;width:100%"></label>'
+   +(x.id?'<label class="f"><span>'+bi("الحالة","Status")+'</span><select id="ef-st" '+(prot?"disabled":"")+' style="min-height:44px;font-size:16px;width:100%"><option value="active"'+(x.status==="active"?" selected":"")+'>نشط / Active</option><option value="suspended"'+(x.status==="suspended"?" selected":"")+'>موقوف / Suspended</option></select></label>':"")
+   +'<p id="ef-er" class="dirty"></p><div class="tb"><button id="ef-sv" type="button" style="min-height:48px">'+bi("حفظ","Save")+'</button>'
+   +(x.id&&!x.linked?'<button class="sec" id="ef-lk" type="button" style="min-height:48px">'+bi("ربط بحساب دخول موجود","Link existing login")+"</button>":"")
+   +(x.id&&!prot?'<button class="dg" id="ef-dl" type="button" style="min-height:48px">'+bi("حذف","Delete")+"</button>":"")
+   +'<button class="sec" id="ef-cx" type="button" style="min-height:48px">'+bi("إغلاق","Close")+"</button></div>"
+   +'<p class="hint">'+bi("إرسال دعوة بإيميل غير متاح حاليًا: يحتاج إعداد البريد (SMTP) وتأكيد الإيميل في Supabase. إنشاء حساب الدخول من شاشة المستخدمين.","Email invites are not available yet: they need SMTP and email confirmation enabled in Supabase. Create the login from the Users screen.")+"</p>");
+  $("#ef-cx").onclick=closeDlg;
+  $("#ef-sv").onclick=function(){var p={id:x.id||"",name_ar:$("#ef-na").value.trim(),name_en:$("#ef-ne").value.trim(),email:$("#ef-em").value.trim(),phone:$("#ef-ph").value.trim(),role_key:$("#ef-ro").value,hire_date:$("#ef-hd").value,status:$("#ef-st")?$("#ef-st").value:""};
+   api("POST","rpc/emp_save",{p:p}).then(function(){closeDlg();status("تم ✓ / Done ✓");load()}).catch(function(e){$("#ef-er").textContent=perr(e)})};
+  var dl=$("#ef-dl");if(dl)dl.onclick=function(){if(confirm("حذف الموظف وصلاحياته؟ / Delete this employee and their access?"))api("POST","rpc/emp_delete",{p_id:x.id}).then(function(){closeDlg();status("تم ✓ / Done ✓");load()}).catch(function(e){$("#ef-er").textContent=perr(e)})};
+  var lk=$("#ef-lk");if(lk)lk.onclick=function(){api("POST","rpc/emp_find_login",{p_email:x.email}).then(function(u){if(!u){$("#ef-er").textContent="لا يوجد حساب بهذا الإيميل / No login with this email";return}
+   if(confirm("ربط الحساب الذي أُنشئ في "+String(u.created_at||"").slice(0,10)+" ؟ تأكد أنه حساب الموظف نفسه. / Link the login created on "+String(u.created_at||"").slice(0,10)+"? Make sure it is this employee's own login."))api("POST","rpc/emp_link",{p_emp:x.id,p_user:u.user_id}).then(function(){closeDlg();status("تم الربط ✓ / Linked ✓");load()}).catch(function(e){$("#ef-er").textContent=perr(e)})}).catch(function(e){$("#ef-er").textContent=perr(e)})};
+ }
+ load()};
+(function(){var s=document.createElement("style");s.textContent=".empg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px}.empc{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05),0 14px 30px -18px rgba(16,24,40,.25);cursor:pointer;transition:transform .15s,box-shadow .15s}.empc:hover{transform:translateY(-2px);box-shadow:0 18px 36px -18px rgba(246,90,0,.4)}.empa{flex:0 0 46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:19px;color:#fff;background:linear-gradient(135deg,#FF7A1F,#F65A00)}.empb{min-width:0;flex:1}html[data-theme=dark] .empc{background:#161c23}";document.head.appendChild(s)})();
