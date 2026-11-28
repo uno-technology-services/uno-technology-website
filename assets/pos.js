@@ -1247,7 +1247,7 @@ function openPayment() {
   state.ui.payRows = [];
   state.ui.paidInput = '';
   state.ui.payError = null;
-  state.ui.printReceipt = true;
+  state.ui.printReceipt = autoPrintOn();
   state.ui.sendWhatsapp = false;
   openSheet('pay');
 }
@@ -1353,7 +1353,7 @@ SHEETS.pay = function () {
         <div class="row" style="justify-content:space-between">
           <label class="switch">
             <input type="checkbox" id="printToggle" ${state.ui.printReceipt ? 'checked' : ''} data-act="toggle-print">
-            <span class="track"></span><span>${T('طباعة الفاتورة', 'Print receipt')}</span>
+            <span class="track"></span><span>${T('طباعة تلقائية بعد البيع', 'Auto-print after sale')}</span>
           </label>
           <label class="switch">
             <input type="checkbox" id="waToggle" ${state.ui.sendWhatsapp ? 'checked' : ''} data-act="toggle-wa">
@@ -1463,10 +1463,12 @@ function showSuccess(inv) {
     <div class="s-btns">
       <button class="btn is-primary" data-act="succ-new">${T('فاتورة جديدة', 'New sale')}</button>
       <button class="btn is-ok" data-act="succ-wa">${ico('message', 16)} ${T('إرسال الإيصال', 'Send receipt')}</button>
+      <button class="btn" data-act="succ-print">${ico('printer', 16)} ${T('طباعة', 'Print')}</button>
       <button class="btn is-ghost" data-act="succ-view">${T('عرض الإيصال', 'View receipt')}</button>
     </div>
   </div>`;
   overlay.classList.add('is-open');
+  if (autoPrintOn()) printViaFrame(inv);
 }
 function closeSuccess() { el('success').classList.remove('is-open'); }
 function receiptText(inv) {
@@ -1554,6 +1556,25 @@ function receiptHtml0(inv, tplOverride) {
     cashier: ROLES[(state.shift && state.shift.cashierRole) || 'cashier'][LANG], customer: cust ? cust[LANG] : (inv.customer_name || ''),
     unitLabel: (l) => uLab(l.product_id)
   });
+}
+
+function autoPrintOn() { try { return localStorage.getItem('uno_pos_autoprint') === '1'; } catch (e) { return false; } }
+/* prints through a hidden frame, so it works without a pop-up window (needed for auto-print after a sale) */
+function printViaFrame(inv) {
+  rcEnsureCss();
+  const tpl = rcTpl(), t = window.UnoReceipt.TEMPLATES.find((x) => x.id === tpl) || {};
+  const f = document.createElement('iframe');
+  f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;inset-inline-start:-9999px;width:1px;height:1px;border:0';
+  document.body.appendChild(f);
+  const d = f.contentWindow.document;
+  d.open();
+  d.write('<html dir="' + (isRTL() ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><title>' + esc(inv.number) + '</title><style>body{margin:0;font-family:sans-serif;background:#fff;color:#000}' + window.UnoReceipt.CSS + '@page{size:' + (t.w === '210mm' ? 'A4' : (t.w || '80mm') + ' auto') + ';margin:0}</style></head><body>' + receiptHtml(inv) + '</body></html>');
+  d.close();
+  setTimeout(() => {
+    try { f.contentWindow.focus(); f.contentWindow.print(); }
+    catch (e) { toast(T('الطباعة مش متاحة دلوقتي. الفاتورة اتحفظت.', 'Printing is unavailable. The invoice is saved.'), 'bad'); }
+    setTimeout(() => f.remove(), 60000);
+  }, 250);
 }
 
 function printReceipt() {
@@ -2677,7 +2698,7 @@ function onAction(act, node) {
     case 'split-del': state.ui.payRows.splice(Number(d.i), 1); refreshSheet(); break;
     case 'pay-confirm-open': openPayment(); break;
     case 'pay-confirm': commitSale(false); break;
-    case 'toggle-print': state.ui.printReceipt = !state.ui.printReceipt; break;
+    case 'toggle-print': state.ui.printReceipt = !state.ui.printReceipt; try { localStorage.setItem('uno_pos_autoprint', state.ui.printReceipt ? '1' : '0'); } catch (e) {} break;
     case 'toggle-wa': state.ui.sendWhatsapp = !state.ui.sendWhatsapp; break;
     /* receipt */
     case 'print-receipt': printReceipt(); break;
@@ -2686,6 +2707,7 @@ function onAction(act, node) {
     case 'new-sale': closeSheet(); renderAll(); break;
     case 'succ-new': closeSuccess(); break;
     case 'succ-wa': if (state.lastReceipt) sendReceiptWa(state.lastReceipt); break;
+    case 'succ-print': if (state.lastReceipt) printViaFrame(state.lastReceipt); break;
     case 'succ-view': closeSuccess(); openSheet('receipt'); break;
     /* returns */
     case 'ret-search': state.ui.ret.query = node.value; refreshSheet(); break;
