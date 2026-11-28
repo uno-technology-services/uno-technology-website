@@ -100,6 +100,7 @@
   function home(user, role, perms, roleName) {
     applyTheme(); window.UNO_SA.ctx = { user: user, role: role, perms: perms };
     var can = function (arr) { return role === 'owner' || arr.some(function (p) { return perms.indexOf(p) >= 0; }); };
+    if (location.hash === '#notif' && window.UNO_SA.notif) return window.UNO_SA.notif();
     var rt = { '#jobs': 'jobs', '#hr': 'hr', '#crm': 'crm', '#offline': 'offline', '#overview': 'overview' }[location.hash]; var tl = TILES.filter(function (x) { return x.h === location.hash; })[0]; if (rt && window.UNO_SA[rt] && tl && can(tl.p)) return window.UNO_SA[rt]();
     var secs = ['work', 'soon', 'admin'], html = '';
     secs.forEach(function (s) {
@@ -111,10 +112,10 @@
     });
     if (!html) html = '<div class="empty">' + T(['حسابك مفعل لكن لا توجد صلاحيات بعد. اطلب من المالك تحديد دورك.', 'Your account is active but has no permissions yet. Ask the owner to assign a role.']) + '</div>';
     app.innerHTML = '<div class="wrap">' + shellTop('<span class="net' + (navigator.onLine ? '' : ' off') + '" id="net"><i></i>' + T(navigator.onLine ? ['متصل', 'Online'] : ['بدون إنترنت', 'Offline']) + '</span>') +
-      '<div class="hero u-hero u-rise"><h1>' + T(['أهلاً', 'Hello']) + '، ' + esc((user.email || '').split('@')[0]) + '</h1><p>' + T(['هنا كل اللي تحتاجه لشغلك اليوم.', 'Everything you need for work today.']) + '</p><span class="pill">' + esc(roleName) + '</span></div>' + html +
+      '<div class="hero u-hero u-rise"><div class="htop"><span class="dpill" id="hdate"></span><a class="hbell" id="hbell" href="#notif" aria-label="' + T(['الإشعارات', 'Notifications']) + '"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 004 0"/></svg></a></div><h1>' + T(['أهلاً', 'Hello']) + '، ' + esc((user.email || '').split('@')[0]) + '</h1><p>' + T(['هنا كل اللي تحتاجه لشغلك اليوم.', 'Everything you need for work today.']) + '</p><span class="pill">' + esc(roleName) + '</span></div><div class="hstrip" id="hstrip" hidden></div>' + html +
       '<button class="btn alt" id="inst" hidden>' + T(['تثبيت التطبيق على الجهاز', 'Install the app on this device']) + '</button><button class="btn alt" id="out">' + T(['تسجيل الخروج', 'Sign out']) + '</button>' +
       '<p class="note">' + T(['أضف التطبيق للشاشة الرئيسية من قائمة المتصفح لو لم يظهر زر التثبيت.', 'If no install button appears, use the browser menu: Add to Home screen.']) + '</p></div>';
-    wire(); if (dip) document.getElementById('inst').hidden = false;
+    wire(); if (window.UNO_SA.homeExtras) window.UNO_SA.homeExtras(can); if (dip) document.getElementById('inst').hidden = false;
     document.getElementById('inst').onclick = function () { if (dip) { dip.prompt(); dip = null; this.hidden = true; } };
     document.getElementById('out').onclick = function () { CL.logout(); start(); };
     var upd = function () { var n = document.getElementById('net'); if (!n) return; n.className = 'net' + (navigator.onLine ? '' : ' off'); n.lastChild.nodeValue = ''; n.innerHTML = '<i></i>' + T(navigator.onLine ? ['متصل', 'Online'] : ['بدون إنترنت', 'Offline']); };
