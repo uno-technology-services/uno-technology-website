@@ -2773,7 +2773,7 @@ function onAction(act, node) {
     /* customer */
     case 'cust-search': state.ui.custQuery = node.value; refreshSheet(); break;
     case 'cust-pick': setCustomer(id || null); closeSheet(); break;
-    case 'cust-new': toast(T('إضافة عميل من شاشة العملاء في أونو كور.', 'New customers are created in the UNO Core customers screen.'), 'ok', 3000); break;
+    case 'cust-new': toast(T('إضافة عميل من شاشة العملاء.', 'New customers are created in the customers screen.'), 'ok', 3000); break;
     /* discount */
     case 'disc-target': state.ui.disc.target = id; refreshSheet(); break;
     case 'disc-kind': state.ui.disc.kind = id; refreshSheet(); break;
