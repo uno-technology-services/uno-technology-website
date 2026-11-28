@@ -19,3 +19,9 @@ html[data-theme=dark] .kpi:hover{box-shadow:none}
 .sk{border-radius:12px}
 @media(prefers-reduced-motion:reduce){.kpi,.ni{transition:none}.kpi:hover{transform:none}}
 @media(max-width:700px){.ni{min-height:48px}.ni.on::before{inset-inline-start:-8px}}
+.r8a{display:block;font-weight:600}
+.r8e{display:block;font-size:.78em;font-weight:500;color:var(--mut);opacity:.9}
+.kpi>span .r8a{color:var(--ink);opacity:.85}
+.kpi.hero>span .r8e,.ov .hr>span .r8e{color:inherit}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.kpi b{font-weight:800;letter-spacing:-.01em}
