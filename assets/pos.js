@@ -1511,7 +1511,7 @@ SHEETS.receipt = function (opts) {
 };
 
 /* Receipt templates: UnoReceipt (receipt-templates.js). The chosen template is a per-device default. */
-function rcTpl() { try { const t = localStorage.getItem('uno_rc_tpl'); if (t && window.UnoReceipt.TEMPLATES.some((x) => x.id === t)) return t; } catch (e) {} return 'th80'; }
+function rcTpl() { try { const t = localStorage.getItem('uno_rc_tpl'); if (t && window.UnoReceipt.TEMPLATES.some((x) => x.id === t)) return t; } catch (e) {} try { const d = window.UNO_PRINTDEF && window.UNO_PRINTDEF.receipt && window.UNO_PRINTDEF.receipt.tpl; if (d && window.UnoReceipt.TEMPLATES.some((x) => x.id === d)) return d; } catch (e) {} return 'th80'; }
 function rcEnsureCss() { if (!document.getElementById('rcCss')) { const st = document.createElement('style'); st.id = 'rcCss'; st.textContent = window.UnoReceipt.CSS; document.head.appendChild(st); } }
 function rcPage(tpl) {
   let st = document.getElementById('rcPage');
