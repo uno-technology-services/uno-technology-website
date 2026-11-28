@@ -1,0 +1,21 @@
+/* Round 8a: admin shell polish (additive, loads last). Tokens come from the existing :root and the dark overrides; see docs/design-tokens.md */
+#sb{box-shadow:0 0 0 1px var(--ln)}
+.sbh{min-height:64px}
+#nav{padding:8px 10px 16px;scrollbar-width:thin}
+#nav .gh{padding:14px 12px 6px;font-size:11px;letter-spacing:.06em}
+#nav .gh .n,#nav .gh .n .a{display:block}
+.ni{position:relative;min-height:44px;padding:6px 12px;border-radius:12px;font-weight:600;transition:background .15s,color .15s}
+.ni .n{display:flex;flex-direction:column;gap:0;line-height:1.25}
+.ni .n .a{font-size:14px}
+.ni .n .e{font-size:11px;font-weight:500;color:var(--mut);letter-spacing:.01em}
+.ni.on .n .e{color:var(--od)}
+.ni.on::before{content:"";position:absolute;inset-inline-start:-10px;top:10px;bottom:10px;width:4px;border-radius:4px;background:var(--o)}
+.ni:focus-visible,#nav .gh:focus-visible{outline:2px solid var(--o);outline-offset:-2px}
+.top{border-bottom:1px solid var(--ln);box-shadow:0 1px 0 rgba(16,24,40,.02)}
+.kpi,.ch,.card{border-radius:16px;border:1px solid var(--ln)}
+.kpi{box-shadow:0 1px 2px rgba(16,24,40,.04);transition:box-shadow .2s,transform .2s}
+.kpi:hover{box-shadow:0 8px 22px rgba(16,24,40,.08);transform:translateY(-1px)}
+html[data-theme=dark] .kpi:hover{box-shadow:none}
+.sk{border-radius:12px}
+@media(prefers-reduced-motion:reduce){.kpi,.ni{transition:none}.kpi:hover{transform:none}}
+@media(max-width:700px){.ni{min-height:48px}.ni.on::before{inset-inline-start:-8px}}
