@@ -83,7 +83,7 @@
   ];
   S.onboard = function () {
     try { if (localStorage.getItem('uno_sa_onb')) return; } catch (e) { return; }
-    var i = 0, o = document.createElement('div'); o.className = 'onb'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    var i = 0, o = document.createElement('div'); document.body.appendChild(o); o.className = 'onb'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
     function done() { try { localStorage.setItem('uno_sa_onb', '1'); } catch (e) {} o.remove(); }
     function draw() {
       var s = SL[i], last = i === SL.length - 1;
@@ -92,7 +92,7 @@
       document.getElementById('onb-s').onclick = done;
       document.getElementById('onb-n').onclick = function () { if (last) done(); else { i++; draw(); } };
     }
-    draw(); document.body.appendChild(o);
+    draw();
   };
-  var hx = S.homeExtras; S.homeExtras = function (can) { hx(can); S.onboard(); };
+  var hx = S.homeExtras; S.homeExtras = function (can) { try { hx(can); } catch (e) {} try { S.onboard(); } catch (e) {} };
 })();

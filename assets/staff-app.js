@@ -84,7 +84,7 @@
     if (t) t.onclick = function () { THEME = THEME === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('uno_sa_theme', THEME); } catch (e) {} start(); };
   }
   function login(msg) {
-    applyTheme();
+    applyTheme(); var on = document.querySelector('.u-nav'); if (on) on.remove(); document.body.classList.remove('has-nav'); window.UNO_SA.ctx = {};
     var side = '<aside class="lside"><h2>' + T(['كل شغلك في مكان واحد.', 'All your work in one place.']) + '</h2><p>' + T(['شغلانات الصيانة، الكاشير، العملاء، المخزون والحضور في نظام واحد، على الموبايل والكمبيوتر.', 'Jobs, POS, customers, stock and attendance in one system, on phone and desktop.']) + '</p><div class="pts"><span><i>✓</i>' + T(['صلاحيات لكل دور في الفريق', 'Permissions for every role']) + '</span><span><i>✓</i>' + T(['كل فرد بحسابه الخاص', 'Everyone signs in with their own account']) + '</span></div></aside>';
     app.innerHTML = '<div class="lsplit"><div class="lmain"><div class="lbar"><button class="ib" id="lg" aria-label="Language"><b style="font-size:13px">' + (LANG === 'en' ? 'ع' : 'EN') + '</b></button></div><form class="login u-rise" id="f"><div class="lhead"><img src="assets/logo-tu.png" alt=""><h1>' + T(['تسجيل الدخول', 'Sign in']) + '</h1><p>' + T(['كل فرد بحسابه الخاص وصلاحياته.', 'Each person signs in with their own account.']) + '</p></div>' +
       '<label for="em">' + T(['البريد الإلكتروني', 'Email']) + '</label><input id="em" type="email" autocomplete="username" inputmode="email" required dir="ltr">' +
@@ -115,7 +115,7 @@
       '<div class="hero u-hero u-rise"><div class="htop"><span class="dpill" id="hdate"></span><a class="hbell" id="hbell" href="#notif" aria-label="' + T(['الإشعارات', 'Notifications']) + '"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 004 0"/></svg></a></div><h1>' + T(['أهلاً', 'Hello']) + '، ' + esc(((user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || (user.email || '').split('@')[0].replace(/[._-]+/g, ' '))) + '</h1><p>' + T(['هنا كل اللي تحتاجه لشغلك اليوم.', 'Everything you need for work today.']) + '</p><span class="pill">' + esc(roleName) + '</span></div><div class="hstrip" id="hstrip" hidden></div>' + html +
       '<button class="btn alt" id="inst" hidden>' + T(['تثبيت التطبيق على الجهاز', 'Install the app on this device']) + '</button><button class="btn alt" id="out">' + T(['تسجيل الخروج', 'Sign out']) + '</button>' +
       '<p class="note">' + T(['أضف التطبيق للشاشة الرئيسية من قائمة المتصفح لو لم يظهر زر التثبيت.', 'If no install button appears, use the browser menu: Add to Home screen.']) + '</p></div>';
-    wire(); if (window.UNO_SA.homeExtras) window.UNO_SA.homeExtras(can); if (dip) document.getElementById('inst').hidden = false;
+    wire(); try { if (window.UNO_SA.homeExtras) window.UNO_SA.homeExtras(can); } catch (e) {} if (dip) document.getElementById('inst').hidden = false;
     document.getElementById('inst').onclick = function () { if (dip) { dip.prompt(); dip = null; this.hidden = true; } };
     document.getElementById('out').onclick = function () { CL.logout(); start(); };
     var upd = function () { var n = document.getElementById('net'); if (!n) return; n.className = 'net' + (navigator.onLine ? '' : ' off'); n.lastChild.nodeValue = ''; n.innerHTML = '<i></i>' + T(navigator.onLine ? ['متصل', 'Online'] : ['بدون إنترنت', 'Offline']); };
