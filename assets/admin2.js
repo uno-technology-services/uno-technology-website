@@ -96,12 +96,13 @@ var MODS=[
  {id:"loy",g:"النظام الداخلي / UNO Core",p:"loyalty",ic:"kb",l:"نقاط الولاء / Loyalty points"},
  {id:"rcf",g:"النظام الداخلي / UNO Core",p:"accounting.view",ic:"kb",l:"ذيل الإيصال / Receipt footer"},
  {id:"pl",g:"النظام الداخلي / UNO Core",p:"price_lists",ic:"kb",l:"قوائم الأسعار / Price lists"},
+ {id:"chq",g:"الحسابات / Accounting",p:"cheques",ic:"kb",l:"الشيكات / Cheques"},
  {id:"exb",g:"النظام الداخلي / UNO Core",p:"accounting.view",ic:"kb",l:"المصروفات حسب النوع / Expenses by category"},
  {id:"cur",g:"النظام الداخلي / UNO Core",p:"accounting.view",ic:"kb",l:"العملات / Currencies"},
  {id:"lbl",g:"النظام الداخلي / UNO Core",p:"inventory.view",ic:"tag",l:"ملصقات ميزان الباركود / Scale labels"}
 ];
 var GR={ov:"نظرة عامة / Overview",sl:"المبيعات / Sales",pu:"المشتريات / Purchases",iv:"المخزون / Inventory",ac:"الحسابات / Accounting",cr:"العملاء / CRM",rp:"التقارير / Reports",an:"التحليلات / Analytics",st:"المتجر الإلكتروني / Online store",wb:"الموقع / Website",se:"الإعدادات / Settings"};
-var GM={dash:"ov",pos:"sl",sal:"sl",inv:"sl",pur:"pu",cin:"iv",cbr:"iv",cun:"iv",pay:"ac",tax:"ac",cpa:"cr",inst:"cr",sup:"cr",req:"cr",ins:"rp",an_ov:"an",an_sl:"an",an_pc:"an",an_iv:"an",an_br:"an",sw:"se",inbox:"cr",acc_chart:"ac",acc_jrn:"ac",acc_gl:"ac",acc_tb:"ac",trs:"ac",stmt:"cr",loy:"cr",rcf:"se",pl:"se",exb:"ac",cur:"ac",lbl:"iv",prod:"st",cat:"st",ord:"st",rv:"st",vari:"st",attr:"st",ship:"st",paym:"st",cpn:"st",pol:"st",sset:"st",ret:"st",ads2:"wb",content:"wb",ptn:"wb",ads:"wb",kb:"wb",cset:"se",rmx:"se",cco:"se",cdoc:"se",users:"se",aud:"se",bk:"se",log:"se"},GO=Object.keys(GR);
+var GM={dash:"ov",pos:"sl",sal:"sl",inv:"sl",pur:"pu",cin:"iv",cbr:"iv",cun:"iv",pay:"ac",tax:"ac",cpa:"cr",inst:"cr",sup:"cr",req:"cr",ins:"rp",an_ov:"an",an_sl:"an",an_pc:"an",an_iv:"an",an_br:"an",sw:"se",inbox:"cr",acc_chart:"ac",acc_jrn:"ac",acc_gl:"ac",acc_tb:"ac",trs:"ac",stmt:"cr",loy:"cr",rcf:"se",pl:"se",chq:"se",exb:"ac",cur:"ac",lbl:"iv",prod:"st",cat:"st",ord:"st",rv:"st",vari:"st",attr:"st",ship:"st",paym:"st",cpn:"st",pol:"st",sset:"st",ret:"st",ads2:"wb",content:"wb",ptn:"wb",ads:"wb",kb:"wb",cset:"se",rmx:"se",cco:"se",cdoc:"se",users:"se",aud:"se",bk:"se",log:"se"},GO=Object.keys(GR);
 MODS.forEach(function(m,i){m.gk=GM[m.id]||"se";m.g=GR[m.gk];m.o=i});
 MODS.sort(function(a,b){return GO.indexOf(a.gk)-GO.indexOf(b.gk)||a.o-b.o});
 var GOPEN={};try{GOPEN=JSON.parse(localStorage.getItem("uno_gopen")||"{}")}catch(e){}
@@ -621,6 +622,37 @@ RENDER.pl=function(mn){
  }
  list();
 };
+RENDER.chq=function(mn){
+ var ST={pending:bi("في الانتظار","Pending"),deposited:bi("اتودع","Deposited"),cleared:bi("اتحصّل","Cleared"),bounced:bi("مرتد","Bounced"),cancelled:bi("ملغي","Cancelled")},DR={received:bi("وارد","Received"),issued:bi("صادر","Issued")};
+ var F={d:"",s:""},C=[];
+ function fl(id,l,v,ty,dir){return '<label class="f"><span>'+l+'</span><input id="'+id+'" type="'+(ty||"text")+'"'+(dir?' dir="ltr"':"")+' value="'+esc(v==null?"":v)+'" style="min-height:44px;font-size:16px"></label>'}
+ function moves(c){var m=[];if(c.status==="pending"){if(c.direction==="received")m.push("deposited");m.push("cleared","bounced","cancelled")}else if(c.status==="deposited")m.push("cleared","bounced");else if(c.status==="bounced")m.push("pending");return m}
+ function load(){api("GET","cheques?select=*&order=due_date.asc&limit=500").then(function(r){C=r;draw()}).catch(function(e){mn.innerHTML='<p class="dirty">'+esc(perr(e))+"</p>"})}
+ function draw(){
+  var today=new Date().toISOString().slice(0,10),soon=new Date(Date.now()+7*864e5).toISOString().slice(0,10);
+  var rows=C.filter(function(c){return(!F.d||c.direction===F.d)&&(!F.s||c.status===F.s)});
+  var tot=0;rows.forEach(function(c){if(c.status==="pending"||c.status==="deposited")tot+=Number(c.amount)});
+  function chip(k,v,l){return '<button type="button" class="btn'+(F[k]===v?"":" alt")+'" data-f="'+k+":"+v+'" style="min-height:44px">'+l+"</button> "}
+  mn.innerHTML='<h2>'+bi("الشيكات","Cheques")+'</h2><p class="hint">'+bi("تتبّع الشيكات الواردة والصادرة وتواريخ استحقاقها وحالاتها. ده تتبّع بس: مش بيعمل قيود ولا بيغيّر أي دفعة.","Track received and issued cheques, due dates and statuses. This is tracking only: it posts no ledger entries and changes no payment.")+'</p><p><button class="btn" id="cq-new" type="button" style="min-height:44px">'+bi("شيك جديد","New cheque")+"</button></p><p>"
+   +chip("d","",bi("الكل","All"))+chip("d","received",DR.received)+chip("d","issued",DR.issued)+"</p><p>"+chip("s","",bi("كل الحالات","Any status"))+Object.keys(ST).map(function(k){return chip("s",k,ST[k])}).join("")+"</p>"
+   +'<p class="sub">'+bi("مفتوح (في الانتظار أو اتودع):","Open (pending or deposited):")+" <b>"+tot.toFixed(2)+"</b></p>"
+   +(rows.length?rows.map(function(c){var open=c.status==="pending"||c.status==="deposited",flag=open&&c.due_date<today?'<span class="pill r">'+bi("متأخر","Overdue")+"</span>":(open&&c.due_date<=soon?'<span class="pill o">'+bi("قريب","Due soon")+"</span>":"");
+    return '<div class="card" style="padding:12px;margin:0 0 10px;border:1px solid var(--bd,#2a2f36);border-radius:10px"><b>'+esc(c.cheque_no)+"</b> · "+DR[c.direction]+" "+flag+'<div>'+Number(c.amount).toFixed(2)+" · "+ST[c.status]+'</div><div class="sub">'+esc(c.party_name||"")+(c.bank?" · "+esc(c.bank):"")+" · "+bi("استحقاق","Due")+" "+esc(c.due_date)+'</div><p class="tb" style="margin:8px 0 0">'+moves(c).map(function(m){return '<button type="button" class="btn alt" data-m="'+c.id+":"+m+'" style="min-height:44px">'+ST[m]+"</button> "}).join("")+'<button type="button" class="btn alt" data-e="'+c.id+'" style="min-height:44px">'+bi("تعديل","Edit")+"</button></p></div>"}).join(""):'<p class="sub">'+bi("لا توجد شيكات.","No cheques.")+"</p>")+'<p class="dirty" id="cq-er"></p>';
+  [].forEach.call(mn.querySelectorAll("[data-f]"),function(b){b.onclick=function(){var a=b.dataset.f.split(":");F[a[0]]=a[1];draw()}});
+  $("#cq-new").onclick=function(){form({direction:"received"})};
+  [].forEach.call(mn.querySelectorAll("[data-e]"),function(b){b.onclick=function(){form(C.filter(function(c){return c.id===b.dataset.e})[0])}});
+  [].forEach.call(mn.querySelectorAll("[data-m]"),function(b){b.onclick=function(){var a=b.dataset.m.split(":");if(a[1]==="cancelled"&&!confirm("إلغاء الشيك؟ / Cancel this cheque?"))return;api("POST","rpc/cheque_set_status",{p_id:a[0],p_to:a[1],p_note:null}).then(function(){status("تم ✓ / Done ✓");load()}).catch(function(e){$("#cq-er").textContent=perr(e)})}});
+ }
+ function form(x){
+  openDlg('<h2>'+(x.id?bi("تعديل الشيك","Edit cheque"):bi("شيك جديد","New cheque"))+'</h2><label class="f"><span>'+bi("النوع","Direction")+'</span><select id="cq-d" style="min-height:44px;font-size:16px"><option value="received"'+(x.direction==="received"?" selected":"")+">"+bi("وارد (من عميل)","Received (from a customer)")+'</option><option value="issued"'+(x.direction==="issued"?" selected":"")+">"+bi("صادر (لمورد)","Issued (to a supplier)")+"</option></select></label>"
+   +fl("cq-n",bi("رقم الشيك","Cheque number"),x.cheque_no,"text",1)+fl("cq-b",bi("البنك","Bank"),x.bank)+fl("cq-a",bi("المبلغ","Amount"),x.amount,"text",1)+fl("cq-du",bi("تاريخ الاستحقاق","Due date"),x.due_date,"date",1)+fl("cq-p",bi("اسم الطرف","Party name"),x.party_name)+fl("cq-t",bi("ملاحظات","Notes"),x.notes)
+   +'<p class="dirty" id="cq-fe"></p><div class="row"><button class="btn" id="cq-ok" type="button" style="min-height:44px">'+bi("حفظ","Save")+'</button> <button class="btn alt" id="cq-cx" type="button" style="min-height:44px">'+bi("إلغاء","Cancel")+"</button></div>");
+  $("#cq-cx").onclick=closeDlg;
+  $("#cq-ok").onclick=function(){var b=this,a=$("#cq-a").value.trim().replace(",",".");if(isNaN(Number(a))||Number(a)<=0){$("#cq-fe").textContent="Amount must be a number above zero";return}
+   b.disabled=true;api("POST","rpc/cheque_save",{p:{id:x.id||null,direction:$("#cq-d").value,cheque_no:$("#cq-n").value,bank:$("#cq-b").value,amount:Number(a),due_date:$("#cq-du").value,party_name:$("#cq-p").value,partner_id:x.partner_id||null,notes:$("#cq-t").value}}).then(function(){closeDlg();status("تم ✓ / Saved ✓");load()}).catch(function(e){b.disabled=false;$("#cq-fe").textContent=perr(e)})};
+ }
+ load();
+};
 RENDER.promo=function(mn){CRUD(mn,{table:"promotions",pk:"id",order:"created_at.desc",add:1,del:1,l:["العروض (اشتري وخد)","Promotions (buy X get Y)"],h:["العروض الجديدة بتتسجل متوقفة. حاليًا العرض بيظهر كمعاينة فقط وما بيتطبقش على الفاتورة لحد ما نفعّله في الكاشير والمتجر. تأكد إن سعر الوحدة بعد العرض أعلى من التكلفة.","New offers are saved switched off. For now an offer is a preview only and is NOT applied to invoices until it is enabled in the cashier and store. Check that the unit price after the offer stays above cost."],
  fields:[{k:"name_ar",l:["الاسم عربي","Name (AR)"]},{k:"name_en",l:["الاسم إنجليزي","Name (EN)"],dir:1},{k:"product_id",l:["الصنف","Product"],t:"ref",ref:"products"},{k:"kind",l:["النوع","Kind"],t:"sel",o:[["bogo","اشتري وخد / Buy X get Y"],["percent","نسبة % / Percent"],["amount","مبلغ للوحدة / Amount per unit"]]},{k:"buy_qty",l:["اشتري","Buy"],t:"num"},{k:"get_qty",l:["خد مجانًا","Get free"],t:"num"},{k:"val",l:["القيمة","Value"],t:"num"},{k:"min_total",l:["حد أدنى للفاتورة","Min cart total"],t:"num"},{k:"starts_at",l:["يبدأ","Starts"],dir:1},{k:"ends_at",l:["ينتهي","Ends"],dir:1},{k:"priority",l:["الأولوية","Priority"],t:"num"},{k:"uses",l:["مرات الاستخدام","Uses"],t:"ro"},{k:"active",l:["مفعل","On"],t:"bool"}],
  addf:[{k:"name_ar",l:["الاسم عربي","Name (AR)"],req:1},{k:"name_en",l:["الاسم إنجليزي","Name (EN)"],dir:1},{k:"product_id",l:["الصنف","Product"],t:"ref",ref:"products"},{k:"kind",l:["النوع","Kind"],t:"sel",o:[["bogo","اشتري وخد / Buy X get Y"],["percent","نسبة % / Percent"],["amount","مبلغ للوحدة / Amount per unit"]]},{k:"buy_qty",l:["اشتري","Buy"],t:"num",d:2},{k:"get_qty",l:["خد مجانًا","Get free"],t:"num",d:1},{k:"val",l:["القيمة (للنسبة أو المبلغ)","Value (percent or amount)"],t:"num",d:0},{k:"min_total",l:["حد أدنى للفاتورة","Min cart total"],t:"num",d:0},{k:"active",l:["مفعل","On"],t:"bool",d:false}]})};
@@ -768,7 +800,7 @@ RENDER.log=function(mn){
 function loadDocCfg(){api("POST","rpc/doc_settings_get",{}).then(function(d){window.UNOINV_CFG=(d&&d.cfg)||{}}).catch(function(){})}
 CLOUD.check().then(function(u){USER=u;return api("GET","admin_roles?user_id=eq."+u.id+"&select=role,active")}).then(function(r){
  var x=r&&r[0];if(!x||x.active===false){document.body.innerHTML='<div style="padding:40px;text-align:center;font-family:Cairo,sans-serif"><h2>لا توجد صلاحية / No access</h2><p>هذا الحساب غير مفعل كمستخدم لوحة تحكم. / This account is not enabled for the admin panel.</p><p><button onclick="CLOUD.logout();location.reload()">خروج / Logout</button></p></div>';return}
- ROLE=x.role;loadDocCfg();$("#rb").textContent=ROLES[ROLE]||ROLE;$("#who").textContent=USER.email||"";return api("POST","rpc/my_perms",{}).then(function(p){if(p&&p.length){if(ROLE==="owner"&&p.indexOf("analytics")<0)p=p.concat(["analytics","accounting.view","accounting.journal_manual","accounting.journal_approve","installments","inventory.view","accounting.transfer","loyalty","price_lists"]);PERM[ROLE]=p}}).catch(function(){}).then(function(){buildNav();
+ ROLE=x.role;loadDocCfg();$("#rb").textContent=ROLES[ROLE]||ROLE;$("#who").textContent=USER.email||"";return api("POST","rpc/my_perms",{}).then(function(p){if(p&&p.length){if(ROLE==="owner"&&p.indexOf("analytics")<0)p=p.concat(["analytics","accounting.view","accounting.journal_manual","accounting.journal_approve","installments","inventory.view","accounting.transfer","loyalty","price_lists","cheques"]);PERM[ROLE]=p}}).catch(function(){}).then(function(){buildNav();
  var h=(location.hash||"").replace("#","");var first=MODS.filter(function(m){return m.id===h&&can(m.p)})[0]?h:(ROLE==="cashier"?"pos":"dash");
  if(first==="dash"||first!=="content")setMod(first,true);else setMod("content",true);
 })}).catch(function(e){status("تعذر تحميل الصلاحيات: "+e.message,1)});
