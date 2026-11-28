@@ -60,3 +60,15 @@ html[data-theme=dark] #main table th{background:#1c242d}
 html[data-theme=dark] #main input,html[data-theme=dark] #main select,html[data-theme=dark] #main textarea{background:#10151b}
 @media(max-width:700px){.ov .card.hr{min-height:210px;padding-inline-end:16px;padding-bottom:110px}.ov .card.hr::after{inset-inline-end:6px;width:120px}.kpi b{font-size:22px}}
 @media(max-width:700px){.ov{grid-template-columns:1fr}}
+/* login redesign (CSS only, same form and handlers) */
+#lg{background:radial-gradient(700px 420px at 15% 10%,rgba(246,90,0,.16),transparent 60%),radial-gradient(600px 400px at 90% 90%,rgba(255,138,61,.18),transparent 60%),#FFF8F3!important;overflow:auto}
+#lf{position:relative;max-width:410px!important;border:0!important;border-radius:28px!important;padding:96px 28px 28px!important;margin-top:96px;box-shadow:0 30px 70px -28px rgba(246,90,0,.45),0 2px 6px rgba(16,24,40,.06)}
+#lf::before{content:"";position:absolute;top:-96px;left:50%;transform:translateX(-50%);width:190px;height:190px;background:url(uno-bot-support.webp) center bottom/contain no-repeat;filter:drop-shadow(0 16px 20px rgba(246,90,0,.3));animation:r8f 4.5s ease-in-out infinite}
+@keyframes r8f{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-6px)}}
+#lf img{display:block;height:34px;width:auto;margin:0 auto 10px}
+#lf h2{text-align:center;font-size:20px;font-weight:800;margin:0 0 4px}
+#lf .lsub{text-align:center;color:var(--mut);font-size:13px;margin-bottom:16px}
+#lf input{height:50px;border-radius:14px!important;font-size:16px;padding-inline:14px}
+#lf input:focus{outline:0;border-color:var(--o)!important;box-shadow:0 0 0 4px rgba(246,90,0,.14)}
+#lf>button{width:100%;height:52px;margin-top:10px;border:0;border-radius:14px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(135deg,#FF7A1F,#F65A00);box-shadow:0 16px 34px -14px rgba(246,90,0,.65);cursor:pointer}
+@media(prefers-reduced-motion:reduce){#lf::before{animation:none}}
