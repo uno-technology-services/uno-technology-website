@@ -94,7 +94,7 @@ h2,.card,td{overflow-wrap:anywhere}
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/admin-orbit.css?v=20261129o4"><link rel="stylesheet" href="assets/admin-mobile.css?v=20261129m2"><link rel="stylesheet" href="assets/admin-r8.css?v=7"><script defer src="assets/admin-mobile.js?v=20261129m2"></script></head>
 <body>
 <div class="app">
-<aside id="sb" aria-label="Navigation"><div class="sbh"><img src="assets/logo-circle.png" alt=""><b>Uno Admin</b><button class="col" id="col" type="button" aria-label="collapse"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div><nav id="nav"><div id="side"></div></nav><div class="sbf"><span class="r" id="who"></span><button class="dg sm" id="b-out" type="button">خروج / Logout</button></div></aside>
+<aside id="sb" aria-label="Navigation"><div class="sbh"><img src="assets/logo-circle.png" alt=""><b>أونو للخدمات التكنولوجية</b><button class="col" id="col" type="button" aria-label="collapse"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div><nav id="nav"><div id="side"></div></nav><div class="sbf"><span class="r" id="who"></span><button class="dg sm" id="b-out" type="button">خروج / Logout</button></div></aside>
 <div id="ov"></div>
 <div class="mn"><header class="top"><button id="hb" type="button" aria-label="menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1 id="ttl"></h1><span class="rb" id="rb"></span><span id="st" class="ok"></span></header>
 <div id="ctools"><button id="b-pub" type="button">نشر أونلاين / Publish</button><button class="sec" id="b-prev" type="button">معاينة / Preview</button><button id="b-exp" type="button">تصدير / Export</button><button class="sec" id="b-imp" type="button">استيراد / Import</button><button class="dg" id="b-rst" type="button">مسح المسودة / Reset</button><input type="file" id="imp" accept=".js,.json" hidden></div>
@@ -111,10 +111,10 @@ h2,.card,td{overflow-wrap:anywhere}
 function start(){document.getElementById("lg").style.display="none";
  CLOUD.load().then(function(r){try{localStorage.removeItem("uno_draft")}catch(e){}
   if(r&&r.data&&r.data.site){window.UNO=window.UNO_FILL(r.data,window.UNO)}
- }).catch(function(){}).then(function(){var x=document.createElement("script");x.src="assets/admin.js?v=20261128c";x.onload=function(){var y=document.createElement("script");y.src="assets/admin2c.js?v=20261129ah5";document.body.appendChild(y)};document.body.appendChild(x)})}
+ }).catch(function(){}).then(function(){var x=document.createElement("script");x.src="assets/admin.js?v=20261128c";x.onload=function(){var y=document.createElement("script");y.src="assets/admin2c.js?v=20261129ah6";document.body.appendChild(y)};document.body.appendChild(x)})}
 if(CLOUD.loggedIn()){CLOUD.check().then(start).catch(function(){CLOUD.logout()})}
 document.getElementById("lf").onsubmit=function(e){e.preventDefault();var le=document.getElementById("le");le.textContent="...";
  CLOUD.login(document.getElementById("em").value.trim(),document.getElementById("pw").value).then(start).catch(function(er){le.textContent="فشل الدخول / Login failed: "+er.message})}
 })();
 </script>
-<script src="assets/admin-r8.js?v=2" defer></script></body></html>
+<script src="assets/admin-lang.js?v=1"></script><script src="assets/admin-r8.js?v=2" defer></script></body></html>
