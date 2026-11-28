@@ -35,7 +35,7 @@ html[data-theme=dark] .top{background:color-mix(in srgb,#10151b 82%,transparent)
 .kpi:hover{box-shadow:0 20px 40px -18px rgba(246,90,0,.35);transform:translateY(-2px)}
 .kpi b{font-size:26px}
 .kpi>span{font-weight:600}
-.ov{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.ov{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .ov .card.hr{position:relative;overflow:hidden;grid-column:1/-1;min-height:190px;color:#fff;border:0;background:linear-gradient(125deg,#FF8A3D 0%,#F65A00 48%,#C24300 100%);box-shadow:var(--pr-glow);padding-inline-end:clamp(120px,24vw,230px)}
 .ov .card.hr::before{content:"";position:absolute;inset:auto auto -60px -40px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 68%)}
 .ov .card.hr::after{content:"";position:absolute;inset-inline-end:10px;bottom:0;width:clamp(110px,22vw,210px);aspect-ratio:1;background:url(uno-bot-thumbs.webp) center bottom/contain no-repeat;filter:drop-shadow(0 16px 20px rgba(80,20,0,.35))}
@@ -59,3 +59,4 @@ html[data-theme=dark] #main table th{background:#1c242d}
 #main input:focus,#main select:focus,#main textarea:focus{outline:0;border-color:var(--o);box-shadow:0 0 0 4px rgba(246,90,0,.14)}
 html[data-theme=dark] #main input,html[data-theme=dark] #main select,html[data-theme=dark] #main textarea{background:#10151b}
 @media(max-width:700px){.ov .card.hr{min-height:210px;padding-inline-end:16px;padding-bottom:110px}.ov .card.hr::after{inset-inline-end:6px;width:120px}.kpi b{font-size:22px}}
+@media(max-width:700px){.ov{grid-template-columns:1fr}}
