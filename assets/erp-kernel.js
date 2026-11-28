@@ -37,8 +37,8 @@
     company: {
       ar: 'أونو للخدمات التكنولوجية',
       en: 'Uno Technology Services',
-      short_ar: 'أونو كور',
-      short_en: 'UNO Core'
+      short_ar: 'أونو للخدمات التكنولوجية',
+      short_en: 'Uno Technology Services'
     },
     storageKey: 'uno-erp-v1'
   };
@@ -2217,7 +2217,7 @@
 
     return '<aside class="side" aria-label="' + esc(state.lang === 'ar' ? 'القائمة الجانبية' : 'Sidebar') + '">' +
       '<div class="side-head"><div><div class="brand-name">' + esc(state.lang === 'ar' ? config.company.ar : config.company.en) + '</div>' +
-      '<div class="brand-sub">' + esc(state.lang === 'ar' ? 'أونو كور — نظام الإدارة' : 'UNO Core — management system') + '</div></div></div>' +
+      '<div class="brand-sub">' + esc(state.lang === 'ar' ? 'أونو للخدمات التكنولوجية' : 'Uno Technology Services') + '</div></div></div>' +
       '<button class="org-switch" data-act="branch-switch">' +
       '<span class="badge-sq">' + icon('building', 14) + '</span>' +
       '<span class="org-txt"><span class="org-t">' + esc(branchLabel(state.branchId)) + '</span>' +
@@ -2240,7 +2240,7 @@
 
   function currentTitle() {
     var s = state.route && U.screens[state.route.screenId];
-    return s ? L(s.def.title) : (state.lang === 'ar' ? 'أونو كور' : 'UNO Core');
+    return s ? L(s.def.title) : (state.lang === 'ar' ? 'أونو للخدمات التكنولوجية' : 'Uno Technology Services');
   }
 
   function topbarHTML() {
