@@ -25,3 +25,4 @@ html[data-theme=dark] .kpi:hover{box-shadow:none}
 .kpi.hero>span .r8e,.ov .hr>span .r8e{color:inherit}
 .kpis{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .kpi b{font-weight:800;letter-spacing:-.01em}
+@media(max-width:640px){#main .tb>button.dg,#main .tb>button.sec{flex:1 1 100%;min-height:44px;font-size:14px}#main .tb>button.dg{order:9}}
