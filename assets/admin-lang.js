@@ -3,6 +3,7 @@
  var K="uno_adm_lang",L="ar";try{L=localStorage.getItem(K)==="en"?"en":"ar"}catch(e){}
  window.UNO_LANG=L;
  var R=document.documentElement;R.setAttribute("lang",L);R.setAttribute("dir",L==="en"?"ltr":"rtl");R.setAttribute("data-l",L);
+ var st=document.createElement("style");st.textContent="html[data-l=ar] #nav .n .e{display:none!important}html[data-l=en] #nav .n .a{display:none!important}html[data-l=en] #nav .n .e{font-size:inherit;opacity:1;color:inherit}";document.head.appendChild(st);
  var AR=/[\u0600-\u06FF]/,LAT=/[A-Za-z]/,BRAND={ar:"أونو للخدمات التكنولوجية",en:"Uno Technology Services"};
  function pick(t){
   if(t.length>400||t.indexOf(" / ")<0)return t;
