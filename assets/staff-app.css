@@ -131,3 +131,9 @@ h2.sec::before{content:"";width:4px;height:16px;border-radius:2px;background:var
 .onb-f{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:420px;width:100%;margin:0 auto}
 .onb-f .btn{width:100%;min-height:52px}
 .onb-dots{display:flex;gap:8px}.onb-dots i{width:8px;height:8px;border-radius:99px;background:var(--u-line)}.onb-dots i.on{width:24px;background:var(--u-orange,#F26A00)}
+
+.msearch{width:100%;min-height:48px;font-size:16px;padding:0 14px;border-radius:14px;border:1px solid var(--u-line);background:var(--u-surface);color:var(--u-text);margin-bottom:8px}
+.mgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:6px}
+.mtile{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:76px;padding:12px;background:var(--u-surface);border:1px solid var(--u-line);border-radius:var(--u-r);text-decoration:none;color:inherit;min-width:0}
+.mtile b{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.mtile small{font-size:11px;color:var(--u-text-3)}.mtile small.in{color:var(--u-ok-ink,#0E7A37);font-weight:700}

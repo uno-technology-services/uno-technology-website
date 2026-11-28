@@ -24,6 +24,7 @@
     wrench: '<path d="M14.5 6.5a4 4 0 005 5l-9.8 9.8a2.1 2.1 0 01-3-3L16.5 8.5"/><path d="M14.5 6.5l3 3"/>',
     hr: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 15l3 3 5-6"/>',
     crm: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+    more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
     box: '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'
   };
   /* tiles: any-of perms, href or soon. Sections group them. */
@@ -67,7 +68,7 @@
     var o = document.querySelector('.u-nav'); if (o) o.remove();
     var c = window.UNO_SA && window.UNO_SA.ctx; if (!c || !c.user) return;
     var can = function (arr) { return c.role === 'owner' || arr.some(function (p) { return (c.perms || []).indexOf(p) >= 0; }); };
-    var items = [['', 'home', ['الرئيسية', 'Home'], true]].concat(TILES.filter(function (x) { return x.h && x.h.charAt(0) === '#' && x.h !== '#offline' && can(x.p); }).slice(0, 3).map(function (x) { return [x.h, x.ic, x.t, true]; }));
+    var items = [['', 'home', ['الرئيسية', 'Home'], true]].concat(TILES.filter(function (x) { return x.h && x.h.charAt(0) === '#' && x.h !== '#offline' && can(x.p); }).slice(0, 2).map(function (x) { return [x.h, x.ic, x.t, true]; })).concat([['#more', 'more', ['المزيد', 'More'], true]]);
     if (items.length < 2) return;
     var h = location.hash, el = document.createElement('nav'); el.className = 'u-nav'; el.setAttribute('aria-label', 'Nav');
     var parts = items.map(function (i) { return '<a href="' + (i[0] || '#') + '"' + ((i[0] || '') === h ? ' class="on"' : '') + '><svg viewBox="0 0 24 24">' + (NI[i[1]] || IC[i[1]] || '') + '</svg>' + T(i[2]) + '</a>'; });
@@ -101,6 +102,7 @@
     applyTheme(); window.UNO_SA.ctx = { user: user, role: role, perms: perms };
     var can = function (arr) { return role === 'owner' || arr.some(function (p) { return perms.indexOf(p) >= 0; }); };
     if (location.hash === '#notif' && window.UNO_SA.notif) return window.UNO_SA.notif();
+    if (location.hash === '#more' && window.UNO_SA.more) return window.UNO_SA.more();
     var rt = { '#jobs': 'jobs', '#hr': 'hr', '#crm': 'crm', '#offline': 'offline', '#overview': 'overview' }[location.hash]; var tl = TILES.filter(function (x) { return x.h === location.hash; })[0]; if (rt && window.UNO_SA[rt] && tl && can(tl.p)) return window.UNO_SA[rt]();
     var secs = ['work', 'soon', 'admin'], html = '';
     secs.forEach(function (s) {
