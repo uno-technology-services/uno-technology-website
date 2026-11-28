@@ -26,8 +26,8 @@
  function brand(){var b=document.querySelector("#sb .sbh b");if(b&&b.textContent!==BRAND[L])b.textContent=BRAND[L];
   var t=BRAND[L]+(L==="en"?" | Admin":" | لوحة التحكم");if(document.title!==t)document.title=t}
  function toggle(){var h=document.querySelector("header.top");if(!h||document.getElementById("lgt"))return;
-  var b=document.createElement("button");b.id="lgt";b.type="button";b.textContent=L==="en"?"العربية":"English";b.setAttribute("aria-label",L==="en"?"العربية":"English");
-  b.style.cssText="min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid var(--ln,#ddd);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;margin-inline-start:8px";
+  var b=document.createElement("button");b.id="lgt";b.type="button";b.textContent=L==="en"?"ع":"EN";b.setAttribute("aria-label",L==="en"?"العربية":"English");
+  b.style.cssText="min-height:44px;min-width:44px;padding:0 8px;border-radius:12px;border:1px solid var(--ln,#ddd);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;margin-inline-start:4px";
   b.onclick=function(){try{localStorage.setItem(K,L==="en"?"ar":"en")}catch(e){}location.reload()};
   var rb=document.getElementById("rb");h.insertBefore(b,rb||null)}
  var mo=new MutationObserver(function(ms){mo.disconnect();try{ms.forEach(function(m){if(m.type==="characterData")node(m.target);else[].forEach.call(m.addedNodes,walk)});brand();toggle()}catch(e){}go()});
