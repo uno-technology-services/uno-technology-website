@@ -67,3 +67,11 @@ html[data-theme=dark] .tile .t-price{color:var(--uno-brand-2)}
  .grid-title{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Uno robot in empty states (existing brand art, as-is) */
+.empty .e-ico,.d-idle-ico{width:132px;height:132px;margin:0 auto 6px;background:url(uno-bot-support.webp) center/contain no-repeat;filter:drop-shadow(0 14px 18px rgba(246,90,0,.22));animation:ppFloat 4.5s ease-in-out infinite}
+.empty .e-ico svg,.d-idle-ico svg{display:none}
+.grid .empty .e-ico{background-image:url(uno-bot-laptop.webp);width:150px;height:150px}
+.cart-lines .empty{padding:28px 16px!important}
+.cart-lines .empty p{font-weight:600;color:var(--uno-text-2);max-width:220px;margin-inline:auto}
+@keyframes ppFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.empty .e-ico,.d-idle-ico{animation:none}}
