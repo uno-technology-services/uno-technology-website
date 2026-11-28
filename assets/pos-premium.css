@@ -75,3 +75,7 @@ html[data-theme=dark] .tile .t-price{color:var(--uno-brand-2)}
 .cart-lines .empty p{font-weight:600;color:var(--uno-text-2);max-width:220px;margin-inline:auto}
 @keyframes ppFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.empty .e-ico,.d-idle-ico{animation:none}}
+.tile .t-name{line-height:1.7;padding-block:1px;min-height:44px}
+.tile::after{inset-inline-end:auto;inset-inline-start:-30px}
+.tile .t-badge{z-index:2}
+@media (max-width:760px){.tile{height:auto;min-height:var(--tile-h)}.tile .t-name{font-size:13px;line-height:1.7}}
