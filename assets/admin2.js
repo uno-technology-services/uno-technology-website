@@ -104,7 +104,8 @@ var MODS=[
  {id:"cur",g:"النظام الداخلي / UNO Core",p:"accounting.view",ic:"kb",l:"العملات / Currencies"},
  {id:"lbl",g:"النظام الداخلي / UNO Core",p:"inventory.view",ic:"tag",l:"ملصقات ميزان الباركود / Scale labels"},
  {id:"bcl",g:"النظام الداخلي / UNO Core",p:"inventory.view",ic:"tag",l:"ملصقات الباركود / Barcode labels"},
- {id:"prs",g:"النظام الداخلي / UNO Core",p:"core",ic:"kb",l:"إعدادات الطباعة / Print settings"}
+ {id:"prs",g:"النظام الداخلي / UNO Core",p:"core",ic:"kb",l:"إعدادات الطباعة / Print settings"},
+ {id:"ppl",g:"النظام الداخلي / UNO Core",p:"core",ic:"kb",l:"ربط حسابات العملاء / Customer portal links"}
 ];
 var GR={ov:"نظرة عامة / Overview",sl:"المبيعات / Sales",pu:"المشتريات / Purchases",iv:"المخزون / Inventory",ac:"الحسابات / Accounting",cr:"العملاء / CRM",rp:"التقارير / Reports",an:"التحليلات / Analytics",st:"المتجر الإلكتروني / Online store",wb:"الموقع / Website",se:"الإعدادات / Settings"};
 var GM={dash:"ov",pos:"sl",sal:"sl",inv:"sl",pur:"pu",cin:"iv",cbr:"iv",cun:"iv",pay:"ac",tax:"ac",cpa:"cr",inst:"cr",sup:"cr",req:"cr",ins:"rp",an_ov:"an",an_sl:"an",an_pc:"an",an_iv:"an",an_br:"an",trf:"an",sw:"se",inbox:"cr",acc_chart:"ac",acc_jrn:"ac",acc_gl:"ac",acc_tb:"ac",trs:"ac",stmt:"cr",loy:"cr",rcf:"se",pl:"se",chq:"se",rec:"se",rem:"se",exb:"ac",cur:"ac",lbl:"iv",bcl:"iv",prs:"se",prod:"st",cat:"st",ord:"st",rv:"st",vari:"st",attr:"st",ship:"st",paym:"st",cpn:"st",pol:"st",sset:"st",ret:"st",ads2:"wb",content:"wb",ptn:"wb",ads:"wb",kb:"wb",cset:"se",rmx:"se",cco:"se",cdoc:"se",users:"se",aud:"se",bk:"se",log:"se"},GO=Object.keys(GR);
@@ -535,6 +536,18 @@ RENDER.prs=function(mn){
    o.barcode={size:$("#pr-bs").value,kind:$("#pr-bk").value,name:$("#pr-bn").checked,price:$("#pr-bp").checked};
    $("#pr-er").textContent="";api("POST","rpc/print_defaults_save",{p_cfg:o}).then(function(){window.UNO_PRINTDEF=o;status("تم الحفظ ✓ / Saved ✓")}).catch(function(e){$("#pr-er").textContent=String(e.message||e).replace(/^.*?:\s*/,"")})}
  }).catch(function(e){mn.innerHTML='<p class="dirty">'+esc(perr(e))+"</p>"})};
+RENDER.ppl=function(mn){
+ var SEL=null;
+ function load(){api("POST","rpc/portal_links_list",{}).then(function(L){
+  var h='<h2>'+bi("ربط حسابات العملاء بالبوابة","Customer portal links")+'</h2><p class="hint">'+bi("العميل بيعمل حساب من المتجر، وانت بتربطه بملف العميل عندك بالإيميل. بعد الربط يشوف فواتيره ورصيده وكشف حسابه وحالة الصيانة. الربط يدوي من الموظف فقط.","The customer signs up in the store; you link that login to their customer file by email. After linking they see their invoices, balance, statement and repair status. Linking is manual and staff-only.")+'</p>'+
+  '<div class="card" style="padding:14px;margin:0 0 12px;border:1px solid var(--bd,#2a2f36);border-radius:10px"><label class="f"><span>'+bi("إيميل حساب المتجر","Store account email")+'</span><input id="pl-e" type="text" dir="ltr" style="min-height:44px;font-size:16px;width:100%"></label><label class="f" style="margin-top:8px"><span>'+bi("ابحث عن العميل (اسم أو موبايل)","Find customer (name or phone)")+'</span><input id="pl-q" type="text" style="min-height:44px;font-size:16px;width:100%"></label><div id="pl-r"></div><p id="pl-er" class="dirty"></p><div class="tb"><button id="pl-sv" type="button" style="min-height:44px">'+bi("ربط","Link")+'</button></div></div>'+
+  (L.length?L.map(function(x){return '<div class="card" style="padding:12px;margin:0 0 8px;border:1px solid var(--bd,#2a2f36);border-radius:10px"><b>'+esc(x.partner||"")+'</b><div dir="ltr" style="word-break:break-all">'+esc(x.email||"")+'</div><button data-u="'+esc(x.user_id)+'" type="button" style="min-height:44px;margin-top:6px">'+bi("فك الربط","Unlink")+'</button></div>'}).join(""):'<p class="hint">'+bi("لا توجد ربطات.","No links yet.")+'</p>');
+  mn.innerHTML=h;SEL=null;
+  var tm;$("#pl-q").oninput=function(){clearTimeout(tm);var v=this.value.trim();tm=setTimeout(function(){if(v.length<2){$("#pl-r").innerHTML="";return}api("POST","rpc/portal_partner_search",{p_q:v}).then(function(r){$("#pl-r").innerHTML=r.map(function(p){return '<button type="button" data-p="'+esc(p.id)+'" style="display:block;width:100%;text-align:start;min-height:44px;margin-top:6px">'+esc(p.name)+' · <span dir="ltr">'+esc(p.phone||"")+'</span></button>'}).join("");[].forEach.call($("#pl-r").querySelectorAll("[data-p]"),function(b){b.onclick=function(){SEL=b.getAttribute("data-p");[].forEach.call($("#pl-r").querySelectorAll("[data-p]"),function(x){x.style.outline=x===b?"2px solid #F65A00":"none"})}})}).catch(function(){})},250)};
+  $("#pl-sv").onclick=function(){var e=$("#pl-e").value.trim();$("#pl-er").textContent="";if(!e||!SEL){$("#pl-er").textContent="اكتب الإيميل واختار العميل / Enter the email and pick a customer";return}api("POST","rpc/portal_link_email",{p_email:e,p_partner:SEL}).then(function(){status("تم الربط ✓ / Linked ✓");load()}).catch(function(x){$("#pl-er").textContent=String(x.message||x).replace(/^.*?:\s*/,"")})};
+  [].forEach.call(mn.querySelectorAll("[data-u]"),function(b){b.onclick=function(){api("POST","rpc/portal_link_del",{p_user:b.getAttribute("data-u")}).then(load)}});
+ }).catch(function(e){mn.innerHTML='<p class="dirty">'+esc(perr(e))+"</p>"})}
+ load()};
 RENDER.bcl=function(mn){
  var P=[],SEL={},DEF={},SZ=[{id:"50x30",w:50,h:30,n:"50×30 mm"},{id:"40x25",w:40,h:25,n:"40×25 mm"},{id:"38x25",w:38,h:25,n:"38×25 mm"},{id:"58x40",w:58,h:40,n:"58 mm × 40"},{id:"a4-24",w:70,h:37,cols:3,n:"A4 · 24 (3×8)"},{id:"a4-40",w:52.5,h:29.7,cols:4,n:"A4 · 40 (4×10)"}];
  function ld(){return new Promise(function(ok,no){if(window.UnoBC)return ok();var s=document.createElement("script");s.src="assets/uno-barcode.js?v=1";s.onload=ok;s.onerror=function(){no(new Error("uno-barcode.js"))};document.head.appendChild(s)})}
