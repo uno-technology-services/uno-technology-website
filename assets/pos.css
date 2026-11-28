@@ -1523,3 +1523,22 @@ body.is-display #appRoot, body.is-display #mBar, body.is-display .toasts { displ
 .tile:has(.t-step) { height: auto; min-height: var(--tile-h); contain-intrinsic-size: auto calc(var(--tile-h) + 52px); }
 .tile .t-step { position: static; margin-top: auto; width: 100%; inset: auto; }
 @media (max-width: 900px) { #scanBar { inset-block-end: calc(88px + env(safe-area-inset-bottom)); } }
+
+.dr-glance { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 12px; margin-bottom: 14px; border-radius: var(--uno-radius-card); background: var(--uno-brand-soft, rgba(255,106,0,.1)); border: 1px solid var(--uno-line); text-align: center; }
+.dr-glance small { font-size: 12.5px; color: var(--uno-text-2); }
+.dr-glance b { font-size: 38px; line-height: 1.1; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+.dr-glance b i { font-size: 14px; font-style: normal; color: var(--uno-text-2); }
+.dr-glance span { font-size: 12px; color: var(--uno-text-2); }
+
+.set-group { margin-bottom: 14px; }
+.set-gt { font-size: 12px; font-weight: 700; color: var(--uno-text-2); margin: 0 4px 6px; }
+.set-card { border: 1px solid var(--uno-line); border-radius: var(--uno-radius-card); background: var(--uno-surface); overflow: hidden; }
+.set-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px; text-align: start; border-bottom: 1px solid var(--uno-line); background: transparent; color: inherit; }
+.set-row:last-child { border-bottom: 0; }
+.set-row:active { background: var(--uno-surface-2, rgba(255,255,255,.06)); }
+.set-ic { width: 36px; height: 36px; flex: none; border-radius: 10px; display: grid; place-items: center; background: var(--uno-brand-soft, rgba(255,106,0,.12)); color: var(--uno-brand); }
+.set-row.is-danger .set-ic { background: var(--uno-bad-soft, rgba(229,72,77,.14)); color: var(--uno-bad, #E5484D); }
+.set-t { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
+.set-k { font-size: 11.5px; color: var(--uno-text-3); }
+.set-chev { font-size: 24px; color: var(--uno-text-3); line-height: 1; }
+[dir=rtl] .set-chev { transform: scaleX(-1); }

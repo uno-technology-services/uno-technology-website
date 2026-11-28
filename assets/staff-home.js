@@ -74,4 +74,25 @@
       box.hidden = false;
     }).catch(function () { /* role without analytics: strip stays hidden */ });
   };
+
+  /* ---- first-run onboarding carousel (once per device) ---- */
+  var SL = [
+    { ic: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2"/>', t: ['ابدأ البيع بسرعة', 'Start a sale fast'], d: ['الزر البرتقالي في المنتصف يفتح الكاشير مباشرة.', 'The orange button in the middle opens the till.'] },
+    { ic: '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>', t: ['يومك في نظرة', 'Your day at a glance'], d: ['مبيعات اليوم والفواتير ونقدية الدرج أعلى الشاشة الرئيسية.', 'Sales, orders and drawer cash sit at the top of Home.'] },
+    { ic: '<path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 004 0"/>', t: ['الإشعارات', 'Alerts'], d: ['الجرس يوضح المخزون المنخفض والمهام التي تحتاج انتباهك.', 'The bell shows low stock and jobs that need attention.'] }
+  ];
+  S.onboard = function () {
+    try { if (localStorage.getItem('uno_sa_onb')) return; } catch (e) { return; }
+    var i = 0, o = document.createElement('div'); o.className = 'onb'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    function done() { try { localStorage.setItem('uno_sa_onb', '1'); } catch (e) {} o.remove(); }
+    function draw() {
+      var s = SL[i], last = i === SL.length - 1;
+      o.innerHTML = '<button class="onb-skip" id="onb-s">' + T(['تخطي', 'Skip']) + '</button><div class="onb-b"><div class="onb-ic"><svg viewBox="0 0 24 24">' + s.ic + '</svg></div><h2>' + T(s.t) + '</h2><p>' + T(s.d) + '</p></div>' +
+        '<div class="onb-f"><div class="onb-dots">' + SL.map(function (_, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join('') + '</div><button class="btn" id="onb-n">' + T(last ? ['ابدأ', 'Get started'] : ['التالي', 'Next']) + '</button></div>';
+      document.getElementById('onb-s').onclick = done;
+      document.getElementById('onb-n').onclick = function () { if (last) done(); else { i++; draw(); } };
+    }
+    draw(); document.body.appendChild(o);
+  };
+  var hx = S.homeExtras; S.homeExtras = function (can) { hx(can); S.onboard(); };
 })();

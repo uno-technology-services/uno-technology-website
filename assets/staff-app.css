@@ -121,3 +121,13 @@ h2.sec::before{content:"";width:4px;height:16px;border-radius:2px;background:var
 
 .hero h1{overflow-wrap:anywhere;word-break:break-word;max-width:100%;line-height:1.25}
 .hero{overflow:hidden}
+
+.onb{position:fixed;inset:0;z-index:90;background:var(--u-bg,#FAF9F7);display:flex;flex-direction:column;padding:16px 20px calc(20px + env(safe-area-inset-bottom))}
+.onb-skip{align-self:flex-end;min-height:44px;padding:0 14px;border-radius:12px;font-weight:700;color:var(--u-text-2);background:transparent}
+.onb-b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;max-width:420px;margin:0 auto}
+.onb-ic{width:96px;height:96px;border-radius:28px;display:grid;place-items:center;background:var(--u-orange-soft,#FFF1E8);color:var(--u-orange-ink,#C2410C)}
+.onb-ic svg{width:44px;height:44px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.onb-b h2{margin:0;font-size:24px}.onb-b p{margin:0;font-size:15px;color:var(--u-text-2);line-height:1.6}
+.onb-f{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:420px;width:100%;margin:0 auto}
+.onb-f .btn{width:100%;min-height:52px}
+.onb-dots{display:flex;gap:8px}.onb-dots i{width:8px;height:8px;border-radius:99px;background:var(--u-line)}.onb-dots i.on{width:24px;background:var(--u-orange,#F26A00)}

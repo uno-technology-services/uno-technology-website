@@ -2056,7 +2056,10 @@ function openDrawer() {
 SHEETS.drawer = function () {
   const m = state.ui.move || { type: 'pay_in', amount: '', reason: null, note: '' };
   const moves = state.cashMoves.filter((x) => x.shift_id === (state.shift ? state.shift.id : null));
-  const body = `
+  const glance = state.shift && state.shift.status === 'open' ? `<div class="dr-glance"><small>${T('المتوقع في الدرج الآن', 'Expected in drawer now')}</small>
+      <b class="num">${money(expectedDrawer())} <i>${cur()}</i></b>
+      <span>${T('رصيد الافتتاح', 'Opening float')} ${money(state.shift.openingFloat || 0)} · ${T('الحركات', 'Movements')} ${moves.length}</span></div>` : '';
+  const body = glance + `
     <div class="methods" style="grid-template-columns:repeat(4,1fr)">
       ${MOVE_TYPES.map((t) => `<button class="method${m.type === t.id ? ' is-on' : ''}" data-act="move-type" data-id="${t.id}">
         <span class="m-ico">${ico(t.ico, 17)}</span><span>${esc(t[LANG])}</span></button>`).join('')}
@@ -2604,27 +2607,24 @@ SHEETS.help = function () {
 
 /* ------------------------------------------------------------ 32. More menu */
 SHEETS.more = function () {
-  const items = [
-    ['drawer', 'drawer', T('حركات الدرج', 'Drawer movements'), 'F9'],
-    ['shift', 'shift', T('إغلاق الوردية', 'Close shift'), ''],
-    ['returns', 'ret', T('استرجاع', 'Returns'), 'F8'],
-    ['scan', 'barcode', T('مسح / إدخال باركود', 'Scan / barcode'), 'F6'],
-    ['receipt', 'receipt', T('آخر إيصال', 'Last receipt'), 'F10'],
-    ['display', 'display', T('شاشة العميل', 'Customer display'), ''],
-    ['help', 'help', T('المساعدة', 'Help'), 'F1']
+  const groups = [
+    [T('الدرج والوردية', 'Cash and shift'), [
+      ['drawer', 'drawer', T('حركات الدرج', 'Drawer movements'), 'F9'],
+      ['shift', 'shift', T('إغلاق الوردية', 'Close shift'), '']]],
+    [T('المبيعات', 'Sales'), [
+      ['returns', 'ret', T('استرجاع', 'Returns'), 'F8'],
+      ['scan', 'barcode', T('مسح / إدخال باركود', 'Scan / barcode'), 'F6'],
+      ['receipt', 'receipt', T('آخر إيصال', 'Last receipt'), 'F10']]],
+    [T('العرض والمساعدة', 'Display and help'), [
+      ['display', 'display', T('شاشة العميل', 'Customer display'), ''],
+      ['help', 'help', T('المساعدة', 'Help'), 'F1']]]
   ];
+  const row = (act, id, ic, label, sub, tone) => `<button class="set-row${tone ? ' is-' + tone : ''}" data-act="${act}"${id ? ` data-id="${id}"` : ''}>
+      <span class="set-ic">${ico(ic, 18)}</span><span class="set-t">${label}</span>${sub ? `<span class="set-k">${sub}</span>` : ''}<span class="set-chev" aria-hidden="true">&rsaquo;</span></button>`;
   return {
     title: T('المزيد', 'More'),
-    body: `<div class="ret-lines">
-      ${items.map(([id, ic, label, k]) => `<button class="ret-line" data-act="go" data-id="${id}" style="text-align:start">
-        <span class="r-name">${ico(ic, 17)} ${label}</span>
-        <span class="r-sub">${k ? `<kbd>${k}</kbd>` : ''}</span>
-      </button>`).join('')}
-      <button class="ret-line" data-act="void-invoice" style="text-align:start">
-        <span class="r-name">${ico('close', 18)} ${T('إلغاء آخر فاتورة', 'Void the last invoice')}</span>
-        <span class="r-sub">${T('مستند عكسي + مدير', 'reversal + manager')}</span>
-      </button>
-    </div>`,
+    body: groups.map(([g, rows]) => `<div class="set-group"><div class="set-gt">${g}</div><div class="set-card">${rows.map(([id, ic, label, k]) => row('go', id, ic, label, k ? `<kbd>${k}</kbd>` : '')).join('')}</div></div>`).join('') +
+      `<div class="set-group"><div class="set-gt">${T('إجراءات حساسة', 'Sensitive')}</div><div class="set-card">${row('void-invoice', '', 'close', T('إلغاء آخر فاتورة', 'Void the last invoice'), T('مستند عكسي + مدير', 'reversal + manager'), 'danger')}</div></div>`,
     foot: `<button class="btn is-ghost is-block" data-act="close-sheet">${T('إغلاق', 'Close')}</button>`
   };
 };
