@@ -485,10 +485,11 @@ function callStart(){
     return pc.createOffer().then(function(o){return pc.setLocalDescription(o)}).then(function(){return new Promise(function(res){if(pc.iceGatheringState==="complete")return res();var d=false;function f(){if(!d){d=true;res()}}pc.onicegatheringstatechange=function(){if(pc.iceGatheringState==="complete")f()};setTimeout(f,4000)})}).then(function(){return supRpc("call_start",{p_id:SUP.id,p_token:SUP.tok,p_offer:JSON.stringify(pc.localDescription)})}).then(function(id){if(!CALL)return;CALL.id=id;callUI(L({ar:"جاري الاتصال بالدعم...",en:"Calling support..."}));var got=false;CALL.t=setInterval(function(){if(!CALL)return;supRpc("call_poll",{p_id:SUP.id,p_token:SUP.tok,p_call:id}).then(function(r){if(!CALL)return;if(r.status==="active"&&r.answer&&!got){got=true;if(r.name)setAgent({name:r.name,photo:AGM&&AGM.photo});callUI(L({ar:"بيتم التوصيل...",en:"Connecting..."}));pc.setRemoteDescription(JSON.parse(r.answer)).catch(function(){callEnd(true)})}else if(r.status==="ended"){var was=got;callUI(L(was?{ar:"انتهت المكالمة",en:"Call ended"}:{ar:"مفيش رد دلوقتي، جرّب تاني أو اكتب رسالة",en:"No answer right now. Try again or leave a message."}));var k=CALL;setTimeout(function(){if(CALL===k)callEnd(false)},2200)}}).catch(function(){})},1500)})
   }).catch(function(e){callEnd(false);msg("sys",B({ar:"محتاجين إذن الميكروفون عشان المكالمة.",en:"Microphone permission is needed for the call."}))})
 }
+var REC_AUDIO={audio:{channelCount:1,sampleRate:48000,echoCancellation:true,noiseSuppression:true,autoGainControl:false}};function recOpts(){var o={},m=["audio/webm;codecs=opus","audio/webm","audio/mp4"].filter(function(x){return MediaRecorder.isTypeSupported(x)})[0]||"";if(m)o.mimeType=m;o.audioBitsPerSecond=48000;return o}
 var REC=null;
 function micToggle(){var b=$("#ch-mic");if(REC){REC.mr.stop();return}
   if(!navigator.mediaDevices||!window.MediaRecorder){msg("sys",B({ar:"التسجيل مش مدعوم في المتصفح ده.",en:"Recording is not supported in this browser."}));return}
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){var mt=MediaRecorder.isTypeSupported("audio/webm")?"audio/webm":(MediaRecorder.isTypeSupported("audio/mp4")?"audio/mp4":"");var mr=new MediaRecorder(st,mt?{mimeType:mt}:{}),ch=[],t0=Date.now();REC={mr:mr};b.classList.add("rec");
+  navigator.mediaDevices.getUserMedia(REC_AUDIO).catch(function(){return navigator.mediaDevices.getUserMedia({audio:true})}).then(function(st){var ro=recOpts(),mt=ro.mimeType||"";var mr;try{mr=new MediaRecorder(st,ro)}catch(e){mr=new MediaRecorder(st)}var ch=[],t0=Date.now();REC={mr:mr};b.classList.add("rec");
    mr.ondataavailable=function(e){if(e.data.size)ch.push(e.data)};
    var tm=setTimeout(function(){if(REC)mr.stop()},120000);
    mr.onstop=function(){clearTimeout(tm);st.getTracks().forEach(function(t){t.stop()});REC=null;b.classList.remove("rec");if(Date.now()-t0<700||!ch.length)return;var bl=new Blob(ch,{type:mr.mimeType||mt||"audio/webm"}),ext=/mp4/.test(bl.type)?"m4a":"webm",c=window.UNO_CFG,path="v/"+SUP.id+"/"+Date.now()+"."+ext;
@@ -656,7 +657,7 @@ function vaChunk(e){
 function vaWav(chunks,sr){
   var n=0,i,j;chunks.forEach(function(c){n+=c.length});var all=new Float32Array(n),o=0;chunks.forEach(function(c){all.set(c,o);o+=c.length});
   var ratio=sr/16000,m=Math.floor(n/ratio),pcm=new Int16Array(m);
-  for(i=0;i<m;i++){var a=Math.floor(i*ratio),b=Math.min(n,Math.floor((i+1)*ratio)),sm=0,k=0;for(j=a;j<b;j++){sm+=all[j];k++}var v=k?sm/k:0;v=Math.max(-1,Math.min(1,v*1.4));pcm[i]=v<0?v*32768:v*32767}
+  for(i=0;i<m;i++){var a=Math.floor(i*ratio),b=Math.min(n,Math.floor((i+1)*ratio)),sm=0,k=0;for(j=a;j<b;j++){sm+=all[j];k++}var v=k?sm/k:0;v=Math.max(-1,Math.min(1,v));pcm[i]=v<0?v*32768:v*32767}
   var buf=new ArrayBuffer(44+m*2),dv=new DataView(buf);function ws(off,t){for(var q=0;q<t.length;q++)dv.setUint8(off+q,t.charCodeAt(q))}
   ws(0,"RIFF");dv.setUint32(4,36+m*2,true);ws(8,"WAVE");ws(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,16000,true);dv.setUint32(28,32000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,"data");dv.setUint32(40,m*2,true);
   for(i=0;i<m;i++)dv.setInt16(44+i*2,pcm[i],true);
@@ -733,7 +734,7 @@ function vaStart(cb){
   var AC=window.AudioContext||window.webkitAudioContext;
   if(!AC||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return cb(false);
   try{VA.ctx=new AC();VA.ctx.resume&&VA.ctx.resume();VA.dst=null;VA.pan=null;VA.pan=VA.ctx.createAnalyser();VA.pan.fftSize=512;VA.pan.connect(vaDest())}catch(e){return cb(false)}
-  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(st){
+  navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:false}}).then(function(st){
     VA.stream=st;VA.src=VA.ctx.createMediaStreamSource(st);VA.an=VA.ctx.createAnalyser();VA.an.fftSize=512;VA.src.connect(VA.an);
     VA.proc=VA.ctx.createScriptProcessor(4096,1,1);VA.src.connect(VA.proc);var z=VA.ctx.createGain();z.gain.value=0;VA.proc.connect(z);z.connect(VA.ctx.destination);VA.proc.onaudioprocess=vaChunk;
     VA.cal=0;VA.calN=0;VA.pre=[];VA.buf=[];VA.rec=false;VA.st="listen";VA.lv=setInterval(vaLevel,60);cb(true)
