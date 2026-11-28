@@ -1,0 +1,36 @@
+/* Uno shared design tokens v1. One source for light (default) and dark (warm charcoal, no black).
+   Loaded last by admin, team page, staff app, POS and ERP. Aliases keep every older variable family on the same values. */
+:root{
+ --uno-orange:#F65A00;--uno-orange-2:#FF7A1F;--uno-orange-3:#FF8A3D;--uno-orange-ink:#C24300;--uno-orange-soft:#FFF1E8;--uno-orange-softer:#FFF8F2;
+ --uno-bg:#FAF9F7;--uno-surface:#FFFFFF;--uno-surface-2:#F5F3F0;--uno-surface-3:#EFEBE6;--uno-line:#ECE8E1;--uno-line-2:#DCD5CA;
+ --uno-text:#191A1E;--uno-text-2:#5D6168;--uno-text-3:#9BA0A8;
+ --uno-ok:#16A34A;--uno-ok-soft:#E9F7EF;--uno-ok-ink:#0E7A37;--uno-bad:#E5484D;--uno-bad-soft:#FDECEA;--uno-bad-ink:#C4383D;
+ --uno-warn:#D97706;--uno-warn-soft:#FEF3E2;--uno-warn-ink:#A35A05;--uno-info:#2563EB;--uno-info-soft:#EAF1FE;--uno-info-ink:#1D4FD7;
+ --uno-violet:#7C3AED;--uno-violet-soft:#F1EAFE;--uno-violet-ink:#6528D6;
+ --uno-r-xs:8px;--uno-r-sm:12px;--uno-r:16px;--uno-r-lg:20px;--uno-r-xl:28px;--uno-pill:999px;
+ --uno-sh-1:0 1px 2px rgba(25,26,30,.06);--uno-sh-2:0 6px 20px -8px rgba(25,26,30,.14),0 2px 6px rgba(25,26,30,.04);--uno-sh-3:0 24px 60px -28px rgba(25,26,30,.28),0 2px 8px rgba(25,26,30,.05);
+ --uno-glow:0 10px 24px -10px rgba(246,90,0,.65),0 2px 6px rgba(246,90,0,.22);--uno-grad:linear-gradient(135deg,#F65A00,#FF7A1F);--uno-ease:cubic-bezier(.2,.8,.2,1);
+ /* aliases: admin shell */
+ --o:var(--uno-orange);--od:var(--uno-orange-ink);--ink:var(--uno-text);--mut:var(--uno-text-2);--ln:var(--uno-line);--bg:var(--uno-bg);
+ /* aliases: staff app / ERP (uno-design.css) */
+ --u-orange:var(--uno-orange);--u-orange-2:var(--uno-orange-2);--u-orange-3:var(--uno-orange-3);--u-orange-ink:var(--uno-orange-ink);--u-orange-soft:var(--uno-orange-soft);--u-orange-softer:var(--uno-orange-softer);
+ --u-bg:var(--uno-bg);--u-surface:var(--uno-surface);--u-surface-2:var(--uno-surface-2);--u-line:var(--uno-line);--u-line-strong:var(--uno-line-2);
+ --u-text:var(--uno-text);--u-text-2:var(--uno-text-2);--u-text-3:var(--uno-text-3);
+ /* aliases: POS designer set */
+ --brand:var(--uno-orange);--brand-2:var(--uno-orange-3);--brand-soft:rgba(246,90,0,.10);
+}
+html[data-theme=dark]{
+ --uno-orange-ink:#FF9E4A;--uno-orange-soft:rgba(246,90,0,.16);--uno-orange-softer:rgba(246,90,0,.08);
+ --uno-bg:#241E1A;--uno-surface:#2A2420;--uno-surface-2:#332C27;--uno-surface-3:#3B332D;--uno-line:#463B33;--uno-line-2:#584B41;
+ --uno-text:#F7F0EA;--uno-text-2:#C3B4A7;--uno-text-3:#8F8175;
+ --uno-ok-soft:rgba(22,163,74,.16);--uno-ok-ink:#4ADE80;--uno-bad-soft:rgba(229,72,77,.16);--uno-bad-ink:#FF8A8E;
+ --uno-warn-soft:rgba(217,119,6,.18);--uno-warn-ink:#FBBF24;--uno-info-soft:rgba(37,99,235,.18);--uno-info-ink:#93B4FF;--uno-violet-soft:rgba(124,58,237,.18);--uno-violet-ink:#C4A6FF;
+ --uno-sh-1:0 1px 2px rgba(0,0,0,.35);--uno-sh-2:0 10px 26px -14px rgba(0,0,0,.7),0 1px 3px rgba(0,0,0,.35);--uno-sh-3:0 30px 70px -30px rgba(0,0,0,.85),0 2px 8px rgba(0,0,0,.4);
+ --brand-soft:rgba(246,90,0,.18);color-scheme:dark;
+}
+/* admin shell surfaces in dark (older rules hard-coded cool greys) */
+html[data-theme=dark] body{background:var(--uno-bg);color:var(--uno-text)}
+html[data-theme=dark] #sb,html[data-theme=dark] .top,html[data-theme=dark] #ctools,html[data-theme=dark] .dg{background:var(--uno-surface)}
+html[data-theme=dark] .card,html[data-theme=dark] .kpi,html[data-theme=dark] .ch{background:var(--uno-surface);border-color:var(--uno-line)}
+html[data-theme=dark] #main input,html[data-theme=dark] #main select,html[data-theme=dark] #main textarea{background:var(--uno-surface-2);border-color:var(--uno-line);color:var(--uno-text)}
+html[data-theme=dark] #main table th{background:var(--uno-surface-2)}
