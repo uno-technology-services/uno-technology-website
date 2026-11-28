@@ -70,7 +70,10 @@
     var items = [['', 'home', ['الرئيسية', 'Home'], true]].concat(TILES.filter(function (x) { return x.h && x.h.charAt(0) === '#' && x.h !== '#offline' && can(x.p); }).slice(0, 3).map(function (x) { return [x.h, x.ic, x.t, true]; }));
     if (items.length < 2) return;
     var h = location.hash, el = document.createElement('nav'); el.className = 'u-nav'; el.setAttribute('aria-label', 'Nav');
-    el.innerHTML = items.map(function (i) { return '<a href="' + (i[0] || '#') + '"' + ((i[0] || '') === h ? ' class="on"' : '') + '><svg viewBox="0 0 24 24">' + (NI[i[1]] || IC[i[1]] || '') + '</svg>' + T(i[2]) + '</a>'; }).join('');
+    var parts = items.map(function (i) { return '<a href="' + (i[0] || '#') + '"' + ((i[0] || '') === h ? ' class="on"' : '') + '><svg viewBox="0 0 24 24">' + (NI[i[1]] || IC[i[1]] || '') + '</svg>' + T(i[2]) + '</a>'; });
+    if (can(['pos', 'pos_sell'])) { parts.splice(Math.ceil(parts.length / 2), 0, '<a class="fab" href="pos.html" aria-label="' + T(['بيع', 'Sale']) + '"><svg viewBox="0 0 24 24">' + (IC.pos || '') + '</svg></a>'); }
+    el.innerHTML = parts.join('');
+    document.body.classList.add('has-nav');
     el.onclick = function (e) { var a = e.target.closest('a'); if (a && (a.getAttribute('href') === '#') && !location.hash) { e.preventDefault(); window.scrollTo(0, 0); } };
     document.body.appendChild(el);
   }

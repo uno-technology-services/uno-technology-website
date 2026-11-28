@@ -737,7 +737,8 @@ function renderGrid() {
       <span class="mono" aria-hidden="true">${esc(p.mono)}</span>
       <span class="t-name">${esc(p[LANG])}</span>
       <span class="t-foot"><span class="t-price">${money(p.price)}</span><i class="t-cur">${cur()}</i></span>
-      <span class="t-stock${low ? ' is-low' : ''}">${p.weighted ? nf(p.stock / 1000, 3) + ' ' + (LANG === 'ar' ? p.unitAr : p.unitEn) : p.stock}</span>
+      <span class="t-stock${low ? ' is-low' : ''}">${p.weighted ? nf(p.stock / 1000, 3) + ' ' + (LANG === 'ar' ? p.unitAr : p.unitEn) : T('متاح ', 'Stock ') + p.stock}</span>
+      ${inCart && !p.weighted ? `<span class="t-step" aria-label="${T('الكمية', 'Quantity')}"><span class="t-sb" role="button" tabindex="0" data-act="tile-dec" data-id="${p.id}" aria-label="${T('نقص', 'Less')}">&minus;</span><b class="num">${inCart}</b><span class="t-sb" role="button" tabindex="0" data-act="tile-inc" data-id="${p.id}" aria-label="${T('زيادة', 'More')}">+</span></span>` : ''}
       ${inCart ? `<span class="t-badge num">${p.weighted ? nf(inCart / 1000, 3) : inCart}</span>` : ''}
       ${p.weighted ? `<span class="t-flag is-w">${ico('scale', 14)}</span>` : ''}
       ${p.blocked ? '<span class="t-flag">ممنوع</span>' : ''}
@@ -1074,6 +1075,35 @@ function initKeyboard() {
   });
 }
 
+let scanBarT = null, scanBarP = null;
+function scanBar(prod) {
+  scanBarP = prod.id;
+  let b = document.getElementById('scanBar');
+  if (!b) { b = document.createElement('div'); b.id = 'scanBar'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+  const ln = state.cart.lines.find((l) => l.productId === prod.id);
+  const q = ln ? (ln.qtyKind === 'weight' ? nf(ln.qty / 1000, 3) : ln.qty) : 0;
+  b.innerHTML = `<span class="sb-ok" aria-hidden="true">${ico('check', 18)}</span>
+    <span class="sb-t"><b>${T('أضيف للفاتورة', 'Added to cart')}</b><span>${esc(prod[LANG])}</span></span>
+    ${prod.weighted ? '' : `<span class="sb-st"><button class="sb-b" data-act="scan-dec" aria-label="${T('نقص', 'Less')}">&minus;</button><b class="num">${q}</b><button class="sb-b" data-act="scan-inc" aria-label="${T('زيادة', 'More')}">+</button></span>`}
+    <button class="sb-undo" data-act="scan-undo">${T('تراجع', 'Undo')}</button>`;
+  b.classList.add('is-open');
+  clearTimeout(scanBarT); scanBarT = setTimeout(hideScanBar, 6000);
+}
+function hideScanBar() { const b = document.getElementById('scanBar'); if (b) b.classList.remove('is-open'); }
+function scanBarStep(d) {
+  const ln = state.cart.lines.find((l) => l.productId === scanBarP);
+  if (!ln) { hideScanBar(); return; }
+  changeQty(ln.id, d);
+  const p = state.products.find((x) => x.id === scanBarP);
+  if (p && state.cart.lines.some((l) => l.productId === scanBarP)) scanBar(p); else hideScanBar();
+}
+function scanBarUndo() {
+  /* removes the scanned item's line (staff clicked Undo right after the scan) */
+  const ln = state.cart.lines.find((l) => l.productId === scanBarP);
+  if (ln) { const i = state.cart.lines.indexOf(ln); state.cart.lines.splice(i, 1); renderCart(); renderGrid(); renderDock(); toast(T('اتشال من الفاتورة', 'Removed from the cart'), 'ok', 1200); }
+  hideScanBar();
+}
+
 function handleScan(code) {
   const now = performance.now();
   if (code === wedge.lastCode && now - wedge.lastAt < 1500) { buzz(8); return; }
@@ -1097,7 +1127,8 @@ function handleScan(code) {
   if (prod) {
     state.ui.scanMiss = null;
     if (weight && prod.weighted) addProduct(prod.id, weight, { silent: true });
-    else addProduct(prod.id);
+    else addProduct(prod.id, undefined, { silent: !weight });
+    if (!weight || !prod.weighted) scanBar(prod); else scanBar(prod);
     buzz(10);
     if (state.ui.sheet === 'scan') refreshSheet();
   } else {
@@ -1422,19 +1453,39 @@ async function commitSale(forceCredit) {
 
 function showSuccess(inv) {
   const overlay = el('success');
-  overlay.innerHTML = `<div class="success-card">
+  const pays = (inv.payments || []).map((x) => methodName(x.method)).filter((v, i, a) => a.indexOf(v) === i).join(' + ') || methodName('cash');
+  overlay.innerHTML = `<div class="success-card is-full">
     <div class="ok-ring" aria-hidden="true">${ico('check', 32)}</div>
+    <div class="s-sub">${T('تم الدفع', 'Paid')} · ${esc(inv.number || '')}</div>
     <div class="s-amount">${money(inv.total)} <i>${cur()}</i></div>
-    <div class="s-sub">${T('تم الدفع', 'Paid')}${inv.change_due ? ' · ' + T('الباقي', 'Change') + ' ' + money(inv.change_due) : ''}</div>
+    <div class="s-pill">${esc(pays)}</div>
+    ${inv.change_due ? `<div class="s-sub">${T('الباقي', 'Change')} <b>${money(inv.change_due)}</b></div>` : ''}
+    <div class="s-btns">
+      <button class="btn is-primary" data-act="succ-new">${T('فاتورة جديدة', 'New sale')}</button>
+      <button class="btn is-ok" data-act="succ-wa">${ico('message', 16)} ${T('إرسال الإيصال', 'Send receipt')}</button>
+      <button class="btn is-ghost" data-act="succ-view">${T('عرض الإيصال', 'View receipt')}</button>
+    </div>
   </div>`;
   overlay.classList.add('is-open');
-  setTimeout(() => {
-    overlay.classList.remove('is-open');
-    if (state.ui.printReceipt) {
-      state.lastReceipt = inv;
-      openSheet('receipt');
-    }
-  }, 1200);
+}
+function closeSuccess() { el('success').classList.remove('is-open'); }
+function receiptText(inv) {
+  const L = (x) => (LANG === 'ar' ? x.name_ar : x.name_en);
+  const rows = (inv.lines || []).map((l) => {
+    const gross = l.qty_kind === 'weight' ? round(l.unit_price * l.qty / 1000) : l.unit_price * l.qty;
+    const q = l.qty_kind === 'weight' ? nf(l.qty / 1000, 3) : l.qty;
+    return '- ' + L(l) + ' x ' + q + ' = ' + money(gross - (l.discount || 0));
+  });
+  const co = LANG === 'ar' ? CFG.company.nameAr : CFG.company.nameEn;
+  return [co, T('فاتورة', 'Invoice') + ' ' + inv.number, fmtDateTime(inv.created_at), ''].concat(rows,
+    ['', T('الإجمالي', 'Total') + ': ' + money(inv.total) + ' ' + cur(),
+     (inv.payments || []).map((x) => methodName(x.method) + ' ' + money(x.amount)).join(' / ')]).join('\n');
+}
+function sendReceiptWa(inv) {
+  const c = inv.customer_id ? state.customers.find((x) => x.id === inv.customer_id) : null;
+  let ph = c && c.phone ? String(c.phone).replace(/\D/g, '') : '';
+  if (ph.startsWith('00')) ph = ph.slice(2); else if (ph.startsWith('0')) ph = '20' + ph.slice(1);
+  window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(receiptText(inv)), '_blank', 'noopener');
 }
 
 /* --------------------------------------------------------- 19. Receipt view */
@@ -2610,6 +2661,11 @@ function onAction(act, node) {
       } else addProduct(id);
       break;
     }
+    case 'tile-inc': addProduct(id, 1, { silent: true }); break;
+    case 'tile-dec': { const ln = state.cart.lines.find((l) => l.productId === id && l.qtyKind === 'unit'); if (ln) changeQty(ln.id, -1); break; }
+    case 'scan-undo': scanBarUndo(); break;
+    case 'scan-inc': scanBarStep(1); break;
+    case 'scan-dec': scanBarStep(-1); break;
     case 'select-line': state.selected = id; renderCart(); break;
     case 'qty': changeQty(id, Number(d.d)); break;
     case 'open-price': openSheet('open-price'); break;
@@ -2625,9 +2681,12 @@ function onAction(act, node) {
     case 'toggle-wa': state.ui.sendWhatsapp = !state.ui.sendWhatsapp; break;
     /* receipt */
     case 'print-receipt': printReceipt(); break;
-    case 'wa-receipt': toast(T('رابط الإيصال جاهز للإرسال على واتساب (تجريبي).', 'Receipt link ready for WhatsApp (demo).'), 'ok'); break;
+    case 'wa-receipt': { const iv = state.lastReceipt || state.invoices[0]; if (iv) sendReceiptWa(iv); break; }
     case 'rc-tpl': try { localStorage.setItem('uno_rc_tpl', id); } catch (e) {} refreshSheet(); break;
     case 'new-sale': closeSheet(); renderAll(); break;
+    case 'succ-new': closeSuccess(); break;
+    case 'succ-wa': if (state.lastReceipt) sendReceiptWa(state.lastReceipt); break;
+    case 'succ-view': closeSuccess(); openSheet('receipt'); break;
     /* returns */
     case 'ret-search': state.ui.ret.query = node.value; refreshSheet(); break;
     case 'ret-pick': state.ui.ret.invoiceId = id; refreshSheet(); break;
