@@ -113,12 +113,13 @@ MODS.forEach(function(m,i){m.gk=GM[m.id]||"se";m.g=GR[m.gk];m.o=i});
 MODS.sort(function(a,b){return GO.indexOf(a.gk)-GO.indexOf(b.gk)||a.o-b.o});
 var GOPEN={};try{GOPEN=JSON.parse(localStorage.getItem("uno_gopen")||"{}")}catch(e){}
 function gsave(){try{localStorage.setItem("uno_gopen",JSON.stringify(GOPEN))}catch(e){}}
+function sp2(l){var i=String(l).indexOf(" / ");if(i<0)return esc(l);return '<span class="a">'+esc(l.slice(0,i))+'</span><span class="e">'+esc(l.slice(i+3))+"</span>"}
 function gset(k,open){GOPEN[k]=open?1:0;var h=document.querySelector('#nav .gh[data-g="'+k+'"]'),b=document.querySelector('#nav .gb[data-g="'+k+'"]');if(h){h.classList.toggle("open",open);h.setAttribute("aria-expanded",open?"true":"false")}if(b)b.classList.toggle("open",open)}
 function buildNav(){
  var side=$("#side"),nav=$("#nav");side.parentNode&&side.parentNode.removeChild(side);nav.innerHTML="";var last="",box=null;
  MODS.forEach(function(m){if(!can(m.p))return;
   if(m.gk!==last){last=m.gk;var h=document.createElement("button");h.type="button";h.className="gh";h.dataset.g=m.gk;h.setAttribute("aria-expanded","false");h.innerHTML='<span class="n">'+esc(m.g)+'</span><svg class="i chv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';nav.appendChild(h);box=document.createElement("div");box.className="gb";box.dataset.g=m.gk;nav.appendChild(box);(function(k){h.onclick=function(){gset(k,!h.classList.contains("open"));gsave()}})(m.gk)}
-  var b=document.createElement("button");b.type="button";b.className="ni";b.dataset.m=m.id;b.title=m.l;b.innerHTML=ic(m.ic)+'<span class="n">'+esc(m.l)+"</span>";b.onclick=function(){setMod(m.id,true)};box.appendChild(b);
+  var b=document.createElement("button");b.type="button";b.className="ni";b.dataset.m=m.id;b.title=m.l;b.innerHTML=ic(m.ic)+'<span class="n">'+sp2(m.l)+"</span>";b.onclick=function(){setMod(m.id,true)};box.appendChild(b);
   if(m.id==="content"){var sub=document.createElement("div");sub.className="sub";sub.id="csub";sub.appendChild(side);box.appendChild(sub)}
  });
  Object.keys(GOPEN).forEach(function(k){if(GOPEN[k])gset(k,true)});
