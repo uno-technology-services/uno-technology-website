@@ -85,6 +85,7 @@ var MODS=[
  {id:"an_pc",g:"التحليلات / Analytics",p:"analytics",ic:"tag",l:"نقطة البيع والنقدية / POS and cash"},
  {id:"an_iv",g:"التحليلات / Analytics",p:"analytics",ic:"box",l:"المخزون / Inventory"},
  {id:"an_br",g:"التحليلات / Analytics",p:"analytics",ic:"users",l:"مقارنة الفروع / Branch comparison"},
+ {id:"trf",g:"التحليلات / Analytics",p:"analytics",ic:"dash",l:"الزيارات / Traffic"},
  {id:"sw",g:"الإعدادات / Settings",p:"core",ic:"tag",l:"الخيارات المدفوعة / Paid options"},
  {id:"inbox",g:"العملاء / Customers",p:"chat",ic:"inbox",l:"صندوق الوارد الموحد / Unified inbox"},
  {id:"acc_chart",g:"الحسابات / Accounting",p:"accounting.view",ic:"tag",l:"دليل الحسابات / Chart of accounts"},
@@ -104,7 +105,7 @@ var MODS=[
  {id:"lbl",g:"النظام الداخلي / UNO Core",p:"inventory.view",ic:"tag",l:"ملصقات ميزان الباركود / Scale labels"}
 ];
 var GR={ov:"نظرة عامة / Overview",sl:"المبيعات / Sales",pu:"المشتريات / Purchases",iv:"المخزون / Inventory",ac:"الحسابات / Accounting",cr:"العملاء / CRM",rp:"التقارير / Reports",an:"التحليلات / Analytics",st:"المتجر الإلكتروني / Online store",wb:"الموقع / Website",se:"الإعدادات / Settings"};
-var GM={dash:"ov",pos:"sl",sal:"sl",inv:"sl",pur:"pu",cin:"iv",cbr:"iv",cun:"iv",pay:"ac",tax:"ac",cpa:"cr",inst:"cr",sup:"cr",req:"cr",ins:"rp",an_ov:"an",an_sl:"an",an_pc:"an",an_iv:"an",an_br:"an",sw:"se",inbox:"cr",acc_chart:"ac",acc_jrn:"ac",acc_gl:"ac",acc_tb:"ac",trs:"ac",stmt:"cr",loy:"cr",rcf:"se",pl:"se",chq:"se",rec:"se",rem:"se",exb:"ac",cur:"ac",lbl:"iv",prod:"st",cat:"st",ord:"st",rv:"st",vari:"st",attr:"st",ship:"st",paym:"st",cpn:"st",pol:"st",sset:"st",ret:"st",ads2:"wb",content:"wb",ptn:"wb",ads:"wb",kb:"wb",cset:"se",rmx:"se",cco:"se",cdoc:"se",users:"se",aud:"se",bk:"se",log:"se"},GO=Object.keys(GR);
+var GM={dash:"ov",pos:"sl",sal:"sl",inv:"sl",pur:"pu",cin:"iv",cbr:"iv",cun:"iv",pay:"ac",tax:"ac",cpa:"cr",inst:"cr",sup:"cr",req:"cr",ins:"rp",an_ov:"an",an_sl:"an",an_pc:"an",an_iv:"an",an_br:"an",trf:"an",sw:"se",inbox:"cr",acc_chart:"ac",acc_jrn:"ac",acc_gl:"ac",acc_tb:"ac",trs:"ac",stmt:"cr",loy:"cr",rcf:"se",pl:"se",chq:"se",rec:"se",rem:"se",exb:"ac",cur:"ac",lbl:"iv",prod:"st",cat:"st",ord:"st",rv:"st",vari:"st",attr:"st",ship:"st",paym:"st",cpn:"st",pol:"st",sset:"st",ret:"st",ads2:"wb",content:"wb",ptn:"wb",ads:"wb",kb:"wb",cset:"se",rmx:"se",cco:"se",cdoc:"se",users:"se",aud:"se",bk:"se",log:"se"},GO=Object.keys(GR);
 MODS.forEach(function(m,i){m.gk=GM[m.id]||"se";m.g=GR[m.gk];m.o=i});
 MODS.sort(function(a,b){return GO.indexOf(a.gk)-GO.indexOf(b.gk)||a.o-b.o});
 var GOPEN={};try{GOPEN=JSON.parse(localStorage.getItem("uno_gopen")||"{}")}catch(e){}
@@ -703,6 +704,24 @@ RENDER.rem=function(mn){
    var w=window.open("","_blank");b.disabled=true;
    api("POST","rpc/reminder_log_add",{p_doc:d.id,p_message:msg}).then(function(){var u="https://wa.me/"+wa(p.phone||d.customer_phone)+"?text="+encodeURIComponent(msg);if(w)w.location=u;else location.href=u;status("اتسجل ✓ / Logged ✓");RENDER.rem(mn)}).catch(function(e){if(w)w.close();b.disabled=false;$("#rm-e").textContent=perr(e)})}});
  }).catch(function(e){mn.innerHTML='<p class="dirty">'+esc(perr(e))+"</p>"});
+};
+RENDER.trf=function(mn){
+ var D=30;
+ function ds(n){var d=new Date(Date.now()-n*864e5+2*36e5);return d.toISOString().slice(0,10)}
+ function chip(n,l){return '<button type="button" class="btn'+(D===n?"":" alt")+'" data-d="'+n+'" style="min-height:44px;margin:0 6px 6px 0;'+(D===n?"":"background:transparent;color:inherit;border:1px solid #3a414b")+'">'+l+"</button>"}
+ function kp(n,l){return '<div class="kpi"><b dir="ltr">'+n+"</b><span>"+l+"</span></div>"}
+ function rows(a,k,l){return a.length?'<div class="tw"><table><thead><tr><th>'+l+"</th><th>"+bi("زيارات","Visits")+"</th></tr></thead><tbody>"+a.map(function(x){return "<tr><td dir=\"ltr\">"+esc(x[k])+"</td><td>"+x.n+"</td></tr>"}).join("")+"</tbody></table></div>":'<p class="hint" style="padding:12px">'+bi("لا توجد بيانات في هذه الفترة","No data in this period")+"</p>"}
+ function load(){
+  api("POST","rpc/rpt_traffic",{p_from:ds(D),p_to:ds(0)}).then(function(r){
+   var dv={};(r.devices||[]).forEach(function(x){dv[x.device]=x.n});
+   mn.innerHTML='<h2>'+bi("الزيارات","Traffic")+'</h2><p class="hint">'+bi("عدّاد داخلي لتحميلات الصفحات العامة: من غير كوكيز ولا عنوان IP ولا هوية. بيعدّ التحميلات مش الأشخاص، والروبوتات ممكن تزوّد الرقم.","An internal counter of public page loads: no cookies, no IP address, no identity. It counts page loads, not people, and bots can inflate it.")+'</p><p>'+chip(7,bi("7 أيام","7 days"))+chip(30,bi("30 يوم","30 days"))+chip(90,bi("90 يوم","90 days"))+'</p><div class="kpis">'+kp(r.total,bi("تحميلات الصفحات","Page loads"))+kp(dv.mobile||0,bi("موبايل","Mobile"))+kp(dv.desktop||0,bi("كمبيوتر","Desktop"))+"</div>"
+    +'<h3 style="margin-top:14px">'+bi("أكثر الصفحات","Top pages")+"</h3>"+rows(r.top_pages||[],"path",bi("الصفحة","Page"))+'<h3 style="margin-top:14px">'+bi("مصادر الزيارات","Referrers")+"</h3>"+rows(r.referrers||[],"host",bi("المصدر","Source"))
+    +'<h3 style="margin-top:14px">'+bi("العدّاد","Counter")+'</h3><label class="f"><span>'+bi("الحالة","Status")+'</span><select id="tr-s" style="min-height:44px;font-size:16px"><option value="1"'+(r.enabled?" selected":"")+">"+bi("شغّال","On")+'</option><option value="0"'+(r.enabled?"":" selected")+">"+bi("متوقف","Off")+'</option></select></label><p class="dirty" id="tr-e"></p>';
+   [].forEach.call(mn.querySelectorAll("[data-d]"),function(b){b.onclick=function(){D=Number(b.dataset.d);load()}});
+   $("#tr-s").onchange=function(){api("POST","rpc/traffic_enable",{p_on:this.value==="1"}).then(function(){status("تم ✓ / Saved ✓");load()}).catch(function(e){$("#tr-e").textContent=perr(e)})};
+  }).catch(function(e){mn.innerHTML='<p class="dirty">'+esc(perr(e))+"</p>"});
+ }
+ load();
 };
 RENDER.promo=function(mn){CRUD(mn,{table:"promotions",pk:"id",order:"created_at.desc",add:1,del:1,l:["العروض (اشتري وخد)","Promotions (buy X get Y)"],h:["العروض الجديدة بتتسجل متوقفة. حاليًا العرض بيظهر كمعاينة فقط وما بيتطبقش على الفاتورة لحد ما نفعّله في الكاشير والمتجر. تأكد إن سعر الوحدة بعد العرض أعلى من التكلفة.","New offers are saved switched off. For now an offer is a preview only and is NOT applied to invoices until it is enabled in the cashier and store. Check that the unit price after the offer stays above cost."],
  fields:[{k:"name_ar",l:["الاسم عربي","Name (AR)"]},{k:"name_en",l:["الاسم إنجليزي","Name (EN)"],dir:1},{k:"product_id",l:["الصنف","Product"],t:"ref",ref:"products"},{k:"kind",l:["النوع","Kind"],t:"sel",o:[["bogo","اشتري وخد / Buy X get Y"],["percent","نسبة % / Percent"],["amount","مبلغ للوحدة / Amount per unit"]]},{k:"buy_qty",l:["اشتري","Buy"],t:"num"},{k:"get_qty",l:["خد مجانًا","Get free"],t:"num"},{k:"val",l:["القيمة","Value"],t:"num"},{k:"min_total",l:["حد أدنى للفاتورة","Min cart total"],t:"num"},{k:"starts_at",l:["يبدأ","Starts"],dir:1},{k:"ends_at",l:["ينتهي","Ends"],dir:1},{k:"priority",l:["الأولوية","Priority"],t:"num"},{k:"uses",l:["مرات الاستخدام","Uses"],t:"ro"},{k:"active",l:["مفعل","On"],t:"bool"}],
