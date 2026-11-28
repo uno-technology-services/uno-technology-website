@@ -34,3 +34,7 @@ html[data-theme=dark] #sb,html[data-theme=dark] .top,html[data-theme=dark] #ctoo
 html[data-theme=dark] .card,html[data-theme=dark] .kpi,html[data-theme=dark] .ch{background:var(--uno-surface);border-color:var(--uno-line)}
 html[data-theme=dark] #main input,html[data-theme=dark] #main select,html[data-theme=dark] #main textarea{background:var(--uno-surface-2);border-color:var(--uno-line);color:var(--uno-text)}
 html[data-theme=dark] #main table th{background:var(--uno-surface-2)}
+html[data-theme=dark] #main,html[data-theme=dark] .main{background:var(--uno-bg)}
+html[data-theme=dark] .dl,html[data-theme=dark] em.dl{background:var(--uno-bad-soft);color:var(--uno-bad-ink)}
+html[data-theme=dark] .dl.up{background:var(--uno-ok-soft);color:var(--uno-ok-ink)}
+html[data-theme=dark] .sup-l,html[data-theme=dark] .sup-c{background:var(--uno-surface)}html[data-theme=dark] .sup-b{background:var(--uno-surface-2)}
