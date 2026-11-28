@@ -632,7 +632,7 @@ RENDER.chq=function(mn){
   var today=new Date().toISOString().slice(0,10),soon=new Date(Date.now()+7*864e5).toISOString().slice(0,10);
   var rows=C.filter(function(c){return(!F.d||c.direction===F.d)&&(!F.s||c.status===F.s)});
   var tot=0;rows.forEach(function(c){if(c.status==="pending"||c.status==="deposited")tot+=Number(c.amount)});
-  function chip(k,v,l){return '<button type="button" class="btn'+(F[k]===v?"":" alt")+'" data-f="'+k+":"+v+'" style="min-height:44px">'+l+"</button> "}
+  function chip(k,v,l){return '<button type="button" class="btn'+(F[k]===v?"":" alt")+'" data-f="'+k+":"+v+'" style="min-height:44px;margin:0 0 6px;'+(F[k]===v?"":"background:transparent;color:inherit;border:1px solid #3a414b")+'">'+l+"</button> "}
   mn.innerHTML='<h2>'+bi("الشيكات","Cheques")+'</h2><p class="hint">'+bi("تتبّع الشيكات الواردة والصادرة وتواريخ استحقاقها وحالاتها. ده تتبّع بس: مش بيعمل قيود ولا بيغيّر أي دفعة.","Track received and issued cheques, due dates and statuses. This is tracking only: it posts no ledger entries and changes no payment.")+'</p><p><button class="btn" id="cq-new" type="button" style="min-height:44px">'+bi("شيك جديد","New cheque")+"</button></p><p>"
    +chip("d","",bi("الكل","All"))+chip("d","received",DR.received)+chip("d","issued",DR.issued)+"</p><p>"+chip("s","",bi("كل الحالات","Any status"))+Object.keys(ST).map(function(k){return chip("s",k,ST[k])}).join("")+"</p>"
    +'<p class="sub">'+bi("مفتوح (في الانتظار أو اتودع):","Open (pending or deposited):")+" <b>"+tot.toFixed(2)+"</b></p>"
@@ -644,7 +644,7 @@ RENDER.chq=function(mn){
   [].forEach.call(mn.querySelectorAll("[data-m]"),function(b){b.onclick=function(){var a=b.dataset.m.split(":");if(a[1]==="cancelled"&&!confirm("إلغاء الشيك؟ / Cancel this cheque?"))return;api("POST","rpc/cheque_set_status",{p_id:a[0],p_to:a[1],p_note:null}).then(function(){status("تم ✓ / Done ✓");load()}).catch(function(e){$("#cq-er").textContent=perr(e)})}});
  }
  function form(x){
-  openDlg('<h2>'+(x.id?bi("تعديل الشيك","Edit cheque"):bi("شيك جديد","New cheque"))+'</h2><label class="f"><span>'+bi("النوع","Direction")+'</span><select id="cq-d" style="min-height:44px;font-size:16px"><option value="received"'+(x.direction==="received"?" selected":"")+">"+bi("وارد (من عميل)","Received (from a customer)")+'</option><option value="issued"'+(x.direction==="issued"?" selected":"")+">"+bi("صادر (لمورد)","Issued (to a supplier)")+"</option></select></label>"
+  openDlg('<h2>'+(x.id?bi("تعديل الشيك","Edit cheque"):bi("شيك جديد","New cheque"))+'</h2><label class="f"><span>'+bi("النوع","Direction")+'</span><select id="cq-d" style="min-height:44px;font-size:16px"><option value="received"'+(x.direction==="received"?" selected":"")+">"+bi("وارد","Received")+'</option><option value="issued"'+(x.direction==="issued"?" selected":"")+">"+bi("صادر","Issued")+"</option></select></label>"
    +fl("cq-n",bi("رقم الشيك","Cheque number"),x.cheque_no,"text",1)+fl("cq-b",bi("البنك","Bank"),x.bank)+fl("cq-a",bi("المبلغ","Amount"),x.amount,"text",1)+fl("cq-du",bi("تاريخ الاستحقاق","Due date"),x.due_date,"date",1)+fl("cq-p",bi("اسم الطرف","Party name"),x.party_name)+fl("cq-t",bi("ملاحظات","Notes"),x.notes)
    +'<p class="dirty" id="cq-fe"></p><div class="row"><button class="btn" id="cq-ok" type="button" style="min-height:44px">'+bi("حفظ","Save")+'</button> <button class="btn alt" id="cq-cx" type="button" style="min-height:44px">'+bi("إلغاء","Cancel")+"</button></div>");
   $("#cq-cx").onclick=closeDlg;
