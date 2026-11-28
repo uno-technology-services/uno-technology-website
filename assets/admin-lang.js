@@ -8,7 +8,7 @@
  function pick(t){
   if(t.length>400||t.indexOf(" / ")<0)return t;
   var i=t.indexOf(" / "),a=t.slice(0,i),b=t.slice(i+3);
-  if(b.indexOf(" / ")>-1)return t;
+  if(b.indexOf(" / ")>-1){var r=t.replace(/([\u0600-\u06FF][^\/·|]*?) \/ ([A-Za-z][^\/·|\u0600-\u06FF]*)/g,function(m,x,y){return L==="en"?y:x+y.match(/\s*$/)[0]});return r===t?t:r}
   var aA=AR.test(a),bA=AR.test(b);
   if(aA&&!bA&&LAT.test(b))return (L==="en"?b:a);
   if(!aA&&bA&&LAT.test(a))return (L==="en"?a:b);
