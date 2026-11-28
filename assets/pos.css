@@ -1519,3 +1519,7 @@ body.is-display #appRoot, body.is-display #mBar, body.is-display .toasts { displ
 #scanBar .sb-st { display: flex; align-items: center; gap: 6px; }
 #scanBar .sb-b { width: 44px; height: 44px; border-radius: 12px; font-size: 22px; font-weight: 700; background: var(--uno-surface-2, rgba(255,255,255,.08)); color: inherit; }
 #scanBar .sb-undo { min-height: 44px; padding: 0 12px; border-radius: 12px; font-weight: 700; color: var(--uno-brand); }
+
+.tile:has(.t-step) { height: auto; min-height: var(--tile-h); contain-intrinsic-size: auto calc(var(--tile-h) + 52px); }
+.tile .t-step { position: static; margin-top: auto; width: 100%; inset: auto; }
+@media (max-width: 900px) { #scanBar { inset-block-end: calc(88px + env(safe-area-inset-bottom)); } }
