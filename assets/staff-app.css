@@ -118,3 +118,6 @@ h2.sec::before{content:"";width:4px;height:16px;border-radius:2px;background:var
 .nrow>div{flex:1;min-width:0}.nrow b{display:block;font-size:14.5px}.nrow small{display:block;color:var(--u-text-3);font-size:12px;overflow-wrap:anywhere}
 .nrow .chev{color:var(--u-text-3);font-size:22px}
 [dir=rtl] .nrow .chev{transform:scaleX(-1)}
+
+.hero h1{overflow-wrap:anywhere;word-break:break-word;max-width:100%;line-height:1.25}
+.hero{overflow:hidden}
