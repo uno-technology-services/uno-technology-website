@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Agents Console | وحدة الوكلاء</title>
+<link rel="icon" href="assets/logo-circle.png">
+<style>
+:root{--o:#F65A00;--bg:#0d1117;--pn:#161b22;--ln:#30363d;--tx:#c9d1d9;--mu:#8b949e;--ok:#3fb950;--wn:#d29922;--er:#f85149;--bl:#58a6ff}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,Segoe UI,Tahoma,sans-serif;line-height:1.5}
+.mono,.log{font-family:ui-monospace,Consolas,Menlo,monospace}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--ln);background:var(--pn)}
+header h1{font-size:18px;flex:1;min-width:180px}header h1 span{color:var(--o)}
+.badge{font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--wn);color:var(--wn)}
+button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--ln);background:#21262d;color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.p{background:var(--o);border-color:var(--o);color:#fff}button:disabled{opacity:.5}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-bottom:1px solid var(--ln)}
+.bar input{flex:1;min-width:200px;background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:7px 12px;font:inherit;font-size:14px}
+.bar select{background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:6px}
+.note{margin:12px 18px;padding:10px 14px;border:1px dashed var(--wn);border-radius:10px;color:var(--wn);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px;padding:0 18px 24px}
+.pane{background:var(--pn);border:1px solid var(--ln);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;min-height:260px}
+.ph{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--ln)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mu)}
+.run .dot{background:var(--bl);animation:pu 1s infinite}.done .dot{background:var(--ok)}.err .dot{background:var(--er)}.wait .dot{background:var(--wn)}
+@keyframes pu{50%{opacity:.3}}
+.ph b{flex:1;font-size:14px}.ph small{color:var(--mu);font-size:12px}
+.role{padding:4px 12px;font-size:12px;color:var(--mu);border-bottom:1px solid var(--ln)}
+.log{flex:1;padding:10px 12px;font-size:12px;overflow:auto;max-height:230px;direction:ltr;text-align:left;white-space:pre-wrap}
+.log .t{color:var(--mu)}.log .k{color:var(--ok)}.log .w{color:var(--wn)}.log .e{color:var(--er)}.log .r{color:var(--bl)}
+.pb{height:3px;background:var(--ln)}.pb i{display:block;height:100%;width:0;background:var(--o);transition:width .4s}
+.rv{border-color:var(--o)}
+@media(max-width:600px){.grid{padding:0 10px 20px}.bar,header{padding:10px}}
+@media(prefers-reduced-motion:reduce){.run .dot{animation:none}}
+</style>
+</head>
+<body>
+<header>
+<h1><span>&gt;_</span> <span data-t="title"></span></h1>
+<span class="badge" id="mode"></span>
+<button id="lg">EN</button><a href="admin.html"><button data-t="back"></button></a>
+</header>
+<div class="note" data-t="note"></div>
+<div class="bar">
+<input id="task" data-tp="ph">
+<select id="tpl"></select>
+<button class="p" id="run"></button><button id="rst"></button>
+</div>
+<div class="grid" id="g"></div>
+<script>
+var L=localStorage.getItem("ag_lang")||"ar";
+var T={ar:{title:"وحدة الوكلاء (7 وكلاء)",back:"رجوع للوحة",note:"وضع تجريبي: المحاكاة تعمل في المتصفح فقط ولا تستدعي أي نموذج ذكاء اصطناعي حقيقي. للتشغيل الحقيقي لازم Edge Function في Supabase ومفتاح مزود النموذج محفوظ كسر على السيرفر (عن طريق رابط vault، مش في الشات ولا في الكود).",ph:"اكتب المهمة، مثلا: اعمل صفحة عروض جديدة",run:"شغّل الـ 7 وكلاء",rst:"إعادة ضبط",demo:"تجريبي",idle:"خامل",run_:"شغال",done:"خلص",wait:"منتظر",rev:"مراجعة",t1:"إضافة صفحة جديدة",t2:"إصلاح مشكلة في الموقع",t3:"مراجعة الأداء"},
+en:{title:"Agents Console (7 agents)",back:"Back to admin",note:"Demo mode: the simulation runs in the browser only and calls no real AI model. Real mode needs a Supabase Edge Function and a model-provider key stored as a server-side secret (via a vault link, never chat or client code).",ph:"Type a task, e.g. build a new offers page",run:"Run all 7 agents",rst:"Reset",demo:"DEMO",idle:"idle",run_:"running",done:"done",wait:"waiting",rev:"review",t1:"Add a new page",t2:"Fix a site issue",t3:"Performance review"}};
+var A=[
+{id:"exec",n:{ar:"المنفّذ",en:"Executor"},r:{ar:"ينفّذ المهام وينسّق الباقي",en:"Runs tasks and coordinates the rest"},s:["plan: split task into steps","dispatch steps to agents","collect results"]},
+{id:"code",n:{ar:"كاتب الكود",en:"Coder"},r:{ar:"يكتب الكود",en:"Writes the code"},s:["read repo files","write changes (draft branch)","diff: +42 -7"]},
+{id:"ana",n:{ar:"المحلل",en:"Analyst"},r:{ar:"يحلل المشاكل",en:"Analyzes problems"},s:["read logs and requirements","list causes and risks","recommend approach"]},
+{id:"dev",n:{ar:"مكمل التطوير",en:"Dev Continuer"},r:{ar:"يكمل التطوير",en:"Continues development"},s:["pick next item","extend feature","update docs"]},
+{id:"tst",n:{ar:"المختبر",en:"Tester"},r:{ar:"يكتب الاختبارات ويشغلها",en:"Writes and runs tests"},s:["write test cases","run tests","report: all passed (demo)"]},
+{id:"dbg",n:{ar:"المصحح",en:"Debugger"},r:{ar:"يصحح الأخطاء",en:"Fixes bugs"},s:["reproduce failure","locate root cause","apply fix"]},
+{id:"rev",n:{ar:"المراجع",en:"Reviewer"},r:{ar:"يراجع شغل كل الوكلاء",en:"Reviews every agent's work"},s:[],rv:1}];
+var tm=[],S={};
+function t(k){return T[L][k]}
+function ui(){document.documentElement.lang=L;document.documentElement.dir=L=="ar"?"rtl":"ltr";
+document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=t(e.dataset.t)});
+document.getElementById("task").placeholder=t("ph");run.textContent=t("run");rst.textContent=t("rst");
+mode.textContent=t("demo");lg.textContent=L=="ar"?"EN":"عربي";
+tpl.innerHTML="<option value=''>--</option>"+["t1","t2","t3"].map(function(k){return"<option>"+t(k)+"</option>"}).join("")}
+function build(){g.innerHTML=A.map(function(a){return'<section class="pane idle'+(a.rv?' rv':'')+'" id="p-'+a.id+'"><div class="ph"><i class="dot"></i><b>'+a.n[L]+'</b><small class="st">'+t("idle")+'</small></div><div class="role">'+a.r[L]+'</div><div class="log mono" id="l-'+a.id+'"></div><div class="pb"><i></i></div></section>'}).join("")}
+function lg_(id,c,m){var e=document.getElementById("l-"+id);var d=new Date().toTimeString().slice(0,8);e.insertAdjacentHTML("beforeend",'<div><span class="t">['+d+']</span> <span class="'+c+'">'+m.replace(/</g,"&lt;")+'</span></div>');e.scrollTop=e.scrollHeight}
+function st(id,c,k,p){var e=document.getElementById("p-"+id);e.className="pane "+c+(id=="rev"?" rv":"");e.querySelector(".st").textContent=t(k);if(p!=null)e.querySelector(".pb i").style.width=p+"%"}
+function clr(){tm.forEach(clearTimeout);tm=[];build()}
+function go(){clr();var task=task_.value.trim()||t("t1");var at=0;
+function q(ms,f){at+=ms;tm.push(setTimeout(f,at))}
+lg_("exec","r","$ task: "+task);st("exec","run","run_",10);
+A.filter(function(a){return !a.rv&&a.id!="exec"}).forEach(function(a,i){st(a.id,"wait","wait",0)});
+q(900,function(){lg_("exec","k","plan ready, dispatching to 5 agents");st("exec","run","run_",40)});
+A.forEach(function(a){if(a.rv||a.id=="exec")return;at=1400+A.indexOf(a)*150;a.s.forEach(function(s,j){q(j?700:0,function(){if(j==0)st(a.id,"run","run_",10);lg_(a.id,"",s);st(a.id,"run","run_",Math.round((j+1)/a.s.length*85))})});q(300,function(){lg_(a.id,"k","done: output sent to reviewer");st(a.id,"wait","wait",90)})});
+at=4600;A[0].s.slice(2).forEach(function(s){q(500,function(){lg_("exec","k",s);st("exec","run","run_",70)})});
+q(500,function(){st("rev","run","rev",20);lg_("rev","r","reviewing outputs of 5 agents...")});
+["code","dev","tst","dbg","ana"].forEach(function(id,i){q(700,function(){lg_("rev",i==3?"w":"k",(i==3?"note: ":"ok: ")+id+(i==3?" fix needs a regression test":" output accepted"));lg_(id,"k","review: "+(i==3?"accepted with note":"accepted"));st(id,"done","done",100);st("rev","run","rev",30+i*14)})});
+q(700,function(){lg_("rev","k","verdict: approved (demo). Nothing was changed on the site.");st("rev","done","done",100);lg_("exec","k","all agents finished");st("exec","done","done",100)})}
+var task_=document.getElementById("task");
+tpl.onchange=function(){if(tpl.value)task_.value=tpl.value};
+run.onclick=go;rst.onclick=clr;
+lg.onclick=function(){L=L=="ar"?"en":"ar";localStorage.setItem("ag_lang",L);ui();build()};
+ui();build();
+if(location.search.indexOf("auto")>-1){task_.value=t("t1");go()}
+</script>
+</body>
+</html>
