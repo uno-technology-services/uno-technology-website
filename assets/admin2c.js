@@ -1184,10 +1184,17 @@ RENDER.cset=function(mn){
    +'<p id="pp-er" class="dirty"></p><div class="tb"><button id="pp-sv" type="button">'+bi("حفظ","Save")+'</button></div></div>';
   h+='<div class="card" style="padding:14px;max-width:560px"><b>'+bi("رمز المدير","Manager PIN")+'</b> '+st(!!pp.pin_set,pp.pin_set?"معيّن":"غير معيّن",pp.pin_set?"Set":"Not set")+'<p class="hint" style="margin:4px 0 10px">'+bi("الرمز بيوافق على الخصم الزائد والإلغاء في الكاشير. 4 إلى 8 أرقام. لا يمكن عرضه بعد الحفظ.","Approves extra discounts and voids at the till. 4 to 8 digits. It cannot be shown after saving.")+'</p>'
    +'<label class="f"><span>'+bi("رمز جديد","New PIN")+'</span><input type="password" id="mp-n" inputmode="numeric" autocomplete="new-password" maxlength="8" dir="ltr"></label><p id="mp-er" class="dirty"></p><div class="tb"><button id="mp-sv" type="button">'+bi("تغيير الرمز","Change PIN")+'</button></div></div>';
+  /* staff email domain editor (owner only); DB: auth_email_domain_get / auth_email_domain_set (0189) */
+  if(ROLE==="owner")h+='<div class="card" style="padding:14px;max-width:560px;margin-top:12px"><b>'+bi("نطاق إيميل الموظفين","Staff email domain")+'</b><p class="hint" style="margin:4px 0 10px">'+bi("خانة تسجيل دخول الفريق بتكتب الجزء قبل @ وتضيف النطاق ده. حسابات الموظفين لازم تكون على النطاق الجديد قبل التغيير.","The team sign-in field takes the part before @ and adds this domain. Staff accounts must already use the new domain before you change it.")+'</p><label class="f"><span>'+bi("النطاق","Domain")+'</span><input type="text" id="sd-v" dir="ltr" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="example.com"></label><p id="sd-er" class="dirty"></p><div class="tb"><button id="sd-sv" type="button">'+bi("حفظ النطاق","Save domain")+'</button></div></div>';
   mn.innerHTML=h;
   $("#pp-d").value=pp.return_window_days;$("#pp-p").value=pp.max_disc_pct;
   [].forEach.call(mn.querySelectorAll(".cset-c"),function(b){b.onclick=function(){setMod(b.dataset.g,true)}});
   function er(e){return String(e.message||e).replace(/^.*?:\s*/,"")}
+  if($("#sd-v")){api("POST","rpc/auth_email_domain_get",{}).then(function(d){if(typeof d==="string")$("#sd-v").value=d}).catch(function(){});
+   $("#sd-sv").onclick=function(){var v=$("#sd-v").value.trim().toLowerCase().replace(/^@/,"");$("#sd-er").textContent="";
+    if(!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(v)){$("#sd-er").textContent="نطاق غير صالح / Invalid domain";return}
+    if(!confirm("تغيير نطاق الدخول إلى "+v+"؟ لازم حسابات الفريق تكون عليه. / Change the sign-in domain to "+v+"? Team accounts must already use it."))return;
+    api("POST","rpc/auth_email_domain_set",{p_domain:v}).then(function(d){var nd=typeof d==="string"&&d?d:v;try{localStorage.setItem("uno-auth-domain",nd)}catch(e){}$("#sd-v").value=nd;status("تم الحفظ ✓ / Saved ✓")}).catch(function(e){$("#sd-er").textContent=er(e)})}}
   $("#pp-sv").onclick=function(){$("#pp-er").textContent="";var d=parseInt($("#pp-d").value,10),p=parseFloat($("#pp-p").value);if(isNaN(d)||isNaN(p)){$("#pp-er").textContent="أدخل رقمين صحيحين / Enter valid numbers";return}
    api("POST","rpc/pos_policy_save",{p_days:d,p_disc:p}).then(function(){status("تم الحفظ ✓ / Saved ✓")}).catch(function(e){$("#pp-er").textContent=er(e)})};
   $("#mp-sv").onclick=function(){$("#mp-er").textContent="";var v=$("#mp-n").value.trim();if(!/^[0-9]{4,8}$/.test(v)){$("#mp-er").textContent="الرمز من 4 إلى 8 أرقام / PIN must be 4 to 8 digits";return}
