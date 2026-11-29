@@ -492,6 +492,7 @@
     if (typeof real === 'function') {
       return Promise.resolve().then(function () { return real(params || {}); });
     }
+    if (name === 'store_order_create') return Promise.reject(new Error('UNO_RPC_UNCONFIGURED'));
     var handler = mockHandlers[name];
     if (!handler) return Promise.reject(new Error('UNO_RPC_UNKNOWN:' + name));
     return new Promise(function (resolve, reject) {

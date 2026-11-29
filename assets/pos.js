@@ -1403,7 +1403,17 @@ function addSplit() {
   refreshSheet();
 }
 
+let _saleBusy = false, _saleKey = null, _saleSig = '';
 async function commitSale(forceCredit) {
+  if (_saleBusy) return;
+  _saleBusy = true;
+  try { await commitSale0(forceCredit); } finally { _saleBusy = false; }
+}
+function saleKeyFor(sig) {
+  if (!_saleKey || sig !== _saleSig) { _saleSig = sig; _saleKey = `${CFG.deviceId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`; }
+  return _saleKey;
+}
+async function commitSale0(forceCredit) {
   const s = payState();
   const t = s.t;
   const payments = state.ui.payRows.slice();
@@ -1416,7 +1426,7 @@ async function commitSale(forceCredit) {
   }
 
   const payload = {
-    idempotency_key: `${CFG.deviceId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    idempotency_key: saleKeyFor(JSON.stringify([state.cart.lines.map((l) => [l.productId, l.qty, l.unitPrice, l.discount]), state.cart.invoiceDiscount, payments])),
     number: nextInvoiceNo(),
     lines: state.cart.lines.map((l) => ({
       product_id: l.productId, qty: l.qty, qty_kind: l.qtyKind,
@@ -1434,6 +1444,7 @@ async function commitSale(forceCredit) {
   try {
     const res = await RPC.call('pos_sale', payload);
     const inv = res.invoice;
+    _saleKey = null;
     state.lastReceipt = inv;
     state.cart = emptyCart();
     tabAfterSale();
