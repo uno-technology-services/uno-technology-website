@@ -1630,7 +1630,7 @@ window.UNO={
   ]
  },
  "seo": {
-  "url": "https://enghossamhanyabdelhakim-design.github.io/uno-technology-website/"
+  "url": "https://unotechnologyservices.com/"
  },
  "founder": {
   "img": "assets/founder.jpg",
