@@ -245,6 +245,17 @@
 
 /* ---------------------------------------------------------- 10. Mobile */
 @media (max-width: 1023px){
+  /* tab strip scrolls instead of clipping at the edge */
+  .uerp .tabs{
+    display: flex; flex-wrap: nowrap;
+    overflow-x: auto; overflow-y: hidden;
+    padding-inline: 14px; margin-inline: -14px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  }
+  .uerp .tabs::-webkit-scrollbar{ display: none; }
+  .uerp .tab{ flex: 0 0 auto; }
   .uerp .page{ padding: 14px 14px 22px; }
   .uerp .page-title{ font-size: 20px; }
   .uerp .kpi-val{ font-size: 21px; }
@@ -262,3 +273,55 @@
 @media (prefers-reduced-motion: reduce){
   .uerp *{ transition: none !important; animation: none !important; }
 }
+
+/* ------------------------------------------------- 11. ERP sign-in card
+   The overlay is appended to <body>, outside .uerp, so these rules are
+   unscoped. erp2-shell.css is only loaded by erp.html. */
+.erp-login{
+  padding: 0 !important;
+  background-image:
+    radial-gradient(760px 420px at 22% 18%, var(--uno-brand-softer, #FFF8F2), transparent 70%),
+    radial-gradient(circle at 1px 1px, rgba(120,70,20,.07) 1px, transparent 0) !important;
+  background-size: auto, 22px 22px !important;
+}
+.erp-login .el-side{
+  justify-self: stretch !important;
+  align-self: stretch !important;
+  padding: 56px !important;
+}
+.erp-login form{
+  box-sizing: border-box !important;
+  max-width: 400px !important;
+  justify-self: center !important;
+  align-self: center !important;
+  margin: 0 !important;
+  border-radius: 24px !important;
+  padding: 30px 26px !important;
+  border: 1px solid var(--uno-line, #ECE8E1) !important;
+  box-shadow: 0 30px 70px -34px rgba(120,60,10,.45) !important;
+}
+.erp-login form::before{
+  content:""; display:block; width:54px; height:4px; border-radius:99px; margin:0 auto 16px;
+  background: linear-gradient(90deg, var(--uno-brand, #F65A00), var(--uno-brand-2, #FF7A1F));
+}
+.erp-login img{ height: 44px !important; }
+.erp-login b{ font-size: 20px !important; font-weight: 800 !important; letter-spacing: -.01em; }
+.erp-login span{ color: var(--uno-text-2, #5D6168) !important; font-size: 13px !important; }
+.erp-login input{
+  height: 50px !important;
+  border-radius: 13px !important;
+  border: 1.5px solid var(--uno-line, #ECE8E1) !important;
+  font-size: 15px !important;
+}
+.erp-login input:focus{
+  border-color: var(--uno-brand, #F65A00) !important;
+  box-shadow: 0 0 0 4px var(--uno-brand-soft, #FFF1E8) !important;
+}
+.erp-login button[type=submit]{
+  height: 50px !important;
+  border-radius: 13px !important;
+  background: linear-gradient(135deg, var(--uno-brand, #F65A00), var(--uno-brand-2, #FF7A1F)) !important;
+  box-shadow: 0 14px 30px -16px rgba(246,90,0,.9);
+  font-weight: 800 !important;
+}
+.erp-login .el-note{ border-radius: 12px !important; }
