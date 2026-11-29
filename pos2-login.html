@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<script src="assets/uno2-boot.js?v=1"></script><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F65A00">
+<meta name="color-scheme" content="light dark">
+<title>UNO POS — تسجيل الدخول</title>
+<link rel="stylesheet" href="assets/uno2-a11y.css?v=1">
+<link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/uno-type.css?v=1">
+<link rel="stylesheet" href="assets/uno-type2.css?v=1">
+<link rel="stylesheet" href="assets/auth2-auth.css?v=1">
+<link rel="stylesheet" href="assets/pos2-login.css?v=1">
+</head>
+<body style="margin:0">
+<script src="assets/uno-bot.js?v=20261128g"></script>
+<script src="assets/uno-staff-email.js?v=1"></script>
+<script src="assets/auth2-auth.js?v=1"></script>
+<script>
+/* The till sign-in. Staff accounts share one company domain, so the email
+   field takes the local part only and shows the domain as a fixed chip
+   (assets/uno-staff-email.js, the same field the auth pages use).
+   No RPC in this build: the builder wires window.UNO_POS_LOGIN to the staff
+   auth endpoint. Until then the form says so instead of pretending. */
+var DICT = {
+  ar: {brand:'أونو للخدمات التكنولوجية', brandSub:'نقطة البيع', head:'نقطة بيع أونو',
+    lead:'كل عملية باسم صاحبها، والوردية واضحة من أول فاتورة.',
+    chips:['بيع سريع','باركود','ورديات','تقارير'], foot:'نسخة الكاشير · دخول آمن',
+    title:'تسجيل الدخول', sub:'بحساب الكاشير أو المدير',
+    emailLabel:'البريد الإلكتروني', pwLabel:'كلمة المرور', email:'الاسم', pw:'كلمة المرور',
+    show:'إظهار', hide:'إخفاء', submit:'دخول',
+    note:'صلاحيات الحساب تحدد الشاشات المتاحة لك بعد الدخول.',
+    errEmpty:'أدخل اسم الحساب وكلمة المرور.', working:'جارٍ الدخول…', errPrefix:'فشل الدخول: '},
+  en: {brand:'Uno Technology Services', brandSub:'Point of sale', head:'Uno POS',
+    lead:'Every sale carries the name behind it, and the shift is clear from the first invoice.',
+    chips:['Fast sale','Barcode','Shifts','Reports'], foot:'Till build · secure sign-in',
+    title:'Sign in', sub:'Use your cashier or manager account',
+    emailLabel:'Email', pwLabel:'Password', email:'name', pw:'Password',
+    show:'Show', hide:'Hide', submit:'Sign in',
+    note:'Your account permissions decide which screens open after sign-in.',
+    errEmpty:'Enter your account name and password.', working:'Signing in…', errPrefix:'Sign-in failed: '}
+};
+/* honour a stored language and theme before the first paint */
+UnoAuth.setLang(UnoAuth.lang());
+UnoAuth.setTheme(UnoAuth.theme());
+
+var shell = UnoAuth.loginShell({
+  dict: DICT,
+  onSubmit: function (v) {
+    var d = v.dict || {};
+    if (typeof window.UNO_POS_LOGIN === 'function') return window.UNO_POS_LOGIN(v);
+    return new Promise(function (_, reject) {
+      setTimeout(function () {
+        reject(new Error(v.lang === 'en'
+          ? 'the till sign-in endpoint is not connected in this build'
+          : 'خدمة الدخول للكاشير مش موصولة في النسخة دي'));
+      }, 350);
+    });
+  }
+});
+/* scope every POS-only rule in pos2-login.css to this shell */
+shell.classList.add('ua-pos');
+document.body.appendChild(shell);
+</script>
+<script src="assets/uno2-a11y.js?v=1" defer></script>
+</body></html>
