@@ -1,0 +1,22 @@
+/* uno2-a11y: additive accessibility floor for POS, ERP, staff and auth prototypes. Link before uno-tokens.css and uno-type.css.
+   44px targets, 16px inputs, 12px text, one focus ring, skip link, reduced motion. Dense layouts keep their grids. */
+:focus-visible{outline:3px solid #C24100;outline-offset:2px}
+html[data-theme=dark] :focus-visible{outline-color:#FF9E4A}
+.uno-skip{position:absolute;inset-inline-start:8px;top:-64px;z-index:10000;background:#C24100;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.uno-skip:focus{top:8px}
+[id=main]:focus{outline:none}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea{font-size:16px!important}
+/* targets */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]),select{min-height:44px}
+textarea{min-height:88px}
+input[type=checkbox],input[type=radio]{width:24px;height:24px}
+label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px}
+.sh-main button:not([class]),.sa button:not([class]),.u-main button:not([class]){min-height:44px;min-width:44px}
+.sa a:not([class]){display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.u-btn,.sh-tool{min-width:44px;min-height:44px}
+.u-nav a,.u-btn,.sa-btn,.sa-chip,.sa-ic,.sh-tab,.sh-q,.py-q,.rt-seg-b,.pr-cat-row,.hd-b,.hd-f,.ua-tool,.ua-eye,.icon-btn,.cust,.cart-note,.pill.btn{min-height:44px!important}
+.sa-ic,.icon-btn,.ua-eye,.ua-tool{min-width:44px!important}
+.u-nav a{display:flex;align-items:center}
+.u-btn,.sa-btn,.sa-chip,.sh-tab,.sh-q,.py-q,.rt-seg-b,.hd-b,.hd-f,.pill.btn{display:inline-flex;align-items:center;justify-content:center}
+.sa-chip,.sh-q,.py-q,.hd-f{min-width:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
