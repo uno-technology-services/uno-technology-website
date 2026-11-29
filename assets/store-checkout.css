@@ -38,8 +38,8 @@
   --uo-radius: 16px;
   --uo-radius-sm: 12px;
   --uo-radius-lg: 22px;
-  --uo-font: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Cairo", "Segoe UI", Tahoma, system-ui, sans-serif;
-  --uo-font-display: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Cairo", system-ui, sans-serif;
+  --uo-font: "Uno Alexandria", "Uno Inter", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --uo-font-display: "Uno Alexandria", "Uno Inter", system-ui, sans-serif;
   --uo-max: 1180px;
 }
 
