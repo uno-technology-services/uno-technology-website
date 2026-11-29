@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F65A00">
+<meta name="color-scheme" content="light dark">
+<title>المهام — UNO Staff</title>
+<link rel="stylesheet" href="assets/staff2-app.css?v=2">
+<link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/uno-type.css?v=1">
+<link rel="stylesheet" href="assets/uno-type2.css?v=1">
+</head>
+<body>
+
+<div class="sa-stage">
+  <div class="sa" id="sa">
+
+    <div class="sa-head">
+      <div class="sa-head-r">
+        <img class="sa-mark" src="assets/logo-circle.png" alt="" width="30" height="30">
+        <h1 data-i="title">المهام</h1>
+        <button type="button" class="sa-ic" data-act="lang" aria-label="Language"><span id="langLabel" style="font-size:11.5px;font-weight:800">EN</span></button>
+        <button type="button" class="sa-ic" data-act="theme" aria-label="Theme">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3.4v2M12 18.6v2M3.4 12h2M18.6 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 019.6 4a8.4 8.4 0 1010.4 10.4z"/></svg>
+        </button>
+      </div>
+      <div class="sa-chips" id="chips">
+        <button type="button" class="sa-chip is-on" data-f="today" data-i="fToday">اليوم</button>
+        <button type="button" class="sa-chip" data-f="week" data-i="fWeek">هذا الأسبوع</button>
+        <button type="button" class="sa-chip" data-f="late" data-i="fLate">متأخرة</button>
+        <button type="button" class="sa-chip" data-f="done" data-i="fDone">تمّت</button>
+      </div>
+    </div>
+
+    <div class="sa-body" style="padding-bottom:96px">
+      <div id="list" style="display:grid;gap:9px"></div>
+      <div class="sa-card sa-empty" id="empty" hidden>
+        <div class="sa-empty-art" id="emptyArt" aria-hidden="true"></div>
+        <b data-i="emptyT">مفيش مهام متأخرة</b>
+        <span data-i="emptyS">كل مهامك في موعدها. لو ظهرت مهمة فات ميعادها هتظهر هنا بعلامة حمراء.</span>
+      </div>
+          <div class="sa-tip">
+        <div class="sa-tip-art" id="tipArt" aria-hidden="true"></div>
+        <p><b data-i="botName">مساعد أونو</b><span data-i="tip"></span></p>
+      </div>
+    </div>
+
+    <nav class="sa-nav">
+      <button type="button" data-act="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10.5L12 4l8 6.5V20H4z"/></svg>
+        <span data-i="navHome">الرئيسية</span>
+      </button>
+      <button type="button" class="is-on" data-act="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17"/></svg>
+        <span data-i="navJobs">المهام</span>
+      </button>
+      <button type="button" data-act="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5.5A1.5 1.5 0 015.5 4H8M16 4h2.5A1.5 1.5 0 0120 5.5V8M20 16v2.5a1.5 1.5 0 01-1.5 1.5H16M8 20H5.5A1.5 1.5 0 014 18.5V16M4 12h16"/></svg>
+        <span data-i="navScan">المسح</span>
+      </button>
+      <button type="button" data-act="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></svg>
+        <span data-i="navMe">حسابي</span>
+      </button>
+    </nav>
+
+    <div class="sa-toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<script src="assets/uno-bot.js?v=20261128g"></script>
+<script>
+(function () {
+  'use strict';
+  var root = document.getElementById('sa');
+  var toast = document.getElementById('toast');
+  var lang = 'ar';
+  var filter = 'today';
+
+  var JOBS = [
+    { t:'10:30', ar:'عميل تجريبي 1', en:'Demo customer 1', sar:'تركيب راك · عنوان تجريبي', sen:'Rack install · Demo address', st:'now' },
+    { t:'12:00', ar:'عميل تجريبي 5', en:'Demo customer 5', sar:'صيانة طابعة · عنوان تجريبي', sen:'Printer service · Demo address', st:'next' },
+    { t:'14:30', ar:'عميل تجريبي 2', en:'Demo customer 2', sar:'كاميرا خارجية · عنوان تجريبي', sen:'Outdoor camera · Demo address', st:'next' },
+    { t:'09:00', ar:'عميل تجريبي 3', en:'Demo customer 3', sar:'مراجعة شبكة · عنوان تجريبي', sen:'Network check · Demo address', st:'done' },
+    { t:'أمس', ar:'عميل تجريبي 4', en:'Demo customer 4', sar:'تركيب سويتش · عنوان تجريبي', sen:'Switch install · Demo address', st:'done' }
+  ];
+
+  var I18N = {
+    botName: ['مساعد أونو', 'Uno assistant'],
+    tip: ['أولوية المهام بتتحدد من الموعد. ابدأ بالأقرب، وسجّل الوصول لما توصل.', 'Jobs are ordered by time. Start with the nearest one and check in when you arrive.'],
+    title: ['المهام', 'Jobs'],
+    fToday: ['اليوم', 'Today'],
+    fWeek: ['هذا الأسبوع', 'This week'],
+    fLate: ['متأخرة', 'Overdue'],
+    fDone: ['تمّت', 'Done'],
+    gNow: ['جارية الآن', 'In progress'],
+    gNext: ['قادمة', 'Upcoming'],
+    gDone: ['تمّت', 'Completed'],
+    stNow: ['جارية', 'Now'],
+    stNext: ['قادمة', 'Next'],
+    stDone: ['تمّت', 'Done'],
+    emptyT: ['مفيش مهام متأخرة', 'No overdue jobs'],
+    emptyS: ['كل مهامك في موعدها. لو ظهرت مهمة فات ميعادها هتظهر هنا بعلامة حمراء.', 'Everything is on time. A job that runs past its slot shows up here with a red mark.'],
+    navHome: ['الرئيسية', 'Home'],
+    navJobs: ['المهام', 'Jobs'],
+    navScan: ['المسح', 'Scan'],
+    navMe: ['حسابي', 'Me'],
+    tTab: ['نموذج — الشاشة دي لسه ما اتبنتش', 'Prototype — that screen is not built yet']
+  };
+  function t(k) { var p = I18N[k]; return p ? p[lang === 'ar' ? 0 : 1] : k; }
+
+  function rowsFor(f) {
+    if (f === 'late') return [];
+    if (f === 'done') return JOBS.filter(function (j) { return j.st === 'done'; });
+    if (f === 'week') return JOBS;
+    return JOBS.filter(function (j) { return j.st !== 'done'; });
+  }
+
+  function paint() {
+    var list = document.getElementById('list');
+    var empty = document.getElementById('empty');
+    list.textContent = '';
+    var rows = rowsFor(filter);
+    empty.hidden = rows.length > 0;
+    if (!rows.length) return;
+
+    var groups = [];
+    rows.forEach(function (j) {
+      var g = j.st === 'now' ? 'gNow' : j.st === 'done' ? 'gDone' : 'gNext';
+      var last = groups[groups.length - 1];
+      if (!last || last.key !== g) { last = { key: g, items: [] }; groups.push(last); }
+      last.items.push(j);
+    });
+
+    groups.forEach(function (g) {
+      var h = document.createElement('div');
+      h.className = 'sa-group-h';
+      var b = document.createElement('b');
+      b.textContent = t(g.key);
+      var c = document.createElement('span');
+      c.className = 'num';
+      c.textContent = g.items.length;
+      h.appendChild(b); h.appendChild(c);
+      list.appendChild(h);
+
+      g.items.forEach(function (j) {
+        var a = document.createElement('a');
+        a.className = 'sa-job' + (j.st === 'now' ? ' is-now' : '');
+        a.href = 'staff2-job.html';
+
+        var tt = document.createElement('span');
+        tt.className = 'sa-job-t num';
+        tt.textContent = j.t;
+
+        var m = document.createElement('span');
+        m.className = 'sa-job-m';
+        var nm = document.createElement('b');
+        nm.textContent = lang === 'ar' ? j.ar : j.en;
+        var sub = document.createElement('span');
+        sub.textContent = lang === 'ar' ? j.sar : j.sen;
+        m.appendChild(nm); m.appendChild(sub);
+
+        var st = document.createElement('span');
+        st.className = 'sa-st ' + (j.st === 'now' ? 'is-now' : j.st === 'done' ? 'is-done' : 'is-next');
+        st.textContent = t(j.st === 'now' ? 'stNow' : j.st === 'done' ? 'stDone' : 'stNext');
+
+        a.appendChild(tt); a.appendChild(m); a.appendChild(st);
+        list.appendChild(a);
+      });
+    });
+  }
+
+  function applyLang(next) {
+    lang = next;
+    document.documentElement.lang = next;
+    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('langLabel').textContent = next === 'ar' ? 'EN' : 'ع';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) {
+      var pair = I18N[el.getAttribute('data-i')];
+      if (pair) el.textContent = pair[next === 'ar' ? 0 : 1];
+    });
+    paint();
+  }
+  function applyTheme(next) { document.documentElement.setAttribute('data-theme', next); }
+  function flash(msg) {
+    toast.textContent = msg;
+    toast.classList.add('is-on');
+    clearTimeout(flash.t);
+    flash.t = setTimeout(function () { toast.classList.remove('is-on'); }, 2400);
+  }
+
+  root.addEventListener('click', function (e) {
+    var chip = e.target.closest('[data-f]');
+    if (chip) {
+      filter = chip.getAttribute('data-f');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), function (c) { c.classList.toggle('is-on', c === chip); });
+      paint();
+      return;
+    }
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    if (act === 'lang') applyLang(lang === 'ar' ? 'en' : 'ar');
+    else if (act === 'theme') applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    else if (act === 'tab') {
+      Array.prototype.forEach.call(document.querySelectorAll('.sa-nav button'), function (x) { x.classList.remove('is-on'); });
+      b.classList.add('is-on');
+      flash(t('tTab'));
+    }
+  });
+
+  applyLang('ar');
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+
+  if (window.UnoBot) {
+    var slot = document.getElementById('emptyArt');
+    if (slot) UnoBot.mount(slot, { state: 'happy' });
+  }
+})();
+</script>
+<script>(function(){ if (window.UnoBot) { var s = document.getElementById("tipArt"); if (s) UnoBot.mount(s, { state: "happy" }); } })();</script>
+</body>
+</html>
