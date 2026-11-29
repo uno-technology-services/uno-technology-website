@@ -1080,6 +1080,187 @@
     }
   };
 
+
+  /* ======================================================================
+     SUPPLIERS — the payables runway
+     ====================================================================== */
+  function supHead() {
+    return '<header class="u2d-head">' +
+      '<div class="u2d-head-txt">' +
+        '<div class="u2d-crumb">' + esc(T('المشتريات', 'Purchasing')) + '</div>' +
+        '<h1 class="u2d-h1">' + esc(T('الموردون', 'Suppliers')) + '</h1>' +
+        '<p class="u2d-sub">' + esc(T('اللي علينا لكل مورد ومتى يستحق. الشريط بيوريك فين المورد من مدة السداد: أخضر لسه في المدة، أحمر عدّى.',
+          'What we owe each supplier and when it falls due. The bar shows where each supplier stands against its terms: green inside the terms, red past them.')) + '</p>' +
+      '</div>' +
+      '<div class="u2d-head-act">' +
+        '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2s-export">' + U.icon('download', 16) + '<span>' + esc(T('تصدير', 'Export')) + '</span></button>' +
+      '</div>' +
+    '</header>';
+  }
+
+  function supTip(d) {
+    var rows = (d && d.rows) || [];
+    var late = rows.filter(function (r) { return Number(r.overdue_days) > 0; })
+      .sort(function (a, b) { return Number(b.overdue_days) - Number(a.overdue_days); })[0];
+    var big = rows.slice().sort(function (a, b) { return Number(b.balance) - Number(a.balance); })[0];
+    var tip, act, actLabel;
+    if (late) {
+      tip = T('«' + U.L(late) + '» متأخر ' + n(late.overdue_days) + ' يوم ورصيده ' + m(late.balance) + '. دفعه دلوقتي أرخص من إنك تستنى.',
+              U.L(late) + ' is ' + n(late.overdue_days) + ' days late on ' + m(late.balance) + '. Paying it now is cheaper than waiting.');
+      act = 'u2s-late'; actLabel = T('اعرض المتأخرين', 'Show late ones');
+    } else if (big) {
+      tip = T('أكبر رصيد عند «' + U.L(big) + '» بـ' + m(big.balance) + ' من أصل ' + m((d.totals || {}).balance || 0) + '.',
+              'The largest balance is ' + U.L(big) + ' at ' + m(big.balance) + ' of ' + m((d.totals || {}).balance || 0) + '.');
+      act = 'u2s-big'; actLabel = T('افتح الأكبر', 'Open the largest');
+    } else {
+      tip = T('مفيش مستحقات لموردين في الوقت ده.', 'No supplier balances right now.');
+      act = 'u2s-export'; actLabel = T('صدّر القائمة', 'Export the list');
+    }
+    return '<section class="u2d-tip">' +
+      '<span class="u2d-tip-bot" data-bot aria-hidden="true"></span>' +
+      '<div class="u2d-tip-txt"><b>' + esc(T('مساعد أونو', 'Uno assistant')) + '</b><p>' + esc(tip) + '</p></div>' +
+      '<button type="button" class="u2d-tip-act" data-act="' + esc(act) + '" data-id="' + esc(big ? big.id : '') + '">' + esc(actLabel) + '</button>' +
+    '</section>';
+  }
+
+  function supStrip(d) {
+    var rows = (d && d.rows) || [];
+    var tot = (d && d.totals) || {};
+    var late = rows.filter(function (r) { return Number(r.overdue_days) > 0; });
+    var big = rows.slice().sort(function (a, b) { return Number(b.balance) - Number(a.balance); })[0];
+    return '<section class="u2s-strip">' +
+      '<div class="u2s-cell u2s-main"><span>' + esc(T('إجمالي المستحق للموردين', 'Total owed to suppliers')) + '</span>' +
+        '<b class="num">' + esc(m(tot.balance || 0)) + '<em>' + esc(cur()) + '</em></b></div>' +
+      '<div class="u2s-cell"><span>' + esc(T('موردون', 'Suppliers')) + '</span><b class="num">' + esc(n(rows.length)) + '</b></div>' +
+      '<div class="u2s-cell' + (late.length ? ' is-bad' : '') + '"><span>' + esc(T('متأخرون', 'Late')) + '</span><b class="num">' + esc(n(late.length)) + '</b></div>' +
+      '<div class="u2s-cell"><span>' + esc(T('أكبر رصيد', 'Largest')) + '</span><b class="num">' + esc(big ? m(big.balance) : '—') + '</b>' +
+        (big ? '<em>' + esc(U.L(big)) + '</em>' : '') + '</div>' +
+    '</section>';
+  }
+
+  /* where the supplier sits between "fresh" and "past terms" */
+  function runway(r) {
+    var terms = Number(r.terms) || 0;
+    var late = Number(r.overdue_days) || 0;
+    /* late outranks the terms: a cash supplier can still be past its due date */
+    if (!terms && !late) {
+      return '<div class="u2s-run"><span class="u2s-run-t is-cash">' + esc(T('بيع نقدي — بدون أجل', 'Cash — no terms')) + '</span></div>';
+    }
+    var pct, label, cls;
+    if (late > 0) {
+      pct = 100;
+      cls = 'is-late';
+      label = T('متأخر ' + n(late) + ' يوم', n(late) + ' days late');
+    } else {
+      /* the bar fills as the term is used up, so a longer bar means less time left */
+      var since = r.last_date ? U.util.daysBetween(r.last_date, U.util.todayISO()) : 0;
+      var left = Math.max(0, terms - since);
+      pct = Math.max(4, Math.min(100, since / terms * 100));
+      cls = left <= 5 ? 'is-soon' : 'is-ok';
+      label = T('مستحق خلال ' + n(left) + ' يوم', 'due in ' + n(left) + ' days');
+    }
+    return '<div class="u2s-run">' +
+      '<span class="u2s-track"><i class="' + cls + '" style="width:' + pct.toFixed(1) + '%"></i></span>' +
+      '<span class="u2s-run-t ' + cls + '">' + esc(label) + '</span>' +
+    '</div>';
+  }
+
+  function supList(d) {
+    var rows = (d && d.rows) || [];
+    if (!d) return '';
+    if (!rows.length) {
+      return '<section class="u2d-card u2i-empty">' + U.icon('users', 24) +
+        '<p>' + esc(T('مفيش موردين في هذا الاختيار.', 'No suppliers in this selection.')) + '</p></section>';
+    }
+    return '<section class="u2s-wrap">' +
+      '<div class="u2s-head"><span class="u2s-hnm">' + esc(T('المورد', 'Supplier')) + '</span>' +
+        '<span class="u2s-hp">' + esc(T('الهاتف', 'Phone')) + '</span>' +
+        '<span>' + esc(T('السداد', 'Terms')) + '</span>' +
+        '<span class="u2s-ho">' + esc(T('فواتير مفتوحة', 'Open')) + '</span>' +
+        '<span class="u2s-r">' + esc(T('الرصيد', 'Balance')) + '</span>' +
+        '<span class="u2s-hrun">' + esc(T('الموقف من الأجل', 'Against terms')) + '</span></div>' +
+      '<ul class="u2s-list">' + rows.map(function (r) {
+        var late = Number(r.overdue_days) > 0;
+        return '<li class="u2s-row">' +
+          '<button type="button" class="u2s-b" data-act="u2s-open" data-id="' + esc(r.id) + '">' +
+            '<span class="u2s-nm"><span class="u2s-av" aria-hidden="true">' + esc(initial(U.L(r))) + '</span>' +
+              '<span class="u2s-nmt"><b>' + esc(U.L(r)) + '</b><em class="num">' + esc(r.code || '') + '</em></span></span>' +
+            '<span class="u2s-ph num" dir="ltr">' + esc(r.phone || '—') + '</span>' +
+            '<span class="u2s-terms num">' + esc(Number(r.terms) ? n(r.terms) + ' ' + T('يوم', 'days') : T('نقدي', 'Cash')) + '</span>' +
+            '<span class="u2s-open num">' + esc(n(r.open_invoices || 0)) + '</span>' +
+            '<span class="u2s-bal num' + (late ? ' is-late' : '') + '">' + esc(m(r.balance || 0)) + '</span>' +
+            runway(r) +
+          '</button>' +
+        '</li>';
+      }).join('') + '</ul>' +
+    '</section>';
+  }
+
+  function loadSuppliers(ctx) {
+    var f = ctx.filters;
+    return U.api.call('erp_supplier_list', { q: f.q || '' }).then(function (d) {
+      return { rows: d.rows || [], totals: d.totals || {}, params: { q: f.q || '' } };
+    });
+  }
+
+  function viewSuppliers(ctx, d) {
+    return '<div class="u2d u2s">' + supHead() + supTip(d) + supStrip(d) +
+      '<section class="u2c-bar"><span class="u2t-hint">' + esc(T('اضغط أي مورد لملفه وكشف حسابه', 'Open a supplier for its file and statement')) + '</span>' +
+        '<label class="u2c-search">' + U.icon('search', 16) +
+          '<input type="search" inputmode="search" data-u2s-search value="' + esc((d.params || {}).q || '') + '" placeholder="' + esc(T('اسم المورد أو الكود…', 'Supplier or code…')) + '">' +
+        '</label></section>' +
+      supList(d) +
+    '</div>';
+  }
+
+  var sFocus = false, sTimer = null;
+  function afterSuppliers(ctx, page) {
+    var slot = page.querySelector('.u2d-tip-bot');
+    if (slot && window.UnoBot && !slot.__mounted) {
+      try { slot.__mounted = window.UnoBot.mount(slot, { state: 'happy' }); } catch (e) { console.warn(e); }
+    }
+    var input = page.querySelector('[data-u2s-search]');
+    if (input) {
+      if (sFocus) { input.focus(); try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {} sFocus = false; }
+      input.addEventListener('input', function () {
+        var v = input.value;
+        clearTimeout(sTimer);
+        sTimer = setTimeout(function () { sFocus = true; ctx.setFilter('q', v); ctx.reload(); }, 420);
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); clearTimeout(sTimer); sFocus = true; ctx.setFilter('q', input.value); ctx.reload(); }
+      });
+    }
+  }
+
+  var supActions = {
+    'u2s-open': function (ctx, el) {
+      var id = el.getAttribute('data-id');
+      if (id) U.go('purchasing.supplier', { id: id });
+    },
+    'u2s-late': function (ctx) {
+      var rows = (ctx.data && ctx.data.rows) || [];
+      var late = rows.filter(function (r) { return Number(r.overdue_days) > 0; })
+        .sort(function (a, b) { return Number(b.overdue_days) - Number(a.overdue_days); })[0];
+      if (late) U.go('purchasing.supplier', { id: late.id });
+    },
+    'u2s-big': function (ctx, el) {
+      var id = el.getAttribute('data-id');
+      if (id) U.go('purchasing.supplier', { id: id });
+    },
+    'u2s-export': function (ctx) {
+      var rows = (ctx && ctx.data && ctx.data.rows) || [];
+      if (!rows.length) { U.toast(T('لا بيانات للتصدير', 'Nothing to export'), 'warn'); return; }
+      var out = [[T('المورد', 'Supplier'), T('الكود', 'Code'), T('الهاتف', 'Phone'), T('الأجل', 'Terms'),
+        T('فواتير مفتوحة', 'Open invoices'), T('الرصيد', 'Balance'), T('متأخر (يوم)', 'Late (days)')]];
+      rows.forEach(function (r) {
+        out.push([U.L(r), r.code || '', r.phone || '', r.terms || 0, r.open_invoices || 0, r.balance || 0, r.overdue_days || 0]);
+      });
+      U.util.download('uno-suppliers-' + U.util.todayISO() + '.csv', U.util.csv(out));
+      U.toast(T('تم تصدير الموردين', 'Suppliers exported'));
+    }
+  };
+
   /* ======================================================================
      install
      ====================================================================== */
@@ -1160,7 +1341,21 @@
     };
     return true;
   }
-  function installAll() { var a = install(); var b = installTreasuries(); var c = installExpenses(); var d = installJournal(); var e = installVat(); return a && b && c && d && e; }
+  function installSuppliers() {
+    var entry = U.screens && U.screens['purchasing.suppliers'];
+    if (!entry) return false;
+    var oa = origActions('purchasing.suppliers');
+    entry.def = {
+      id: 'purchasing.suppliers',
+      title: { ar: 'الموردون', en: 'Suppliers' },
+      load: loadSuppliers,
+      view: viewSuppliers,
+      after: afterSuppliers,
+      actions: Object.assign({}, oa, supActions)
+    };
+    return true;
+  }
+  function installAll() { var a = install(); var b = installTreasuries(); var c = installExpenses(); var d = installJournal(); var e = installVat(); var f = installSuppliers(); return a && b && c && d && e && f; }
   if (!installAll()) {
     var tries = 0;
     var t = setInterval(function () {
