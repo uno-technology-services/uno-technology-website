@@ -55,6 +55,7 @@ var MODS=[
  {id:"ret",g:"المتجر / Store",p:"orders",ic:"inbox",l:"طلبات الاسترجاع / Returns"},
  {id:"content",g:"المحتوى / Content",p:"content",ic:"edit",l:"محتوى الموقع / Site content"},
  {id:"ptn",g:"المحتوى / Content",p:"content",ic:"star",l:"البراندات والشركاء / Brands & partners"},
+ {id:"team",g:"المحتوى / Content",p:"content",ic:"star",l:"فريق القيادة / Leadership team"},
  {id:"ads",g:"المحتوى / Content",p:"content",ic:"ads",l:"الإعلانات / Ads"},
  {id:"ads2",g:"المحتوى / Content",p:"content",ic:"ads",l:"أماكن الإعلانات / Ad slots"},
  {id:"kb",g:"المحتوى / Content",p:"content",ic:"kb",l:"المعرفة / Knowledge"},
@@ -202,6 +203,29 @@ function ptnForm(c){
   api(c.id?"PATCH":"POST","partners"+(c.id?"?id=eq."+c.id:""),d,"return=minimal").then(function(){closeDlg();status("تم الحفظ ✓ / Saved ✓");RENDER.ptn($("#main"))}).catch(function(e){$("#f-er").textContent=e.message})};
  if(c.id){var dv=document.createElement("button");dv.type="button";dv.className="dg";dv.textContent="حذف / Delete";dv.onclick=function(){if(confirm("حذف نهائي؟ / Delete permanently?"))api("DELETE","partners?id=eq."+c.id,null,"return=minimal").then(function(){closeDlg();RENDER.ptn($("#main"))}).catch(function(e){$("#f-er").textContent=e.message})};$("#f-cx").parentNode.appendChild(dv)}
 }
+
+/* >>> leadership team (migration 0190) */
+RENDER.team=function(mn){
+ api("POST","rpc/site_team_admin_list",{}).then(function(rows){
+  mn.innerHTML='<h2>'+bi("فريق القيادة","Leadership team")+'</h2><p class="hint">'+bi("بيظهر في قسم من نحن في الصفحة الرئيسية. الأسماء والصور لازم تكون حقيقية وبموافقة أصحابها.","Shown in the About section on the home page. Use real names and photos, with each person's consent.")+'</p><div class="tb"><button id="add" type="button">+ '+bi("إضافة عضو","Add member")+"</button></div>"+(rows.length?tbl(["",bi("الاسم","Name"),bi("المنصب","Title"),bi("التخصص","Specialty"),bi("الترتيب","Order"),bi("الحالة","Status"),""],rows.map(function(x,i){return [x.photo_url?'<img class="thumb" src="'+esc(x.photo_url)+'" alt="">':"",esc(x.name_ar||"")+" / "+esc(x.name_en||""),esc(x.title_ar||"")+(x.title_en?" / "+esc(x.title_en):""),esc(x.specialty_ar||"")+(x.specialty_en?" / "+esc(x.specialty_en):""),x.sort_order,x.is_visible?pill("ظاهر / Visible","g"):pill("مخفي / Hidden"),'<button class="sec sm" data-e="'+i+'" type="button">'+bi("تعديل","Edit")+"</button>"]})):empty("مفيش أعضاء لسه، القسم مخفي في الموقع","No members yet, the section is hidden on the site"));
+  $("#add").onclick=function(){teamForm({})};
+  [].forEach.call(mn.querySelectorAll("[data-e]"),function(b){b.onclick=function(){teamForm(rows[b.dataset.e])}});
+ }).catch(function(e){mn.innerHTML='<p class="dirty">'+esc(e.message)+"</p>"});
+};
+function teamForm(c){
+ openDlg('<h2>'+(c.id?bi("تعديل عضو","Edit member"):bi("إضافة عضو","Add member"))+'</h2><div class="pair"><label class="f"><span>الاسم بالعربي</span><input type="text" id="f-na" maxlength="80"></label><label class="f"><span>Name in English</span><input type="text" id="f-ne" dir="ltr" maxlength="80"></label></div><div class="pair"><label class="f"><span>المنصب بالعربي</span><input type="text" id="f-ta" maxlength="80"></label><label class="f"><span>Title in English</span><input type="text" id="f-te" dir="ltr" maxlength="80"></label></div><div class="pair"><label class="f"><span>التخصص بالعربي</span><input type="text" id="f-sa" maxlength="120"></label><label class="f"><span>Specialty in English</span><input type="text" id="f-se" dir="ltr" maxlength="120"></label></div><div class="pair"><label class="f"><span>'+bi("الترتيب","Order")+'</span><input type="number" id="f-so"></label><label class="f"><span>'+bi("الحالة","Status")+'</span><select id="f-ac"><option value="1">ظاهر / Visible</option><option value="0">مخفي / Hidden</option></select></label></div><label class="f"><span>'+bi("الصورة (رأسية، الوجه في الأعلى)","Photo (portrait, face near the top)")+'</span><input type="file" id="f-up" accept="image/*"></label><img id="f-im" alt="" style="max-height:140px;border:1px solid #ddd;border-radius:10px;display:none"><div class="er" id="f-er"></div><div class="tb"><button id="f-sv" type="button">'+bi("حفظ","Save")+'</button><button id="f-cx" class="sec" type="button">'+bi("إلغاء","Cancel")+"</button></div>");
+ var ph=c.photo_url||"";function show(){var i=$("#f-im");if(ph){i.src=ph;i.style.display="block"}else i.style.display="none"}
+ $("#f-na").value=c.name_ar||"";$("#f-ne").value=c.name_en||"";$("#f-ta").value=c.title_ar||"";$("#f-te").value=c.title_en||"";$("#f-sa").value=c.specialty_ar||"";$("#f-se").value=c.specialty_en||"";
+ $("#f-so").value=c.sort_order==null?100:c.sort_order;$("#f-ac").value=c.is_visible===false?"0":"1";show();
+ $("#f-up").onchange=function(){var f=this.files[0];if(f)upload(f,function(u){ph=u;show()})};
+ $("#f-cx").onclick=closeDlg;
+ $("#f-sv").onclick=function(){var d={name_ar:$("#f-na").value.trim(),name_en:$("#f-ne").value.trim(),title_ar:$("#f-ta").value.trim(),title_en:$("#f-te").value.trim(),specialty_ar:$("#f-sa").value.trim(),specialty_en:$("#f-se").value.trim(),sort_order:parseInt($("#f-so").value||"100",10)||0,is_visible:$("#f-ac").value==="1",photo_url:ph};
+  if(c.id)d.id=c.id;
+  if(!d.name_ar&&!d.name_en){$("#f-er").textContent="الاسم مطلوب / A name is required";return}
+  api("POST","rpc/site_team_upsert",{p:d}).then(function(){closeDlg();status("تم الحفظ ✓ / Saved ✓");RENDER.team($("#main"))}).catch(function(e){$("#f-er").textContent=e.message})};
+ if(c.id){var dv=document.createElement("button");dv.type="button";dv.className="dg";dv.textContent="حذف / Delete";dv.onclick=function(){if(confirm("حذف نهائي؟ / Delete permanently?"))api("POST","rpc/site_team_delete",{p_id:c.id}).then(function(){closeDlg();RENDER.team($("#main"))}).catch(function(e){$("#f-er").textContent=e.message})};$("#f-cx").parentNode.appendChild(dv)}
+}
+/* <<< leadership team */
 
 /* categories */
 RENDER.cat=function(mn){
