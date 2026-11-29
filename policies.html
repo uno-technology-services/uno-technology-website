@@ -18,7 +18,7 @@ section{background:var(--card);border:1px solid var(--bd);border-radius:16px;pad
 var T={ar:{h:'سياسات المتجر',s:'الاسترجاع والشحن والضمان والشروط.',ph:'مسودة',bk:'المتجر',lg:'English',terms:'الشروط والأحكام',tt:'نص الشروط والأحكام قيد الإعداد من فريق أونو وسيُنشر هنا قريبًا.',err:'تعذّر تحميل السياسات. حاول مرة أخرى.'},
 en:{h:'Store policies',s:'Returns, shipping, warranty and terms.',ph:'Draft',bk:'Store',lg:'العربية',terms:'Terms and conditions',tt:'The terms and conditions text is being prepared by the Uno team and will be published here soon.',err:'Could not load the policies. Please try again.'}};
 var q=new URLSearchParams(location.search),lang=q.get('lang')||(localStorage.getItem('lang')||localStorage.getItem('uno_lang'))||'ar',data=null;
-document.documentElement.dataset.theme=q.get('theme')||'dark';
+document.documentElement.dataset.theme=(q.get('theme')||localStorage.getItem('theme'))==='dark'?'dark':'light';
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function draw(){var t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  t1.textContent=t.h;t2.textContent=t.s;bk.textContent=t.bk;lg.textContent=t.lg;
