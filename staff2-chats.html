@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<script src="assets/uno2-boot.js?v=1"></script>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F65A00">
+<meta name="color-scheme" content="light dark">
+<title>المحادثات — UNO Staff</title>
+<link rel="stylesheet" href="assets/staff2-app.css?v=1">
+<link rel="stylesheet" href="assets/uno2-a11y.css?v=1">
+<link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/uno-type.css?v=1">
+<link rel="stylesheet" href="assets/uno-type2.css?v=1">
+<style>
+/* staff2-chats: readable status chips and stat cards (all pairs checked >= 4.5:1) */
+.sc-stats{ display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:9px }
+.sc-stat{ border-radius:16px; padding:12px; background:var(--uno-surface,#fff); border:1px solid var(--uno-line,rgba(0,0,0,.08)); display:grid; gap:2px }
+.sc-stat b{ font-size:24px; font-weight:800; line-height:1.1 }
+.sc-stat span{ font-size:13px; font-weight:600; color:var(--uno-text-2,#4A5360) }
+.sc-stat.is-unread{ background:#C24100; border-color:#C24100; color:#fff }
+.sc-stat.is-unread span{ color:#fff }
+.sc-row{ display:flex; align-items:center; gap:11px; background:var(--uno-surface,#fff); border:1px solid var(--uno-line,rgba(0,0,0,.08)); border-radius:16px; padding:12px; text-decoration:none; color:inherit; min-height:64px }
+.sc-av{ width:42px; height:42px; border-radius:14px; flex:0 0 auto; display:grid; place-items:center; font-weight:800; font-size:15px; background:var(--uno-orange-soft,#FFF0E6); color:#A33200 }
+.sc-m{ min-width:0; flex:1 1 auto; display:grid; gap:3px }
+.sc-m b{ font-size:15px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.sc-m span{ font-size:13px; color:var(--uno-text-2,#4A5360); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.sc-side{ display:grid; gap:6px; justify-items:end; flex:0 0 auto }
+.sc-time{ font-size:12.5px; font-weight:600; color:var(--uno-text-2,#4A5360) }
+.sc-chip{ font-size:13px; font-weight:700; line-height:1; padding:6px 10px; border-radius:99px; white-space:nowrap }
+.sc-chip.is-new{ background:#FDECEA; color:#A8281F }
+.sc-chip.is-open{ background:#EAF1FE; color:#1A47C2 }
+.sc-chip.is-wait{ background:#FEF3E2; color:#7F4400 }
+.sc-chip.is-done{ background:#E9F7EF; color:#0B6430 }
+.sc-badge{ min-width:22px; height:22px; padding:0 6px; border-radius:99px; background:#C24100; color:#fff; font-size:13px; font-weight:800; display:grid; place-items:center }
+html[data-theme=dark] .sc-stat{ background:#1B1917; border-color:#2E2A26 }
+html[data-theme=dark] .sc-stat span{ color:#C9C3BB }
+html[data-theme=dark] .sc-stat.is-unread{ background:#C24100; border-color:#C24100 }
+html[data-theme=dark] .sc-stat.is-unread span{ color:#fff }
+html[data-theme=dark] .sc-m span, html[data-theme=dark] .sc-time{ color:#C9C3BB }
+html[data-theme=dark] .sc-av{ background:rgba(246,90,0,.16); color:#FFB27F }
+html[data-theme=dark] .sc-chip.is-new{ background:rgba(229,72,77,.18); color:#FFB3B5 }
+html[data-theme=dark] .sc-chip.is-open{ background:rgba(37,99,235,.2); color:#B3CDFF }
+html[data-theme=dark] .sc-chip.is-wait{ background:rgba(217,119,6,.18); color:#FFD08A }
+html[data-theme=dark] .sc-chip.is-done{ background:rgba(22,163,74,.18); color:#8FE3B1 }
+.sa-chip{ font-size:13px }
+.sa-nav{ grid-template-columns:repeat(5,minmax(0,1fr)) }
+.sa-nav button{ flex:1 1 0; min-width:0 }
+.sc-note{ font-size:12.5px; color:var(--uno-text-2,#4A5360); text-align:center; margin:2px 0 0 }
+</style>
+</head>
+<body>
+
+<div class="sa-stage">
+  <div class="sa" id="sa">
+
+    <div class="sa-head">
+      <div class="sa-head-r">
+        <img class="sa-mark" src="assets/logo-circle.png" alt="" width="30" height="30">
+        <h1 data-i="title">المحادثات</h1>
+        <button type="button" class="sa-ic" data-act="lang" aria-label="Language"><span id="langLabel" style="font-size:12px;font-weight:800">EN</span></button>
+        <button type="button" class="sa-ic" data-act="theme" aria-label="Theme">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3.4v2M12 18.6v2M3.4 12h2M18.6 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 019.6 4a8.4 8.4 0 1010.4 10.4z"/></svg>
+        </button>
+      </div>
+      <div class="sa-chips" id="chips">
+        <button type="button" class="sa-chip is-on" data-f="all" data-i="fAll">الكل</button>
+        <button type="button" class="sa-chip" data-f="unread" data-i="fUnread">غير مقروءة</button>
+        <button type="button" class="sa-chip" data-f="open" data-i="fOpen">مفتوحة</button>
+        <button type="button" class="sa-chip" data-f="wait" data-i="fWait">بانتظار العميل</button>
+        <button type="button" class="sa-chip" data-f="done" data-i="fDone">تم الحل</button>
+      </div>
+    </div>
+
+    <div class="sa-body" style="padding-bottom:96px">
+      <div class="sc-stats" id="stats"></div>
+      <div id="list" style="display:grid;gap:9px"></div>
+      <div class="sa-card sa-empty" id="empty" hidden>
+        <div class="sa-empty-art" id="emptyArt" aria-hidden="true"></div>
+        <b data-i="emptyT">لا توجد محادثات هنا</b>
+        <span data-i="emptyS">هتظهر المحادثات هنا لما العملاء يبعتوا رسائل.</span>
+      </div>
+      <p class="sc-note" data-i="note">نموذج تصميم: الأسماء والرسائل تجريبية، ولا يوجد إرسال حقيقي.</p>
+      <div class="sa-tip">
+        <div class="sa-tip-art" id="tipArt" aria-hidden="true"></div>
+        <p><b data-i="botName">مساعد أونو</b><span data-i="tip"></span></p>
+      </div>
+    </div>
+
+<nav class="sa-nav">
+      <button type="button" data-act="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10.5L12 4l8 6.5V20H4z"/></svg>
+        <span data-i="navHome">الرئيسية</span>
+      </button>
+      <button type="button" data-act="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17"/></svg>
+        <span data-i="navJobs">المهام</span>
+      </button>
+      <button type="button" data-act="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5.5A1.5 1.5 0 015.5 4H8M16 4h2.5A1.5 1.5 0 0120 5.5V8M20 16v2.5a1.5 1.5 0 01-1.5 1.5H16M8 20H5.5A1.5 1.5 0 014 18.5V16M4 12h16"/></svg>
+        <span data-i="navScan">المسح</span>
+      </button>
+      <button type="button" class="is-on" data-act="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H8l-4 4V5a2 2 0 012-2h13a2 2 0 012 2z"/></svg>
+        <span data-i="navChats">المحادثات</span>
+      </button>
+      <button type="button" data-act="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></svg>
+        <span data-i="navMe">حسابي</span>
+      </button>
+    </nav>
+
+    <div class="sa-toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+    <div class="sa-toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<script src="assets/uno-bot.js?v=20261128g"></script>
+<script>
+(function () {
+  'use strict';
+  var root = document.getElementById('sa');
+  var toast = document.getElementById('toast');
+  var lang = 'ar';
+  var filter = 'all';
+  var CH = [
+    { n:1, t:'10:42', u:3, st:'new' },
+    { n:2, t:'10:15', u:1, st:'new' },
+    { n:3, t:'09:50', u:0, st:'open' },
+    { n:4, t:'09:05', u:0, st:'wait' },
+    { n:5, t:'أمس', ar_t:'أمس', en_t:'Yesterday', u:0, st:'done' }
+  ];
+  var I18N = {
+    botName: ['مساعد أونو', 'Uno assistant'],
+    tip: ['ردّ على الرسائل الجديدة الأول. لو محتاج بيانات من العميل، غيّر الحالة لـ بانتظار العميل.', 'Reply to new messages first. If you need something from the customer, set the status to Waiting.'],
+    title: ['المحادثات', 'Conversations'],
+    fAll: ['الكل', 'All'], fUnread: ['غير مقروءة', 'Unread'], fOpen: ['مفتوحة', 'Open'], fWait: ['بانتظار العميل', 'Waiting'], fDone: ['تم الحل', 'Resolved'],
+    sUnread: ['رسائل غير مقروءة', 'Unread messages'], sOpen: ['محادثات مفتوحة', 'Open chats'], sWait: ['بانتظار العميل', 'Waiting'],
+    stNew: ['جديدة', 'New'], stOpen: ['مفتوحة', 'Open'], stWait: ['بانتظار العميل', 'Waiting'], stDone: ['تم الحل', 'Resolved'],
+    cust: ['عميل تجريبي', 'Demo customer'], msg: ['رسالة تجريبية', 'Demo message'],
+    emptyT: ['لا توجد محادثات هنا', 'No conversations here'], emptyS: ['هتظهر المحادثات هنا لما العملاء يبعتوا رسائل.', 'Conversations appear here once customers send messages.'],
+    note: ['نموذج تصميم: الأسماء والرسائل تجريبية، ولا يوجد إرسال حقيقي.', 'Design prototype: names and messages are demo, and nothing is really sent.'],
+    navHome: ['الرئيسية', 'Home'], navJobs: ['المهام', 'Jobs'], navScan: ['المسح', 'Scan'], navChats: ['المحادثات', 'Chats'], navMe: ['حسابي', 'Me'],
+    tTab: ['نموذج — الشاشة دي لسه ما اتبنتش', 'Prototype — that screen is not built yet'],
+    tOpen: ['نموذج — فتح المحادثة غير متاح', 'Prototype — opening a chat is not available']
+  };
+  function t(k) { var p = I18N[k]; return p ? p[lang === 'ar' ? 0 : 1] : k; }
+  function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+  function rowsFor(f) {
+    return CH.filter(function (c) {
+      if (f === 'unread') return c.u > 0;
+      if (f === 'open') return c.st === 'open' || c.st === 'new';
+      if (f === 'wait') return c.st === 'wait';
+      if (f === 'done') return c.st === 'done';
+      return true;
+    });
+  }
+  function paint() {
+    var unread = CH.reduce(function (s, c) { return s + c.u; }, 0);
+    var open = CH.filter(function (c) { return c.st === 'open' || c.st === 'new'; }).length;
+    var wait = CH.filter(function (c) { return c.st === 'wait'; }).length;
+    var stats = document.getElementById('stats'); stats.textContent = '';
+    [['sUnread', unread, 'is-unread'], ['sOpen', open, ''], ['sWait', wait, '']].forEach(function (x) {
+      var d = el('div', 'sc-stat ' + x[2]); d.appendChild(el('b', 'num', String(x[1]))); d.appendChild(el('span', '', t(x[0]))); stats.appendChild(d);
+    });
+    var list = document.getElementById('list'); list.textContent = '';
+    var rows = rowsFor(filter);
+    document.getElementById('empty').hidden = rows.length > 0;
+    rows.forEach(function (c) {
+      var a = el('a', 'sc-row'); a.href = '#'; a.setAttribute('data-open', '1');
+      a.appendChild(el('span', 'sc-av num', String(c.n)));
+      var m = el('span', 'sc-m'); m.appendChild(el('b', '', t('cust') + ' ' + c.n)); m.appendChild(el('span', '', t('msg'))); a.appendChild(m);
+      var s = el('span', 'sc-side');
+      s.appendChild(el('span', 'sc-time num', c.en_t ? (lang === 'ar' ? c.ar_t : c.en_t) : c.t));
+      var cls = c.st === 'new' ? 'is-new' : c.st === 'open' ? 'is-open' : c.st === 'wait' ? 'is-wait' : 'is-done';
+      s.appendChild(el('span', 'sc-chip ' + cls, t(c.st === 'new' ? 'stNew' : c.st === 'open' ? 'stOpen' : c.st === 'wait' ? 'stWait' : 'stDone')));
+      if (c.u) s.appendChild(el('span', 'sc-badge num', String(c.u)));
+      a.appendChild(s); list.appendChild(a);
+    });
+  }
+  function applyLang(next) {
+    lang = next;
+    document.documentElement.lang = next;
+    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('langLabel').textContent = next === 'ar' ? 'EN' : 'ع';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (e) {
+      var pair = I18N[e.getAttribute('data-i')];
+      if (pair) e.textContent = pair[next === 'ar' ? 0 : 1];
+    });
+    paint();
+  }
+  function applyTheme(next) { document.documentElement.setAttribute('data-theme', next); }
+  function flash(msg) { toast.textContent = msg; toast.classList.add('is-on'); clearTimeout(flash.t); flash.t = setTimeout(function () { toast.classList.remove('is-on'); }, 2400); }
+  root.addEventListener('click', function (e) {
+    var chip = e.target.closest('[data-f]');
+    if (chip) {
+      filter = chip.getAttribute('data-f');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), function (c) { c.classList.toggle('is-on', c === chip); });
+      paint(); return;
+    }
+    if (e.target.closest('[data-open]')) { e.preventDefault(); flash(t('tOpen')); return; }
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    if (act === 'lang') applyLang(lang === 'ar' ? 'en' : 'ar');
+    else if (act === 'theme') applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    else if (act === 'tab') {
+      Array.prototype.forEach.call(document.querySelectorAll('.sa-nav button'), function (x) { x.classList.remove('is-on'); });
+      b.classList.add('is-on'); flash(t('tTab'));
+    }
+  });
+  applyLang('ar');
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  if (window.UnoBot) {
+    var slot = document.getElementById('emptyArt'); if (slot) UnoBot.mount(slot, { state: 'happy' });
+    var tip = document.getElementById('tipArt'); if (tip) UnoBot.mount(tip, { state: 'happy' });
+  }
+})();
+</script>
+<script src="assets/uno2-a11y.js?v=1" defer></script>
+</body>
+</html>
