@@ -17,7 +17,7 @@
       var show = deals.length ? deals : items.slice(0, 4), hero = show[0];
       var hs = el('section', 'uh-hero');
       hs.innerHTML = '<div><span class="uh-k">' + T('مختارات المتجر', 'Store picks') + '</span><h2>' + T('كل ما تحتاجه شبكتك وكاميراتك في مكان واحد', 'Everything your network and cameras need, in one place') + '</h2><p>' + T('تصفح أجهزة الشبكات وكاميرات المراقبة ونقاط البيع وإكسسوارات الكمبيوتر.', 'Browse networking gear, CCTV cameras, point of sale and computer accessories.') + '</p><div class="uh-cta"><a class="uh-btn p" href="#us-pg" id="uh-go">' + T('تصفح المنتجات', 'Browse products') + '</a></div></div>' +
-        '<div class="uh-vis"><span class="uh-orb"></span><img class="uh-pv" src="' + esc(hero.image) + '" alt="' + esc(pick(hero.name)) + '" decoding="async">' + (hero.demo ? '<span class="uh-demo">' + T('تجريبي', 'DEMO') + '</span>' : '') + '<span class="uh-bot"><img src="assets/robot-uno-3d.webp" alt="" loading="lazy"></span></div>';
+        '<div class="uh-vis"><span class="uh-orb"></span><img class="uh-pv" src="' + esc(hero.image) + '" alt="' + esc(pick(hero.name)) + '" decoding="async">' + (hero.demo ? '<span class="uh-demo">' + T('تجريبي', 'DEMO') + '</span>' : '') + '</div>';
       host.appendChild(hs);
       if (cats.length) {
         var s1 = el('section', 'uh-sec'); s1.innerHTML = '<h3>' + T('تسوق حسب الفئة', 'Shop by category') + '</h3><nav class="uh-dock" aria-label="' + T('الفئات', 'Categories') + '">' + cats.map(function (c) { return '<a class="uh-cat" href="store.html?cat=' + encodeURIComponent(c.v||c.slug||'') + '">' + esc(c.name?pick(c.name):pick(c)) + '<em>' + I.num(c.count) + '</em></a>'; }).join('') + '</nav>';
