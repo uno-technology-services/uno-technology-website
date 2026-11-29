@@ -743,13 +743,25 @@ html[data-theme=dark] .tabstrip .tabx.on{ background: var(--uno-surface-2); }
   box-shadow: 0 2px 8px rgba(24,18,12,.10);
 }
 .brand-mark img{ width:100%; height:100%; display:block; object-fit:contain; border-radius:inherit; }
-/* docked assistant: real robot artwork, whole figure (crop pending head box) */
-.mbar .p2-bot-fab{ overflow:hidden; display:grid; place-items:center; }
-.mbar .p2-bot-fab-art{ width:100%; height:100%; display:grid; place-items:center; }
+/* docked assistant: head crop of the real robot artwork, taken in the SVG's own units.
+   The art viewBox is 0 0 220 290. Measured from the geometry: head shell x56-164 y68-168,
+   ears out to x36-184, antenna tip y~56, neck bottom y178, torso top y150.
+   Crop box = 176 x 176 units at (22,29), centred on the head+neck (x110, y117): the whole
+   shell, both ears, the neck and a sliver of shoulder, with margin so the round button
+   never clips the head. Every offset is a percentage of the button, so the crop holds at
+   46px and 48px without a second rule. */
+.mbar .p2-bot-fab{ position: relative; overflow: hidden; display: block; }
+.mbar .p2-bot-fab-art{
+  position: absolute;
+  left: calc(-22 / 176 * 100%);
+  top: calc(-29 / 176 * 100%);
+  width: calc(220 / 176 * 100%);
+  height: auto; display: block; pointer-events: none;
+}
 .mbar .p2-bot-fab-art .ub,
 .mbar .p2-bot-fab-art .ub-svg{
-  width: 34px !important; height: auto !important; max-width: none !important;
-  margin: 0 !important;
+  width: 100% !important; height: auto !important; max-width: none !important;
+  margin: 0 !important; display: block;
 }
 
 /* ------------------------------------------- 13. phone tap targets (>=40-44) */

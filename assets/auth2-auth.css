@@ -226,3 +226,6 @@ html[data-theme=dark] .ua-note{background:rgba(246,90,0,.10); border-color:rgba(
 /* the account a confirmation belongs to: stored address, fixed company domain */
 .ua .ua-acct{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 14px;font-size:12.5px;color:var(--c-ink-3,#8A847C)}
 .ua .ua-acct b{font-weight:600;color:var(--c-ink,#1B1917);letter-spacing:.01em}
+
+/* the till hides the body until sign-in resolves: the login shell must stay visible */
+.ua{visibility:visible}
