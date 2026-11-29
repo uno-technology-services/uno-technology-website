@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="assets/uno2-boot.js?v=1"></script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta charset="utf-8">
@@ -8,23 +9,24 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#F65A00">
 <title>إعداد التحقق بخطوتين · Two-step setup</title>
+<link rel="stylesheet" href="assets/uno2-a11y.css?v=1">
 <link rel="stylesheet" href="assets/uno-tokens.css?v=1">
-<link rel="stylesheet" href="assets/auth2-auth.css?v=3">
+<link rel="stylesheet" href="assets/auth2-auth.css?v=1">
 <link rel="stylesheet" href="assets/uno-type.css?v=1">
 <link rel="stylesheet" href="assets/uno-type2.css?v=1">
 <style>
 .ua-list{display:grid; gap:8px; margin:0; padding:0; list-style:none}
 .ua-list li{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--ua-surface-2); border:1px solid var(--ua-line); font-size:13px}
 .ua-list li b{font-weight:700} .ua-list li span{color:var(--uno-text-2,#5b6470); margin-inline-start:auto; font-size:12px}
-.ua-demo{display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.06em; padding:2px 8px; border-radius:99px; background:var(--uno-orange-soft,#FFF0E6); color:var(--ua-orange)}
-.ua-qr{width:148px; height:148px; margin:2px auto; border-radius:14px; border:2px dashed var(--ua-line-2,#ccc); display:grid; place-items:center; text-align:center; font-size:11.5px; color:var(--uno-text-2,#5b6470); padding:10px; background:var(--ua-surface-2)}
+.ua-demo{display:inline-block; font-size:12px; font-weight:800; letter-spacing:.06em; padding:2px 8px; border-radius:99px; background:var(--uno-orange-soft,#FFF0E6); color:var(--ua-orange)}
+.ua-qr{width:148px; height:148px; margin:2px auto; border-radius:14px; border:2px dashed var(--ua-line-2,#ccc); display:grid; place-items:center; text-align:center; font-size:12px; color:var(--uno-text-2,#5b6470); padding:10px; background:var(--ua-surface-2)}
 .ua-actions .ua-btn{text-align:center; text-decoration:none; line-height:1.4}
 </style>
 </head>
 <body style="margin:0">
 <script src="assets/config.js"></script>
 <script src="assets/cloud.js"></script>
-<script src="assets/auth2-auth.js?v=2"></script>
+<script src="assets/auth2-auth.js?v=1"></script>
 <script>
 (function () {
   var DICT = {
@@ -68,5 +70,6 @@
   var go=el.querySelector('#go'); go.onclick=function(){ msg.className='ua-msg'; msg.textContent = boxes.value().length===6 ? d('pending') : d('incomplete'); };
 })();
 </script>
+<script src="assets/uno2-a11y.js?v=1" defer></script>
 </body>
 </html>
