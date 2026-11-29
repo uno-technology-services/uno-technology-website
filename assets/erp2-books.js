@@ -516,6 +516,570 @@
     }
   };
 
+
+  /* ======================================================================
+     EXPENSES — where the money goes
+     ====================================================================== */
+  var CATS = {
+    rent:      { ar: 'إيجار', en: 'Rent' },
+    salaries:  { ar: 'رواتب', en: 'Salaries' },
+    utilities: { ar: 'كهرباء وإنترنت', en: 'Utilities' },
+    transport: { ar: 'نقل وتوصيل', en: 'Transport' },
+    other:     { ar: 'أخرى', en: 'Other' }
+  };
+  function catName(c) { return CATS[c] ? U.L(CATS[c]) : (c || '—'); }
+  function catKeys() { return Object.keys(CATS); }
+  var CAT_COLOR = { rent: '#8A63D2', salaries: '#2E9E6B', utilities: '#3D7BB8', transport: '#E0A100', other: '#8A847C' };
+
+  function xHead() {
+    return '<header class="u2d-head">' +
+      '<div class="u2d-head-txt">' +
+        '<div class="u2d-crumb">' + esc(T('المالية', 'Accounting')) + '</div>' +
+        '<h1 class="u2d-h1">' + esc(T('المصروفات', 'Expenses')) + '</h1>' +
+        '<p class="u2d-sub">' + esc(T('كل مصروف يخرج من خزينة ويتسجل على بند. المصروف مايتحذفش — بيتعالج بقيد عكسي.',
+          'Every expense leaves a treasury and is posted to a category. Nothing is deleted; a wrong one is reversed by an opposite entry.')) + '</p>' +
+      '</div>' +
+      '<div class="u2d-head-act">' +
+        '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2x-export">' + U.icon('download', 16) + '<span>' + esc(T('تصدير', 'Export')) + '</span></button>' +
+        '<button type="button" class="u2d-btn u2d-btn-primary" data-act="x-new">' + U.icon('plus', 16) + '<span>' + esc(T('مصروف جديد', 'New expense')) + '</span></button>' +
+      '</div>' +
+    '</header>';
+  }
+
+  function xTip(d) {
+    var by = (d && d.by_category) || {};
+    var keys = Object.keys(by).sort(function (a, b) { return Number(by[b]) - Number(by[a]); });
+    var top = keys[0];
+    var total = Number(d && d.total_net) || 0;
+    var vat = Number(d && d.total_vat) || 0;
+    var tip, act, actLabel;
+    if (vat > 0) {
+      tip = T('من المصروفات دي فيه ' + m(vat) + ' ضريبة مدخلات قابلة للخصم. متسيبها من غير ما تتحسب في الإقرار.',
+              m(vat) + ' of input VAT here is recoverable. Do not leave it out of the return.');
+      act = 'u2x-vat'; actLabel = T('افتح الضريبة', 'Open VAT');
+    } else if (top) {
+      tip = T('أكبر بند هو «' + catName(top) + '» بـ' + m(by[top]) + ' من أصل ' + m(total) + '.',
+              'The largest category is ' + catName(top) + ' at ' + m(by[top]) + ' of ' + m(total) + '.');
+      act = 'x-cat'; actLabel = T('اعرض البند', 'Show it');
+    } else {
+      tip = T('مفيش مصروفات في الفترة دي.', 'No expenses in this period.');
+      act = 'x-new'; actLabel = T('مصروف جديد', 'New expense');
+    }
+    return '<section class="u2d-tip">' +
+      '<span class="u2d-tip-bot" data-bot aria-hidden="true"></span>' +
+      '<div class="u2d-tip-txt"><b>' + esc(T('مساعد أونو', 'Uno assistant')) + '</b><p>' + esc(tip) + '</p></div>' +
+      '<button type="button" class="u2d-tip-act" data-act="' + esc(act) + '" data-id="' + esc(top || '') + '">' + esc(actLabel) + '</button>' +
+    '</section>';
+  }
+
+  function xHero(d) {
+    var total = Number(d.total_net || 0), vat = Number(d.total_vat || 0), paid = Number(d.total_paid || 0);
+    var rows = (d.rows || []).length;
+    return '<section class="u2x-hero">' +
+      '<div class="u2x-hero-l">' +
+        '<span class="u2x-lb">' + esc(T('إجمالي المصروفات قبل الضريبة', 'Total expenses before VAT')) + '</span>' +
+        '<div class="u2x-v num">' + esc(m(total)) + '<span>' + esc(cur()) + '</span></div>' +
+        '<div class="u2x-sub">' + esc(n(rows) + ' ' + plural(rows, T('مصروف', 'expense'), T('مصروف', 'expenses'))) +
+          (rows ? ' · ' + esc(T('متوسط ', 'avg ') + m(total / rows)) : '') + '</div>' +
+      '</div>' +
+      '<div class="u2x-hero-r">' +
+        '<div class="u2x-st"><span>' + esc(T('ضريبة مدخلات', 'Input VAT')) + '</span><b class="num">' + esc(m(vat)) + '</b><em>' + esc(T('قابلة للخصم', 'recoverable')) + '</em></div>' +
+        '<div class="u2x-st"><span>' + esc(T('المدفوع من الخزائن', 'Paid out')) + '</span><b class="num">' + esc(m(paid)) + '</b><em>' + esc(T('الصافي + الضريبة', 'net plus VAT')) + '</em></div>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function xCats(d) {
+    var by = (d && d.by_category) || {};
+    var keys = Object.keys(by).sort(function (a, b) { return Number(by[b]) - Number(by[a]); });
+    var max = keys.length ? Number(by[keys[0]]) : 1;
+    var total = Number(d && d.total_net) || 0;
+    if (!keys.length) {
+      return '<section class="u2d-card u2i-empty">' + U.icon('wallet', 24) + '<p>' + esc(T('مفيش بنود في هذه الفترة.', 'No categories in this period.')) + '</p></section>';
+    }
+    return '<section class="u2x-cats">' +
+      '<div class="u2x-cats-h"><b>' + esc(T('التوزيع على البنود', 'Split by category')) + '</b>' +
+        '<span>' + esc(T('النسبة من إجمالي المصروف', 'Share of total spend')) + '</span></div>' +
+      keys.map(function (k) {
+        var v = Number(by[k]) || 0;
+        var share = total ? v / total * 100 : 0;
+        return '<div class="u2x-cat">' +
+          '<span class="u2x-cat-n">' + esc(catName(k)) + '</span>' +
+          '<span class="u2x-cat-bar"><i style="width:' + Math.max(2, v / max * 100).toFixed(1) + '%;background:' + (CAT_COLOR[k] || '#8A847C') + '"></i></span>' +
+          '<b class="num">' + esc(m(v)) + '</b>' +
+          '<em class="num">' + esc(fmt.pct(share, 0)) + '</em>' +
+        '</div>';
+      }).join('') +
+    '</section>';
+  }
+
+  function xBar(d) {
+    var p = d.params || {};
+    var ranges = [
+      { id: 'month', label: T('هذا الشهر', 'This month') },
+      { id: '30d', label: T('٣٠ يومًا', '30 days') },
+      { id: 'all', label: T('الكل', 'All time') }
+    ].map(function (r) {
+      var on = (p.range || 'all') === r.id;
+      return '<button type="button" class="u2x-rg' + (on ? ' is-on' : '') + '" data-act="x-range" data-id="' + esc(r.id) + '">' + esc(r.label) + '</button>';
+    }).join('');
+    var chips = [{ id: 'all', label: T('كل البنود', 'All categories') }].concat(catKeys().map(function (k) {
+      return { id: k, label: catName(k) };
+    })).map(function (c) {
+      var on = (p.category || 'all') === c.id;
+      return '<button type="button" class="u2c-chip' + (on ? ' is-on' : '') + '" data-act="x-cat" data-id="' + esc(c.id) + '">' + esc(c.label) + '</button>';
+    }).join('');
+    return '<section class="u2x-bar">' +
+      '<div class="u2x-rgs">' + ranges + '</div>' +
+      '<div class="u2c-chips">' + chips + '</div>' +
+    '</section>';
+  }
+
+  function xTable(d) {
+    var rows = d.rows || [];
+    if (!d) return '';
+    if (!rows.length) {
+      return '<section class="u2d-card u2i-empty">' + U.icon('doc', 24) +
+        '<p>' + esc(T('مفيش مصروفات في هذا الاختيار.', 'No expenses in this selection.')) + '</p>' +
+        '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2x-reset">' + esc(T('إزالة الفلاتر', 'Clear filters')) + '</button></section>';
+    }
+    var total = Number(d.total_net) || 0;
+    var max = rows.reduce(function (s, r) { return Math.max(s, Number(r.net || -r.amount) || 0); }, 1);
+    var body = rows.map(function (r) {
+      var net = Number(r.net || -r.amount) || 0;
+      var share = total ? net / total * 100 : 0;
+      return '<tr>' +
+        '<td class="c-doc"><b class="num">' + esc(r.no || '—') + '</b><span class="u2i-sub num">' + esc(fmt.date(r.date)) + '</span></td>' +
+        '<td class="c-desc">' + esc(r.party || '—') +
+          '<span class="u2i-sub">' + esc(tName(r.treasury_id)) + '</span></td>' +
+        '<td class="c-cat"><span class="u2x-tag" style="--cc:' + (CAT_COLOR[r.category] || '#8A847C') + '">' + esc(catName(r.category)) + '</span></td>' +
+        '<td class="c-net num">' + esc(m(net)) + '</td>' +
+        '<td class="c-vat num">' + esc(Number(r.vat) ? m(r.vat) : '—') + '</td>' +
+        '<td class="c-paid num">' + esc(m(-Number(r.amount || 0))) + '</td>' +
+        '<td class="c-share"><span class="u2x-mini"><i style="width:' + Math.max(2, net / max * 100).toFixed(1) + '%;background:' + (CAT_COLOR[r.category] || '#8A847C') + '"></i></span>' +
+          '<em class="num">' + esc(fmt.pct(share, 0)) + '</em></td>' +
+      '</tr>';
+    }).join('');
+    return '<section class="u2x-tbl-wrap">' +
+      '<table class="u2x-tbl"><colgroup>' +
+        '<col class="w-doc"><col class="w-desc"><col class="w-cat"><col class="w-net"><col class="w-vat"><col class="w-paid"><col class="w-share">' +
+      '</colgroup><thead><tr>' +
+        '<th class="c-doc">' + esc(T('المستند', 'Document')) + '</th>' +
+        '<th class="c-desc">' + esc(T('البيان', 'Description')) + '</th>' +
+        '<th class="c-cat">' + esc(T('البند', 'Category')) + '</th>' +
+        '<th class="c-net">' + esc(T('الصافي', 'Net')) + '</th>' +
+        '<th class="c-vat">' + esc(T('الضريبة', 'VAT')) + '</th>' +
+        '<th class="c-paid">' + esc(T('المدفوع', 'Paid')) + '</th>' +
+        '<th class="c-share">' + esc(T('من الإجمالي', 'Of total')) + '</th>' +
+      '</tr></thead><tbody>' + body + '</tbody></table>' +
+    '</section>';
+  }
+
+  function loadExpenses(ctx) {
+    var f = ctx.filters;
+    f.range = f.range || 'all';
+    f.category = f.category || 'all';
+    return U.api.call('erp_expense_list', { range: f.range, category: f.category }).then(function (d) {
+      return { rows: d.rows || [], by_category: d.by_category || {}, total_net: d.total_net || 0,
+        total_vat: d.total_vat || 0, total_paid: d.total_paid || 0, params: { range: f.range, category: f.category } };
+    });
+  }
+
+  function viewExpenses(ctx, d) {
+    return '<div class="u2d u2x">' + xHead() + xTip(d) + xHero(d) + xCats(d) + xBar(d) + xTable(d) + '</div>';
+  }
+
+  function afterExpenses(ctx, page) {
+    var slot = page.querySelector('.u2d-tip-bot');
+    if (slot && window.UnoBot && !slot.__mounted) {
+      try { slot.__mounted = window.UnoBot.mount(slot, { state: 'happy' }); } catch (e) { console.warn(e); }
+    }
+  }
+
+  var xActions = {
+    'u2x-export': function (ctx) {
+      var rows = (ctx && ctx.data && ctx.data.rows) || [];
+      if (!rows.length) { U.toast(T('لا بيانات للتصدير', 'Nothing to export'), 'warn'); return; }
+      var out = [[T('المستند', 'Document'), T('التاريخ', 'Date'), T('البيان', 'Description'), T('البند', 'Category'),
+        T('الخزينة', 'Treasury'), T('الصافي', 'Net'), T('الضريبة', 'VAT'), T('المدفوع', 'Paid')]];
+      rows.forEach(function (r) {
+        out.push([r.no || '', r.date || '', r.party || '', catName(r.category), tName(r.treasury_id),
+          Number(r.net || -r.amount) || 0, r.vat || 0, -Number(r.amount || 0)]);
+      });
+      U.util.download('uno-expenses-' + U.util.todayISO() + '.csv', U.util.csv(out));
+      U.toast(T('تم تصدير المصروفات', 'Expenses exported'));
+    },
+    'u2x-reset': function (ctx) { ctx.setFilter('category', 'all'); ctx.setFilter('range', 'all'); ctx.reload(); },
+    'u2x-vat': function () { U.go('accounting.vat'); }
+  };
+
+
+  /* ======================================================================
+     JOURNAL — the ledger
+     ====================================================================== */
+  var SRC = {
+    opening:  { ar: 'افتتاحي', en: 'Opening', tone: 'neutral' },
+    stock:    { ar: 'مخزون', en: 'Stock', tone: 'info' },
+    sales:    { ar: 'مبيعات', en: 'Sales', tone: 'ok' },
+    purchase: { ar: 'مشتريات', en: 'Purchases', tone: 'warn' },
+    treasury: { ar: 'خزينة', en: 'Treasury', tone: 'info' },
+    manual:   { ar: 'يدوي', en: 'Manual', tone: 'neutral' },
+    expense:  { ar: 'مصروف', en: 'Expense', tone: 'warn' }
+  };
+  function srcOf(k) { return SRC[k] || { ar: k || '—', en: k || '—', tone: 'neutral' }; }
+
+  function jHead() {
+    return '<header class="u2d-head">' +
+      '<div class="u2d-head-txt">' +
+        '<div class="u2d-crumb">' + esc(T('المالية', 'Accounting')) + '</div>' +
+        '<h1 class="u2d-h1">' + esc(T('دفتر اليومية', 'Journal')) + '</h1>' +
+        '<p class="u2d-sub">' + esc(T('كل قيد بسطوره. اضغط القيد يفتح ويوريك الحسابات المدينة والدائنة — ومجموع المدين لازم يساوي الدائن.',
+          'Every entry with its lines. Open one to see the accounts it debits and credits; total debits must equal total credits.')) + '</p>' +
+      '</div>' +
+      '<div class="u2d-head-act">' +
+        '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2j-export">' + U.icon('download', 16) + '<span>' + esc(T('تصدير', 'Export')) + '</span></button>' +
+      '</div>' +
+    '</header>';
+  }
+
+  function jTip(d) {
+    var rows = (d && d.rows) || [];
+    var dr = 0, cr = 0, bySrc = {};
+    rows.forEach(function (e) {
+      (e.lines || []).forEach(function (l) { dr += Number(l.dr || 0); cr += Number(l.cr || 0); });
+      bySrc[e.source] = (bySrc[e.source] || 0) + 1;
+    });
+    var balanced = Math.abs(dr - cr) < 0.01;
+    var topSrc = Object.keys(bySrc).sort(function (a, b) { return bySrc[b] - bySrc[a]; })[0];
+    var tip, act, actLabel;
+    if (!balanced) {
+      tip = T('مجموع المدين ' + m(dr) + ' ومجموع الدائن ' + m(cr) + ' — في فرق. القيود لازم تتوازن قبل الإقفال.',
+              'Debits total ' + m(dr) + ' and credits ' + m(cr) + '. Entries must balance before closing.');
+      act = 'u2j-export'; actLabel = T('صدّر وراجع', 'Export and check');
+    } else if (topSrc) {
+      tip = T('الدفتر متوازن: ' + n(rows.length) + ' قيد، وأكترها من ' + U.L(srcOf(topSrc)) + ' (' + n(bySrc[topSrc]) + ').',
+              'The ledger balances: ' + n(rows.length) + ' entries, mostly ' + U.L(srcOf(topSrc)) + ' (' + n(bySrc[topSrc]) + ').');
+      act = 'u2j-src'; actLabel = T('اعرض ' + U.L(srcOf(topSrc)), 'Show ' + U.L(srcOf(topSrc)));
+    } else {
+      tip = T('مفيش قيود في هذا الاختيار.', 'No entries in this selection.');
+      act = 'u2j-reset'; actLabel = T('إزالة الفلاتر', 'Clear filters');
+    }
+    return '<section class="u2d-tip">' +
+      '<span class="u2d-tip-bot" data-bot aria-hidden="true"></span>' +
+      '<div class="u2d-tip-txt"><b>' + esc(T('مساعد أونو', 'Uno assistant')) + '</b><p>' + esc(tip) + '</p></div>' +
+      '<button type="button" class="u2d-tip-act" data-act="' + esc(act) + '" data-id="' + esc(topSrc || '') + '">' + esc(actLabel) + '</button>' +
+    '</section>';
+  }
+
+  function jStrip(d) {
+    var rows = (d && d.rows) || [];
+    var dr = 0, cr = 0;
+    rows.forEach(function (e) { (e.lines || []).forEach(function (l) { dr += Number(l.dr || 0); cr += Number(l.cr || 0); }); });
+    var balanced = Math.abs(dr - cr) < 0.01;
+    return '<section class="u2j-strip">' +
+      '<div class="u2j-cell"><span>' + esc(T('قيود', 'Entries')) + '</span><b class="num">' + esc(n(rows.length)) + '</b></div>' +
+      '<div class="u2j-cell"><span>' + esc(T('مدين', 'Debit')) + '</span><b class="num">' + esc(m(dr)) + '</b></div>' +
+      '<div class="u2j-cell"><span>' + esc(T('دائن', 'Credit')) + '</span><b class="num">' + esc(m(cr)) + '</b></div>' +
+      '<div class="u2j-cell u2j-bal ' + (balanced ? 'is-ok' : 'is-bad') + '"><span>' + esc(T('التوازن', 'Balance')) + '</span>' +
+        '<b>' + U.icon(balanced ? 'check' : 'alert', 15) + esc(balanced ? T('متوازن', 'Balanced') : T('فرق', 'Mismatch')) + '</b></div>' +
+    '</section>';
+  }
+
+  function jBar(d) {
+    var p = d.params || {};
+    var ranges = [
+      { id: 'month', label: T('هذا الشهر', 'This month') },
+      { id: '30d', label: T('٣٠ يومًا', '30 days') },
+      { id: 'all', label: T('الكل', 'All time') }
+    ].map(function (r) {
+      var on = (p.range || 'all') === r.id;
+      return '<button type="button" class="u2x-rg' + (on ? ' is-on' : '') + '" data-act="j-range" data-id="' + esc(r.id) + '">' + esc(r.label) + '</button>';
+    }).join('');
+    var chips = [{ id: 'all', label: T('كل المصادر', 'All sources') }].concat(Object.keys(SRC).map(function (k) {
+      return { id: k, label: U.L(SRC[k]) };
+    })).map(function (c) {
+      var on = (p.source || 'all') === c.id;
+      return '<button type="button" class="u2c-chip' + (on ? ' is-on' : '') + '" data-act="j-src" data-id="' + esc(c.id) + '">' + esc(c.label) + '</button>';
+    }).join('');
+    return '<section class="u2x-bar">' +
+      '<div class="u2x-rgs">' + ranges + '</div>' +
+      '<div class="u2c-chips">' + chips + '</div>' +
+      '<label class="u2c-search">' + U.icon('search', 16) +
+        '<input type="search" inputmode="search" data-u2j-search value="' + esc(p.q || '') + '" placeholder="' + esc(T('رقم القيد أو البيان…', 'Entry no. or memo…')) + '">' +
+      '</label>' +
+    '</section>';
+  }
+
+  var jAll = [], jShown = 0, J_PAGE = 50;
+  function jList(d) {
+    var rows = (d && d.rows) || [];
+    var names = (d && d.names) || {};
+    if (!d) return '';
+    if (!rows.length) {
+      return '<section class="u2d-card u2i-empty">' + U.icon('book', 24) +
+        '<p>' + esc(T('مفيش قيود في هذا الاختيار.', 'No entries in this selection.')) + '</p>' +
+        '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2j-reset">' + esc(T('إزالة الفلاتر', 'Clear filters')) + '</button></section>';
+    }
+    function acctName(code) {
+      var n2 = names[code];
+      if (!n2) return code;
+      return code + ' · ' + (U.state.lang === 'ar' ? n2.ar : (n2.en || n2.ar));
+    }
+    jAll = rows.map(function (e, i) {
+      var src = srcOf(e.source);
+      var memo = U.state.lang === 'ar' ? e.memo_ar : (e.memo_en || e.memo_ar);
+      var lines = (e.lines || []).map(function (l) {
+        return '<div class="u2j-l">' +
+          '<span class="u2j-acct">' + esc(acctName(l.acct)) + '</span>' +
+          '<span class="num u2j-dr">' + esc(Number(l.dr) ? m(l.dr) : '—') + '</span>' +
+          '<span class="num u2j-cr">' + esc(Number(l.cr) ? m(l.cr) : '—') + '</span>' +
+        '</div>';
+      }).join('');
+      return '<li class="u2j-e" data-u2j-id="' + esc(e.id) + '">' +
+        '<button type="button" class="u2j-h" data-act="u2j-open" aria-expanded="false" id="u2j-h-' + i + '">' +
+          '<span class="u2j-no"><b class="num">' + esc(e.no || '—') + '</b><em class="num">' + esc(fmt.date(e.date)) + '</em></span>' +
+          '<span class="u2j-memo">' + esc(memo || '—') +
+            (e.doc ? '<em>· ' + esc(e.doc) + '</em>' : '') + '</span>' +
+          '<span class="u2d-chip is-' + esc(src.tone) + '">' + esc(U.L(src)) + '</span>' +
+          '<b class="u2j-tot num">' + esc(m(e.total || 0)) + '</b>' +
+          '<span class="u2j-chev" aria-hidden="true">' + U.icon('chevDown', 15) + '</span>' +
+        '</button>' +
+        '<div class="u2j-lines"><div class="u2j-lh"><span>' + esc(T('الحساب', 'Account')) + '</span>' +
+          '<span>' + esc(T('مدين', 'Debit')) + '</span><span>' + esc(T('دائن', 'Credit')) + '</span></div>' + lines + '</div>' +
+      '</li>';
+    });
+    jShown = Math.min(J_PAGE, jAll.length);
+    var body = jAll.slice(0, jShown).join('');
+    var rest = jAll.length - jShown;
+    return '<section class="u2j-wrap">' +
+      '<div class="u2j-head"><span>' + esc(T('القيد', 'Entry')) + '</span><span>' + esc(T('البيان', 'Memo')) + '</span>' +
+        '<span>' + esc(T('المصدر', 'Source')) + '</span><span class="u2j-r">' + esc(T('المبلغ', 'Amount')) + '</span><span></span></div>' +
+      '<ul class="u2j-list">' + body + '</ul>' +
+      (rest > 0 || jAll.length > J_PAGE
+        ? '<div class="u2j-foot"><span class="num" id="u2j-count">' + esc(T('عرض ', 'Showing ') + n(jShown) + T(' من ', ' of ') + n(jAll.length)) + '</span>' +
+          '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2j-more"' + (rest > 0 ? '' : ' hidden') + '>' +
+            esc(T('عرض ' + n(Math.min(J_PAGE, rest)) + ' أكثر', 'Show ' + n(Math.min(J_PAGE, rest)) + ' more')) + '</button></div>'
+        : '') +
+    '</section>';
+  }
+
+  function loadJournal(ctx) {
+    var f = ctx.filters;
+    f.range = f.range || 'all';
+    f.source = f.source || 'all';
+    return Promise.all([
+      U.api.call('erp_journal_list', { range: f.range, source: f.source, q: f.q || '' }),
+      U.api.call('erp_trial_balance', {}).catch(function () { return null; })
+    ]).then(function (res) {
+      var d = res[0] || {};
+      var names = {};
+      ((res[1] && res[1].rows) || []).forEach(function (r) { names[r.code] = { ar: r.ar, en: r.en || r.ar }; });
+      return { rows: d.rows || [], count: d.count || 0, names: names, params: { range: f.range, source: f.source, q: f.q || '' } };
+    });
+  }
+
+  function viewJournal(ctx, d) {
+    return '<div class="u2d u2j">' + jHead() + jTip(d) + jStrip(d) + jBar(d) + jList(d) + '</div>';
+  }
+
+  var jFocus = false, jTimer = null;
+  function afterJournal(ctx, page) {
+    var slot = page.querySelector('.u2d-tip-bot');
+    if (slot && window.UnoBot && !slot.__mounted) {
+      try { slot.__mounted = window.UnoBot.mount(slot, { state: 'happy' }); } catch (e) { console.warn(e); }
+    }
+    var input = page.querySelector('[data-u2j-search]');
+    if (input) {
+      if (jFocus) { input.focus(); try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {} jFocus = false; }
+      input.addEventListener('input', function () {
+        var v = input.value;
+        clearTimeout(jTimer);
+        jTimer = setTimeout(function () { jFocus = true; ctx.setFilter('q', v); ctx.reload(); }, 420);
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); clearTimeout(jTimer); jFocus = true; ctx.setFilter('q', input.value); ctx.reload(); }
+      });
+    }
+  }
+
+  var jActions = {
+    'u2j-open': function (ctx, el) {
+      var li = el.closest ? el.closest('.u2j-e') : null;
+      if (!li) return;
+      var open = li.classList.toggle('is-open');
+      el.setAttribute('aria-expanded', open ? 'true' : 'false');
+    },
+    'u2j-more': function (ctx, el) {
+      var ul = document.querySelector('.u2j-list');
+      if (!ul) return;
+      var next = jAll.slice(jShown, jShown + J_PAGE);
+      if (!next.length) return;
+      ul.insertAdjacentHTML('beforeend', next.join(''));
+      jShown += next.length;
+      var count = document.getElementById('u2j-count');
+      if (count) count.textContent = T('عرض ', 'Showing ') + n(jShown) + T(' من ', ' of ') + n(jAll.length);
+      var rest = jAll.length - jShown;
+      if (el) {
+        if (rest <= 0) { el.hidden = true; }
+        else { el.textContent = T('عرض ' + n(Math.min(J_PAGE, rest)) + ' أكثر', 'Show ' + n(Math.min(J_PAGE, rest)) + ' more'); }
+      }
+    },
+    'u2j-src': function (ctx, el) { ctx.setFilter('source', el.getAttribute('data-id')); ctx.reload(); },
+    'u2j-reset': function (ctx) { ctx.setFilter('source', 'all'); ctx.setFilter('range', 'all'); ctx.setFilter('q', ''); ctx.reload(); },
+    'u2j-export': function (ctx) {
+      var rows = (ctx && ctx.data && ctx.data.rows) || [];
+      if (!rows.length) { U.toast(T('لا بيانات للتصدير', 'Nothing to export'), 'warn'); return; }
+      var out = [[T('القيد', 'Entry'), T('التاريخ', 'Date'), T('المستند', 'Document'), T('البيان', 'Memo'),
+        T('المصدر', 'Source'), T('الحساب', 'Account'), T('مدين', 'Debit'), T('دائن', 'Credit')]];
+      rows.forEach(function (e) {
+        (e.lines || []).forEach(function (l) {
+          out.push([e.no || '', e.date || '', e.doc || '', U.state.lang === 'ar' ? e.memo_ar : (e.memo_en || e.memo_ar),
+            U.L(srcOf(e.source)), l.acct, Number(l.dr) || 0, Number(l.cr) || 0]);
+        });
+      });
+      U.util.download('uno-journal-' + U.util.todayISO() + '.csv', U.util.csv(out));
+      U.toast(T('تم تصدير الدفتر', 'Journal exported'));
+    }
+  };
+
+
+  /* ======================================================================
+     VAT — the return
+     ====================================================================== */
+  function vHead() {
+    return '<header class="u2d-head">' +
+      '<div class="u2d-head-txt">' +
+        '<div class="u2d-crumb">' + esc(T('المالية', 'Accounting')) + '</div>' +
+        '<h1 class="u2d-h1">' + esc(T('ضريبة القيمة المضافة', 'VAT')) + '</h1>' +
+        '<p class="u2d-sub">' + esc(T('ضريبة المخرجات ناقص ضريبة المدخلات القابلة للخصم، على فترة الإقرار. الأرقام من القيود نفسها، مش محسوبة هنا.',
+          'Output VAT less recoverable input VAT, over the return period. The figures come from the ledger itself, not from arithmetic on this page.')) + '</p>' +
+      '</div>' +
+      '<div class="u2d-head-act">' +
+        '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2v-export">' + U.icon('download', 16) + '<span>' + esc(T('تصدير', 'Export')) + '</span></button>' +
+      '</div>' +
+    '</header>';
+  }
+
+  function vTip(d) {
+    var net = Number(d && d.net) || 0;
+    var out = Number(d && d.output) || 0;
+    var inn = Number(d && d.input) || 0;
+    var tip, act, actLabel;
+    if (net > 0) {
+      tip = T('المستحق عن الفترة ' + m(net) + ' ج.م. ده مخرجات ' + m(out) + ' ناقص مدخلات ' + m(inn) + '. راجعه قبل ما يتقدّم.',
+              m(net) + ' EGP is due for the period: output ' + m(out) + ' less input ' + m(inn) + '. Check it before it is filed.');
+      act = 'u2v-open'; actLabel = T('افتح الأستاذ', 'Open the ledger');
+    } else if (net < 0) {
+      tip = T('الفترة دي ليك ' + m(Math.abs(net)) + ' رصيد ضريبة مدخلات، يترحّل على الفترة الجاية.',
+              'This period carries ' + m(Math.abs(net)) + ' of input VAT credit into the next one.');
+      act = 'u2v-open'; actLabel = T('افتح الأستاذ', 'Open the ledger');
+    } else {
+      tip = T('مفيش ضريبة مستحقة في الفترة دي.', 'Nothing is due in this period.');
+      act = 'u2x-vat-range'; actLabel = T('غيّر الفترة', 'Change period');
+    }
+    return '<section class="u2d-tip">' +
+      '<span class="u2d-tip-bot" data-bot aria-hidden="true"></span>' +
+      '<div class="u2d-tip-txt"><b>' + esc(T('مساعد أونو', 'Uno assistant')) + '</b><p>' + esc(tip) + '</p></div>' +
+      '<button type="button" class="u2d-tip-act" data-act="' + esc(act) + '">' + esc(actLabel) + '</button>' +
+    '</section>';
+  }
+
+  function vPeriod(d) {
+    var p = d.params || {};
+    var ranges = [
+      { id: 'month', label: T('هذا الشهر', 'This month') },
+      { id: '30d', label: T('٣٠ يومًا', '30 days') },
+      { id: 'all', label: T('الكل', 'All time') }
+    ].map(function (r) {
+      var on = (p.range || 'month') === r.id;
+      return '<button type="button" class="u2x-rg' + (on ? ' is-on' : '') + '" data-act="u2v-range" data-id="' + esc(r.id) + '">' + esc(r.label) + '</button>';
+    }).join('');
+    return '<section class="u2v-per">' +
+      '<div class="u2x-rgs">' + ranges + '</div>' +
+      '<span class="u2v-span">' + esc(T('الفترة ', 'Period ') + fmt.date(d.from) + ' → ' + fmt.date(d.to)) + '</span>' +
+    '</section>';
+  }
+
+  function vDoc(d) {
+    var out = Number(d.output || 0), inn = Number(d.input || 0), base = Number(d.sales_base || 0), net = Number(d.net || 0);
+    var effRate = base > 0 ? out / base * 100 : 0;
+    function line(n2, label, note, value, cls) {
+      return '<div class="u2v-l' + (cls ? ' ' + cls : '') + '">' +
+        '<span class="u2v-n">' + esc(n2) + '</span>' +
+        '<span class="u2v-lb">' + esc(label) + (note ? '<em>' + esc(note) + '</em>' : '') + '</span>' +
+        '<b class="num">' + esc(value) + '</b>' +
+      '</div>';
+    }
+    return '<section class="u2v-doc">' +
+      '<div class="u2v-doc-h">' +
+        '<span class="u2v-doc-t">' + esc(T('إقرار ضريبة القيمة المضافة', 'Value added tax return')) + '</span>' +
+        '<span class="u2v-doc-p num">' + esc(fmt.date(d.from) + ' → ' + fmt.date(d.to)) + '</span>' +
+      '</div>' +
+      line('1', T('المبيعات الخاضعة للضريبة', 'Taxable sales'), T('الوعاء', 'the base'), m(base)) +
+      line('2', T('ضريبة المخرجات', 'Output VAT'), fmt.pct(effRate, 1), m(out)) +
+      line('3', T('ضريبة المدخلات القابلة للخصم', 'Recoverable input VAT'), T('مشتريات ومصروفات بفاتورة', 'purchases and expenses with a tax invoice'), '−' + m(inn)) +
+      '<div class="u2v-l is-total">' +
+        '<span class="u2v-n"></span>' +
+        '<span class="u2v-lb">' + esc(net >= 0 ? T('الصافي المستحق', 'Net due') : T('رصيد ليك', 'Credit carried')) + '</span>' +
+        '<b class="num">' + esc(m(Math.abs(net))) + '</b>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function vSide(d) {
+    var out = Number(d.output || 0), inn = Number(d.input || 0), net = Number(d.net || 0);
+    var base = Number(d.sales_base || 0);
+    return '<aside class="u2v-side">' +
+      '<span class="u2v-side-lb">' + esc(net >= 0 ? T('المستحق للفترة', 'Due for the period') : T('رصيد ضريبة ليك', 'Your VAT credit')) + '</span>' +
+      '<div class="u2v-big num">' + esc(m(Math.abs(net))) + '<span>' + esc(cur()) + '</span></div>' +
+      '<div class="u2v-eq" dir="ltr"><span class="num">' + esc(m(out)) + '</span><i>−</i><span class="num">' + esc(m(inn)) + '</span><i>=</i><span class="num">' + esc(m(net)) + '</span></div>' +
+      '<div class="u2v-side-row"><span>' + esc(T('ضريبة على المبيعات', 'Effective rate on sales')) + '</span><b class="num">' + esc(base > 0 ? fmt.pct(out / base * 100, 1) : '—') + '</b></div>' +
+      '<div class="u2v-side-row"><span>' + esc(T('وعاء المبيعات', 'Sales base')) + '</span><b class="num">' + esc(m(base)) + '</b></div>' +
+      '<p class="u2v-note">' + esc(T('الإقرار بيتقدّم على أساس القيود المرحّلة. لو في فاتورة مشاء مرحّلة، الرقم هنا مش هتشوفها.',
+        'The return is built from posted entries. An invoice that was never posted will not appear here.')) + '</p>' +
+    '</aside>';
+  }
+
+  function loadVat(ctx) {
+    var f = ctx.filters;
+    f.range = f.range || 'month';
+    return U.api.call('erp_vat_report', { range: f.range }).then(function (d) {
+      d.params = { range: f.range };
+      return d;
+    });
+  }
+
+  function viewVat(ctx, d) {
+    return '<div class="u2d u2v">' + vHead() + vTip(d) + vPeriod(d) +
+      '<div class="u2v-grid">' + vDoc(d) + vSide(d) + '</div>' +
+    '</div>';
+  }
+
+  function afterVat(ctx, page) {
+    var slot = page.querySelector('.u2d-tip-bot');
+    if (slot && window.UnoBot && !slot.__mounted) {
+      try { slot.__mounted = window.UnoBot.mount(slot, { state: 'happy' }); } catch (e) { console.warn(e); }
+    }
+  }
+
+  var vActions = {
+    'u2v-range': function (ctx, el) { ctx.setFilter('range', el.getAttribute('data-id')); ctx.reload(); },
+    'u2x-vat-range': function (ctx) { ctx.setFilter('range', 'all'); ctx.reload(); },
+    'u2v-open': function () { U.go('accounting.journal', { source: 'all' }); },
+    'u2v-export': function (ctx) {
+      var d = (ctx && ctx.data) || null;
+      if (!d) { U.toast(T('لا بيانات للتصدير', 'Nothing to export'), 'warn'); return; }
+      var out = [[T('البند', 'Line'), T('المبلغ', 'Amount')],
+        [T('الفترة', 'Period'), (d.from || '') + ' → ' + (d.to || '')],
+        [T('المبيعات الخاضعة للضريبة', 'Taxable sales'), d.sales_base || 0],
+        [T('ضريبة المخرجات', 'Output VAT'), d.output || 0],
+        [T('ضريبة المدخلات', 'Input VAT'), d.input || 0],
+        [T('الصافي', 'Net'), d.net || 0]];
+      U.util.download('uno-vat-' + U.util.todayISO() + '.csv', U.util.csv(out));
+      U.toast(T('تم تصدير الإقرار', 'VAT return exported'));
+    }
+  };
+
   /* ======================================================================
      install
      ====================================================================== */
@@ -554,7 +1118,49 @@
     };
     return true;
   }
-  function installAll() { var a = install(); var b = installTreasuries(); return a && b; }
+  function installExpenses() {
+    var entry = U.screens && U.screens['accounting.expenses'];
+    if (!entry) return false;
+    var oa = origActions('accounting.expenses');
+    entry.def = {
+      id: 'accounting.expenses',
+      title: { ar: 'المصروفات', en: 'Expenses' },
+      load: loadExpenses,
+      view: viewExpenses,
+      after: afterExpenses,
+      actions: Object.assign({}, oa, xActions)
+    };
+    return true;
+  }
+  function installJournal() {
+    var entry = U.screens && U.screens['accounting.journal'];
+    if (!entry) return false;
+    var oa = origActions('accounting.journal');
+    entry.def = {
+      id: 'accounting.journal',
+      title: { ar: 'دفتر اليومية', en: 'Journal' },
+      load: loadJournal,
+      view: viewJournal,
+      after: afterJournal,
+      actions: Object.assign({}, oa, jActions)
+    };
+    return true;
+  }
+  function installVat() {
+    var entry = U.screens && U.screens['accounting.vat'];
+    if (!entry) return false;
+    var oa = origActions('accounting.vat');
+    entry.def = {
+      id: 'accounting.vat',
+      title: { ar: 'ضريبة القيمة المضافة', en: 'VAT' },
+      load: loadVat,
+      view: viewVat,
+      after: afterVat,
+      actions: Object.assign({}, oa, vActions)
+    };
+    return true;
+  }
+  function installAll() { var a = install(); var b = installTreasuries(); var c = installExpenses(); var d = installJournal(); var e = installVat(); return a && b && c && d && e; }
   if (!installAll()) {
     var tries = 0;
     var t = setInterval(function () {

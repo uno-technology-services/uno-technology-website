@@ -1016,3 +1016,250 @@ html .uerp .u2t-state-f{ display:flex; gap:18px; flex-wrap:wrap; padding:10px 16
   html .uerp .u2t-hero-v{ font-size:28px }
 }
 .uerp[data-theme=dark] .u2t-s-bank, .uerp[data-theme=dark] .u2t-dot.is-bank{ background:#6BA6E0 }
+@media (max-width:430px){
+  html .uerp .u2t .u2d-head-act{ flex-wrap:wrap }
+  html .uerp .u2t .u2d-head-act .u2d-btn{ flex:1 1 auto; white-space:nowrap; padding-inline:12px }
+}
+
+/* ==========================================================================
+   EXPENSES — where the money goes  (erp2-books.js)
+   The split by category is the point of this screen, so the bars sit above
+   the list and every row carries its share of the total.
+   ========================================================================== */
+html .uerp .u2x{ display:flex; flex-direction:column; gap:16px }
+html .uerp .u2x-hero{
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-hero);
+  box-shadow:var(--u2-s2); overflow:hidden;
+}
+html .uerp .u2x-hero-l{ padding:20px 22px; display:flex; flex-direction:column; gap:6px; justify-content:center }
+html .uerp .u2x-lb{ font-size:12.5px; font-weight:700; color:var(--ink-2) }
+html .uerp .u2x-v{ font-size:40px; font-weight:800; letter-spacing:-.02em; color:var(--ink); line-height:1.05; display:flex; align-items:baseline; gap:7px }
+html .uerp .u2x-v span{ font-size:13px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2x-sub{ font-size:12.5px; color:var(--ink-2); font-weight:600 }
+html .uerp .u2x-hero-r{ padding:18px 22px; border-inline-start:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr; gap:12px 22px; align-content:center; background:linear-gradient(180deg,var(--surface-2),transparent 75%) }
+html .uerp .u2x-st{ display:flex; flex-direction:column; gap:1px; min-width:0 }
+html .uerp .u2x-st span{ font-size:12px; color:var(--ink-2); font-weight:700 }
+html .uerp .u2x-st b{ font-size:19px; font-weight:800; color:var(--ink); letter-spacing:-.01em }
+html .uerp .u2x-st em{ font-style:normal; font-size:10.5px; color:var(--ink-3); font-weight:600 }
+
+html .uerp .u2x-cats{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card);
+  box-shadow:var(--u2-s1); padding:14px 18px 12px; display:flex; flex-direction:column; gap:10px;
+}
+html .uerp .u2x-cats-h{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:12px; color:var(--ink-3); font-weight:700 }
+html .uerp .u2x-cats-h b{ font-size:13px; color:var(--ink); font-weight:800 }
+html .uerp .u2x-cat{ display:grid; grid-template-columns:minmax(90px,150px) minmax(0,1fr) auto 46px; align-items:center; gap:12px; font-size:12.5px }
+html .uerp .u2x-cat-n{ color:var(--ink-2); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2x-cat-bar{ height:9px; border-radius:99px; background:var(--surface-3); overflow:hidden }
+html .uerp .u2x-cat-bar i{ display:block; height:100%; border-radius:99px }
+html .uerp .u2x-cat b{ font-weight:800; color:var(--ink); text-align:end; white-space:nowrap }
+html .uerp .u2x-cat em{ font-style:normal; font-size:11.5px; color:var(--ink-3); text-align:end }
+
+html .uerp .u2x-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+html .uerp .u2x-rgs{ display:inline-flex; background:var(--surface-2); border:1px solid var(--line); border-radius:99px; padding:3px }
+html .uerp .u2x-rg{
+  border:0; background:transparent; font:inherit; font-size:12px; font-weight:700; color:var(--ink-2);
+  padding:6px 12px; border-radius:99px; cursor:pointer;
+}
+html .uerp .u2x-rg.is-on{ background:var(--surface); color:var(--ink); box-shadow:var(--u2-s1) }
+
+html .uerp .u2x-tbl-wrap{ background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card); box-shadow:var(--u2-s1); overflow:hidden }
+html .uerp .u2x-tbl{ width:100%; border-collapse:collapse; table-layout:fixed }
+html .uerp .u2x-tbl col.w-doc{ width:14% } html .uerp .u2x-tbl col.w-desc{ width:24% }
+html .uerp .u2x-tbl col.w-cat{ width:14% } html .uerp .u2x-tbl col.w-net{ width:13% }
+html .uerp .u2x-tbl col.w-vat{ width:10% } html .uerp .u2x-tbl col.w-paid{ width:13% }
+html .uerp .u2x-tbl col.w-share{ width:12% }
+html .uerp .u2x-tbl thead th{
+  height:38px; padding:0 12px; font-size:11px; font-weight:800; color:var(--ink-3);
+  background:var(--surface-2); border-bottom:1px solid var(--line); text-align:start; white-space:nowrap;
+}
+html .uerp .u2x-tbl thead th.c-net, html .uerp .u2x-tbl thead th.c-vat,
+html .uerp .u2x-tbl thead th.c-paid, html .uerp .u2x-tbl thead th.c-share{ text-align:end }
+html .uerp .u2x-tbl tbody td{ height:52px; padding:6px 12px; border-top:1px solid var(--line); font-size:12.5px; vertical-align:middle; overflow:hidden }
+html .uerp .u2x-tbl tbody tr:hover{ background:var(--surface-2) }
+html .uerp .u2x-tbl .c-doc b{ font-weight:800; color:var(--ink); white-space:nowrap }
+html .uerp .u2x-tbl .u2i-sub{ display:block; font-size:10.5px; color:var(--ink-3); font-weight:600; margin-top:2px }
+html .uerp .u2x-tbl .c-desc{ color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2x-tbl .c-net, html .uerp .u2x-tbl .c-vat, html .uerp .u2x-tbl .c-paid{ text-align:end; font-weight:800; white-space:nowrap }
+html .uerp .u2x-tbl .c-vat{ color:var(--ink-2); font-weight:700 }
+html .uerp .u2x-tbl .c-paid{ color:var(--bad-ink) }
+html .uerp .u2x-tbl .c-share{ text-align:end }
+html .uerp .u2x-mini{ display:inline-block; width:38px; height:6px; border-radius:99px; background:var(--surface-3); overflow:hidden; vertical-align:middle; margin-inline-end:6px }
+html .uerp .u2x-mini i{ display:block; height:100% }
+html .uerp .u2x-tbl .c-share em{ font-style:normal; font-size:11.5px; color:var(--ink-3); font-weight:700 }
+html .uerp .u2x-tag{
+  display:inline-block; padding:3px 9px; border-radius:99px; font-size:11px; font-weight:800;
+  color:var(--cc); background:color-mix(in srgb, var(--cc) 14%, transparent); white-space:nowrap;
+}
+
+@media (max-width:1023px){
+  html .uerp .u2x-hero{ grid-template-columns:1fr }
+  html .uerp .u2x-hero-r{ border-inline-start:0; border-top:1px solid var(--line) }
+  html .uerp .u2x-v{ font-size:32px }
+}
+@media (max-width:720px){
+  html .uerp .u2x-tbl col.w-desc{ width:30% }
+  html .uerp .u2x-tbl col.w-vat{ width:0 }
+  html .uerp .u2x-tbl .c-vat{ display:none }
+  html .uerp .u2x-cat{ grid-template-columns:minmax(80px,1fr) minmax(0,1fr) auto; }
+  html .uerp .u2x-cat em{ display:none }
+}
+@media (max-width:430px){
+  html .uerp .u2x-v{ font-size:28px }
+  html .uerp .u2x-tbl thead{ display:none }
+  html .uerp .u2x-tbl, html .uerp .u2x-tbl tbody, html .uerp .u2x-tbl tr, html .uerp .u2x-tbl td{ display:block; width:auto }
+  html .uerp .u2x-tbl colgroup{ display:none }
+  html .uerp .u2x-tbl tbody tr{ display:grid; grid-template-columns:1fr auto; gap:2px 10px; padding:12px 14px; border-top:1px solid var(--line); height:auto }
+  html .uerp .u2x-tbl tbody td{ height:auto; padding:0; border:0 }
+  html .uerp .u2x-tbl .c-doc{ grid-column:1 }
+  html .uerp .u2x-tbl .c-net{ grid-column:2; grid-row:1 }
+  html .uerp .u2x-tbl .c-desc{ grid-column:1 }
+  html .uerp .u2x-tbl .c-cat{ grid-column:2; grid-row:2; text-align:end }
+  html .uerp .u2x-tbl .c-paid{ grid-column:1; grid-row:3; text-align:start; font-size:11.5px }
+  html .uerp .u2x-tbl .c-share{ grid-column:2; grid-row:3 }
+}
+
+/* ==========================================================================
+   JOURNAL — the ledger  (erp2-books.js)
+   Dense by design: one line per entry, and the entry opens in place to show
+   the accounts it moves. The balance strip is the only loud thing here.
+   ========================================================================== */
+html .uerp .u2j{ display:flex; flex-direction:column; gap:14px }
+html .uerp .u2j-strip{
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.2fr);
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card);
+  box-shadow:var(--u2-s1); overflow:hidden;
+}
+html .uerp .u2j-cell{ padding:12px 16px; display:flex; flex-direction:column; gap:2px; border-inline-end:1px solid var(--line) }
+html .uerp .u2j-cell:last-child{ border-inline-end:0 }
+html .uerp .u2j-cell span{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2j-cell b{ font-size:18px; font-weight:800; color:var(--ink); letter-spacing:-.01em }
+html .uerp .u2j-bal b{ display:inline-flex; align-items:center; gap:6px; font-size:14px }
+html .uerp .u2j-bal.is-ok{ background:var(--ok-soft) }
+html .uerp .u2j-bal.is-ok b{ color:var(--ok-ink) }
+html .uerp .u2j-bal.is-bad{ background:var(--bad-soft) }
+html .uerp .u2j-bal.is-bad b{ color:var(--bad-ink) }
+
+html .uerp .u2j-wrap{ background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card); box-shadow:var(--u2-s1); overflow:hidden }
+html .uerp .u2j-head{
+  display:grid; grid-template-columns:150px minmax(0,1fr) 110px 130px 26px; align-items:center; gap:12px;
+  height:38px; padding:0 16px; background:var(--surface-2); border-bottom:1px solid var(--line);
+  font-size:11px; font-weight:800; color:var(--ink-3);
+}
+html .uerp .u2j-head .u2j-r{ text-align:end }
+html .uerp .u2j-list{ list-style:none; margin:0; padding:0 }
+html .uerp .u2j-e{ border-bottom:1px solid var(--line) }
+html .uerp .u2j-e:last-child{ border-bottom:0 }
+html .uerp .u2j-h{
+  display:grid; grid-template-columns:150px minmax(0,1fr) 110px 130px 26px; align-items:center; gap:12px;
+  width:100%; padding:0 16px; height:48px; text-align:start; cursor:pointer;
+  border:0; background:transparent; font:inherit; color:inherit;
+}
+html .uerp .u2j-h:hover{ background:var(--surface-2) }
+html .uerp .u2j-e.is-open .u2j-h{ background:var(--surface-2) }
+html .uerp .u2j-no{ display:flex; flex-direction:column; line-height:1.2 }
+html .uerp .u2j-no b{ font-size:12.5px; font-weight:800; color:var(--ink) }
+html .uerp .u2j-no em{ font-style:normal; font-size:10.5px; color:var(--ink-3); font-weight:600 }
+html .uerp .u2j-memo{ font-size:12.5px; color:var(--ink); min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2j-memo em{ font-style:normal; font-size:11px; color:var(--ink-3); font-weight:600; margin-inline-start:4px }
+html .uerp .u2j-tot{ text-align:end; font-size:13px; font-weight:800; color:var(--ink) }
+html .uerp .u2j-chev{ display:grid; place-items:center; color:var(--ink-3); transition:transform .18s }
+html .uerp .u2j-e.is-open .u2j-chev{ transform:rotate(180deg) }
+html .uerp .u2j-lines{ display:none; padding:2px 16px 10px; background:var(--surface-2) }
+html .uerp .u2j-e.is-open .u2j-lines{ display:block }
+html .uerp .u2j-lh, html .uerp .u2j-l{ display:grid; grid-template-columns:minmax(0,1fr) 130px 130px; gap:12px; align-items:center; padding:5px 0 }
+html .uerp .u2j-lh{ font-size:10.5px; font-weight:800; color:var(--ink-3); border-bottom:1px solid var(--line); padding-bottom:6px }
+html .uerp .u2j-lh span:not(:first-child), html .uerp .u2j-l .num{ text-align:end }
+html .uerp .u2j-l{ font-size:12.5px; border-bottom:1px dashed var(--line) }
+html .uerp .u2j-l:last-child{ border-bottom:0 }
+html .uerp .u2j-acct{ color:var(--ink-2); font-weight:700; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2j-l .num{ font-weight:700; color:var(--ink) }
+html .uerp .u2j-l .u2j-cr{ color:var(--ok-ink) }
+
+@media (max-width:1023px){
+  html .uerp .u2j-strip{ grid-template-columns:1fr 1fr }
+  html .uerp .u2j-cell:nth-child(2){ border-inline-end:0 }
+  html .uerp .u2j-cell:nth-child(3), html .uerp .u2j-cell:nth-child(4){ border-top:1px solid var(--line) }
+}
+@media (max-width:720px){
+  html .uerp .u2j-head{ display:none }
+  html .uerp .u2j-h{ grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"no tot" "memo src"; row-gap:2px; height:auto; padding:10px 14px }
+  html .uerp .u2j-no{ grid-area:no }
+  html .uerp .u2j-memo{ grid-area:memo }
+  html .uerp .u2j-h .u2d-chip{ grid-area:src; justify-self:end }
+  html .uerp .u2j-tot{ grid-area:tot }
+  html .uerp .u2j-chev{ display:none }
+  html .uerp .u2j-lh, html .uerp .u2j-l{ grid-template-columns:minmax(0,1fr) 88px 88px; gap:8px }
+  html .uerp .u2j-lines{ padding:2px 14px 10px }
+}
+
+/* journal paging: 50 entries at a time, revealed in place */
+html .uerp .u2j-foot{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:10px 16px; border-top:1px solid var(--line); background:var(--surface-2);
+  font-size:11.5px; color:var(--ink-3); font-weight:700;
+}
+html .uerp .u2j-foot .u2d-btn{ height:34px; font-size:12px }
+
+/* ==========================================================================
+   VAT — the return  (erp2-books.js)
+   Reads like the form it is: numbered lines, one net figure, and the
+   arithmetic shown next to it so nobody has to trust a single number.
+   ========================================================================== */
+html .uerp .u2v{ display:flex; flex-direction:column; gap:14px }
+html .uerp .u2v-per{ display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+html .uerp .u2v-span{ font-size:12px; color:var(--ink-2); font-weight:700 }
+html .uerp .u2v-grid{ display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:14px; align-items:start }
+
+html .uerp .u2v-doc{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card);
+  box-shadow:var(--u2-s1); overflow:hidden;
+}
+html .uerp .u2v-doc-h{
+  display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+  padding:14px 18px; border-bottom:1px solid var(--line); background:var(--surface-2);
+}
+html .uerp .u2v-doc-t{ font-size:13.5px; font-weight:800; color:var(--ink) }
+html .uerp .u2v-doc-p{ font-size:11.5px; color:var(--ink-3); font-weight:700 }
+html .uerp .u2v-l{
+  display:grid; grid-template-columns:26px minmax(0,1fr) auto; align-items:center; gap:12px;
+  padding:13px 18px; border-bottom:1px solid var(--line);
+}
+html .uerp .u2v-l:last-child{ border-bottom:0 }
+html .uerp .u2v-n{ font-size:11px; font-weight:800; color:var(--ink-3); text-align:center; background:var(--surface-3); border-radius:6px; padding:2px 0 }
+html .uerp .u2v-lb{ font-size:13px; font-weight:700; color:var(--ink); display:flex; flex-direction:column; gap:1px }
+html .uerp .u2v-lb em{ font-style:normal; font-size:10.5px; color:var(--ink-3); font-weight:600 }
+html .uerp .u2v-l b{ font-size:15px; font-weight:800; color:var(--ink); text-align:end }
+html .uerp .u2v-l.is-total{ background:var(--surface-2) }
+html .uerp .u2v-l.is-total .u2v-lb{ font-size:13.5px; font-weight:800 }
+html .uerp .u2v-l.is-total b{ font-size:19px }
+
+html .uerp .u2v-side{
+  background:var(--u2-g2); color:#fff; border-radius:var(--u2-r-hero); padding:20px 20px 16px;
+  box-shadow:var(--u2-s3); display:flex; flex-direction:column; gap:6px;
+}
+html .uerp .u2v-side-lb{ font-size:12px; font-weight:700; color:rgba(255,255,255,.72) }
+html .uerp .u2v-big{ direction:rtl; font-size:36px; font-weight:800; letter-spacing:-.02em; line-height:1.1; display:flex; align-items:baseline; gap:6px }
+html .uerp .u2v-big span{ font-size:12px; font-weight:700; color:rgba(255,255,255,.6) }
+html .uerp .u2v-eq{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  font-size:12px; font-weight:700; color:rgba(255,255,255,.85);
+  padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.07); margin-block:4px 6px;
+}
+html .uerp .u2v-eq i{ font-style:normal; color:rgba(255,255,255,.5) }
+html .uerp .u2v-side-row{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:12px; color:rgba(255,255,255,.72); font-weight:700 }
+html .uerp .u2v-side-row b{ color:#fff; font-weight:800 }
+html .uerp .u2v-note{ margin:8px 0 0; font-size:11px; line-height:1.5; color:rgba(255,255,255,.62) }
+
+@media (max-width:1023px){
+  html .uerp .u2v-grid{ grid-template-columns:1fr }
+  html .uerp .u2v-big{ font-size:30px }
+}
+@media (max-width:430px){
+  html .uerp .u2v-l{ padding:11px 14px; grid-template-columns:22px minmax(0,1fr) auto; gap:9px }
+  html .uerp .u2v-lb{ font-size:12.5px }
+  html .uerp .u2v-l b{ font-size:13.5px }
+  html .uerp .u2v-l.is-total b{ font-size:17px }
+  html .uerp .u2v-big{ font-size:27px }
+}
