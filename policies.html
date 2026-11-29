@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl" data-theme="light"><head><script>try{var t=localStorage.getItem("uno-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}</script><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display="none"}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="ar" dir="rtl" data-theme="light"><head><script>try{var u=new URLSearchParams(location.search).get("theme"),t=u||localStorage.getItem("theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}</script><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><script>if(window.top!==window.self){document.documentElement.style.display="none"}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>سياسات المتجر | Store policies - Uno</title><meta name="robots" content="noindex"><meta name="theme-color" content="#F65A00"><link rel="icon" href="assets/logo-circle.png">
 <style>
 :root{--bg:#15110e;--card:#201a16;--tx:#f6efe9;--mu:#b9aba0;--bd:#3a2f28;--or:#F65A00;--wr:#ffb020}
@@ -17,7 +17,7 @@ section{background:var(--card);border:1px solid var(--bd);border-radius:16px;pad
 <script>
 var T={ar:{h:'سياسات المتجر',s:'الاسترجاع والشحن والضمان والشروط.',ph:'مسودة',bk:'المتجر',lg:'English',terms:'الشروط والأحكام',tt:'نص الشروط والأحكام قيد الإعداد من فريق أونو وسيُنشر هنا قريبًا.',err:'تعذّر تحميل السياسات. حاول مرة أخرى.'},
 en:{h:'Store policies',s:'Returns, shipping, warranty and terms.',ph:'Draft',bk:'Store',lg:'العربية',terms:'Terms and conditions',tt:'The terms and conditions text is being prepared by the Uno team and will be published here soon.',err:'Could not load the policies. Please try again.'}};
-var q=new URLSearchParams(location.search),lang=q.get('lang')||localStorage.getItem('uno_lang')||'ar',data=null;
+var q=new URLSearchParams(location.search),lang=q.get('lang')||(localStorage.getItem('lang')||localStorage.getItem('uno_lang'))||'ar',data=null;
 document.documentElement.dataset.theme=q.get('theme')||'dark';
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function draw(){var t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
@@ -28,6 +28,6 @@ function draw(){var t=T[lang];document.documentElement.lang=lang;document.docume
  nv.innerHTML=items.map(function(i){return'<a href="#'+i.id+'">'+esc(i.title)+'</a>'}).join('');
  ps.innerHTML=items.map(function(i){return'<section id="'+i.id+'"><h2>'+esc(i.title)+(i.ph?'<span class="ph">'+esc(t.ph)+'</span>':'')+'</h2><p>'+esc(i.body).replace(/\n/g,'<br>')+'</p></section>'}).join('');
  if(location.hash){var e=document.getElementById(location.hash.slice(1));e&&e.scrollIntoView()}}
-lg.onclick=function(){lang=lang==='ar'?'en':'ar';localStorage.setItem('uno_lang',lang);draw()};
+lg.onclick=function(){lang=lang==='ar'?'en':'ar';localStorage.setItem('uno_lang',lang);localStorage.setItem('lang',lang);draw()};
 draw();UNO_STORE_RPC('store_meta',{}).then(function(r){data=r.policies||{};draw()}).catch(function(){draw()});
 </script><link rel="stylesheet" href="assets/uno-font.css?v=3"><script src="assets/uno-arfix.js?v=1" defer></script><link rel="stylesheet" href="assets/uno-type2.css?v=3"></body></html>
