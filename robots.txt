@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://enghossamhanyabdelhakim-design.github.io/uno-technology-website/sitemap.xml
+Sitemap: https://unotechnologyservices.com/sitemap.xml
