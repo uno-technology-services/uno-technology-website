@@ -2217,7 +2217,7 @@
 
     return '<aside class="side" aria-label="' + esc(state.lang === 'ar' ? 'القائمة الجانبية' : 'Sidebar') + '">' +
       '<div class="side-head"><div><div class="brand-name">' + esc(state.lang === 'ar' ? config.company.ar : config.company.en) + '</div>' +
-      '<div class="brand-sub">' + esc(state.lang === 'ar' ? 'أونو للخدمات التكنولوجية' : 'Uno Technology Services') + '</div></div></div>' +
+      '</div></div>' +
       '<button class="org-switch" data-act="branch-switch">' +
       '<span class="badge-sq">' + icon('building', 14) + '</span>' +
       '<span class="org-txt"><span class="org-t">' + esc(branchLabel(state.branchId)) + '</span>' +
