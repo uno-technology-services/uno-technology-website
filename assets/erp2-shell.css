@@ -6,8 +6,19 @@
    so light and dark both stay in step. No layout contracts, no logic.
    ========================================================================== */
 
+/* --------------------------------------------------------- 0. Document
+   The page no longer carries an inline style block, and the Arabic face has
+   to be the self-hosted IBM Plex Sans Arabic, not whatever the device ships. */
+html,body{margin:0;background:var(--uno-bg,#FAF8F5)}
+html body{font-family:var(--uno-font,"IBM Plex Sans Arabic",system-ui,sans-serif)}
+
 /* ------------------------------------------------------------ 1. Shell */
 .uerp{
+  /* the kernel asks for Noto Sans Arabic / Cairo, neither of which is installed
+     on a normal device, so Arabic fell back to the system face. Point both
+     kernel font slots at the self-hosted Plex instead. */
+  --font: var(--uno-font,"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif);
+  --font-latin: var(--uno-font,"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif);
   --r-md: 12px; --r-lg: 18px; --r-xl: 24px;
   --e1: 0 1px 2px rgba(27,21,18,.05), 0 1px 1px rgba(27,21,18,.03);
   --e2: 0 8px 24px -14px rgba(27,21,18,.18), 0 2px 6px rgba(27,21,18,.05);
@@ -331,3 +342,28 @@
   font-weight: 800 !important;
 }
 .erp-login .el-note{ border-radius: 12px !important; }
+
+/* ==========================================================================
+   9. Uno robot — kernel empty states
+   ========================================================================== */
+.uerp .empty-ic.has-bot{
+  width:46px; height:46px; padding:0; overflow:visible;
+  background:transparent; border:0; box-shadow:none;
+}
+.uerp .empty-ic.has-bot .ub{width:46px; display:block}
+.uerp .empty-ic.has-bot .ub-svg{width:46px; height:auto; display:block}
+
+/* fallback sign-in, only used if the shared auth shell failed to load */
+.erp-login{
+  position:fixed; inset:0; z-index:9999; display:grid; place-items:center; padding:16px;
+  background:radial-gradient(120% 60% at 50% 0%,#FFE9DA 0%,#FAF8F5 55%); color:#191A1E;
+  font-family:var(--uno-font,"IBM Plex Sans Arabic",system-ui,sans-serif);
+}
+.erp-login form{
+  width:100%; max-width:380px; background:#fff; border:1px solid #ECE8E1; border-radius:22px;
+  padding:26px 24px; display:flex; flex-direction:column; gap:12px; box-shadow:0 14px 40px rgba(246,90,0,.10);
+}
+.erp-login b{font-size:20px; font-weight:700; text-align:center}
+.erp-login span{color:#5D6168; font-size:13px; text-align:center}
+.erp-login input{padding:13px 14px; border-radius:12px; border:1px solid #ECE8E1; font:inherit; font-size:15px; outline:none}
+.erp-login button{padding:13px; border:0; border-radius:12px; background:linear-gradient(135deg,#F65A00,#FF8A3D); color:#fff; font:inherit; font-weight:700; font-size:15px; cursor:pointer}

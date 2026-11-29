@@ -81,7 +81,7 @@
   function cur() {
     var c = fn('cur');
     try { if (c) return c(); } catch (e) {}
-    return 'ج.م';
+    return (document.documentElement.lang === 'en') ? 'EGP' : 'ج.م';
   }
   function sales() {
     var f = fn('shiftSales');
@@ -174,6 +174,100 @@
     }
   }
 
+  /* --------------------------------------------------------- language sync
+     pos.js owns LANG and re-renders on its own toggle. The sign-in shell and
+     the auth pages use the shared UnoAuth contract (uno-lang), so mirror it
+     into the till and repaint the parts this file formats. */
+  function repaint() {
+    var nodes = document.querySelectorAll('[data-p2applied]');
+    for (var i = 0; i < nodes.length; i++) nodes[i].removeAttribute('data-p2applied');
+    tick();
+  }
+  function applyLang(l) {
+    if (!l) return;
+    var tries = 0;
+    (function go() {
+      try {
+        if (typeof window.setLang === 'function') { window.setLang(l); repaint(); return; }
+      } catch (e) {}
+      if (tries++ < 20) setTimeout(go, 120);
+    })();
+  }
+  document.addEventListener('uno-lang', function (e) {
+    if (e && e.detail && e.detail.lang) applyLang(e.detail.lang);
+  });
+  if (window.MutationObserver) {
+    new MutationObserver(function () { repaint(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+  }
+
+  /* ------------------------------------------------------------ assistant
+     Static till tips, not a chat: no canned answers, nothing that looks like
+     a live answer. The Uno robot is the front face of the panel. */
+  var TIPS = {
+    ar: {
+      aria: 'نصائح أونو', title: 'نصائح أونو', sub: 'اختصارات تسرّع الكاشير',
+      tips: [
+        'امسح الباركود مباشرة في أي وقت — الكاشير بيضيف الصنف لوحده.',
+        'اضغط على الصنف مرة واحدة للإضافة، ومرتين لتعديل الكمية.',
+        'لو العميل دفع زيادة، الدرج بيحسب الباقي تلقائيًا قبل الحفظ.',
+        'اقفل الوردية من نفس الشاشة عشان تقرير الدرج يطلع مطابق.'
+      ],
+      close: 'تم'
+    },
+    en: {
+      aria: 'Uno tips', title: 'Uno tips', sub: 'Shortcuts that speed up the till',
+      tips: [
+        'Scan a barcode at any time — the item is added to the cart.',
+        'Tap an item once to add it, twice to change the quantity.',
+        'If the customer pays over, change is calculated before you save.',
+        'Close the shift from this screen so the drawer report matches.'
+      ],
+      close: 'Got it'
+    }
+  };
+  function t() { return TIPS[document.documentElement.lang === 'en' ? 'en' : 'ar']; }
+  function buildAssistant() {
+    if (document.querySelector('.p2-bot')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'p2-bot';
+    wrap.innerHTML =
+      '<div class="p2-bot-panel" role="dialog" aria-modal="false" hidden>' +
+        '<div class="p2-bot-head"><div class="p2-bot-art" aria-hidden="true"></div>' +
+          '<div><b class="p2-bot-title"></b><span class="p2-bot-sub"></span></div>' +
+          '<button type="button" class="p2-bot-x" aria-label="close">&times;</button></div>' +
+        '<ul class="p2-bot-tips"></ul>' +
+        '<button type="button" class="p2-bot-ok"></button>' +
+      '</div>' +
+      '<button type="button" class="p2-bot-fab" aria-label="tips"><span class="p2-bot-fab-art" aria-hidden="true"></span></button>';
+    document.body.appendChild(wrap);
+    var panel = wrap.querySelector('.p2-bot-panel'), fab = wrap.querySelector('.p2-bot-fab');
+    if (window.UnoAuth) {
+      window.UnoAuth.bot(wrap.querySelector('.p2-bot-art'), 'idle');
+      window.UnoAuth.bot(wrap.querySelector('.p2-bot-fab-art'), 'happy');
+    }
+    function paint() {
+      var d = t();
+      wrap.querySelector('.p2-bot-title').textContent = d.title;
+      wrap.querySelector('.p2-bot-sub').textContent = d.sub;
+      wrap.querySelector('.p2-bot-tips').innerHTML = d.tips.map(function (x) {
+        return '<li>' + esc(x) + '</li>';
+      }).join('');
+      wrap.querySelector('.p2-bot-ok').textContent = d.close;
+      fab.setAttribute('aria-label', d.aria);
+    }
+    paint();
+    document.addEventListener('uno-lang', paint);
+    function toggle(open) {
+      panel.hidden = open === undefined ? !panel.hidden : !open;
+      wrap.classList.toggle('is-open', !panel.hidden);
+    }
+    fab.addEventListener('click', function () { toggle(); });
+    wrap.querySelector('.p2-bot-x').addEventListener('click', function () { toggle(false); });
+    wrap.querySelector('.p2-bot-ok').addEventListener('click', function () { toggle(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) toggle(false); });
+  }
+
   /* ------------------------------------------------------------- wiring */
   function tick() {
     paintTiles();
@@ -183,6 +277,7 @@
 
   function start() {
     tick();
+    try { buildAssistant(); } catch (e) {}
     var stage = document.querySelector('.stage');
     if (stage && window.MutationObserver) {
       var pending = false;

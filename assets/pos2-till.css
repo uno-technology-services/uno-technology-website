@@ -649,3 +649,54 @@ html[data-theme="dark"] .tile .mono.has-img{
   .tile, .line, .btn-pay::after{ animation:none !important; }
   .tile:hover{ transform:none; }
 }
+/* ==========================================================================
+   Uno assistant — static till tips (pos2-till.js builds the markup)
+   ========================================================================== */
+.p2-bot{position:fixed; inset-block-end:14px; inset-inline-start:14px; z-index:900; font-family:var(--uno-font,inherit)}
+.p2-bot-fab{
+  width:54px; height:54px; padding:0; border-radius:50%; cursor:pointer; display:grid; place-items:center;
+  border:1px solid rgba(246,90,0,.22); background:var(--uno-surface,#fff);
+  box-shadow:0 10px 26px rgba(24,18,12,.16),0 0 0 6px rgba(246,90,0,.06);
+  transition:transform .16s var(--uno-ease,cubic-bezier(.2,.8,.2,1)),box-shadow .2s;
+}
+.p2-bot-fab:hover{transform:translateY(-2px); box-shadow:0 14px 30px rgba(24,18,12,.2),0 0 0 7px rgba(246,90,0,.09)}
+.p2-bot-fab:active{transform:scale(.96)}
+.p2-bot-fab-art{display:block; width:38px; height:38px; pointer-events:none}
+.p2-bot-fab-art .ub,.p2-bot-fab-art .ub-svg{width:38px; height:auto; display:block}
+.p2-bot-panel{
+  position:absolute; inset-block-end:66px; inset-inline-start:0; width:min(330px,calc(100vw - 28px));
+  background:var(--uno-surface,#fff); border:1px solid var(--uno-line,#ECE8E1); border-radius:18px;
+  box-shadow:0 24px 60px rgba(24,18,12,.22); padding:14px; display:flex; flex-direction:column; gap:10px;
+  animation:p2botin .22s var(--uno-ease,cubic-bezier(.2,.8,.2,1)) both;
+}
+.p2-bot-panel[hidden]{display:none}
+@keyframes p2botin{from{opacity:0; transform:translateY(8px) scale(.98)}to{opacity:1; transform:none}}
+.p2-bot-head{display:flex; align-items:center; gap:10px}
+.p2-bot-art{flex:0 0 auto; width:54px; height:54px}
+.p2-bot-art .ub,.p2-bot-art .ub-svg{width:54px; height:auto; display:block}
+.p2-bot-head b{display:block; font-size:14px; font-weight:700; color:var(--uno-text,#191A1E)}
+.p2-bot-head span{display:block; font-size:11.5px; color:var(--uno-text-3,#8A8F96)}
+.p2-bot-x{
+  margin-inline-start:auto; align-self:flex-start; width:26px; height:26px; border-radius:9px; border:0;
+  background:var(--uno-surface-2,#F3EFE9); color:var(--uno-text-2,#5D6168); font-size:16px; line-height:1; cursor:pointer;
+}
+.p2-bot-tips{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:7px}
+.p2-bot-tips li{
+  position:relative; padding-inline-start:16px; font-size:12.5px; line-height:1.5; color:var(--uno-text-2,#5D6168);
+}
+.p2-bot-tips li::before{content:""; position:absolute; inset-inline-start:0; inset-block-start:6px; width:6px; height:6px; border-radius:50%; background:var(--uno-orange,#F65A00)}
+.p2-bot-ok{
+  margin-top:2px; padding:9px; border-radius:11px; border:0; cursor:pointer;
+  background:var(--uno-orange-softer,#FFF4EC); color:#B44700; font:inherit; font-size:12.5px; font-weight:700;
+}
+html[data-theme=dark] .p2-bot-fab{background:#1B1917; border-color:#2E2A26; box-shadow:0 10px 26px rgba(0,0,0,.5)}
+html[data-theme=dark] .p2-bot-panel{background:#1B1917; border-color:#2E2A26}
+html[data-theme=dark] .p2-bot-head b{color:#F6F3EF}
+html[data-theme=dark] .p2-bot-head span,html[data-theme=dark] .p2-bot-tips li{color:#B7B1A9}
+html[data-theme=dark] .p2-bot-x{background:#221F1C; color:#B7B1A9}
+html[data-theme=dark] .p2-bot-ok{background:rgba(246,90,0,.14); color:#F0C39B}
+@media(max-width:600px){
+  .p2-bot{inset-block-end:10px; inset-inline-start:10px}
+  .p2-bot-fab{width:48px; height:48px}
+  .p2-bot-fab-art,.p2-bot-fab-art .ub,.p2-bot-fab-art .ub-svg{width:34px}
+}

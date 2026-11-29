@@ -1,0 +1,228 @@
+/* ==========================================================================
+   UNO auth shell — auth2-auth.css
+   One front face for the sign-in surfaces: POS till, ERP, and the auth2 pages
+   (login, OTP, step-up, pause). Depends on uno-tokens.css + uno-type.css for
+   colour tokens and the self-hosted IBM Plex Sans Arabic face; every var has a
+   literal fallback so the shell still looks right if those are missing.
+   Logical properties only, so RTL and LTR share one rule set.
+   ========================================================================== */
+.ua{
+  --ua-orange:var(--uno-orange,#F65A00);
+  --ua-orange-2:var(--uno-orange-2,#FF8A3D);
+  --ua-bg:var(--uno-bg,#FAF8F5);
+  --ua-surface:var(--uno-surface,#fff);
+  --ua-surface-2:var(--uno-surface-2,#F3EFE9);
+  --ua-line:var(--uno-line,#ECE8E1);
+  --ua-line-2:var(--uno-line-2,#DCD6CC);
+  --ua-ink:var(--uno-text,#191A1E);
+  --ua-ink-2:var(--uno-text-2,#5D6168);
+  --ua-ink-3:var(--uno-text-3,#8A8F96);
+  --ua-bad:var(--uno-bad,#C62828);
+  --ua-r:var(--uno-r,16px);
+  --ua-r-lg:var(--uno-r-lg,22px);
+  --ua-sh:0 18px 50px rgba(24,18,12,.10),0 2px 8px rgba(24,18,12,.05);
+  --ua-ease:var(--uno-ease,cubic-bezier(.2,.8,.2,1));
+  position:fixed; inset:0; z-index:9999; display:grid; place-items:center;
+  padding:clamp(14px,3vw,32px);
+  background:var(--ua-bg); color:var(--ua-ink);
+  font-family:var(--uno-font,"IBM Plex Sans Arabic",system-ui,sans-serif);
+  font-size:15px; line-height:1.55; overflow:auto;
+  -webkit-font-smoothing:antialiased;
+}
+html[data-theme=dark] .ua{
+  --ua-bg:#12100F; --ua-surface:#1B1917; --ua-surface-2:#221F1C;
+  --ua-line:#2E2A26; --ua-line-2:#3A3530; --ua-ink:#F6F3EF; --ua-ink-2:#B7B1A9; --ua-ink-3:#8A847C;
+  --ua-sh:0 20px 60px rgba(0,0,0,.55),0 2px 10px rgba(0,0,0,.4);
+}
+.ua *,.ua *::before,.ua *::after{box-sizing:border-box}
+/* ---------- backdrop ---------- */
+.ua-bg{position:fixed; inset:0; z-index:-1; overflow:hidden; background:var(--ua-bg)}
+.ua-bg::before{
+  content:""; position:absolute; inset:-30% -10% auto -10%; height:78%;
+  background:radial-gradient(60% 70% at 30% 20%,rgba(246,90,0,.20),transparent 70%),
+             radial-gradient(50% 60% at 85% 0%,rgba(255,138,61,.18),transparent 70%);
+  filter:blur(6px);
+}
+.ua-bg::after{
+  content:""; position:absolute; inset:0;
+  background-image:linear-gradient(rgba(24,18,12,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(24,18,12,.045) 1px,transparent 1px);
+  background-size:46px 46px;
+  mask-image:radial-gradient(70% 60% at 50% 20%,#000 25%,transparent 78%);
+  -webkit-mask-image:radial-gradient(70% 60% at 50% 20%,#000 25%,transparent 78%);
+}
+html[data-theme=dark] .ua-bg::after{background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px)}
+/* ---------- shell ---------- */
+.ua-shell{
+  width:100%; max-width:1080px; display:grid; gap:0;
+  grid-template-columns:1fr; align-items:stretch;
+  background:var(--ua-surface); border:1px solid var(--ua-line);
+  border-radius:var(--ua-r-lg); box-shadow:var(--ua-sh); overflow:hidden;
+  animation:ua-in .5s var(--ua-ease) both;
+}
+@keyframes ua-in{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+@media(min-width:980px){.ua-shell{grid-template-columns:minmax(0,1fr) minmax(0,440px)}}
+/* ---------- brand panel ---------- */
+.ua-panel{
+  position:relative; display:none; flex-direction:column; gap:18px;
+  padding:clamp(28px,4vw,52px); color:#fff; overflow:hidden;
+  background:linear-gradient(155deg,#F65A00 0%,#FF7A2E 52%,#FF9A4D 100%);
+}
+@media(min-width:980px){.ua-panel{display:flex}}
+.ua-panel::after{
+  content:""; position:absolute; inset-inline-start:-140px; bottom:-160px; width:420px; height:420px;
+  border-radius:50%; border:48px solid rgba(255,255,255,.10); box-shadow:0 0 0 48px rgba(255,255,255,.05);
+}
+.ua-panel>*{position:relative; z-index:1}
+.ua-brand{display:flex; align-items:center; gap:12px}
+.ua-brand img{height:44px; width:auto; background:#fff; border-radius:14px; padding:7px 11px; box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.ua-brand b{font-size:16px; font-weight:700; letter-spacing:.01em}
+.ua-brand span{display:block; font-size:12px; opacity:.82; font-weight:500}
+.ua-bot{
+  width:min(196px,42%); aspect-ratio:332/560; margin:auto; margin-block:10px 0;
+  background:url(robot-uno-3d.webp) center/contain no-repeat;
+  filter:drop-shadow(0 26px 34px rgba(120,40,0,.30)) drop-shadow(0 0 46px rgba(255,255,255,.18));
+  animation:ua-bob 6.5s ease-in-out infinite;
+}
+.ua-bot .ub,.ua-bot .ub-svg{display:none}
+@keyframes ua-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.ua-panel h1{margin:0; font-size:clamp(24px,2.4vw,32px); font-weight:700; line-height:1.25; letter-spacing:-.01em}
+.ua-panel p{margin:0; font-size:15px; max-width:34ch; opacity:.94}
+.ua-chips{display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; list-style:none}
+.ua-chips li{font-size:12.5px; font-weight:600; padding:7px 14px; border-radius:99px; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(2px)}
+.ua-foot{margin-top:auto; font-size:12px; opacity:.82; display:flex; align-items:center; gap:8px}
+.ua-foot i{width:6px; height:6px; border-radius:50%; background:#fff; box-shadow:0 0 0 4px rgba(255,255,255,.22); font-style:normal}
+/* ---------- card ---------- */
+.ua-card{padding:clamp(22px,3.4vw,38px); display:flex; flex-direction:column; justify-content:center; gap:14px; min-width:0}
+.ua-top{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.ua-top img{height:40px; width:auto}
+@media(min-width:980px){.ua-top img{display:none}}
+.ua-tools{display:flex; gap:6px; margin-inline-start:auto}
+.ua-tool{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-width:38px; height:34px; padding:0 10px; border-radius:11px; cursor:pointer;
+  border:1px solid var(--ua-line); background:var(--ua-surface-2); color:var(--ua-ink-2);
+  font:inherit; font-size:12.5px; font-weight:700; transition:all .16s var(--ua-ease);
+}
+.ua-tool:hover{border-color:var(--ua-line-2); color:var(--ua-ink)}
+.ua-tool:active{transform:scale(.97)}
+.ua-tool svg{width:15px; height:15px}
+.ua-card h2{margin:2px 0 0; font-size:clamp(20px,2vw,24px); font-weight:700; line-height:1.3; letter-spacing:-.01em; text-align:start}
+.ua-sub{margin:0; font-size:13.5px; color:var(--ua-ink-2); text-align:start}
+.ua-form{display:flex; flex-direction:column; gap:12px; margin-top:4px}
+.ua-field{display:flex; flex-direction:column; gap:6px}
+.ua-field label{font-size:12.5px; font-weight:600; color:var(--ua-ink-2)}
+.ua-input-wrap{position:relative; display:flex; align-items:center}
+.ua-input{
+  width:100%; padding:13px 14px; border-radius:13px; border:1px solid var(--ua-line);
+  background:var(--ua-surface); color:var(--ua-ink); font:inherit; font-size:15px;
+  outline:none; transition:border-color .15s,box-shadow .15s,background .15s;
+}
+.ua-input::placeholder{color:var(--ua-ink-3)}
+.ua-input:focus{border-color:var(--ua-orange); box-shadow:0 0 0 3px rgba(246,90,0,.16)}
+.ua-input-wrap.has-btn .ua-input{padding-right:64px}
+html[dir=rtl] .ua-input-wrap.has-btn .ua-input{padding-right:14px; padding-left:64px}
+.ua-eye{
+  position:absolute; inset-inline-end:6px; top:50%; transform:translateY(-50%);
+  border:0; background:transparent; color:var(--ua-ink-2); font:inherit; font-size:12px;
+  font-weight:700; padding:8px; border-radius:9px; cursor:pointer;
+}
+.ua-eye:hover{background:var(--ua-surface-2); color:var(--ua-ink)}
+.ua-btn{
+  margin-top:4px; padding:13px 16px; border:0; border-radius:13px; cursor:pointer;
+  background:linear-gradient(135deg,#F65A00,#FF8A3D); color:#fff;
+  font:inherit; font-size:15px; font-weight:700; letter-spacing:.01em;
+  box-shadow:0 8px 22px rgba(246,90,0,.28); transition:transform .12s var(--ua-ease),box-shadow .2s,filter .16s;
+}
+.ua-btn:hover{filter:brightness(1.04); box-shadow:0 10px 26px rgba(246,90,0,.34)}
+.ua-btn:active{transform:scale(.985)}
+.ua-btn:disabled{opacity:.6; cursor:not-allowed; box-shadow:none}
+.ua-btn.is-ghost{background:transparent; color:var(--ua-ink); border:1px solid var(--ua-line); box-shadow:none}
+.ua-btn.is-ghost:hover{background:var(--ua-surface-2)}
+.ua-msg{min-height:18px; font-size:12.5px; color:var(--ua-bad); text-align:start}
+.ua-msg.is-ok{color:var(--uno-ok,#1B7F4B)}
+.ua-note{
+  margin-top:22px; display:flex; gap:10px; align-items:flex-start;
+  padding:11px 13px; border-radius:13px; background:var(--uno-orange-softer,#FFF4EC);
+  border:1px solid rgba(246,90,0,.14); font-size:12.5px; color:#7A3A00; text-align:start;
+}
+html[data-theme=dark] .ua-note{background:rgba(246,90,0,.10); border-color:rgba(246,90,0,.22); color:#F0C39B}
+.ua-note b{font-weight:700}
+.ua-note .ua-note-bot{
+  flex:0 0 auto; width:26px; aspect-ratio:332/560; margin-top:-1px;
+  background:url(robot-uno-3d.webp) center/contain no-repeat;
+}
+.ua-note .ua-note-bot .ub,.ua-note .ua-note-bot .ub-svg{display:none}
+.ua-row{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12.5px; color:var(--ua-ink-2)}
+.ua-link{color:var(--ua-orange); text-decoration:none; font-weight:600}
+.ua-link:hover{text-decoration:underline}
+/* ---------- OTP ---------- */
+.ua-otp{display:flex; gap:8px; direction:ltr; justify-content:space-between; margin:2px 0 0}
+.ua-otp input{
+  flex:1 1 0; min-width:0; width:auto; height:58px; text-align:center; font-size:22px; font-weight:700;
+  border-radius:14px; border:1px solid var(--ua-line); background:var(--ua-surface-2);
+  color:var(--ua-ink); font-family:inherit; outline:none; transition:border-color .15s,box-shadow .15s,background .15s;
+  font-variant-numeric:tabular-nums;
+}
+.ua-otp input:focus{border-color:var(--ua-orange); background:var(--ua-surface); box-shadow:0 0 0 3px rgba(246,90,0,.16)}
+.ua-otp input.is-filled{border-color:var(--ua-line-2)}
+.ua-count{font-size:12.5px; color:var(--ua-ink-3); text-align:start}
+.ua-count b{color:var(--ua-ink-2); font-variant-numeric:tabular-nums}
+/* ---------- step-up / pause ---------- */
+.ua-mini{width:100%; max-width:440px; margin:0 auto}
+.ua-card.is-plain{background:var(--ua-surface); border:1px solid var(--ua-line); border-radius:var(--ua-r-lg); box-shadow:var(--ua-sh); padding:clamp(22px,4vw,34px); gap:16px; animation:ua-in .45s var(--ua-ease) both}
+/* single-card screens read as one centred block, like the reference design */
+.ua-card.is-plain h2,.ua-card.is-plain .ua-sub,.ua-card.is-plain .ua-msg{text-align:center}
+.ua-card.is-plain .ua-msg{min-height:16px}
+.ua-card.is-plain .ua-actions{gap:10px}
+.ua-card.is-plain .ua-actions>*{flex:1 1 0; min-width:0}
+.ua-badge-ic{
+  width:56px; height:56px; border-radius:18px; display:grid; place-items:center; align-self:flex-start;
+  background:var(--uno-orange-softer,#FFF4EC); color:var(--ua-orange); border:1px solid rgba(246,90,0,.16);
+}
+.ua-badge-ic svg{width:26px; height:26px}
+.ua-badge-ic.is-bad{background:var(--uno-bad-soft,#FDECEC); color:var(--ua-bad); border-color:rgba(198,40,40,.16)}
+.ua-badge-ic.is-bot{
+  padding:0; border:0; width:104px; height:auto; aspect-ratio:332/560; align-self:center; margin:0 auto 2px;
+  background:url(robot-uno-3d.webp) center/contain no-repeat;
+  filter:drop-shadow(0 16px 22px rgba(246,90,0,.22));
+  animation:ua-bob 6.5s ease-in-out infinite;
+}
+.ua-badge-ic.is-bot .ub,.ua-badge-ic.is-bot .ub-svg{display:none}
+.ua-list{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px; font-size:13px; color:var(--ua-ink-2)}
+.ua-list li{display:flex; gap:9px; align-items:flex-start}
+.ua-list li::before{content:""; flex:0 0 auto; width:6px; height:6px; margin-top:7px; border-radius:50%; background:var(--ua-orange)}
+.ua-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:6px}
+.ua-actions .ua-btn{flex:1 1 150px; margin:0}
+/* ---------- small screens ---------- */
+@media(max-width:600px){
+  .ua{padding:0; display:flex; flex-direction:column; align-items:stretch; background:var(--ua-bg)}
+  .ua-shell{border:0; border-radius:0; box-shadow:none; min-height:100%; grid-template-columns:1fr; background:transparent}
+  .ua-card{padding:18px 18px calc(20px + env(safe-area-inset-bottom)); gap:12px; justify-content:flex-start; padding-top:22px}
+  .ua-note{margin-top:14px}
+  .ua-card.is-plain{border-radius:18px; margin:14px; width:auto; max-width:100%; box-sizing:border-box}
+  .ua-mini{padding:14px; width:100%; max-width:100%; min-width:0; box-sizing:border-box}
+  .ua-otp{min-width:0}
+  .ua-otp input{width:0}
+  .ua-otp{gap:6px}
+  .ua-otp input{height:52px; font-size:20px; border-radius:12px}
+  .ua-input{padding:12px 13px; font-size:16px} /* 16px stops iOS zoom-on-focus */
+  .ua-card h2{font-size:21px}
+  .ua-note{font-size:12px}
+  .ua-actions .ua-btn{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){.ua *,.ua *::before,.ua *::after{animation:none!important;transition:none!important}}
+/* compact robot above the title on phones, where the brand panel is hidden */
+.ua-mbot{display:none}
+@media(max-width:979px){
+  .ua-mbot{
+    display:block; width:104px; aspect-ratio:332/560; margin:2px 0 6px;
+    background:url(robot-uno-3d.webp) center/contain no-repeat;
+    filter:drop-shadow(0 12px 18px rgba(246,90,0,.22));
+  }
+  .ua-mbot .ub,.ua-mbot .ub-svg{display:none}
+}
+
+/* the account a confirmation belongs to: stored address, fixed company domain */
+.ua .ua-acct{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 14px;font-size:12.5px;color:var(--c-ink-3,#8A847C)}
+.ua .ua-acct b{font-weight:600;color:var(--c-ink,#1B1917);letter-spacing:.01em}

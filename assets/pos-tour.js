@@ -10,10 +10,18 @@
     { s: '#shiftPill', ar: ['الوردية', 'من هنا تفتح وتقفل الوردية وتراجع النقدية.'], en: ['Shift', 'Open and close your shift and review the cash from here.'] },
     { s: '#connPill', ar: ['حالة الاتصال', 'لو النت فصل، البيع بيكمل ويتبعت لما الاتصال يرجع.'], en: ['Connection', 'If the internet drops, sales continue and are sent when the connection returns.'] }
   ];
-  var i = 0, box = null, hi = null;
+  var i = 0, box = null, hi = null, stopped = false;
   function vis(sel) { var a = document.querySelectorAll(sel); for (var k = 0; k < a.length; k++) if (a[k].offsetParent) return a[k]; return null; }
-  function done() { try { localStorage.setItem(KEY, '1'); } catch (e) {} if (box) box.remove(); if (hi) hi.remove(); box = hi = null; }
+  function done() { stopped = true; try { localStorage.setItem(KEY, '1'); } catch (e) {} if (box) box.remove(); if (hi) hi.remove(); box = hi = null; }
   function show() {
+    if (stopped) return;
+    /* never draw the bubble over the sign-in card, and never before the app has
+       finished booting (the till hides the body while it loads) */
+    if (authOpen() || bodyHidden()) {
+      if (box) { box.remove(); hi.remove(); box = hi = null; }
+      setTimeout(show, 800);
+      return;
+    }
     var st = STEPS[i]; var el = vis(st.s);
     while (!el || !el.offsetParent) { if (i >= STEPS.length - 1) return done(); i++; st = STEPS[i]; el = vis(st.s); }
     var ar = AR(), tx = ar ? st.ar : st.en, last = i === STEPS.length - 1;
@@ -32,13 +40,33 @@
     box.querySelector('#tour-skip').onclick = done;
     box.querySelector('#tour-next').onclick = function () { if (last) return done(); i++; show(); };
   }
-  function start() { i = 0; if (box) done(); show(); }
+  function start() { i = 0; stopped = false; if (box) { box.remove(); hi.remove(); box = hi = null; } show(); }
+  function bodyHidden() { return getComputedStyle(document.body).visibility === 'hidden'; }
+  function authOpen() {
+    var a = document.querySelectorAll('.ua, .pl-auth');
+    for (var k = 0; k < a.length; k++) {
+      var el = a[k]; if (!el) continue;
+      var r = el.getBoundingClientRect();
+      /* the sign-in overlay is fixed, so offsetParent is null: measure the box */
+      if (r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden') return true;
+    }
+    return false;
+  }
+  /* the tour points at the till, so it waits while the sign-in screen is up
+     instead of drawing its bubble over the login card */
+  function whenSignedIn(cb) {
+    var tries = 0;
+    (function tick() {
+      if (authOpen()) { if (++tries < 900) setTimeout(tick, 400); return; }
+      cb();
+    })();
+  }
   function mount() {
     var m = document.querySelector('.top-meta'); if (!m || document.getElementById('tourPill')) return;
     var b = document.createElement('button'); b.type = 'button'; b.id = 'tourPill'; b.className = 'pill btn'; b.textContent = '?'; b.setAttribute('aria-label', 'Tutorial'); b.title = 'شرح الاستخدام / Tutorial'; b.style.minWidth = '44px'; b.style.minHeight = '44px';
     b.onclick = start; m.insertBefore(b, m.firstChild);
     var seen = false; try { seen = localStorage.getItem(KEY) === '1'; } catch (e) {}
-    if (!seen) setTimeout(start, 1500);
+    if (!seen) whenSignedIn(function () { setTimeout(start, 900); });
   }
   window.UnoTour = { start: start };
   document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 800); });

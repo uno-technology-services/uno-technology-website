@@ -23,25 +23,74 @@
   function get(path) { return http('GET', path); }
 
   /* ---------- login overlay ---------- */
+  /* Shared Uno auth shell (assets/auth2-auth.css + auth2-auth.js): one front
+     face with the Uno robot for the till, the ERP and the auth2 pages, and an
+     AR/EN switch that follows the till afterwards. */
+  var AUTH_I18N = {
+    ar: {
+      brand: 'أونو للخدمات التكنولوجية', brandSub: 'نقطة البيع',
+      head: 'نقطة بيع أونو', lead: 'كل عملية باسم صاحبها، والوردية واضحة من أول فاتورة.',
+      chips: ['بيع سريع', 'باركود', 'ورديات', 'تقارير'], foot: 'نسخة الكاشير · دخول آمن',
+      title: 'تسجيل الدخول', sub: 'بحساب الكاشير أو المدير',
+      emailLabel: 'البريد الإلكتروني', pwLabel: 'كلمة المرور',
+      email: 'name', pw: 'كلمة المرور',
+      show: 'إظهار', hide: 'إخفاء', submit: 'دخول',
+      note: 'صلاحيات الحساب تحدد الشاشات المتاحة لك بعد الدخول.',
+      errEmpty: 'أدخل البريد وكلمة المرور.', working: 'جارٍ الدخول…', errPrefix: 'فشل الدخول: '
+    },
+    en: {
+      brand: 'Uno Technology Services', brandSub: 'Point of sale',
+      head: 'Uno POS', lead: 'Every sale carries the name behind it, and the shift is clear from the first invoice.',
+      chips: ['Fast sale', 'Barcode', 'Shifts', 'Reports'], foot: 'Till build · secure sign-in',
+      title: 'Sign in', sub: 'Use your cashier or manager account',
+      emailLabel: 'Email', pwLabel: 'Password',
+      email: 'name', pw: 'Password',
+      show: 'Show', hide: 'Hide', submit: 'Sign in',
+      note: 'Your account permissions decide which screens open after sign-in.',
+      errEmpty: 'Enter your email and password.', working: 'Signing in…', errPrefix: 'Sign-in failed: '
+    }
+  };
   function login() {
     return new Promise(function (resolve) {
-      var o = document.createElement('div');
-      o.className = 'pl-auth';
-      if (!document.getElementById('pl-auth-css')) { var st = document.createElement('style'); st.id = 'pl-auth-css'; st.textContent =
-        '.pl-auth{visibility:visible;position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:16px;background:radial-gradient(120% 60% at 50% 0%,#FFE9DA 0%,#FAF8F5 55%);color:#191A1E;font-family:Alexandria,system-ui,sans-serif}' +
-        '.pl-auth .pl-side{display:none}.pl-auth form{width:100%;max-width:380px;background:#fff;border:1px solid #ECE8E1;border-radius:22px;padding:26px 24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 40px rgba(246,90,0,.10);animation:plr .5s cubic-bezier(.2,.8,.2,1) both}' +
-        '@keyframes plr{from{opacity:0;transform:translateY(10px)}}.pl-auth img.pl-logo{height:52px;width:auto;align-self:center;margin-bottom:4px}.pl-auth h1{margin:0;font-size:20px;font-weight:800;text-align:center}.pl-auth .pl-sub{font-size:13px;color:#5D6168;text-align:center}' +
-        '.pl-auth input{padding:13px 14px;border-radius:12px;border:1px solid #ECE8E1;background:#fff;color:#191A1E;font:inherit;font-size:15px;outline:none;transition:border-color .15s,box-shadow .15s}.pl-auth input:focus{border-color:#F65A00;box-shadow:0 0 0 3px rgba(246,90,0,.15)}' +
-        '.pl-auth button{padding:13px;border-radius:12px;border:0;background:linear-gradient(135deg,#F65A00,#FF8A3D);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer;transition:transform .12s}.pl-auth button:active{transform:scale(.98)}.pl-auth .pl-m{font-size:12.5px;color:#C62828;min-height:16px;text-align:center}' +
-        '@media(min-width:980px){.pl-auth{grid-template-columns:1fr 1fr;padding:0;place-items:center}.pl-auth .pl-side{display:flex;flex-direction:column;justify-content:center;gap:14px;align-self:stretch;padding:64px;color:#fff;background:linear-gradient(150deg,#F65A00,#FF8A3D);position:relative;overflow:hidden}.pl-auth .pl-side:after{content:"";position:absolute;inset-inline-start:-120px;bottom:-120px;width:380px;height:380px;border-radius:50%;border:44px solid rgba(255,255,255,.12);box-shadow:0 0 0 44px rgba(255,255,255,.06)}.pl-auth .pl-side img{height:54px;width:auto;align-self:flex-start;background:#fff;border-radius:14px;padding:8px 12px;position:relative}.pl-auth .pl-side h2{margin:0;font-size:30px;font-weight:800;position:relative}.pl-auth .pl-side p{margin:0;opacity:.92;font-size:15px;max-width:38ch;position:relative}}';
-        document.head.appendChild(st); }
-      o.innerHTML = '<aside class="pl-side"><img src="assets/logo-uno-technology.png" alt="Uno Technology"><h2>' + 'نقطة بيع أونو' + '</h2><p>' + 'كل عملية باسم صاحبها، والوردية واضحة من أول فاتورة.' + '</p></aside><form><img class="pl-logo" src="assets/logo-uno-technology.png" alt="Uno Technology"><h1>UNO POS</h1><div class="pl-sub">سجّل الدخول بحساب الكاشير أو المدير</div><input id="plE" type="email" autocomplete="username" placeholder="البريد"><input id="plP" type="password" autocomplete="current-password" placeholder="كلمة المرور"><button>دخول</button><div id="plM" class="pl-m"></div></form>';
-      document.body.appendChild(o);
-      var __in=[].filter.call(document.body.children,function(x){return x!==o&&x.tagName!=='SCRIPT'&&x.tagName!=='STYLE'});__in.forEach(function(x){x.setAttribute('inert','');x.setAttribute('aria-hidden','true')});
-      o.querySelector('form').onsubmit = function (ev) {
-        ev.preventDefault(); var m = o.querySelector('#plM'); m.textContent = '...';
-        CL.login(o.querySelector('#plE').value.trim(), o.querySelector('#plP').value).then(function () { __in.forEach(function(x){x.removeAttribute('inert');x.removeAttribute('aria-hidden')}); o.remove(); resolve(); }, function (e) { m.textContent = 'فشل الدخول: ' + e.message; });
-      };
+      var overlay, guard = [];
+      function cleanup() {
+        guard.forEach(function (x) { x.removeAttribute('inert'); x.removeAttribute('aria-hidden'); });
+        if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      }
+      if (window.UnoAuth) {
+        overlay = window.UnoAuth.loginShell({
+          dict: AUTH_I18N,
+          logo: 'assets/logo-uno-technology.png',
+          onSubmit: function (ctx) {
+            return CL.login(ctx.email, ctx.password).then(function () { cleanup(); resolve(); });
+          }
+        });
+      } else {
+        /* the shared shell is missing: a plain form still has to sign people in */
+        overlay = document.createElement('div');
+        overlay.className = 'pl-auth';
+        overlay.setAttribute('style', 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#FAF8F5;padding:16px');
+        overlay.innerHTML = '<form style="width:100%;max-width:380px;background:#fff;border:1px solid #ECE8E1;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px">' +
+          '<img src="assets/logo-uno-technology.png" alt="Uno" style="height:48px;width:auto;align-self:center">' +
+          '<h1 style="margin:0;font-size:20px;text-align:center">UNO POS</h1>' +
+          '<input id="plE" type="email" placeholder="البريد الإلكتروني / Email" dir="ltr" style="padding:12px;border:1px solid #ECE8E1;border-radius:12px;font:inherit">' +
+          '<input id="plP" type="password" placeholder="كلمة المرور / Password" dir="ltr" style="padding:12px;border:1px solid #ECE8E1;border-radius:12px;font:inherit">' +
+          '<button style="padding:12px;border:0;border-radius:12px;background:#F65A00;color:#fff;font:inherit;font-weight:700">دخول / Sign in</button>' +
+          '<div class="pl-m" style="min-height:16px;font-size:12.5px;color:#C62828;text-align:center"></div></form>';
+        if (window.UnoStaffEmail) UnoStaffEmail.mount(overlay.querySelector('#plE'));
+        overlay.querySelector('form').onsubmit = function (ev) {
+          ev.preventDefault();
+          var m = overlay.querySelector('.pl-m'); m.textContent = '…';
+          var em = overlay.querySelector('#plE');
+          CL.login(window.UnoStaffEmail ? UnoStaffEmail.full(em.value) : em.value.trim(), overlay.querySelector('#plP').value)
+            .then(function () { cleanup(); resolve(); }, function (e) { m.textContent = 'فشل الدخول: ' + e.message; });
+        };
+      }
+      document.body.appendChild(overlay);
+      guard = [].filter.call(document.body.children, function (x) {
+        return x !== overlay && x.tagName !== 'SCRIPT' && x.tagName !== 'STYLE';
+      });
+      guard.forEach(function (x) { x.setAttribute('inert', ''); x.setAttribute('aria-hidden', 'true'); });
     });
   }
 
