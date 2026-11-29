@@ -1,0 +1,186 @@
+/* ==========================================================================
+   UNO POS — pos2-till.js  (v1)
+   Presentation helpers for pos2-till.css. Read-only with respect to data:
+   it never calls an RPC, never writes a table and never mutates the cart.
+   - paints a per-tile pastel thumb (deterministic, no product images needed)
+   - adds a compact shift KPI strip above the grid (hidden when no shift)
+   - pointer spotlight on tiles, honouring reduced-motion
+   Loaded after pos.js. Safe to remove: the app runs unchanged without it.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var THUMBS = ['--p2-thumb-1', '--p2-thumb-2', '--p2-thumb-3', '--p2-thumb-4', '--p2-thumb-5'];
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  /* pos.js keeps `state` in the script's lexical scope, so read it through an
+     indirect eval (global scope) instead of a bare reference. */
+  function g(name) { try { return (0, eval)(name); } catch (e) { return undefined; } }
+  function state() { var s = g('state'); return s && s.shift !== undefined ? s : null; }
+
+  /* ---------------------------------------------------- tile thumbnails */
+  function paintTiles() {
+    var grid = document.getElementById('grid');
+    if (!grid) return;
+    var tiles = grid.querySelectorAll('.tile');
+    for (var i = 0; i < tiles.length; i++) {
+      var t = tiles[i];
+      if (t.dataset.p2painted === '1') continue;
+      var key = 0;
+      var id = t.getAttribute('data-id') || '';
+      for (var k = 0; k < id.length; k++) key = (key * 31 + id.charCodeAt(k)) % 997;
+      t.style.setProperty('--p2-thumb', 'var(' + THUMBS[key % THUMBS.length] + ')');
+      /* real product image, when the catalog carries one, fills the tile */
+      try {
+        var prod = (state() && state().products || []).filter(function (x) { return x.id === id; })[0];
+        var img = prod && (prod.image || prod.img || prod.photo || prod.photo_url || prod.thumb);
+        var mono = t.querySelector('.mono');
+        if (img && mono && !mono.classList.contains('has-img')) {
+          mono.classList.add('has-img');
+          mono.style.backgroundImage = 'url("' + String(img).replace(/"/g, '') + '")';
+          mono.textContent = '';
+        }
+      } catch (e) {}
+      t.dataset.p2painted = '1';
+      if (!reduce) {
+        t.addEventListener('pointermove', function (ev) {
+          var r = this.getBoundingClientRect();
+          this.style.setProperty('--mx', ((ev.clientX - r.left) / r.width * 100) + '%');
+          this.style.setProperty('--my', ((ev.clientY - r.top) / r.height * 100) + '%');
+        });
+      }
+    }
+  }
+
+  /* --------------------------------------------------------- KPI strip */
+  var NF = null;
+  try { NF = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); } catch (e) {}
+  function fmt(n) {
+    var v = Number(n || 0) / 100;
+    if (NF) return NF.format(v);
+    return (Math.round(v * 100) / 100).toFixed(2);
+  }
+  function cur() {
+    var c = g('cur');
+    try { if (typeof c === 'function') return c(); } catch (e) {}
+    return 'ج.م';
+  }
+  function sales() {
+    var f = g('shiftSales');
+    try { if (typeof f === 'function') return f(); } catch (e) {}
+    return null;
+  }
+
+  function spark(series) {
+    if (!series || series.length < 2) return '';
+    var w = 74, h = 26, max = Math.max.apply(null, series.concat([1]));
+    var pts = series.map(function (v, i) {
+      var x = (i / (series.length - 1)) * w;
+      var y = h - Math.max(2, (v / max) * (h - 3));
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    });
+    var area = '0,' + h + ' ' + pts.join(' ') + ' ' + w + ',' + h;
+    return '<svg class="k2-spark" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' +
+      '<path class="fill" d="M' + area.replace(/ /g, ' L') + ' Z"/>' +
+      '<path d="M' + pts.join(' L') + '"/></svg>';
+  }
+
+  function kpiHost() {
+    var stage = document.querySelector('.stage');
+    if (!stage) return null;
+    var host = stage.querySelector('.pos2-kpis');
+    if (!host) {
+      host = document.createElement('div');
+      host.className = 'pos2-kpis';
+      host.setAttribute('aria-label', 'Shift summary');
+      var head = stage.querySelector('.grid-head');
+      if (head && head.nextSibling) stage.insertBefore(host, head.nextSibling);
+      else stage.appendChild(host);
+    }
+    return host;
+  }
+
+  function renderKpis() {
+    var host = kpiHost();
+    if (!host) return;
+    var s = state();
+    var sum = sales();
+    if (!s || !s.shift || !sum) { host.hidden = true; return; }
+    host.hidden = false;
+
+    var avg = sum.count ? Math.round(sum.gross / sum.count) : 0;
+    var discPct = sum.gross ? (sum.discount / sum.gross) * 100 : 0;
+
+    var sid = s.shift.id;
+    var inv = (s.invoices || []).filter(function (i) { return i.shift_id === sid && i.status !== 'voided'; });
+    var series = inv.slice(-10).map(function (i) { return i.total; });
+
+    var ar = (s.lang || 'ar') !== 'en';
+    var cards = [
+      { l: ar ? 'مبيعات الوردية' : 'Shift sales', v: fmt(sum.net), u: cur(),
+        d: ar ? '+' + sum.count + ' فاتورة' : '+' + sum.count + (sum.count === 1 ? ' invoice' : ' invoices'), flat: false, spark: series },
+      { l: ar ? 'الفواتير' : 'Invoices', v: String(sum.count), u: '',
+        d: sum.refunds ? (ar ? 'مرتجع ' + fmt(sum.refunds) : 'Returns ' + fmt(sum.refunds)) : (ar ? 'لا مرتجعات' : 'No returns'), flat: !sum.refunds },
+      { l: ar ? 'متوسط الفاتورة' : 'Average ticket', v: fmt(avg), u: cur(), d: ar ? 'لكل فاتورة' : 'per invoice', flat: true },
+      { l: ar ? 'الخصم' : 'Discount', v: discPct.toFixed(2) + '%', u: '', d: fmt(sum.discount) + ' ' + cur(), flat: true }
+    ];
+
+    host.innerHTML = cards.map(function (c) {
+      return '<div class="k2"><span class="k2-l">' + c.l + '</span>' +
+        '<span class="k2-v">' + c.v + (c.u ? '<i>' + c.u + '</i>' : '') + '</span>' +
+        '<span class="k2-d' + (c.flat ? ' is-flat' : '') + '">' + c.d + '</span>' +
+        (c.spark ? spark(c.spark) : '') + '</div>';
+    }).join('');
+  }
+
+  /* ------------------------------------------- money grouping (display) */
+  /* groups thousands in any money-looking number (4+ digits + 2 decimals),
+     so text like "22546.00 ج.م" formats too. */
+  function fmtText(txt) {
+    return String(txt || '').replace(/(\d{4,})\.(\d{2})\b/g, function (_, i, d) {
+      return i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + d;
+    });
+  }
+  function paintMoney() {
+    var nodes = document.querySelectorAll('.t-price, .l-total, .cart-totals .v, .btn-pay .amt, .mbar .mb-t, ' +
+      '.due-amount, .paid-box .val, .change-box .val, .quick button, .tender, .split-row .s-v, .denom .d-v, .kv-row .v');
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      var cur = n.textContent;
+      if (cur === n.getAttribute('data-p2applied')) continue;
+      var out = fmtText(cur);
+      if (out === cur) continue;
+      n.setAttribute('data-p2applied', out);
+      n.textContent = out;
+    }
+  }
+
+  /* ------------------------------------------------------------- wiring */
+  function tick() {
+    paintTiles();
+    paintMoney();
+    renderKpis();
+  }
+
+  function start() {
+    tick();
+    var stage = document.querySelector('.stage');
+    if (stage && window.MutationObserver) {
+      var pending = false;
+      new MutationObserver(function () {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(function () { pending = false; tick(); });
+      }).observe(stage, { childList: true, subtree: true });
+    }
+    var cart = document.getElementById('cartTotals');
+    if (cart && window.MutationObserver) {
+      new MutationObserver(function () { renderKpis(); }).observe(cart, { childList: true, subtree: true, characterData: true });
+    }
+    setInterval(renderKpis, 5000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 400); });
+  else setTimeout(start, 400);
+})();
