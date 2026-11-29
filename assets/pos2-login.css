@@ -1,0 +1,95 @@
+/* ==========================================================================
+   UNO POS sign-in — pos2-login.css
+   Scoped fixes on top of auth2-auth.css for the till sign-in only. Nothing
+   here touches the auth2 pages or the team login: every rule is under
+   .ua-pos, the class pos2-login.html puts on the shell root.
+     1. a compact orange band stays at the top on phones
+     2. 44px tap targets, the two top controls grouped as one control
+     3. the small white text on orange is darkened enough to read (AA)
+     4. the email field is the shared local-part-only field, same at any width
+   ========================================================================== */
+
+/* ---- 3. readable white on orange: one dark scrim over the brand panel ---- */
+.ua-pos .ua-panel::before{
+  content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:linear-gradient(180deg,rgba(26,10,0,.40) 0%,rgba(26,10,0,.10) 34%,rgba(26,10,0,.06) 58%,rgba(26,10,0,.42) 100%);
+}
+.ua-pos .ua-panel > *{ position:relative; z-index:1 }
+.ua-pos .ua-panel p{ opacity:1; font-weight:500 }
+.ua-pos .ua-panel h1{ text-shadow:0 1px 2px rgba(60,24,0,.28) }
+.ua-pos .ua-chips li{
+  background:rgba(20,10,2,.34); border-color:rgba(255,255,255,.30); color:#fff; font-weight:700;
+  text-shadow:0 1px 1px rgba(40,16,0,.30);
+}
+.ua-pos .ua-foot{
+  opacity:1; font-size:12.5px; font-weight:700; color:#fff; align-self:flex-start;
+  padding:7px 13px; border-radius:99px; background:rgba(20,10,2,.42);
+  border:1px solid rgba(255,255,255,.26);
+}
+.ua-pos .ua-foot i{ background:#fff; box-shadow:0 0 0 3px rgba(255,255,255,.30) }
+
+/* ---- 2. grouped top controls, 44px targets ---- */
+.ua-pos .ua-tools{
+  gap:0; border:1px solid var(--ua-line); border-radius:12px; background:var(--ua-surface-2);
+  overflow:hidden; flex:0 0 auto;
+}
+.ua-pos .ua-tool{
+  min-width:44px; height:44px; padding:0 13px; border:0; border-radius:0; background:transparent;
+  color:var(--ua-ink-2);
+}
+.ua-pos .ua-tool + .ua-tool{ border-inline-start:1px solid var(--ua-line) }
+.ua-pos .ua-tool:hover{ background:var(--ua-surface); color:var(--ua-ink) }
+.ua-pos .ua-tool svg{ width:17px; height:17px }
+.ua-pos .ua-eye{ min-width:44px; min-height:44px; padding:0 10px; inset-inline-end:4px; font-size:12.5px }
+.ua-pos .ua-input-wrap.has-btn .ua-input{ padding-inline-end:78px }
+.ua-pos .ua-btn{ min-height:48px }
+
+/* ---- 4. shared staff email field, identical at every width ---- */
+.ua-pos .u-dom{
+  border-radius:13px; border-color:var(--ua-line); background:var(--ua-surface); min-height:50px;
+}
+.ua-pos .u-dom:focus-within{ border-color:var(--ua-orange); box-shadow:0 0 0 3px rgba(246,90,0,.16) }
+.ua-pos .u-dom > input{ padding:13px 14px !important; font-size:15px }
+.ua-pos .u-dom-chip{
+  font-size:12.5px !important; padding:0 12px !important;
+  background:var(--ua-surface-2); border-color:var(--ua-line); color:var(--ua-ink-3);
+}
+@media(max-width:600px){
+  /* same chip size as desktop; only the input grows to stop iOS zoom-on-focus */
+  .ua-pos .u-dom > input{ font-size:16px }
+}
+
+/* ---- 1. compact orange band on phones, instead of no brand at all ---- */
+@media(max-width:979px){
+  .ua-pos .ua-shell{ align-content:start; min-height:0 }
+  .ua-pos .ua-panel{
+    display:flex; flex-direction:row; align-items:center; gap:12px; flex-wrap:nowrap;
+    padding:12px 14px; min-height:0; align-self:start; flex:0 0 auto;
+  }
+  .ua-pos .ua-panel .ua-bot,
+  .ua-pos .ua-panel h1,
+  .ua-pos .ua-panel p,
+  .ua-pos .ua-panel .ua-chips{ display:none }
+  .ua-pos .ua-panel::after{ display:none }
+  .ua-pos .ua-panel .ua-foot{ margin:0; margin-inline-start:auto; flex:0 0 auto; padding:6px 11px; font-size:12px }
+  .ua-pos .ua-brand{ min-width:0; flex:1 1 auto; gap:10px }
+  .ua-pos .ua-brand img{ height:34px; padding:5px 9px; border-radius:11px; flex:0 0 auto }
+  .ua-pos .ua-brand > div{ min-width:0; flex:1 1 auto }
+  .ua-pos .ua-brand b{ display:block; max-width:100%; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .ua-pos .ua-brand span{ display:none }
+  /* the phone robot above the title is redundant once the band is back */
+  .ua-pos .ua-mbot{ display:none }
+  /* the card repeats the logo the band already carries */
+  .ua-pos .ua-top img{ display:none }
+  .ua-pos .ua-top{ justify-content:flex-end }
+  .ua-pos .ua-card{ padding-top:16px }
+  .ua-pos .ua-shell{ background:transparent }
+}
+
+/* on the narrowest phones the wordmark image is the lockup; drop the text so
+   nothing truncates */
+@media(max-width:430px){
+  .ua-pos .ua-brand b{ display:none }
+  .ua-pos .ua-brand{ flex:0 0 auto }
+  .ua-pos .ua-panel .ua-foot{ margin-inline-start:auto }
+}

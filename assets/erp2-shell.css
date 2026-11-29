@@ -41,7 +41,7 @@ html .uerp[data-theme=dark]{ --ink-3:#9A8D84; }
 }
 .uerp .side-head{ padding: 18px 18px 12px; }
 .uerp .brand-name{ font-size:15px; font-weight:800; letter-spacing:-.01em; }
-.uerp .brand-sub{ font-size:11.5px; color:var(--ink-3); }
+.uerp .brand-sub{ font-size:12px; color:var(--ink-3); }
 .uerp .org-switch{
   margin: 0 14px 6px; padding: 9px 11px;
   border:1px solid var(--line); border-radius: 14px;
@@ -53,7 +53,7 @@ html .uerp[data-theme=dark]{ --ink-3:#9A8D84; }
 
 .uerp .nav{ padding: 4px 10px 8px; }
 .uerp .nav-label{
-  font-size:10.5px; font-weight:800; letter-spacing:.08em;
+  font-size:12px; font-weight:800; letter-spacing:.08em;
   color: var(--ink-3); padding: 16px 8px 6px; text-transform: uppercase;
 }
 .uerp .nav-item{
@@ -72,10 +72,10 @@ html .uerp[data-theme=dark]{ --ink-3:#9A8D84; }
   min-width: 22px; height: 19px; padding-inline: 6px; border-radius: 99px;
   display: grid; place-items: center;
   background: var(--surface-3); color: var(--ink-2);
-  font-size: 10.5px; font-weight: 800;
+  font-size: 12px; font-weight: 800;
 }
 .uerp .nav-item.is-active .n-count{ background: var(--brand); color:#fff; }
-.uerp .side-foot{ border-top:1px solid var(--line); font-size:11.5px; color: var(--ink-3); }
+.uerp .side-foot{ border-top:1px solid var(--line); font-size:12px; color: var(--ink-3); }
 
 /* ----------------------------------------------------------- 2. Top bar */
 .uerp .topbar{
@@ -95,7 +95,7 @@ html .uerp[data-theme=dark]{ --ink-3:#9A8D84; }
 .uerp .searchbox:hover{ border-color: var(--line-strong); background: var(--surface); }
 .uerp .searchbox .sb-txt{ font-size:13px; }
 .uerp .searchbox .kbd{
-  font-size:10.5px; padding:2px 7px; border-radius:7px;
+  font-size:12px; padding:2px 7px; border-radius:7px;
   border:1px solid var(--line); background: var(--surface); color: var(--ink-3);
 }
 .uerp .topbar .icon-btn{
@@ -116,14 +116,14 @@ html .uerp[data-theme=dark]{ --ink-3:#9A8D84; }
   color:#fff; font-size:12px; font-weight:800;
 }
 .uerp .who .who-t{ font-size:12.5px; font-weight:700; }
-.uerp .who .who-s{ font-size:10.5px; color: var(--ink-3); }
+.uerp .who .who-s{ font-size:12px; color: var(--ink-3); }
 
 /* --------------------------------------------------------- 3. Page head */
 .uerp .page{ padding: 22px 24px 28px; }
 .uerp .page-head{ gap: 12px; margin-bottom: 16px; }
 .uerp .page-title{ font-size:24px; font-weight:800; letter-spacing:-.02em; line-height:1.25; }
 .uerp .page-sub{ font-size:12.5px; color: var(--ink-3); margin-top: 3px; }
-.uerp .crumbs{ font-size:11.5px; color: var(--ink-3); }
+.uerp .crumbs{ font-size:12px; color: var(--ink-3); }
 .uerp .crumbs .ico{ color: var(--ink-3); }
 
 /* -------------------------------------------------------------- 4. Cards */
@@ -155,9 +155,9 @@ html .uerp[data-theme=dark]{ --ink-3:#9A8D84; }
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--ink);
 }
-.uerp .kpi-note{ font-size:11.5px; color: var(--ink-3); }
+.uerp .kpi-note{ font-size:12px; color: var(--ink-3); }
 .uerp .delta{
-  font-size:10.5px; font-weight:800; padding: 2px 8px; border-radius: 99px;
+  font-size:12px; font-weight:800; padding: 2px 8px; border-radius: 99px;
 }
 .uerp .delta--up{ background: var(--ok-soft); color: var(--ok-ink); }
 .uerp .delta--down{ background: var(--bad-soft); color: var(--bad-ink); }
@@ -166,7 +166,7 @@ html .uerp[data-theme=dark]{ --ink-3:#9A8D84; }
 /* ---------------------------------------------------- 5. Pills and chips */
 .uerp .pill{
   height: 24px; padding-inline: 9px; border-radius: 99px;
-  border: 1px solid transparent; font-size: 11px; font-weight: 700;
+  border: 1px solid transparent; font-size: 12px; font-weight: 700;
 }
 .uerp .pill--brand{ background: var(--brand-soft); color: var(--brand-ink); }
 .uerp .chip{
@@ -175,7 +175,7 @@ html .uerp[data-theme=dark]{ --ink-3:#9A8D84; }
   font-size: 12px; font-weight: 600; color: var(--ink-2);
 }
 .uerp .chip--brand{ border-color: var(--brand-soft-2); background: var(--brand-soft); color: var(--brand-ink); }
-.uerp .tag{ border-radius: 7px; font-size: 10.5px; font-weight: 700; }
+.uerp .tag{ border-radius: 7px; font-size: 12px; font-weight: 700; }
 
 /* ------------------------------------------------------------ 6. Buttons */
 .uerp .btn{
@@ -212,7 +212,7 @@ html .uerp[data-theme=dark]{ --ink-3:#9A8D84; }
 /* -------------------------------------------------------------- 8. Table */
 .uerp .tbl{ font-size: 12.5px; }
 .uerp .tbl thead th{
-  font-size: 10.5px; font-weight: 800; letter-spacing: .06em;
+  font-size: 12px; font-weight: 800; letter-spacing: .06em;
   text-transform: uppercase; color: var(--ink-3);
   background: var(--surface-2);
   border-bottom: 1px solid var(--line);
@@ -424,13 +424,13 @@ html .uerp :where(a, button, [tabindex], input, select, textarea, summary):focus
 .u2-mark-side{ width:26px; height:26px; display:block; border-radius:50%; }
 html .uerp .side-head{ padding:14px 14px 10px; gap:9px; }
 html .uerp .side-head .brand-name{ font-size:13.5px; line-height:1.3; letter-spacing:-.01em; }
-html .uerp .side-head .brand-sub{ font-size:10.5px; color:var(--ink-3); }
+html .uerp .side-head .brand-sub{ font-size:12px; color:var(--ink-3); }
 
 /* ------------------------------------------------------------ dashboard */
 .u2d{ display:flex; flex-direction:column; gap:16px; min-width:0; }
 .u2d-head{ display:flex; align-items:flex-start; gap:16px; flex-wrap:wrap; }
 .u2d-head-txt{ min-width:0; flex:1 1 auto; }
-.u2d-crumb{ font-size:11.5px; font-weight:700; color:var(--ink-3); letter-spacing:.02em; }
+.u2d-crumb{ font-size:12px; font-weight:700; color:var(--ink-3); letter-spacing:.02em; }
 .u2d-h1{ margin:2px 0 0; font-size:24px; font-weight:800; letter-spacing:-.02em; color:var(--ink); line-height:1.25; }
 .u2d-sub{ margin:3px 0 0; font-size:13px; color:var(--ink-2); }
 .u2d-dot{ margin-inline:6px; color:var(--ink-3); }
@@ -458,7 +458,7 @@ html .uerp .side-head .brand-sub{ font-size:10.5px; color:var(--ink-3); }
 }
 .u2d-card-foot{
   margin:12px 0 0; padding-block-start:9px; border-block-start:1px solid var(--line-soft);
-  margin-block-start:auto; font-size:11.5px; color:var(--ink-3);
+  margin-block-start:auto; font-size:12px; color:var(--ink-3);
 }
 .u2d-card-foot b{ color:var(--ink-2); font-weight:800; }
 .u2d-card-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-block-end:10px; }
@@ -495,9 +495,9 @@ html .uerp .side-head .brand-sub{ font-size:10.5px; color:var(--ink-3); }
 .uerp[data-theme=dark] .u2d-hero{ border-color:rgba(246,90,0,.28); }
 .u2d-hero.is-empty{ display:flex; flex-direction:column; gap:8px; }
 .u2d-hero-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
-.u2d-eyebrow{ font-size:11.5px; font-weight:800; letter-spacing:.06em; color:#FFEFE4; text-transform:uppercase; }
+.u2d-eyebrow{ font-size:12px; font-weight:800; letter-spacing:.06em; color:#FFEFE4; text-transform:uppercase; }
 .u2d-hero-chip{
-  font-size:11.5px; font-weight:800; padding:3px 9px; border-radius:99px;
+  font-size:12px; font-weight:800; padding:3px 9px; border-radius:99px;
   background:rgba(16,10,6,.34); color:#fff; border:1px solid rgba(255,255,255,.20);
 }
 .u2d-hero.is-loss .u2d-hero-chip{ background:rgba(255,90,70,.20); border-color:rgba(255,120,100,.35); }
@@ -522,9 +522,9 @@ html .uerp .side-head .brand-sub{ font-size:10.5px; color:var(--ink-3); }
 .u2d-legend li{ display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; column-gap:7px; row-gap:1px; align-items:center; min-width:0; }
 .u2d-lg{ grid-row:1; width:8px; height:8px; border-radius:2px; }
 .u2d-lg.is-cogs{ background:#94826F; } .u2d-lg.is-exp{ background:#B3A599; } .u2d-lg.is-net{ background:#FF7A2E; }
-.u2d-lg-l{ grid-row:1; font-size:11.5px; color:#FFEFE4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.u2d-lg-l{ grid-row:1; font-size:12px; color:#FFEFE4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .u2d-legend b{ grid-column:1 / -1; font-size:14.5px; font-weight:800; color:#fff; letter-spacing:-.01em; }
-.u2d-lg-p{ grid-column:1 / -1; font-size:11px; font-weight:700; color:#FFE0CB; }
+.u2d-lg-p{ grid-column:1 / -1; font-size:12px; font-weight:700; color:#FFE0CB; }
 .u2d-hero-foot{
   display:flex; align-items:center; justify-content:space-between; gap:12px;
   margin-block-start:16px; padding-block-start:12px; border-block-start:1px solid rgba(255,255,255,.10);
@@ -540,16 +540,16 @@ html .uerp .side-head .brand-sub{ font-size:10.5px; color:var(--ink-3); }
 
 /* cash + attention */
 .u2d-cash-total{ display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; }
-.u2d-cash-total .u2d-cap{ font-size:11.5px; font-weight:700; color:var(--ink-3); width:100%; }
+.u2d-cash-total .u2d-cap{ font-size:12px; font-weight:700; color:var(--ink-3); width:100%; }
 .u2d-cash-total b{ font-size:25px; font-weight:800; letter-spacing:-.02em; color:var(--ink); }
 .u2d-cash-total i{ font-style:normal; font-size:12px; font-weight:700; color:var(--ink-3); }
 .u2d-cash-list{ list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; }
 .u2d-cash-list li{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding-block:8px; border-block-start:1px solid var(--line-soft); }
 .u2d-cash-nm{ display:flex; flex-direction:column; min-width:0; }
 .u2d-cash-nm b{ font-size:12.5px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.u2d-cash-nm i{ font-style:normal; font-size:10.5px; font-weight:700; color:var(--ink-3); }
+.u2d-cash-nm i{ font-style:normal; font-size:12px; font-weight:700; color:var(--ink-3); }
 .u2d-cash-v{ font-size:13px; font-weight:800; color:var(--ink); white-space:nowrap; }
-.u2d-cash-rest{ margin:8px 0 0; font-size:11.5px; color:var(--ink-3); }
+.u2d-cash-rest{ margin:8px 0 0; font-size:12px; color:var(--ink-3); }
 .u2d-att-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
 .u2d-att-row{
   width:100%; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:9px;
@@ -569,7 +569,7 @@ html .uerp .side-head .brand-sub{ font-size:10.5px; color:var(--ink-3); }
 .u2d-tbl-wrap{ overflow-x:auto; margin-inline:-4px; }
 .u2d-tbl{ width:100%; border-collapse:collapse; font-size:12.5px; }
 .u2d-tbl th{
-  text-align:start; font-size:10.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+  text-align:start; font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
   color:var(--ink-3); padding:6px 8px 8px; border-block-end:1px solid var(--line); white-space:nowrap;
 }
 .u2d-tbl td{ padding:9px 8px; border-block-end:1px solid var(--line-soft); color:var(--ink-2); }
@@ -581,7 +581,7 @@ html .uerp .side-head .brand-sub{ font-size:10.5px; color:var(--ink-3); }
 .u2d-tbl th.c-amt, .u2d-tbl th.c-rem{ text-align:end; }
 .u2d-tbl .c-rem.is-due{ color:var(--warn-ink); font-weight:800; }
 .u2d-tbl .c-date{ white-space:nowrap; }
-.u2d-chip{ display:inline-block; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:800; white-space:nowrap; }
+.u2d-chip{ display:inline-block; padding:2px 8px; border-radius:99px; font-size:12px; font-weight:800; white-space:nowrap; }
 .u2d-chip.is-ok{ background:var(--ok-soft); color:var(--ok-ink); }
 .u2d-chip.is-warn{ background:var(--warn-soft); color:var(--warn-ink); }
 .u2d-chip.is-info{ background:var(--info-soft); color:var(--info-ink); }
@@ -680,9 +680,9 @@ html .uerp .tbl .id-s{ white-space:nowrap; }
 }
 .u2i-kpi{ padding:13px 16px 12px; display:flex; flex-direction:column; gap:2px; min-width:0; }
 .u2i-kpi + .u2i-kpi{ border-inline-start:1px solid var(--line-soft); }
-.u2i-kpi-l{ font-size:11px; font-weight:700; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.u2i-kpi-l{ font-size:12px; font-weight:700; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .u2i-kpi-v{ font-size:20px; font-weight:800; letter-spacing:-.02em; color:var(--ink); }
-.u2i-kpi-s{ font-size:10.5px; font-weight:700; color:var(--ink-3); }
+.u2i-kpi-s{ font-size:12px; font-weight:700; color:var(--ink-3); }
 .u2i-kpi.is-due .u2i-kpi-v{ color:var(--warn-ink); }
 
 .u2i-bar{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
@@ -694,7 +694,7 @@ html .uerp .tbl .id-s{ white-space:nowrap; }
   color:var(--ink-2); font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;
   transition:border-color .15s var(--ease), background-color .15s var(--ease), color .15s var(--ease);
 }
-.u2i-tab b{ font-size:11px; font-weight:800; color:var(--ink-3); }
+.u2i-tab b{ font-size:12px; font-weight:800; color:var(--ink-3); }
 .u2i-tab:hover{ border-color:var(--line-strong); color:var(--ink); }
 .u2i-tab.is-on{ background:var(--ink); border-color:var(--ink); color:var(--surface); }
 .u2i-tab.is-on b{ color:var(--surface); opacity:.7; }
@@ -702,7 +702,7 @@ html .uerp .tbl .id-s{ white-space:nowrap; }
 .u2i-ranges{ display:inline-flex; padding:3px; border:1px solid var(--line); border-radius:99px; background:var(--surface-2); }
 .u2i-range{
   height:28px; padding-inline:11px; border:0; border-radius:99px; background:none;
-  color:var(--ink-2); font-size:11.5px; font-weight:700; cursor:pointer; white-space:nowrap;
+  color:var(--ink-2); font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;
 }
 .u2i-range.is-on{ background:var(--surface); color:var(--ink); box-shadow:var(--u2-s1); }
 .u2i-search{
@@ -723,7 +723,7 @@ html .uerp .tbl .id-s{ white-space:nowrap; }
 .u2i-tbl .w-doc{ width:27%; } .u2i-tbl .w-sup{ width:19%; } .u2i-tbl .w-date{ width:13%; }
 .u2i-tbl .w-st{ width:16%; } .u2i-tbl .w-amt{ width:12.5%; } .u2i-tbl .w-rem{ width:12.5%; }
 .u2i-tbl th{
-  text-align:start; font-size:10.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+  text-align:start; font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
   color:var(--ink-3); padding:11px 12px; border-block-end:1px solid var(--line); white-space:nowrap;
   background:var(--surface-2);
 }
@@ -734,7 +734,7 @@ html .uerp .tbl .id-s{ white-space:nowrap; }
 .u2i-tbl .c-doc b{ display:block; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .u2i-tbl .c-sup{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink); font-weight:600; }
 .u2i-sub{
-  display:block; font-size:11px; font-weight:600; color:var(--ink-3); margin-block-start:2px;
+  display:block; font-size:12px; font-weight:600; color:var(--ink-3); margin-block-start:2px;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .u2i-sub.is-late{ color:var(--bad-ink); font-weight:700; }
@@ -743,7 +743,7 @@ html .uerp .tbl .id-s{ white-space:nowrap; }
 .u2i-tbl .c-rem.is-due{ color:var(--warn-ink); font-weight:800; }
 .u2i-tbl .c-st{ white-space:nowrap; }
 .u2i-sm{ display:none; }
-.u2i-foot{ margin:0; padding:10px 12px 12px; font-size:11.5px; color:var(--ink-3); border-block-start:1px solid var(--line-soft); }
+.u2i-foot{ margin:0; padding:10px 12px 12px; font-size:12px; color:var(--ink-3); border-block-start:1px solid var(--line-soft); }
 .u2i-empty{ display:flex; flex-direction:column; align-items:center; gap:9px; padding:34px 16px; color:var(--ink-3); text-align:center; }
 .u2i-empty p{ margin:0; font-size:13px; }
 
@@ -800,7 +800,7 @@ html .uerp .tbl .id-s{ white-space:nowrap; }
   }
   html .uerp .side .u2-who-txt{ display:flex; flex-direction:column; line-height:1.25; min-width:0 }
   html .uerp .side .u2-who-t{ font-size:13.5px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-  html .uerp .side .u2-who-s{ font-size:11.5px; color:var(--ink-2) }
+  html .uerp .side .u2-who-s{ font-size:12px; color:var(--ink-2) }
 }
 @media (max-width:1023px){
   html .uerp .topbar-title{ text-align:center; padding-inline:2px }
@@ -851,7 +851,7 @@ html .uerp .u2c-seg.a1, html .uerp .u2c-dot.a1{ background:#2E9E6B }
 html .uerp .u2c-seg.a2, html .uerp .u2c-dot.a2{ background:#E0A100 }
 html .uerp .u2c-seg.a3, html .uerp .u2c-dot.a3{ background:#E8720C }
 html .uerp .u2c-seg.a4, html .uerp .u2c-dot.a4{ background:#C4341F }
-html .uerp .u2c-legend{ display:flex; flex-wrap:wrap; gap:6px 16px; font-size:11.5px; color:var(--ink-2) }
+html .uerp .u2c-legend{ display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; color:var(--ink-2) }
 html .uerp .u2c-lg{ display:inline-flex; align-items:center; gap:6px }
 html .uerp .u2c-lg.is-zero{ opacity:.45 }
 html .uerp .u2c-lg b{ color:var(--ink); font-weight:800 }
@@ -865,7 +865,7 @@ html .uerp .u2c-chip{
   border:1px solid var(--line); background:var(--surface); color:var(--ink-2);
   font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; transition:background .15s,color .15s,border-color .15s;
 }
-html .uerp .u2c-chip b{ font-size:11px; font-weight:800; background:var(--surface-3); color:var(--ink-2); padding:1px 6px; border-radius:99px }
+html .uerp .u2c-chip b{ font-size:12px; font-weight:800; background:var(--surface-3); color:var(--ink-2); padding:1px 6px; border-radius:99px }
 html .uerp .u2c-chip:hover{ background:var(--surface-2); color:var(--ink) }
 html .uerp .u2c-chip.is-on{ background:var(--u2-g2); color:#fff; border-color:transparent }
 html .uerp .u2c-chip.is-on b{ background:rgba(255,255,255,.18); color:#fff }
@@ -893,24 +893,24 @@ html .uerp .u2c-av{
 }
 html .uerp .u2c-nm{ display:flex; flex-direction:column; min-width:0; flex:1 }
 html .uerp .u2c-nm b{ font-size:13.5px; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-html .uerp .u2c-ph{ font-size:11.5px; color:var(--ink-3); letter-spacing:.02em; text-align:start }
+html .uerp .u2c-ph{ font-size:12px; color:var(--ink-3); letter-spacing:.02em; text-align:start }
 html .uerp .u2c-tags{ display:flex; gap:6px; flex:0 0 auto }
 html .uerp .u2c-bal{ display:flex; align-items:baseline; gap:6px }
 html .uerp .u2c-bal b{ font-size:26px; font-weight:800; letter-spacing:-.02em; color:var(--ink) }
-html .uerp .u2c-bal span{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
-html .uerp .u2c-bal em{ margin-inline-start:auto; font-style:normal; font-size:11px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2c-bal span{ font-size:12px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2c-bal em{ margin-inline-start:auto; font-style:normal; font-size:12px; font-weight:700; color:var(--ink-3) }
 html .uerp .u2c-lim{ display:flex; flex-direction:column; gap:5px }
-html .uerp .u2c-lim.is-cash{ font-size:11.5px; color:var(--ink-3) }
+html .uerp .u2c-lim.is-cash{ font-size:12px; color:var(--ink-3) }
 html .uerp .u2c-track{ height:6px; border-radius:99px; background:var(--surface-3); overflow:hidden }
 html .uerp .u2c-fill{ display:block; height:100%; border-radius:99px; background:var(--u2-g1) }
 html .uerp .u2c-fill.is-near{ background:linear-gradient(135deg,#E0A100,#F0B62A) }
 html .uerp .u2c-fill.is-over{ background:linear-gradient(135deg,#C4341F,#E4573A) }
-html .uerp .u2c-lim-txt{ display:flex; align-items:baseline; justify-content:space-between; font-size:11.5px; color:var(--ink-3); font-weight:600 }
+html .uerp .u2c-lim-txt{ display:flex; align-items:baseline; justify-content:space-between; font-size:12px; color:var(--ink-3); font-weight:600 }
 html .uerp .u2c-lim-txt b{ font-weight:800; color:var(--ink-2) }
 html .uerp .u2c-lim-txt b.is-over{ color:var(--bad-ink) }
 html .uerp .u2c-foot{
   display:flex; flex-wrap:wrap; gap:4px 14px; padding-top:9px; border-top:1px dashed var(--line);
-  font-size:11px; color:var(--ink-3); font-weight:600;
+  font-size:12px; color:var(--ink-3); font-weight:600;
 }
 html .uerp .u2c-foot span{ display:inline-flex; align-items:center; gap:4px }
 
@@ -925,7 +925,7 @@ html .uerp .u2c-foot span{ display:inline-flex; align-items:center; gap:4px }
   html .uerp .u2c-hero-l, html .uerp .u2c-hero-r{ padding:16px 16px }
   html .uerp .u2c-hero-v{ font-size:28px }
   html .uerp .u2c-search{ margin-inline-start:0; flex:1 1 100%; min-width:0 }
-  html .uerp .u2c-legend{ gap:4px 10px; font-size:11px }
+  html .uerp .u2c-legend{ gap:4px 10px; font-size:12px }
   html .uerp .u2c-bal b{ font-size:23px }
 }
 
@@ -960,7 +960,7 @@ html .uerp .u2t-hero-v span{ font-size:13px; font-weight:700; color:var(--ink-3)
 html .uerp .u2t-split{ display:flex; height:12px; border-radius:99px; overflow:hidden; background:var(--surface-3); gap:2px; margin-top:4px }
 html .uerp .u2t-s-cash{ background:var(--u2-g1); height:100% }
 html .uerp .u2t-s-bank{ background:#3D7BB8; height:100% }
-html .uerp .u2t-split-lg{ display:flex; gap:18px; font-size:11.5px; color:var(--ink-2); font-weight:700; flex-wrap:wrap }
+html .uerp .u2t-split-lg{ display:flex; gap:18px; font-size:12px; color:var(--ink-2); font-weight:700; flex-wrap:wrap }
 html .uerp .u2t-split-lg span{ display:inline-flex; align-items:center; gap:6px }
 html .uerp .u2t-split-lg b{ color:var(--ink); font-weight:800 }
 html .uerp .u2t-dot{ width:8px; height:8px; border-radius:50%; display:inline-block }
@@ -982,25 +982,25 @@ html .uerp .u2t-tile:hover{ box-shadow:var(--u2-s2); transform:translateY(-1px) 
 html .uerp .u2t-tile.is-on{ border-color:var(--u2-focus); box-shadow:0 0 0 2px color-mix(in srgb,var(--u2-focus) 22%,transparent), var(--u2-s2) }
 html .uerp .u2t-ico{ width:30px; height:30px; border-radius:10px; display:grid; place-items:center; background:var(--surface-3); color:var(--ink-2) }
 html .uerp .u2t-tn{ display:flex; flex-direction:column; font-size:13px; font-weight:800; color:var(--ink) }
-html .uerp .u2t-tn em{ font-style:normal; font-size:11px; font-weight:600; color:var(--ink-3) }
+html .uerp .u2t-tn em{ font-style:normal; font-size:12px; font-weight:600; color:var(--ink-3) }
 html .uerp .u2t-tb{ text-align:start; font-size:22px; font-weight:800; letter-spacing:-.02em; color:var(--ink) }
-html .uerp .u2t-tm{ display:flex; gap:14px; font-size:11px; color:var(--ink-3); font-weight:600; flex-wrap:wrap }
+html .uerp .u2t-tm{ display:flex; gap:14px; font-size:12px; color:var(--ink-3); font-weight:600; flex-wrap:wrap }
 html .uerp .u2t-tm b{ color:var(--ink-2); font-weight:800 }
 html .uerp .u2t-tbad{ position:absolute; inset-block-start:12px; inset-inline-end:12px }
-html .uerp .u2t-hint{ font-size:11.5px; color:var(--ink-3); font-weight:600 }
+html .uerp .u2t-hint{ font-size:12px; color:var(--ink-3); font-weight:600 }
 
 html .uerp .u2t-state{ background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card); box-shadow:var(--u2-s1); overflow:hidden }
 html .uerp .u2t-state-h, html .uerp .u2t-row{
   display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.8fr);
   align-items:center; gap:12px; padding:0 16px;
 }
-html .uerp .u2t-state-h{ height:38px; font-size:11px; font-weight:800; color:var(--ink-3); background:var(--surface-2); border-bottom:1px solid var(--line) }
+html .uerp .u2t-state-h{ height:38px; font-size:12px; font-weight:800; color:var(--ink-3); background:var(--surface-2); border-bottom:1px solid var(--line) }
 html .uerp .u2t-state-h span:nth-child(3), html .uerp .u2t-state-h span:nth-child(4){ text-align:end }
 html .uerp .u2t-day{ border-bottom:1px solid var(--line) }
 html .uerp .u2t-day:last-child{ border-bottom:0 }
 html .uerp .u2t-day-h{
   display:flex; align-items:baseline; justify-content:flex-start; gap:10px;
-  padding:8px 16px; background:var(--surface-2); font-size:11.5px; font-weight:800; color:var(--ink-2);
+  padding:8px 16px; background:var(--surface-2); font-size:12px; font-weight:800; color:var(--ink-2);
 }
 html .uerp .u2t-row{ height:46px; border-top:1px solid var(--line) }
 html .uerp .u2t-day-h + .u2t-row{ border-top:0 }
@@ -1008,12 +1008,12 @@ html .uerp .u2t-row:hover{ background:var(--surface-2) }
 html .uerp .u2t-r-doc{ display:flex; align-items:center; gap:8px; min-width:0 }
 html .uerp .u2t-r-doc b{ font-size:12.5px; font-weight:800; color:var(--ink); white-space:nowrap }
 html .uerp .u2t-r-party{ font-size:12.5px; color:var(--ink); min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-html .uerp .u2t-r-party em{ display:block; font-style:normal; font-size:10.5px; color:var(--ink-3) }
+html .uerp .u2t-r-party em{ display:block; font-style:normal; font-size:12px; color:var(--ink-3) }
 html .uerp .u2t-r-amt, html .uerp .u2t-r-bal{ text-align:end; font-size:13px; font-weight:800 }
 html .uerp .u2t-r-bal{ color:var(--ink-2); font-weight:700 }
 html .uerp .u2t-r-amt.is-in, html .uerp .u2t-day-h b.is-in{ color:var(--ok-ink) }
 html .uerp .u2t-r-amt.is-out, html .uerp .u2t-day-h b.is-out{ color:var(--bad-ink) }
-html .uerp .u2t-state-f{ display:flex; gap:18px; flex-wrap:wrap; padding:10px 16px; border-top:1px solid var(--line); background:var(--surface-2); font-size:11.5px; color:var(--ink-2); font-weight:700 }
+html .uerp .u2t-state-f{ display:flex; gap:18px; flex-wrap:wrap; padding:10px 16px; border-top:1px solid var(--line); background:var(--surface-2); font-size:12px; color:var(--ink-2); font-weight:700 }
 
 @media (max-width:1023px){
   html .uerp .u2t-hero{ grid-template-columns:1fr }
@@ -1027,7 +1027,7 @@ html .uerp .u2t-state-f{ display:flex; gap:18px; flex-wrap:wrap; padding:10px 16
   html .uerp .u2t-r-doc{ grid-area:doc }
   html .uerp .u2t-r-amt{ grid-area:amt }
   html .uerp .u2t-r-party{ grid-area:party }
-  html .uerp .u2t-r-bal{ grid-area:bal; font-size:11.5px }
+  html .uerp .u2t-r-bal{ grid-area:bal; font-size:12px }
   html .uerp .u2t-r-bal::before{ content:attr(data-l); }
   html .uerp .u2t-hero-v{ font-size:28px }
 }
@@ -1057,7 +1057,7 @@ html .uerp .u2x-hero-r{ padding:18px 22px; border-inline-start:1px solid var(--l
 html .uerp .u2x-st{ display:flex; flex-direction:column; gap:1px; min-width:0 }
 html .uerp .u2x-st span{ font-size:12px; color:var(--ink-2); font-weight:700 }
 html .uerp .u2x-st b{ font-size:19px; font-weight:800; color:var(--ink); letter-spacing:-.01em }
-html .uerp .u2x-st em{ font-style:normal; font-size:10.5px; color:var(--ink-3); font-weight:600 }
+html .uerp .u2x-st em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600 }
 
 html .uerp .u2x-cats{
   background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card);
@@ -1070,7 +1070,7 @@ html .uerp .u2x-cat-n{ color:var(--ink-2); font-weight:700; white-space:nowrap; 
 html .uerp .u2x-cat-bar{ height:9px; border-radius:99px; background:var(--surface-3); overflow:hidden }
 html .uerp .u2x-cat-bar i{ display:block; height:100%; border-radius:99px }
 html .uerp .u2x-cat b{ font-weight:800; color:var(--ink); text-align:end; white-space:nowrap }
-html .uerp .u2x-cat em{ font-style:normal; font-size:11.5px; color:var(--ink-3); text-align:end }
+html .uerp .u2x-cat em{ font-style:normal; font-size:12px; color:var(--ink-3); text-align:end }
 
 html .uerp .u2x-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap }
 html .uerp .u2x-rgs{ display:inline-flex; background:var(--surface-2); border:1px solid var(--line); border-radius:99px; padding:3px }
@@ -1087,7 +1087,7 @@ html .uerp .u2x-tbl col.w-cat{ width:14% } html .uerp .u2x-tbl col.w-net{ width:
 html .uerp .u2x-tbl col.w-vat{ width:10% } html .uerp .u2x-tbl col.w-paid{ width:13% }
 html .uerp .u2x-tbl col.w-share{ width:12% }
 html .uerp .u2x-tbl thead th{
-  height:38px; padding:0 12px; font-size:11px; font-weight:800; color:var(--ink-3);
+  height:38px; padding:0 12px; font-size:12px; font-weight:800; color:var(--ink-3);
   background:var(--surface-2); border-bottom:1px solid var(--line); text-align:start; white-space:nowrap;
 }
 html .uerp .u2x-tbl thead th.c-net, html .uerp .u2x-tbl thead th.c-vat,
@@ -1095,7 +1095,7 @@ html .uerp .u2x-tbl thead th.c-paid, html .uerp .u2x-tbl thead th.c-share{ text-
 html .uerp .u2x-tbl tbody td{ height:52px; padding:6px 12px; border-top:1px solid var(--line); font-size:12.5px; vertical-align:middle; overflow:hidden }
 html .uerp .u2x-tbl tbody tr:hover{ background:var(--surface-2) }
 html .uerp .u2x-tbl .c-doc b{ font-weight:800; color:var(--ink); white-space:nowrap }
-html .uerp .u2x-tbl .u2i-sub{ display:block; font-size:10.5px; color:var(--ink-3); font-weight:600; margin-top:2px }
+html .uerp .u2x-tbl .u2i-sub{ display:block; font-size:12px; color:var(--ink-3); font-weight:600; margin-top:2px }
 html .uerp .u2x-tbl .c-desc{ color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 html .uerp .u2x-tbl .c-net, html .uerp .u2x-tbl .c-vat, html .uerp .u2x-tbl .c-paid{ text-align:end; font-weight:800; white-space:nowrap }
 html .uerp .u2x-tbl .c-vat{ color:var(--ink-2); font-weight:700 }
@@ -1103,9 +1103,9 @@ html .uerp .u2x-tbl .c-paid{ color:var(--bad-ink) }
 html .uerp .u2x-tbl .c-share{ text-align:end }
 html .uerp .u2x-mini{ display:inline-block; width:38px; height:6px; border-radius:99px; background:var(--surface-3); overflow:hidden; vertical-align:middle; margin-inline-end:6px }
 html .uerp .u2x-mini i{ display:block; height:100% }
-html .uerp .u2x-tbl .c-share em{ font-style:normal; font-size:11.5px; color:var(--ink-3); font-weight:700 }
+html .uerp .u2x-tbl .c-share em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:700 }
 html .uerp .u2x-tag{
-  display:inline-block; padding:3px 9px; border-radius:99px; font-size:11px; font-weight:800;
+  display:inline-block; padding:3px 9px; border-radius:99px; font-size:12px; font-weight:800;
   color:var(--cc); background:color-mix(in srgb, var(--cc) 14%, transparent); white-space:nowrap;
 }
 
@@ -1132,7 +1132,7 @@ html .uerp .u2x-tag{
   html .uerp .u2x-tbl .c-net{ grid-column:2; grid-row:1 }
   html .uerp .u2x-tbl .c-desc{ grid-column:1 }
   html .uerp .u2x-tbl .c-cat{ grid-column:2; grid-row:2; text-align:end }
-  html .uerp .u2x-tbl .c-paid{ grid-column:1; grid-row:3; text-align:start; font-size:11.5px }
+  html .uerp .u2x-tbl .c-paid{ grid-column:1; grid-row:3; text-align:start; font-size:12px }
   html .uerp .u2x-tbl .c-share{ grid-column:2; grid-row:3 }
 }
 
@@ -1149,7 +1149,7 @@ html .uerp .u2j-strip{
 }
 html .uerp .u2j-cell{ padding:12px 16px; display:flex; flex-direction:column; gap:2px; border-inline-end:1px solid var(--line) }
 html .uerp .u2j-cell:last-child{ border-inline-end:0 }
-html .uerp .u2j-cell span{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2j-cell span{ font-size:12px; font-weight:700; color:var(--ink-3) }
 html .uerp .u2j-cell b{ font-size:18px; font-weight:800; color:var(--ink); letter-spacing:-.01em }
 html .uerp .u2j-bal b{ display:inline-flex; align-items:center; gap:6px; font-size:14px }
 html .uerp .u2j-bal.is-ok{ background:var(--ok-soft) }
@@ -1161,7 +1161,7 @@ html .uerp .u2j-wrap{ background:var(--surface); border:1px solid var(--line); b
 html .uerp .u2j-head{
   display:grid; grid-template-columns:150px minmax(0,1fr) 110px 130px 26px; align-items:center; gap:12px;
   height:38px; padding:0 16px; background:var(--surface-2); border-bottom:1px solid var(--line);
-  font-size:11px; font-weight:800; color:var(--ink-3);
+  font-size:12px; font-weight:800; color:var(--ink-3);
 }
 html .uerp .u2j-head .u2j-r{ text-align:end }
 html .uerp .u2j-list{ list-style:none; margin:0; padding:0 }
@@ -1176,16 +1176,16 @@ html .uerp .u2j-h:hover{ background:var(--surface-2) }
 html .uerp .u2j-e.is-open .u2j-h{ background:var(--surface-2) }
 html .uerp .u2j-no{ display:flex; flex-direction:column; line-height:1.2 }
 html .uerp .u2j-no b{ font-size:12.5px; font-weight:800; color:var(--ink) }
-html .uerp .u2j-no em{ font-style:normal; font-size:10.5px; color:var(--ink-3); font-weight:600 }
+html .uerp .u2j-no em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600 }
 html .uerp .u2j-memo{ font-size:12.5px; color:var(--ink); min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-html .uerp .u2j-memo em{ font-style:normal; font-size:11px; color:var(--ink-3); font-weight:600; margin-inline-start:4px }
+html .uerp .u2j-memo em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600; margin-inline-start:4px }
 html .uerp .u2j-tot{ text-align:end; font-size:13px; font-weight:800; color:var(--ink) }
 html .uerp .u2j-chev{ display:grid; place-items:center; color:var(--ink-3); transition:transform .18s }
 html .uerp .u2j-e.is-open .u2j-chev{ transform:rotate(180deg) }
 html .uerp .u2j-lines{ display:none; padding:2px 16px 10px; background:var(--surface-2) }
 html .uerp .u2j-e.is-open .u2j-lines{ display:block }
 html .uerp .u2j-lh, html .uerp .u2j-l{ display:grid; grid-template-columns:minmax(0,1fr) 130px 130px; gap:12px; align-items:center; padding:5px 0 }
-html .uerp .u2j-lh{ font-size:10.5px; font-weight:800; color:var(--ink-3); border-bottom:1px solid var(--line); padding-bottom:6px }
+html .uerp .u2j-lh{ font-size:12px; font-weight:800; color:var(--ink-3); border-bottom:1px solid var(--line); padding-bottom:6px }
 html .uerp .u2j-lh span:not(:first-child), html .uerp .u2j-l .num{ text-align:end }
 html .uerp .u2j-l{ font-size:12.5px; border-bottom:1px dashed var(--line) }
 html .uerp .u2j-l:last-child{ border-bottom:0 }
@@ -1214,7 +1214,7 @@ html .uerp .u2j-l .u2j-cr{ color:var(--ok-ink) }
 html .uerp .u2j-foot{
   display:flex; align-items:center; justify-content:space-between; gap:12px;
   padding:10px 16px; border-top:1px solid var(--line); background:var(--surface-2);
-  font-size:11.5px; color:var(--ink-3); font-weight:700;
+  font-size:12px; color:var(--ink-3); font-weight:700;
 }
 html .uerp .u2j-foot .u2d-btn{ height:34px; font-size:12px }
 
@@ -1237,15 +1237,15 @@ html .uerp .u2v-doc-h{
   padding:14px 18px; border-bottom:1px solid var(--line); background:var(--surface-2);
 }
 html .uerp .u2v-doc-t{ font-size:13.5px; font-weight:800; color:var(--ink) }
-html .uerp .u2v-doc-p{ font-size:11.5px; color:var(--ink-3); font-weight:700 }
+html .uerp .u2v-doc-p{ font-size:12px; color:var(--ink-3); font-weight:700 }
 html .uerp .u2v-l{
   display:grid; grid-template-columns:26px minmax(0,1fr) auto; align-items:center; gap:12px;
   padding:13px 18px; border-bottom:1px solid var(--line);
 }
 html .uerp .u2v-l:last-child{ border-bottom:0 }
-html .uerp .u2v-n{ font-size:11px; font-weight:800; color:var(--ink-3); text-align:center; background:var(--surface-3); border-radius:6px; padding:2px 0 }
+html .uerp .u2v-n{ font-size:12px; font-weight:800; color:var(--ink-3); text-align:center; background:var(--surface-3); border-radius:6px; padding:2px 0 }
 html .uerp .u2v-lb{ font-size:13px; font-weight:700; color:var(--ink); display:flex; flex-direction:column; gap:1px }
-html .uerp .u2v-lb em{ font-style:normal; font-size:10.5px; color:var(--ink-3); font-weight:600 }
+html .uerp .u2v-lb em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600 }
 html .uerp .u2v-l b{ font-size:15px; font-weight:800; color:var(--ink); text-align:end }
 html .uerp .u2v-l.is-total{ background:var(--surface-2) }
 html .uerp .u2v-l.is-total .u2v-lb{ font-size:13.5px; font-weight:800 }
@@ -1266,7 +1266,7 @@ html .uerp .u2v-eq{
 html .uerp .u2v-eq i{ font-style:normal; color:rgba(255,255,255,.5) }
 html .uerp .u2v-side-row{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:12px; color:rgba(255,255,255,.72); font-weight:700 }
 html .uerp .u2v-side-row b{ color:#fff; font-weight:800 }
-html .uerp .u2v-note{ margin:8px 0 0; font-size:11px; line-height:1.5; color:rgba(255,255,255,.62) }
+html .uerp .u2v-note{ margin:8px 0 0; font-size:12px; line-height:1.5; color:rgba(255,255,255,.62) }
 
 @media (max-width:1023px){
   html .uerp .u2v-grid{ grid-template-columns:1fr }
@@ -1293,10 +1293,10 @@ html .uerp .u2s-strip{
 }
 html .uerp .u2s-cell{ padding:12px 16px; display:flex; flex-direction:column; gap:2px; border-inline-end:1px solid var(--line) }
 html .uerp .u2s-cell:last-child{ border-inline-end:0 }
-html .uerp .u2s-cell span{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2s-cell span{ font-size:12px; font-weight:700; color:var(--ink-3) }
 html .uerp .u2s-cell b{ font-size:17px; font-weight:800; color:var(--ink); display:flex; align-items:baseline; gap:5px }
-html .uerp .u2s-cell b em{ font-style:normal; font-size:11px; font-weight:700; color:var(--ink-3) }
-html .uerp .u2s-cell > em{ font-style:normal; font-size:11px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2s-cell b em{ font-style:normal; font-size:12px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2s-cell > em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 html .uerp .u2s-main b{ font-size:26px; letter-spacing:-.02em }
 html .uerp .u2s-cell.is-bad{ background:var(--bad-soft) }
 html .uerp .u2s-cell.is-bad b{ color:var(--bad-ink) }
@@ -1305,7 +1305,7 @@ html .uerp .u2s-wrap{ background:var(--surface); border:1px solid var(--line); b
 html .uerp .u2s-head{
   display:grid; grid-template-columns:minmax(0,1.5fr) 150px 80px 90px 130px minmax(0,1.2fr); gap:12px; align-items:center;
   padding:0 16px; height:38px; background:var(--surface-2); border-bottom:1px solid var(--line);
-  font-size:11px; font-weight:800; color:var(--ink-3);
+  font-size:12px; font-weight:800; color:var(--ink-3);
 }
 html .uerp .u2s-head > span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 html .uerp .u2s-head .u2s-r{ text-align:end; direction:ltr }  /* the figures are LTR, so the label ends where they do */
@@ -1326,9 +1326,9 @@ html .uerp .u2s-av{
 html .uerp .u2s-nmt{ display:flex; flex-direction:column; align-items:flex-start; min-width:0 }
 html .uerp .u2s-nmt b, html .uerp .u2s-nmt em{ max-width:100% }
 html .uerp .u2s-nmt b{ font-size:13px; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-html .uerp .u2s-nmt em{ font-style:normal; font-size:10.5px; color:var(--ink-3); font-weight:600 }
-html .uerp .u2s-ph{ font-size:11.5px; color:var(--ink-3); font-weight:600; white-space:nowrap }
-html .uerp .u2s-terms{ font-size:11.5px; color:var(--ink-2); font-weight:700; white-space:nowrap }
+html .uerp .u2s-nmt em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600 }
+html .uerp .u2s-ph{ font-size:12px; color:var(--ink-3); font-weight:600; white-space:nowrap }
+html .uerp .u2s-terms{ font-size:12px; color:var(--ink-2); font-weight:700; white-space:nowrap }
 html .uerp .u2s-open{ font-size:12.5px; color:var(--ink-2); font-weight:700; text-align:center }
 html .uerp .u2s-bal{ font-size:13px; font-weight:800; color:var(--ink); text-align:end; white-space:nowrap }
 html .uerp .u2s-bal.is-late{ color:var(--bad-ink) }
@@ -1338,7 +1338,7 @@ html .uerp .u2s-track i{ display:block; height:100%; border-radius:99px }
 html .uerp .u2s-track i.is-ok{ background:linear-gradient(135deg,#2E9E6B,#4CC38A) }
 html .uerp .u2s-track i.is-soon{ background:linear-gradient(135deg,#E0A100,#F0B62A) }
 html .uerp .u2s-track i.is-late{ background:linear-gradient(135deg,#C4341F,#E4573A) }
-html .uerp .u2s-run-t{ font-size:10.5px; font-weight:700; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2s-run-t{ font-size:12px; font-weight:700; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 html .uerp .u2s-run-t.is-ok{ color:var(--ok-ink) }
 html .uerp .u2s-run-t.is-soon{ color:var(--warn-ink) }
 html .uerp .u2s-run-t.is-late{ color:var(--bad-ink) }
@@ -1377,15 +1377,15 @@ html .uerp .u2l-strip{
 }
 html .uerp .u2l-cell{ padding:12px 16px; display:flex; flex-direction:column; gap:2px; border-inline-end:1px solid var(--line) }
 html .uerp .u2l-cell:last-child{ border-inline-end:0 }
-html .uerp .u2l-cell > span{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2l-cell > span{ font-size:12px; font-weight:700; color:var(--ink-3) }
 html .uerp .u2l-cell > b{ font-size:17px; font-weight:800; color:var(--ink); display:flex; align-items:baseline; gap:5px }
-html .uerp .u2l-cell > b em{ font-style:normal; font-size:11px; font-weight:700; color:var(--ink-3) }
-html .uerp .u2l-cell > em{ font-style:normal; font-size:11px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2l-cell > b em{ font-style:normal; font-size:12px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2l-cell > em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 html .uerp .u2l-main > b{ font-size:26px; letter-spacing:-.02em }
 html .uerp .u2l-cell.is-ok > b{ color:var(--ok-ink) }
 html .uerp .u2l-cell.is-bad > b{ color:var(--bad-ink) }
 
-html .uerp .u2l-scope{ margin:-6px 0 0; padding-inline-start:4px; font-size:11.5px; font-weight:600; color:var(--ink-3) }
+html .uerp .u2l-scope{ margin:-6px 0 0; padding-inline-start:4px; font-size:12px; font-weight:600; color:var(--ink-3) }
 html .uerp .u2l-ok{
   display:flex; align-items:center; gap:9px; padding:9px 14px; border-radius:12px;
   background:var(--ok-soft); color:var(--ok-ink); font-size:12px; font-weight:700; border:1px solid transparent;
@@ -1423,14 +1423,14 @@ html .uerp .u2l-wrap{ background:var(--surface); border:1px solid var(--line); b
 html .uerp .u2l-head{
   display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 130px 90px 110px 110px; gap:12px; align-items:center;
   padding:0 16px; height:38px; background:var(--surface-2); border-bottom:1px solid var(--line);
-  font-size:11px; font-weight:800; color:var(--ink-3);
+  font-size:12px; font-weight:800; color:var(--ink-3);
 }
 html .uerp .u2l-head > span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 html .uerp .u2l-head .u2l-r2{ text-align:end }
 html .uerp .u2l-list{ list-style:none; margin:0; padding:0 }
 html .uerp .u2l-day{
   display:flex; align-items:center; gap:12px; padding:7px 16px; background:var(--surface-2);
-  border-bottom:1px solid var(--line); font-size:11.5px; color:var(--ink-3); font-weight:700;
+  border-bottom:1px solid var(--line); font-size:12px; color:var(--ink-3); font-weight:700;
 }
 html .uerp .u2l-day b{ font-size:12px; font-weight:800; color:var(--ink-2) }
 html .uerp .u2l-day span{ display:inline-flex; gap:4px; align-items:baseline }
@@ -1445,7 +1445,7 @@ html .uerp .u2l-r:last-child{ border-bottom:0 }
 html .uerp .u2l-doc{ display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:0 }
 html .uerp .u2l-doc b{ font-size:12.5px; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 html .uerp .u2l-pill{
-  font-size:10px; font-weight:800; padding:2px 7px; border-radius:99px; white-space:nowrap;
+  font-size:12px; font-weight:800; padding:2px 7px; border-radius:99px; white-space:nowrap;
   background:var(--surface-3); color:var(--ink-2);
 }
 html .uerp .u2l-pill.is-ok{ background:var(--ok-soft); color:var(--ok-ink) }
@@ -1455,8 +1455,8 @@ html .uerp .u2l-pill.is-info{ background:var(--info-soft, var(--surface-3)); col
 html .uerp .u2l-item{ display:flex; flex-direction:column; align-items:flex-start; min-width:0 }
 html .uerp .u2l-item b, html .uerp .u2l-item em{ max-width:100% }
 html .uerp .u2l-item b{ font-size:13px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-html .uerp .u2l-item em{ font-style:normal; font-size:10.5px; color:var(--ink-3); font-weight:600 }
-html .uerp .u2l-wh{ font-size:11.5px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2l-item em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600 }
+html .uerp .u2l-wh{ font-size:12px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 html .uerp .u2l-r i{ display:none; font-style:normal }
 html .uerp .u2l-qty, html .uerp .u2l-bal, html .uerp .u2l-val{ text-align:end }
 html .uerp .u2l-qty b, html .uerp .u2l-bal b, html .uerp .u2l-val b{ font-size:13px; font-weight:800; color:var(--ink) }
@@ -1484,8 +1484,8 @@ html .uerp .u2l-foot .u2d-btn[disabled]{ opacity:.4; cursor:default }
   html .uerp .u2l-cell{ padding:10px 12px }
   html .uerp .u2l-main > b{ font-size:21px }
   html .uerp .u2l-cell > b{ font-size:15px }
-  html .uerp .u2l-cell > em{ font-size:10px }
-  html .uerp .u2l-ok{ font-size:11px; padding:8px 12px; gap:8px }
+  html .uerp .u2l-cell > em{ font-size:12px }
+  html .uerp .u2l-ok{ font-size:12px; padding:8px 12px; gap:8px }
   html .uerp .u2l-bar{ gap:8px }
   html .uerp .u2l-search{ flex:1 1 100%; height:44px }
   html .uerp .u2l-sel{ flex:1 1 0; height:44px; min-width:0 }
@@ -1503,7 +1503,7 @@ html .uerp .u2l-foot .u2d-btn[disabled]{ opacity:.4; cursor:default }
   html .uerp .u2l-qty{ grid-area:qty; text-align:start }
   html .uerp .u2l-bal{ grid-area:bal; text-align:center }
   html .uerp .u2l-val{ grid-area:val; text-align:end }
-  html .uerp .u2l-r i{ display:block; font-size:10px; font-weight:700; color:var(--ink-3); margin-bottom:1px }
+  html .uerp .u2l-r i{ display:block; font-size:12px; font-weight:700; color:var(--ink-3); margin-bottom:1px }
   html .uerp .u2l-qty b, html .uerp .u2l-bal b, html .uerp .u2l-val b{ font-size:13.5px }
   html .uerp .u2l-foot{ flex-wrap:wrap; row-gap:8px }
   html .uerp .u2l-foot .u2d-btn{ flex:1 1 auto; justify-content:center }
@@ -1523,10 +1523,10 @@ html .uerp .u2b-strip{
 }
 html .uerp .u2b-cell{ padding:12px 16px; display:flex; flex-direction:column; gap:2px; border-inline-end:1px solid var(--line) }
 html .uerp .u2b-cell:last-child{ border-inline-end:0 }
-html .uerp .u2b-cell > span{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2b-cell > span{ font-size:12px; font-weight:700; color:var(--ink-3) }
 html .uerp .u2b-cell > b{ font-size:17px; font-weight:800; color:var(--ink); display:flex; align-items:baseline; gap:5px }
-html .uerp .u2b-cell > b em{ font-style:normal; font-size:11px; font-weight:700; color:var(--ink-3) }
-html .uerp .u2b-cell > em{ font-style:normal; font-size:11px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2b-cell > b em{ font-style:normal; font-size:12px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2b-cell > em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 html .uerp .u2b-main > b{ font-size:26px; letter-spacing:-.02em }
 html .uerp .u2b-cell.is-bad{ background:var(--bad-soft) }
 html .uerp .u2b-cell.is-bad > b{ color:var(--bad-ink) }
@@ -1551,7 +1551,7 @@ html .uerp .u2b-wrap{ background:var(--surface); border:1px solid var(--line); b
 html .uerp .u2b-head{
   display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) 80px 100px 110px 90px; gap:12px; align-items:center;
   padding:0 16px; height:38px; background:var(--surface-2); border-bottom:1px solid var(--line);
-  font-size:11px; font-weight:800; color:var(--ink-3);
+  font-size:12px; font-weight:800; color:var(--ink-3);
 }
 html .uerp .u2b-head > span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 html .uerp .u2b-head .u2b-r2{ text-align:end }
@@ -1560,10 +1560,10 @@ html .uerp .u2b-grp{ border-bottom:1px solid var(--line) }
 html .uerp .u2b-grp:last-child{ border-bottom:0 }
 html .uerp .u2b-ghead{
   display:flex; align-items:center; gap:10px; padding:8px 16px; background:var(--surface-2);
-  border-bottom:1px solid var(--line); font-size:11.5px; color:var(--ink-3); font-weight:700;
+  border-bottom:1px solid var(--line); font-size:12px; color:var(--ink-3); font-weight:700;
 }
 html .uerp .u2b-ghead b{ font-size:12.5px; font-weight:800; color:var(--ink-2) }
-html .uerp .u2b-glow{ color:var(--bad-ink); background:var(--bad-soft); padding:1px 7px; border-radius:99px; font-size:10.5px; font-weight:800; white-space:nowrap }
+html .uerp .u2b-glow{ color:var(--bad-ink); background:var(--bad-soft); padding:1px 7px; border-radius:99px; font-size:12px; font-weight:800; white-space:nowrap }
 html .uerp .u2b-gval{ font-size:12px; font-weight:800; color:var(--ink-2) }
 html .uerp .u2b-rows{ list-style:none; margin:0; padding:0 }
 html .uerp .u2b-r{
@@ -1573,7 +1573,7 @@ html .uerp .u2b-r{
 html .uerp .u2b-r:last-child{ border-bottom:0 }
 html .uerp .u2b-item{ display:flex; flex-direction:column; align-items:flex-start; min-width:0 }
 html .uerp .u2b-item b{ font-size:13px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100% }
-html .uerp .u2b-item em{ font-style:normal; font-size:10.5px; color:var(--ink-3); font-weight:600 }
+html .uerp .u2b-item em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600 }
 html .uerp .u2b-g{ display:flex; align-items:center; gap:10px; min-width:0 }
 html .uerp .u2b-qty{ font-size:13.5px; font-weight:800; color:var(--ink); min-width:34px }
 html .uerp .u2b-qty.is-low{ color:var(--warn-ink) }
@@ -1586,7 +1586,7 @@ html .uerp .u2b-track b{ position:absolute; top:-2px; bottom:-2px; width:2px; ba
 html .uerp .u2b-min, html .uerp .u2b-avg, html .uerp .u2b-cv{ text-align:end; font-size:12.5px; font-weight:700; color:var(--ink-2) }
 html .uerp .u2b-min i, html .uerp .u2b-avg i, html .uerp .u2b-cv i{ display:none; font-style:normal }
 html .uerp .u2b-st{ text-align:end }
-html .uerp .u2b-st .u2l-pill{ font-size:10px }
+html .uerp .u2b-st .u2l-pill{ font-size:12px }
 
 @media (max-width:1023px){
   html .uerp .u2b-strip{ grid-template-columns:1fr 1fr }
@@ -1600,7 +1600,7 @@ html .uerp .u2b-st .u2l-pill{ font-size:10px }
   html .uerp .u2b-cell{ padding:10px 12px }
   html .uerp .u2b-main > b{ font-size:21px }
   html .uerp .u2b-cell > b{ font-size:15px }
-  html .uerp .u2b-cell > em{ font-size:10px }
+  html .uerp .u2b-cell > em{ font-size:12px }
   html .uerp .u2b-bar{ gap:8px }
   html .uerp .u2b-search{ flex:1 1 100%; height:44px }
   html .uerp .u2b-chips{ flex:1 1 100% }
@@ -1615,7 +1615,7 @@ html .uerp .u2b-st .u2l-pill{ font-size:10px }
   html .uerp .u2b-g{ grid-area:g }
   html .uerp .u2b-cv{ grid-area:cv; text-align:start; display:flex; gap:6px; align-items:baseline }
   html .uerp .u2b-st{ grid-area:st }
-  html .uerp .u2b-min i, html .uerp .u2b-avg i, html .uerp .u2b-cv i{ display:inline; font-size:10.5px; font-weight:700; color:var(--ink-3); margin-inline-end:5px }
+  html .uerp .u2b-min i, html .uerp .u2b-avg i, html .uerp .u2b-cv i{ display:inline; font-size:12px; font-weight:700; color:var(--ink-3); margin-inline-end:5px }
   html .uerp .u2b-qty{ font-size:15px }
 }
 
@@ -1633,9 +1633,9 @@ html .uerp .u2n-strip{
 }
 html .uerp .u2n-cell{ padding:12px 16px; display:flex; flex-direction:column; gap:2px; border-inline-end:1px solid var(--line) }
 html .uerp .u2n-cell:last-child{ border-inline-end:0 }
-html .uerp .u2n-cell > span{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2n-cell > span{ font-size:12px; font-weight:700; color:var(--ink-3) }
 html .uerp .u2n-cell > b{ font-size:17px; font-weight:800; color:var(--ink) }
-html .uerp .u2n-cell > em{ font-style:normal; font-size:11px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2n-cell > em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 html .uerp .u2n-main > b{ font-size:26px; letter-spacing:-.02em }
 html .uerp .u2n-cell.is-warn{ background:var(--warn-soft) }
 html .uerp .u2n-cell.is-warn > b{ color:var(--warn-ink) }
@@ -1660,7 +1660,7 @@ html .uerp .u2n-wrap{ background:var(--surface); border:1px solid var(--line); b
 html .uerp .u2n-head{
   display:grid; grid-template-columns:minmax(0,1.6fr) 100px 130px 100px 110px; gap:12px; align-items:center;
   padding:0 16px; height:38px; background:var(--surface-2); border-bottom:1px solid var(--line);
-  font-size:11px; font-weight:800; color:var(--ink-3);
+  font-size:12px; font-weight:800; color:var(--ink-3);
 }
 html .uerp .u2n-head > span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 html .uerp .u2n-head .u2n-r2{ text-align:end }
@@ -1672,7 +1672,7 @@ html .uerp .u2n-r{
 html .uerp .u2n-r:last-child{ border-bottom:0 }
 html .uerp .u2n-item{ display:flex; flex-direction:column; align-items:flex-start; min-width:0 }
 html .uerp .u2n-item b{ font-size:13px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100% }
-html .uerp .u2n-item em{ font-style:normal; font-size:10.5px; color:var(--ink-3); font-weight:600 }
+html .uerp .u2n-item em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600 }
 html .uerp .u2n-book{ text-align:end; font-size:13px; font-weight:700; color:var(--ink-2) }
 html .uerp .u2n-r i{ display:none; font-style:normal }
 html .uerp .u2n-in{ display:flex; justify-content:flex-end }
@@ -1699,7 +1699,7 @@ html .uerp .u2n-val{ text-align:end; font-size:12.5px; font-weight:700; color:va
   html .uerp .u2n-cell{ padding:10px 12px }
   html .uerp .u2n-main > b{ font-size:21px }
   html .uerp .u2n-cell > b{ font-size:15px }
-  html .uerp .u2n-cell > em{ font-size:10px }
+  html .uerp .u2n-cell > em{ font-size:12px }
   html .uerp .u2n-bar{ gap:8px }
   html .uerp .u2n-search{ flex:1 1 100%; height:44px }
   html .uerp .u2n-chips{ flex:1 1 100%; flex-wrap:wrap; overflow:visible }
@@ -1713,8 +1713,8 @@ html .uerp .u2n-val{ text-align:end; font-size:12.5px; font-weight:700; color:va
   html .uerp .u2n-in{ grid-area:in }
   html .uerp .u2n-diff{ grid-area:diff; text-align:start; display:block; direction:rtl; font-size:14px }
   html .uerp .u2n-val{ grid-area:val; display:block; text-align:start; direction:rtl; font-size:13px }
-  html .uerp .u2n-r i{ display:inline; font-style:normal; font-size:10.5px; font-weight:700; color:var(--ink-3); margin-inline-end:5px }
-  html .uerp .u2n-diff > i, html .uerp .u2n-val > i{ display:block; margin:0 0 1px; font-size:10.5px; font-weight:700; color:var(--ink-3) }
+  html .uerp .u2n-r i{ display:inline; font-style:normal; font-size:12px; font-weight:700; color:var(--ink-3); margin-inline-end:5px }
+  html .uerp .u2n-diff > i, html .uerp .u2n-val > i{ display:block; margin:0 0 1px; font-size:12px; font-weight:700; color:var(--ink-3) }
   html .uerp .u2n-in input{ width:100% }
   html .uerp .u2n-diff b, html .uerp .u2n-val b{ display:inline-block; direction:ltr; unicode-bidi:isolate; font-weight:inherit }
 }
@@ -1724,12 +1724,12 @@ html .uerp .u2tb{ display:flex; flex-direction:column; gap:14px }
 html .uerp .u2tb .u2d-head-txt{ flex:1 1 360px }
 html .uerp .u2tb-date{ display:flex; align-items:center; gap:8px; height:44px; padding:0 12px; background:var(--surface);
   border:1px solid var(--line); border-radius:12px }
-html .uerp .u2tb-date > span{ font-size:11px; font-weight:800; color:var(--ink-3); white-space:nowrap }
+html .uerp .u2tb-date > span{ font-size:12px; font-weight:800; color:var(--ink-3); white-space:nowrap }
 html .uerp .u2tb-date input{ border:0; background:transparent; font:inherit; font-size:13px; font-weight:700; color:var(--ink);
   outline:none; direction:ltr; min-width:118px }
 html .uerp .u2tb-checks{ display:flex; flex-wrap:wrap; gap:8px }
 html .uerp .u2tb-check{ display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 12px; border-radius:99px;
-  font-size:11.5px; font-weight:800; border:1px solid var(--line); background:var(--surface); color:var(--ink-2) }
+  font-size:12px; font-weight:800; border:1px solid var(--line); background:var(--surface); color:var(--ink-2) }
 html .uerp .u2tb-check b{ font-weight:800 }
 html .uerp .u2tb-check.is-ok{ background:var(--ok-soft); border-color:transparent; color:var(--ok-ink) }
 html .uerp .u2tb-check.is-bad{ background:var(--bad-soft); border-color:transparent; color:var(--bad-ink) }
@@ -1737,9 +1737,9 @@ html .uerp .u2tb-strip{ display:grid; grid-template-columns:1.25fr 1fr 1fr .9fr;
   border:1px solid var(--line); border-radius:var(--u2-r-card); box-shadow:var(--u2-s1); overflow:hidden }
 html .uerp .u2tb-cell{ padding:12px 16px; display:flex; flex-direction:column; gap:2px; border-inline-end:1px solid var(--line) }
 html .uerp .u2tb-cell:last-child{ border-inline-end:0 }
-html .uerp .u2tb-cell > span{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2tb-cell > span{ font-size:12px; font-weight:700; color:var(--ink-3) }
 html .uerp .u2tb-cell > b{ font-size:17px; font-weight:800; color:var(--ink); display:flex; align-items:baseline; gap:5px }
-html .uerp .u2tb-cell > em{ font-style:normal; font-size:11px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2tb-cell > em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 html .uerp .u2tb-main > b{ font-size:26px; letter-spacing:-.02em }
 html .uerp .u2tb-cell.is-bad{ background:var(--bad-soft) }
 html .uerp .u2tb-cell.is-bad > b{ color:var(--bad-ink) }
@@ -1750,14 +1750,14 @@ html .uerp .u2tb-search input{ border:0; background:transparent; font:inherit; f
 html .uerp .u2tb-chips{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; max-width:100%; min-width:0 }
 html .uerp .u2tb-chips::-webkit-scrollbar{ display:none }
 html .uerp .u2tb-chip{ height:34px; padding:0 12px; border-radius:99px; border:1px solid var(--line); background:var(--surface);
-  color:var(--ink-2); font-size:11.5px; font-weight:800; white-space:nowrap; cursor:pointer }
+  color:var(--ink-2); font-size:12px; font-weight:800; white-space:nowrap; cursor:pointer }
 html .uerp .u2tb-chip.is-on{ background:var(--ink); color:var(--surface); border-color:transparent }
 html .uerp .u2tb-wrap{ background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card);
   box-shadow:var(--u2-s1); overflow:hidden }
 html .uerp .u2tb-head, html .uerp .u2tb-r, html .uerp .u2tb-foot{
   display:grid; grid-template-columns:minmax(0,1.6fr) 120px 130px 130px; gap:12px; align-items:center }
 html .uerp .u2tb-head{ padding:0 16px; height:38px; background:var(--surface-2); border-bottom:1px solid var(--line);
-  font-size:11px; font-weight:800; color:var(--ink-3) }
+  font-size:12px; font-weight:800; color:var(--ink-3) }
 html .uerp .u2tb-head > span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 html .uerp .u2tb-head .u2tb-r2{ text-align:end }
 html .uerp .u2tb-list{ list-style:none; margin:0; padding:0 }
@@ -1765,8 +1765,8 @@ html .uerp .u2tb-r{ padding:0 16px; min-height:52px; border-bottom:1px solid var
 html .uerp .u2tb-r:last-child{ border-bottom:0 }
 html .uerp .u2tb-acct{ display:flex; flex-direction:column; align-items:flex-start; min-width:0 }
 html .uerp .u2tb-acct b{ font-size:13px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100% }
-html .uerp .u2tb-acct em{ font-style:normal; font-size:10.5px; color:var(--ink-3); font-weight:600 }
-html .uerp .u2tb-type{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2tb-acct em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600 }
+html .uerp .u2tb-type{ font-size:12px; font-weight:700; color:var(--ink-3) }
 html .uerp .u2tb-dr, html .uerp .u2tb-cr{ text-align:end; font-size:13px; font-weight:800; color:var(--ink) }
 html .uerp .u2tb-dr u, html .uerp .u2tb-cr u{ text-decoration:none; color:var(--ink-3); font-weight:700 }
 html .uerp .u2tb-r i, html .uerp .u2tb-foot i{ display:none; font-style:normal }
@@ -1786,8 +1786,8 @@ html .uerp .u2tb-empty p{ margin:0; font-size:13px; font-weight:700 }
   html .uerp .u2tb-cell{ padding:10px 12px }
   html .uerp .u2tb-main > b{ font-size:21px }
   html .uerp .u2tb-cell > b{ font-size:15px }
-  html .uerp .u2tb-cell > em{ font-size:10px }
-  html .uerp .u2tb-check{ height:32px; font-size:11px }
+  html .uerp .u2tb-cell > em{ font-size:12px }
+  html .uerp .u2tb-check{ height:32px; font-size:12px }
   html .uerp .u2tb-date{ flex:1 1 100% }
   html .uerp .u2tb-search{ flex:1 1 100% }
   html .uerp .u2tb-chips{ flex:1 1 100%; flex-wrap:wrap; overflow:visible }
@@ -1795,10 +1795,10 @@ html .uerp .u2tb-empty p{ margin:0; font-size:13px; font-weight:700 }
   html .uerp .u2tb-r{ grid-template-columns:minmax(0,1fr) 1fr; grid-template-areas:"acct acct" "type type" "dr cr";
     row-gap:6px; padding:12px 14px; min-height:0 }
   html .uerp .u2tb-acct{ grid-area:acct }
-  html .uerp .u2tb-type{ grid-area:type; font-size:10.5px }
+  html .uerp .u2tb-type{ grid-area:type; font-size:12px }
   html .uerp .u2tb-dr{ grid-area:dr; text-align:start; direction:rtl; font-size:14px }
   html .uerp .u2tb-cr{ grid-area:cr; text-align:start; direction:rtl; font-size:14px }
-  html .uerp .u2tb-r i, html .uerp .u2tb-foot i{ display:block; font-size:10.5px; font-weight:700; color:var(--ink-3); margin-bottom:1px }
+  html .uerp .u2tb-r i, html .uerp .u2tb-foot i{ display:block; font-size:12px; font-weight:700; color:var(--ink-3); margin-bottom:1px }
   html .uerp .u2tb-foot{ grid-template-columns:1fr 1fr; grid-template-areas:"tot cnt" "dr cr"; row-gap:4px; height:auto; padding:12px 14px }
   html .uerp .u2tb-foot > b{ grid-area:tot }
   html .uerp .u2tb-foot .u2tb-type{ grid-area:cnt; text-align:end }
@@ -1813,16 +1813,16 @@ html .uerp .u2pl-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap
 html .uerp .u2pl-chips{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; max-width:100%; min-width:0 }
 html .uerp .u2pl-chips::-webkit-scrollbar{ display:none }
 html .uerp .u2pl-chip{ height:34px; padding:0 13px; border-radius:99px; border:1px solid var(--line); background:var(--surface);
-  color:var(--ink-2); font-size:11.5px; font-weight:800; white-space:nowrap; cursor:pointer }
+  color:var(--ink-2); font-size:12px; font-weight:800; white-space:nowrap; cursor:pointer }
 html .uerp .u2pl-chip.is-on{ background:var(--ink); color:var(--surface); border-color:transparent }
-html .uerp .u2pl-basis{ font-size:11px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2pl-basis{ font-size:12px; font-weight:700; color:var(--ink-3) }
 html .uerp .u2pl-strip{ display:grid; grid-template-columns:1.2fr 1fr 1fr 1fr; background:var(--surface);
   border:1px solid var(--line); border-radius:var(--u2-r-card); box-shadow:var(--u2-s1); overflow:hidden }
 html .uerp .u2pl-cell{ padding:12px 16px; display:flex; flex-direction:column; gap:2px; border-inline-end:1px solid var(--line) }
 html .uerp .u2pl-cell:last-child{ border-inline-end:0 }
-html .uerp .u2pl-cell > span{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2pl-cell > span{ font-size:12px; font-weight:700; color:var(--ink-3) }
 html .uerp .u2pl-cell > b{ font-size:17px; font-weight:800; color:var(--ink); display:flex; align-items:baseline; gap:5px }
-html .uerp .u2pl-cell > em{ font-style:normal; font-size:11px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2pl-cell > em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 html .uerp .u2pl-main > b{ font-size:26px; letter-spacing:-.02em }
 html .uerp .u2pl-cell.is-good{ background:var(--ok-soft) }
 html .uerp .u2pl-cell.is-good > b{ color:var(--ok-ink) }
@@ -1833,13 +1833,13 @@ html .uerp .u2pl-wrap{ background:var(--surface); border:1px solid var(--line); 
 html .uerp .u2pl-head, html .uerp .u2pl-r{ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) 130px 78px;
   gap:12px; align-items:center }
 html .uerp .u2pl-head{ padding:0 16px; height:38px; background:var(--surface-2); border-bottom:1px solid var(--line);
-  font-size:11px; font-weight:800; color:var(--ink-3) }
+  font-size:12px; font-weight:800; color:var(--ink-3) }
 html .uerp .u2pl-head .u2pl-r2{ text-align:end }
 html .uerp .u2pl-list{ list-style:none; margin:0; padding:0 }
 html .uerp .u2pl-r{ padding:0 16px; min-height:46px; border-bottom:1px solid var(--line) }
 html .uerp .u2pl-name{ display:flex; flex-direction:column; align-items:flex-start; min-width:0 }
 html .uerp .u2pl-name b{ font-size:13px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100% }
-html .uerp .u2pl-name em{ font-style:normal; font-size:10.5px; color:var(--ink-3); font-weight:600 }
+html .uerp .u2pl-name em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600 }
 html .uerp .u2pl-track{ height:7px; border-radius:99px; background:var(--line); overflow:hidden; display:block }
 html .uerp .u2pl-track i{ display:block; height:100%; border-radius:99px; background:var(--ink-2); opacity:.75 }
 html .uerp .u2pl-amt{ text-align:end; font-size:13px; font-weight:800; color:var(--ink) }
@@ -1858,7 +1858,7 @@ html .uerp .u2pl-r.is-final.is-good .u2pl-amt{ color:var(--ok-ink) }
 html .uerp .u2pl-r.is-final.is-bad .u2pl-amt{ color:var(--bad-ink) }
 html .uerp .u2pl-r.is-final .u2pl-track{ display:none }
 html .uerp .u2pl-sec{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 16px; height:36px;
-  background:var(--surface-2); border-bottom:1px solid var(--line); font-size:11px; font-weight:800; color:var(--ink-3) }
+  background:var(--surface-2); border-bottom:1px solid var(--line); font-size:12px; font-weight:800; color:var(--ink-3) }
 html .uerp .u2pl-sec-n{ font-size:12px; font-weight:800; color:var(--ink-2) }
 html .uerp .u2pl-empty{ padding:18px 16px; font-size:12.5px; font-weight:700; color:var(--ink-3); border-bottom:1px solid var(--line) }
 @media (max-width:1023px){
@@ -1872,7 +1872,7 @@ html .uerp .u2pl-empty{ padding:18px 16px; font-size:12.5px; font-weight:700; co
   html .uerp .u2pl-cell{ padding:10px 12px }
   html .uerp .u2pl-main > b{ font-size:21px }
   html .uerp .u2pl-cell > b{ font-size:15px }
-  html .uerp .u2pl-cell > em{ font-size:10px }
+  html .uerp .u2pl-cell > em{ font-size:12px }
   html .uerp .u2pl-chips{ flex:1 1 100%; flex-wrap:wrap; overflow:visible }
   html .uerp .u2pl-chip{ height:36px }
   html .uerp .u2pl-r{ grid-template-columns:minmax(0,1fr) 1fr; grid-template-areas:"name name" "track track" "amt pct";
@@ -1881,7 +1881,7 @@ html .uerp .u2pl-empty{ padding:18px 16px; font-size:12.5px; font-weight:700; co
   html .uerp .u2pl-track{ grid-area:track }
   html .uerp .u2pl-amt{ grid-area:amt; text-align:start; direction:rtl; font-size:14px }
   html .uerp .u2pl-pct{ grid-area:pct; text-align:start; direction:rtl; font-size:12px }
-  html .uerp .u2pl-amt i, html .uerp .u2pl-pct i{ display:block; font-size:10px; font-weight:700; color:var(--ink-3); margin-bottom:1px }
+  html .uerp .u2pl-amt i, html .uerp .u2pl-pct i{ display:block; font-size:12px; font-weight:700; color:var(--ink-3); margin-bottom:1px }
   html .uerp .u2pl-r.is-total .u2pl-track, html .uerp .u2pl-r.is-final .u2pl-track{ display:none }
   html .uerp .u2pl-r.is-total, html .uerp .u2pl-r.is-final{ grid-template-areas:"name name" "amt pct" }
   html .uerp .u2pl-amt b, html .uerp .u2pl-pct b{ display:inline-block; direction:ltr; unicode-bidi:isolate; font-weight:inherit }
@@ -1894,9 +1894,9 @@ html .uerp .u2ch-strip{ display:grid; grid-template-columns:1.15fr 1fr 1fr 1fr; 
   border:1px solid var(--line); border-radius:var(--u2-r-card); box-shadow:var(--u2-s1); overflow:hidden }
 html .uerp .u2ch-cell{ padding:12px 16px; display:flex; flex-direction:column; gap:2px; border-inline-end:1px solid var(--line) }
 html .uerp .u2ch-cell:last-child{ border-inline-end:0 }
-html .uerp .u2ch-cell > span{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2ch-cell > span{ font-size:12px; font-weight:700; color:var(--ink-3) }
 html .uerp .u2ch-cell > b{ font-size:17px; font-weight:800; color:var(--ink) }
-html .uerp .u2ch-cell > em{ font-style:normal; font-size:11px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2ch-cell > em{ font-style:normal; font-size:12px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 html .uerp .u2ch-main > b{ font-size:26px; letter-spacing:-.02em }
 html .uerp .u2ch-cell.is-bad{ background:var(--bad-soft) }
 html .uerp .u2ch-cell.is-bad > b{ color:var(--bad-ink) }
@@ -1907,7 +1907,7 @@ html .uerp .u2ch-search input{ border:0; background:transparent; font:inherit; f
 html .uerp .u2ch-chips{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; max-width:100%; min-width:0 }
 html .uerp .u2ch-chips::-webkit-scrollbar{ display:none }
 html .uerp .u2ch-chip{ height:34px; padding:0 12px; border-radius:99px; border:1px solid var(--line); background:var(--surface);
-  color:var(--ink-2); font-size:11.5px; font-weight:800; white-space:nowrap; cursor:pointer }
+  color:var(--ink-2); font-size:12px; font-weight:800; white-space:nowrap; cursor:pointer }
 html .uerp .u2ch-chip.is-on{ background:var(--ink); color:var(--surface); border-color:transparent }
 html .uerp .u2ch-chip.is-flag.is-on{ background:var(--brand); color:#fff; border-color:transparent }
 html .uerp .u2ch-wrap{ background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card);
@@ -1915,7 +1915,7 @@ html .uerp .u2ch-wrap{ background:var(--surface); border:1px solid var(--line); 
 html .uerp .u2ch-head, html .uerp .u2ch-r, html .uerp .u2ch-foot{ display:grid;
   grid-template-columns:minmax(0,1.7fr) 120px 110px 100px; gap:12px; align-items:center }
 html .uerp .u2ch-head{ padding:0 16px; height:38px; background:var(--surface-2); border-bottom:1px solid var(--line);
-  font-size:11px; font-weight:800; color:var(--ink-3) }
+  font-size:12px; font-weight:800; color:var(--ink-3) }
 html .uerp .u2ch-head .u2ch-r2{ text-align:end }
 html .uerp .u2ch-list{ list-style:none; margin:0; padding:0 }
 html .uerp .u2ch-r{ padding:0 16px; min-height:50px; border-bottom:1px solid var(--line) }
@@ -1923,12 +1923,12 @@ html .uerp .u2ch-r:last-child{ border-bottom:0 }
 html .uerp .u2ch-r.is-grp{ background:var(--surface-2) }
 html .uerp .u2ch-r.is-off{ opacity:.62 }
 html .uerp .u2ch-acct{ display:flex; align-items:baseline; gap:10px; min-width:0 }
-html .uerp .u2ch-acct b{ font-size:11.5px; font-weight:800; color:var(--ink-3); letter-spacing:.02em }
+html .uerp .u2ch-acct b{ font-size:12px; font-weight:800; color:var(--ink-3); letter-spacing:.02em }
 html .uerp .u2ch-acct span{ font-size:13px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-html .uerp .u2ch-type{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2ch-type{ font-size:12px; font-weight:700; color:var(--ink-3) }
 html .uerp .u2ch-po, html .uerp .u2ch-st{ text-align:end }
 html .uerp .u2ch-pill{ display:inline-flex; align-items:center; height:22px; padding:0 9px; border-radius:99px;
-  font-size:10.5px; font-weight:800; background:var(--surface-2); color:var(--ink-3); border:1px solid var(--line) }
+  font-size:12px; font-weight:800; background:var(--surface-2); color:var(--ink-3); border:1px solid var(--line) }
 html .uerp .u2ch-pill.is-ok{ background:var(--ok-soft); color:var(--ok-ink); border-color:transparent }
 html .uerp .u2ch-pill.is-warn{ background:var(--warn-soft); color:var(--warn-ink); border-color:transparent }
 html .uerp .u2ch-foot{ padding:0 16px; height:48px; background:var(--surface-2); border-top:1px solid var(--line) }
@@ -1946,14 +1946,14 @@ html .uerp .u2ch-empty p{ margin:0; font-size:13px; font-weight:700 }
   html .uerp .u2ch-cell{ padding:10px 12px }
   html .uerp .u2ch-main > b{ font-size:21px }
   html .uerp .u2ch-cell > b{ font-size:15px }
-  html .uerp .u2ch-cell > em{ font-size:10px }
+  html .uerp .u2ch-cell > em{ font-size:12px }
   html .uerp .u2ch-search{ flex:1 1 100% }
   html .uerp .u2ch-chips{ flex:1 1 100%; flex-wrap:wrap; overflow:visible }
   html .uerp .u2ch-chip{ height:36px }
   html .uerp .u2ch-r{ grid-template-columns:minmax(0,1fr) 1fr; grid-template-areas:"acct acct" "type type" "po st";
     row-gap:6px; padding:12px 14px; min-height:0 }
   html .uerp .u2ch-acct{ grid-area:acct }
-  html .uerp .u2ch-type{ grid-area:type; font-size:10.5px }
+  html .uerp .u2ch-type{ grid-area:type; font-size:12px }
   html .uerp .u2ch-st{ grid-area:st; text-align:end }
   html .uerp .u2ch-po{ grid-area:po; text-align:start; align-self:center }
   html .uerp .u2ch-foot{ grid-template-columns:1fr 1fr; grid-template-areas:"f1 f2"; height:auto; padding:12px 14px }
