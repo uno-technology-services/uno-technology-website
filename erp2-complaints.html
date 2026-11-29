@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F65A00">
+<title>الشكاوى · Complaints desk</title>
+<link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/erp2-crm.css?v=2">
+<link rel="stylesheet" href="assets/uno-type.css?v=1">
+<link rel="stylesheet" href="assets/uno-type2.css?v=10">
+<link rel="stylesheet" href="assets/uno-stage-fix.css?v=6">
+</head>
+<body style="margin:0">
+<div class="ucrm" id="crm"></div>
+<script src="assets/auth2-auth.js?v=1"></script>
+<script>
+(function () {
+  var T = {
+    ar: {
+      brand:'أونو للخدمات التكنولوجية', brandSub:'مكتب الشكاوى', crumb:'المالية ← علاقات العملاء ← الشكاوى',
+      title:'الشكاوى والمتابعة', search:'ابحث برقم الشكوى أو اسم العميل…',
+      navSales:'المبيعات', navCrm:'العملاء والفرص', navComplaints:'الشكاوى', navQuotes:'عروض الأسعار',
+      navFin:'المالية', navInv:'المخزون', navPurch:'المشتريات', navAcc:'الحسابات',
+      kpiOpen:'شكاوى مفتوحة', kpiSla:'داخل المهلة', kpiLate:'متأخرة', kpiAvg:'متوسط الإغلاق',
+      unitCase:'شكوى', unitHour:'ساعة', vs:'مقارنة بالأسبوع السابق',
+      fAll:'الكل', fLate:'متأخرة فقط', fMine:'المسندة لي', newCase:'شكوى جديدة',
+      thNo:'رقم', thCustomer:'العميل', thSubject:'الموضوع', thChannel:'القناة', thPriority:'الأولوية',
+      thSla:'المهلة', thOwner:'المسؤول', thStatus:'الحالة',
+      stNew:'جديدة', stProg:'قيد المعالجة', stWait:'بانتظار العميل', stDone:'مغلقة',
+      prHigh:'عالية', prMed:'متوسطة', prLow:'منخفضة',
+      chPhone:'هاتف', chWa:'واتساب', chStore:'الفرع', chWeb:'الموقع',
+      drawer:'تفاصيل الشكوى', dCustomer:'العميل', dPhone:'الهاتف', dChannel:'القناة', dOpened:'تاريخ الفتح',
+      dSla:'المهلة المتبقية', dOwner:'المسؤول', dInvoice:'الفاتورة المرتبطة', dOrder:'أمر الشغل',
+      tlTitle:'سجل المتابعة', tl1:'سُجّلت الشكوى من الفرع', tl2:'تم التواصل مع العميل وطلب الزيارة', tl3:'فني مُسند — زيارة مجدولة',
+      reply:'رد سريع', close:'إغلاق الشكوى', assign:'إسناد',
+      emptyT:'لا توجد شكاوى', emptyS:'أي شكوى جديدة من الفرع أو واتساب أو الموقع هتظهر هنا مع مهلتها ومسؤولها.',
+      emptyBtn:'سجّل أول شكوى', emptyNav:'الشاشة دي تصميم جاهز؛ القائمة بتتغذى من بيانات الشكاوى لما النظام يوفّرها.'
+    },
+    en: {
+      brand:'Uno Technology Services', brandSub:'Complaints desk', crumb:'Finance ← Customer relations ← Complaints',
+      title:'Complaints & follow-up', search:'Search by case number or customer…',
+      navSales:'Sales', navCrm:'Customers & deals', navComplaints:'Complaints', navQuotes:'Quotations',
+      navFin:'Finance', navInv:'Inventory', navPurch:'Purchasing', navAcc:'Accounting',
+      kpiOpen:'Open cases', kpiSla:'Within SLA', kpiLate:'Overdue', kpiAvg:'Avg. close',
+      unitCase:'cases', unitHour:'hours', vs:'vs last week',
+      fAll:'All', fLate:'Overdue only', fMine:'Assigned to me', newCase:'New case',
+      thNo:'No.', thCustomer:'Customer', thSubject:'Subject', thChannel:'Channel', thPriority:'Priority',
+      thSla:'SLA', thOwner:'Owner', thStatus:'Status',
+      stNew:'New', stProg:'In progress', stWait:'Waiting on customer', stDone:'Closed',
+      prHigh:'High', prMed:'Medium', prLow:'Low',
+      chPhone:'Phone', chWa:'WhatsApp', chStore:'Branch', chWeb:'Website',
+      drawer:'Case detail', dCustomer:'Customer', dPhone:'Phone', dChannel:'Channel', dOpened:'Opened',
+      dSla:'Time left', dOwner:'Owner', dInvoice:'Linked invoice', dOrder:'Work order',
+      tlTitle:'Follow-up log', tl1:'Case logged at the branch', tl2:'Customer contacted, visit requested', tl3:'Technician assigned — visit scheduled',
+      reply:'Quick reply', close:'Close case', assign:'Assign',
+      emptyT:'No complaints', emptyS:'Any new complaint from a branch, WhatsApp or the website shows here with its SLA and owner.',
+      emptyBtn:'Log the first case', emptyNav:'This screen is design-complete; the list is fed by complaint data once the kernel provides it.'
+    }
+  };
+  var demo = new URLSearchParams(location.search).get('demo') === '1';
+  var CASES = [
+    { no:'CMP-1042', cu:{ar:'شركة النيل للشبكات',en:'Nile Networks'}, sub:{ar:'انقطاع الشبكة بعد التركيب',en:'Network down after install'}, ch:'wa', pr:'high', sla:45, own:'كريم', st:'prog' },
+    { no:'CMP-1041', cu:{ar:'مطاعم بيت الشام',en:'Beit Al Sham'}, sub:{ar:'الطابعة لا تطبع الفاتورة',en:'Printer will not print the receipt'}, ch:'store', pr:'med', sla:-120, own:'منى', st:'new' },
+    { no:'CMP-1040', cu:{ar:'صيدلية الرحمة',en:'Rahma Pharmacy'}, sub:{ar:'كاميرا خارجية لا تعمل ليلًا',en:'Outdoor camera fails at night'}, ch:'phone', pr:'low', sla:240, own:'حسام', st:'wait' },
+    { no:'CMP-1039', cu:{ar:'مدارس المستقبل',en:'Future Schools'}, sub:{ar:'طلب تعديل فاتورة',en:'Invoice amendment request'}, ch:'web', pr:'med', sla:0, own:'منى', st:'done' }
+  ];
+  var lang = function () { return document.documentElement.lang === 'en' ? 'en' : 'ar'; };
+  var t = function (k) { return T[lang()][k]; };
+  var L = function (o) { return o[lang()] || o.ar; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); };
+  var ic = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
+  var ICON = {
+    crm: ic('<path d="M16 21v-2a4 4 0 00-8 0v2"/><circle cx="12" cy="7" r="4"/>'),
+    compl: ic('<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>'),
+    quote: ic('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/>'),
+    inv: ic('<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/>'),
+    purch: ic('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"/>'),
+    acc: ic('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>')
+  };
+  function slaText(m) {
+    if (m === 0) return lang() === 'ar' ? 'مغلقة' : 'Closed';
+    var h = Math.floor(Math.abs(m) / 60), mm = Math.abs(m) % 60;
+    var v = (h ? h + t('unitHour') : '') + (mm ? ' ' + mm + 'د' : '');
+    return m > 0 ? (lang() === 'ar' ? 'متبقي ' : 'left ') + v : (lang() === 'ar' ? 'متأخرة ' : 'late ') + v;
+  }
+  function render() {
+    var d = t, root = document.getElementById('crm');
+    root.setAttribute('data-lang', lang());
+    var stPill = { new:'info', prog:'warn', wait:'mute', done:'ok' };
+    var prPill = { high:'bad', med:'warn', low:'mute' };
+    var rows = demo ? CASES.map(function (c) {
+      return '<tr><td><b>' + esc(c.no) + '</b></td>' +
+        '<td>' + esc(L(c.cu)) + '</td>' +
+        '<td>' + esc(L(c.sub)) + '</td>' +
+        '<td><span class="u-pill mute">' + esc(d('ch' + c.ch.charAt(0).toUpperCase() + c.ch.slice(1))) + '</span></td>' +
+        '<td><span class="u-pill ' + prPill[c.pr] + '">' + esc(d('pr' + c.pr.charAt(0).toUpperCase() + c.pr.slice(1))) + '</span></td>' +
+        '<td><span class="u-pill ' + (c.sla < 0 ? 'bad' : c.sla === 0 ? 'ok' : 'warn') + '">' + esc(slaText(c.sla)) + '</span></td>' +
+        '<td><span class="u-av">' + esc(c.own.slice(0,1)) + '</span> ' + esc(c.own) + '</td>' +
+        '<td><span class="u-pill ' + stPill[c.st] + '">' + esc(d('st' + c.st.charAt(0).toUpperCase() + c.st.slice(1))) + '</span></td></tr>';
+    }).join('') : '';
+    root.innerHTML =
+      '<aside class="u-side">' +
+        '<div class="u-brand"><img src="assets/logo-uno-technology.png" alt=""><div><b>' + esc(d('brand')) + '</b><span>' + esc(d('brandSub')) + '</span></div></div>' +
+        '<nav class="u-nav"><div class="u-nav-h">' + esc(d('navSales')) + '</div>' +
+          '<a href="erp2-crm.html">' + ICON.crm + esc(d('navCrm')) + '</a>' +
+          '<a class="is-on" href="#">' + ICON.compl + esc(d('navComplaints')) + '</a>' +
+          '<a href="#">' + ICON.quote + esc(d('navQuotes')) + '</a>' +
+          '<div class="u-nav-h">' + esc(d('navFin')) + '</div>' +
+          '<a href="#">' + ICON.inv + esc(d('navInv')) + '</a><a href="#">' + ICON.purch + esc(d('navPurch')) + '</a><a href="#">' + ICON.acc + esc(d('navAcc')) + '</a>' +
+        '</nav>' +
+        '<div class="u-side-foot"><button class="u-btn" data-lang>EN</button><button class="u-btn" data-theme>◐</button></div>' +
+      '</aside>' +
+      '<div class="u-main">' +
+        '<header class="u-top"><div><span class="u-crumb">' + esc(d('crumb')) + '</span><h1>' + esc(d('title')) + '</h1></div>' +
+          '<div class="u-search">' + esc(d('search')) + '</div>' +
+          '<button class="u-btn is-primary">+ ' + esc(d('newCase')) + '</button></header>' +
+        '<div class="u-body">' +
+          '<div class="u-kpis">' +
+            '<div class="u-kpi"><span>' + esc(d('kpiOpen')) + '</span><b>' + (demo ? 3 : 0) + '</b><i>' + esc(d('vs')) + '</i></div>' +
+            '<div class="u-kpi"><span>' + esc(d('kpiSla')) + '</span><b>' + (demo ? '67%' : '—') + '</b><i class="up">+8% ' + esc(d('vs')) + '</i></div>' +
+            '<div class="u-kpi"><span>' + esc(d('kpiLate')) + '</span><b>' + (demo ? 1 : 0) + '</b><i class="down">' + (demo ? '+1' : '0') + ' ' + esc(d('vs')) + '</i></div>' +
+            '<div class="u-kpi"><span>' + esc(d('kpiAvg')) + '</span><b>' + (demo ? '6 ' + d('unitHour') : '—') + '</b><i>' + esc(d('vs')) + '</i></div>' +
+          '</div>' +
+          '<div class="u-tools"><span class="u-pill mute">' + esc(d('fAll')) + '</span><span class="u-pill mute">' + esc(d('fLate')) + '</span><span class="u-pill mute">' + esc(d('fMine')) + '</span></div>' +
+          (demo ?
+            '<div class="u-split"><div class="u-tbl-wrap"><table class="u-tbl-cases"><thead><tr>' +
+              '<th>' + esc(d('thNo')) + '</th><th>' + esc(d('thCustomer')) + '</th><th>' + esc(d('thSubject')) + '</th>' +
+              '<th>' + esc(d('thChannel')) + '</th><th>' + esc(d('thPriority')) + '</th><th>' + esc(d('thSla')) + '</th>' +
+              '<th>' + esc(d('thOwner')) + '</th><th>' + esc(d('thStatus')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+            '<aside class="u-drawer"><h3>' + esc(d('drawer')) + '</h3><dl class="u-kv">' +
+              '<dt>' + esc(d('dCustomer')) + '</dt><dd>' + esc(L(CASES[0].cu)) + '</dd>' +
+              '<dt>' + esc(d('dPhone')) + '</dt><dd dir="ltr">0100 000 0000</dd>' +
+              '<dt>' + esc(d('dChannel')) + '</dt><dd>' + esc(d('chWa')) + '</dd>' +
+              '<dt>' + esc(d('dOpened')) + '</dt><dd>2026-11-29 · 08:10</dd>' +
+              '<dt>' + esc(d('dSla')) + '</dt><dd><span class="u-pill warn">' + esc(slaText(CASES[0].sla)) + '</span></dd>' +
+              '<dt>' + esc(d('dOwner')) + '</dt><dd>' + esc(CASES[0].own) + '</dd>' +
+              '<dt>' + esc(d('dInvoice')) + '</dt><dd>FAR-1042</dd>' +
+              '<dt>' + esc(d('dOrder')) + '</dt><dd>WO-318</dd>' +
+            '</dl><div class="u-tools" style="gap:6px"><button class="u-btn is-primary">' + esc(d('reply')) + '</button>' +
+              '<button class="u-btn">' + esc(d('assign')) + '</button><button class="u-btn">' + esc(d('close')) + '</button></div>' +
+            '<h3 style="font-size:13px">' + esc(d('tlTitle')) + '</h3><ul class="u-tl">' +
+              '<li><i></i><div><b>' + esc(d('tl3')) + '</b><span>2026-11-29 · 10:05</span></div></li>' +
+              '<li><i></i><div><b>' + esc(d('tl2')) + '</b><span>2026-11-29 · 09:20</span></div></li>' +
+              '<li><i></i><div><b>' + esc(d('tl1')) + '</b><span>2026-11-29 · 08:10</span></div></li>' +
+            '</ul></aside></div>'
+          :
+            '<div class="u-empty"><div class="u-empty-bot" aria-hidden="true"></div><b>' + esc(d('emptyT')) + '</b><span>' + esc(d('emptyS')) + '</span>' +
+            '<button class="u-btn is-primary">+ ' + esc(d('emptyBtn')) + '</button>' +
+            '<span style="font-size:11.5px;color:var(--c-ink-3)">' + esc(d('emptyNav')) + '</span></div>') +
+        '</div></div>';
+    var lb = root.querySelector('[data-lang]'), tb = root.querySelector('[data-theme]');
+    lb.textContent = lang() === 'ar' ? 'EN' : 'ع';
+    lb.onclick = function () { UnoAuth.setLang(lang() === 'ar' ? 'en' : 'ar'); render(); };
+    tb.onclick = function () { UnoAuth.setTheme(UnoAuth.theme() === 'dark' ? 'light' : 'dark'); render(); };
+  }
+  document.addEventListener('uno-lang', render);
+  render();
+})();
+</script>
+</body>
+</html>
