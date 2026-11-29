@@ -22,3 +22,6 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+/* v3: Uno icon in the phone header (additive) */
+(function(){function m(){var t=document.querySelector("header.top");if(!t||t.querySelector(".afx-mark"))return;var i=document.createElement("img");i.className="afx-mark";i.alt="";i.src="assets/logo-circle.png";var h=t.querySelector("#hb");t.insertBefore(i,h?h.nextSibling:t.firstChild)}
+new MutationObserver(m).observe(document.documentElement,{childList:true,subtree:true});m()})();

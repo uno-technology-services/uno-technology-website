@@ -9,3 +9,5 @@ html body #sb .sbf:not(#x){flex-wrap:wrap;gap:10px}
 html[data-theme=dark] .u-sbl img{background:#fff;border-radius:10px;padding:4px 8px;height:38px}
 html body #ttl:empty:not(#x)::before{content:attr(data-fb)}
 html body #main:not(#x){padding-bottom:96px}
+.afx-mark{display:none;width:36px;height:36px;border-radius:11px;object-fit:contain;background:#fff;padding:3px;flex:none;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+@media(max-width:900px){.afx-mark{display:block}}
