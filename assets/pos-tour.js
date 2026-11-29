@@ -33,7 +33,9 @@
     box.setAttribute('dir', ar ? 'rtl' : 'ltr');
     var r = el.getBoundingClientRect();
     if (r.top > innerHeight / 2) { box.style.top = '12px'; box.style.bottom = 'auto'; } else { box.style.bottom = '12px'; box.style.top = 'auto'; }
-    hi.style.left = (r.left - 4) + 'px'; hi.style.top = (r.top - 4) + 'px'; hi.style.width = (r.width + 8) + 'px'; hi.style.height = (r.height + 8) + 'px';
+    /* uno-fix v1: clamp the highlight inside the viewport so it is never clipped at 390 */
+    var hl = Math.max(4, r.left - 4), ht = Math.max(4, r.top - 4), hr = Math.min(innerWidth - 4, r.right + 4), hb = Math.min(innerHeight - 4, r.bottom + 4);
+    hi.style.left = hl + 'px'; hi.style.top = ht + 'px'; hi.style.width = Math.max(0, hr - hl) + 'px'; hi.style.height = Math.max(0, hb - ht) + 'px';
     var b = 'min-height:44px;min-width:88px;border-radius:10px;border:1px solid #3a414b;background:#222831;color:#fff;font-size:16px;padding:0 14px';
     box.innerHTML = '<div dir="ltr" style="font-size:12px;opacity:.7">' + (i + 1) + ' / ' + STEPS.length + '</div><strong style="font-size:18px">' + tx[0] + '</strong><p style="margin:6px 0 12px">' + tx[1] + '</p>'
       + '<div style="display:flex;gap:8px;justify-content:space-between"><button type="button" id="tour-skip" style="' + b + '">' + (ar ? 'تخطي' : 'Skip') + '</button><button type="button" id="tour-next" style="' + b + ';background:#ff6a00;border-color:#ff6a00;color:#111;font-weight:700">' + (last ? (ar ? 'تمام' : 'Done') : (ar ? 'التالي' : 'Next')) + '</button></div>';

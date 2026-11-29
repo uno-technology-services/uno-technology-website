@@ -1,0 +1,18 @@
+/* pos-fix v1: additive overlay on pos.html (brand mark, tiles, 390 header, targets). Remove the link to roll back. */
+html body .brand-mark{font-size:0;color:transparent;background:#fff url(logo-circle.png) center/78% no-repeat;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+html body .tile .mono{font-size:0;color:transparent;position:relative}
+html body .tile .mono::before{content:"";position:absolute;inset:0;margin:auto;width:34px;height:34px;opacity:.72;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317202A' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8 12 3 3 8v8l9 5 9-5z'/%3E%3Cpath d='m3 8 9 5 9-5M12 13v8'/%3E%3C/svg%3E") center/contain no-repeat}
+html.dk body .tile .mono::before,html[data-theme=dark] body .tile .mono::before{filter:invert(1)}
+@media(max-width:640px){
+ html body .topbar{gap:6px;padding-inline:8px}
+ html body .topbar .brand-text,html body .topbar .demo-flag{display:none}
+ html body .brand-mark{width:36px;height:36px;flex:none}
+ html body #connPill>span:last-child,html body #clockPill{display:none}
+ html body #connPill{min-width:44px;min-height:44px;justify-content:center;padding:0 12px}
+ html body #shiftPill,html body #tourPill,html body .top-meta .pill.btn{min-height:44px;min-width:44px}
+ html body .top-meta{gap:6px}
+ html body .search{min-width:0;flex:1}
+ html body .search kbd{display:none}
+}
+html body .tabs .tab,html body #newInvoice,html body [data-act=new-tab],html body [data-act=customer-pick]{min-height:44px}
+html body #shiftPill,html body #shiftPill span{color:#fff}
