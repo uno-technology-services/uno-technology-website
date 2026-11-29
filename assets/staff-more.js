@@ -38,7 +38,7 @@
       });
       document.getElementById('ml').innerHTML = order.length ? order.map(function (k) {
         return '<h2 class="sec">' + esc(k) + '</h2><div class="mgrid">' + groups[k].map(function (x) {
-          return '<a class="mtile" href="' + esc(x.h) + '"><b>' + esc(T(x.n)) + '</b><small class="' + (x.inapp ? 'in' : '') + '">' + (x.inapp ? T(['في التطبيق', 'In app']) : T(['يفتح صفحة الإدارة', 'Opens admin page'])) + '</small></a>';
+          return '<a class="mtile" href="' + esc(x.h) + '"><b>' + esc(T(x.n)) + '</b><small class="' + (x.inapp ? 'in' : '') + '">' + (x.inapp ? T(['في التطبيق', 'In app']) : T(['يفتح صفحة الإدارة · متاح لدورك', 'Opens admin page · allowed for your role'])) + '</small></a>';
         }).join('') + '</div>';
       }).join('') : '<div class="empty">' + T(['لا توجد نتائج', 'No results']) + '</div>';
     }
