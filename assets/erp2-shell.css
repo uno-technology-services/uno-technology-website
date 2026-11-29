@@ -26,6 +26,13 @@ html body{font-family:var(--uno-font,"IBM Plex Sans Arabic",system-ui,sans-serif
     radial-gradient(1100px 460px at 88% -14%, var(--brand-soft), transparent 72%),
     var(--canvas);
 }
+/* Muted caption token. The kernel's own --ink-3 measured 3.9:1 in light and
+   4.4:1 on the dark status cells, under AA for the 11-12px captions that use
+   it. These two lines are the whole fix and they clear 4.5:1 on the darkest
+   light surface and the lightest dark one. Specificity beats the kernel's
+   <style>, which it appends after this sheet. */
+html .uerp{ --ink-3:#75675E; }
+html .uerp[data-theme=dark]{ --ink-3:#9A8D84; }
 .uerp .side{
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   border-inline-end: 1px solid var(--line);
@@ -474,15 +481,24 @@ html .uerp .side-head .brand-sub{ font-size:10.5px; color:var(--ink-3); }
 .u2d-hero::before{
   content:""; position:absolute; z-index:-1; inset-block-start:-120px; inset-inline-end:-90px;
   width:320px; height:320px; border-radius:50%;
-  background:var(--u2-g1); opacity:.34; filter:blur(46px);
+  background:var(--u2-g1); opacity:.30; filter:blur(46px);
+}
+/* Scrim over the warm panel. The orange glow used to lift the surface to about
+   #7A6B5F, where the 11-12px captions at 50-62% white measured 2.2:1. The
+   scrim keeps the warmth but pulls the surface back down, and the caption
+   colours below are near-solid so they no longer depend on it. */
+.u2d-hero::after{
+  content:""; position:absolute; z-index:-1; inset:0;
+  background:linear-gradient(180deg, rgba(16,10,6,.40), rgba(16,10,6,.26) 55%, rgba(16,10,6,.44));
+  pointer-events:none;
 }
 .uerp[data-theme=dark] .u2d-hero{ border-color:rgba(246,90,0,.28); }
 .u2d-hero.is-empty{ display:flex; flex-direction:column; gap:8px; }
 .u2d-hero-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
-.u2d-eyebrow{ font-size:11.5px; font-weight:800; letter-spacing:.06em; color:rgba(255,255,255,.62); text-transform:uppercase; }
+.u2d-eyebrow{ font-size:11.5px; font-weight:800; letter-spacing:.06em; color:#FFEFE4; text-transform:uppercase; }
 .u2d-hero-chip{
   font-size:11.5px; font-weight:800; padding:3px 9px; border-radius:99px;
-  background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.14);
+  background:rgba(16,10,6,.34); color:#fff; border:1px solid rgba(255,255,255,.20);
 }
 .u2d-hero.is-loss .u2d-hero-chip{ background:rgba(255,90,70,.20); border-color:rgba(255,120,100,.35); }
 .u2d-hero-body{ display:flex; align-items:flex-end; gap:28px; flex-wrap:wrap; margin-block-start:10px; }
@@ -490,37 +506,37 @@ html .uerp .side-head .brand-sub{ font-size:10.5px; color:var(--ink-3); }
 .u2d-hero-side{ flex:1 1 380px; min-width:0; max-width:520px; }
 .u2d-net{ display:flex; align-items:baseline; gap:8px; }
 .u2d-net b{ font-size:42px; font-weight:800; letter-spacing:-.03em; line-height:1.05; color:#fff; }
-.u2d-net i{ font-style:normal; font-size:13px; font-weight:700; color:rgba(255,255,255,.6); }
-.u2d-net-sub{ margin-block-start:6px; font-size:12.5px; color:rgba(255,255,255,.55); }
-.u2d-net-sub b{ color:rgba(255,255,255,.9); font-weight:800; }
+.u2d-net i{ font-style:normal; font-size:13px; font-weight:700; color:#FFE3D2; }
+.u2d-net-sub{ margin-block-start:6px; font-size:12.5px; color:#FFE7D8; }
+.u2d-net-sub b{ color:#fff; font-weight:800; }
 .u2d-hero.is-loss .u2d-net b{ color:#FF9C86; }
 .u2d-split{
   display:flex; gap:3px; height:10px; margin-block-start:2px;
   border-radius:99px; overflow:hidden; background:rgba(255,255,255,.08);
 }
 .u2d-seg{ display:block; height:100%; min-width:2px; }
-.u2d-seg.is-cogs{ background:#7A6B5F; }
+.u2d-seg.is-cogs{ background:#94826F; }
 .u2d-seg.is-exp{ background:#B3A599; }
 .u2d-seg.is-net{ background:#FF7A2E; }
 .u2d-legend{ list-style:none; margin:12px 0 0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 14px; }
 .u2d-legend li{ display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; column-gap:7px; row-gap:1px; align-items:center; min-width:0; }
 .u2d-lg{ grid-row:1; width:8px; height:8px; border-radius:2px; }
-.u2d-lg.is-cogs{ background:#7A6B5F; } .u2d-lg.is-exp{ background:#B3A599; } .u2d-lg.is-net{ background:#FF7A2E; }
-.u2d-lg-l{ grid-row:1; font-size:11.5px; color:rgba(255,255,255,.62); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.u2d-lg.is-cogs{ background:#94826F; } .u2d-lg.is-exp{ background:#B3A599; } .u2d-lg.is-net{ background:#FF7A2E; }
+.u2d-lg-l{ grid-row:1; font-size:11.5px; color:#FFEFE4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .u2d-legend b{ grid-column:1 / -1; font-size:14.5px; font-weight:800; color:#fff; letter-spacing:-.01em; }
-.u2d-lg-p{ grid-column:1 / -1; font-size:11px; font-weight:700; color:rgba(255,255,255,.5); }
+.u2d-lg-p{ grid-column:1 / -1; font-size:11px; font-weight:700; color:#FFE0CB; }
 .u2d-hero-foot{
   display:flex; align-items:center; justify-content:space-between; gap:12px;
   margin-block-start:16px; padding-block-start:12px; border-block-start:1px solid rgba(255,255,255,.10);
 }
-.u2d-hero-sales{ font-size:12px; color:rgba(255,255,255,.66); }
+.u2d-hero-sales{ font-size:12px; color:#FFEAD9; }
 .u2d-hero-sales b{ color:#fff; font-weight:800; }
 .u2d-hero-link{
   display:inline-flex; align-items:center; gap:5px; border:0; background:none; cursor:pointer;
   font-size:12.5px; font-weight:800; color:#FFB07A; padding:4px 2px; border-radius:var(--u2-r-sm);
 }
 .u2d-hero-link:hover{ color:#fff; }
-.u2d-hero-missing{ font-size:13px; color:rgba(255,255,255,.75); }
+.u2d-hero-missing{ font-size:13px; color:#FFF3EA; }
 
 /* cash + attention */
 .u2d-cash-total{ display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; }
