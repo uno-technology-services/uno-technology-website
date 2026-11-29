@@ -58,7 +58,7 @@
       tlTitle:'Follow-up log', tl1:'Case logged at the branch', tl2:'Customer contacted, visit requested', tl3:'Technician assigned — visit scheduled',
       reply:'Quick reply', close:'Close case', assign:'Assign',
       emptyT:'No complaints', emptyS:'Any new complaint from a branch, WhatsApp or the website shows here with its SLA and owner.',
-      emptyBtn:'Log the first case', emptyNav:'This screen is design-complete; the list is fed by complaint data once the kernel provides it.'
+      emptyBtn:'Log the first case', emptyNav:'This screen is design-complete; the list is fed by complaint data once the system provides it.'
     }
   };
   var demo = new URLSearchParams(location.search).get('demo') === '1';
@@ -120,10 +120,10 @@
           '<button class="u-btn is-primary">+ ' + esc(d('newCase')) + '</button></header>' +
         '<div class="u-body">' +
           '<div class="u-kpis">' +
-            '<div class="u-kpi"><span>' + esc(d('kpiOpen')) + '</span><b>' + (demo ? 3 : 0) + '</b><i>' + esc(d('vs')) + '</i></div>' +
-            '<div class="u-kpi"><span>' + esc(d('kpiSla')) + '</span><b>' + (demo ? '67%' : '—') + '</b><i class="up">+8% ' + esc(d('vs')) + '</i></div>' +
-            '<div class="u-kpi"><span>' + esc(d('kpiLate')) + '</span><b>' + (demo ? 1 : 0) + '</b><i class="down">' + (demo ? '+1' : '0') + ' ' + esc(d('vs')) + '</i></div>' +
-            '<div class="u-kpi"><span>' + esc(d('kpiAvg')) + '</span><b>' + (demo ? '6 ' + d('unitHour') : '—') + '</b><i>' + esc(d('vs')) + '</i></div>' +
+            '<div class="u-kpi"><span>' + esc(d('kpiOpen')) + '</span><b>' + (demo ? 3 : 0) + '</b><i>' + (demo ? esc(d('vs')) : '—') + '</i></div>' +
+            '<div class="u-kpi"><span>' + esc(d('kpiSla')) + '</span><b>' + (demo ? '67%' : '—') + '</b><i class="up">' + (demo ? '+8% ' + esc(d('vs')) : '—') + '</i></div>' +
+            '<div class="u-kpi"><span>' + esc(d('kpiLate')) + '</span><b>' + (demo ? 1 : 0) + '</b><i class="down">' + (demo ? '+1 ' + esc(d('vs')) : '—') + '</i></div>' +
+            '<div class="u-kpi"><span>' + esc(d('kpiAvg')) + '</span><b>' + (demo ? '6 ' + d('unitHour') : '—') + '</b><i>' + (demo ? esc(d('vs')) : '—') + '</i></div>' +
           '</div>' +
           '<div class="u-tools"><span class="u-pill mute">' + esc(d('fAll')) + '</span><span class="u-pill mute">' + esc(d('fLate')) + '</span><span class="u-pill mute">' + esc(d('fMine')) + '</span></div>' +
           (demo ?

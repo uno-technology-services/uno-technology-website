@@ -49,8 +49,8 @@
       drawer:'Year detail', dYear:'Fiscal year', dRange:'Range', dState:'Status', dPeriods:'Periods', dUnposted:'Unposted journals', dLockedBy:'Last close',
       perTitle:'Periods', openP:'Open period', closeP:'Close period', lockY:'Lock year',
       note:'Close and lock buttons do nothing in this prototype — they need an accounting cycle behind them first.',
-      emptyT:'No fiscal years', emptyS:'Fiscal years and periods appear here once the kernel provides accounting data.',
-      emptyBtn:'Add a fiscal year', emptyNav:'This screen is design-complete; the list is fed by accounting data once the kernel provides it.'
+      emptyT:'No fiscal years', emptyS:'Fiscal years and periods appear here once the system provides accounting data.',
+      emptyBtn:'Add a fiscal year', emptyNav:'This screen is design-complete; the list is fed by accounting data once the system provides it.'
     }
   };
   var demo = new URLSearchParams(location.search).get('demo') === '1';
@@ -124,7 +124,7 @@
           '<button class="u-btn is-primary">+ ' + esc(d('newYear')) + '</button></header>' +
         '<div class="u-body">' +
           '<div class="u-kpis">' +
-            '<div class="u-kpi"><span>' + esc(d('kpiCur')) + '</span><b>' + (demo ? cur.y : '—') + '</b><i>' + esc(d('vs')) + '</i></div>' +
+            '<div class="u-kpi"><span>' + esc(d('kpiCur')) + '</span><b>' + (demo ? cur.y : '—') + '</b><i>' + (demo ? esc(d('vs')) : '—') + '</i></div>' +
             '<div class="u-kpi"><span>' + esc(d('kpiOpen')) + '</span><b>' + (demo ? cur.open : '—') + '</b><i>' + esc(d('unitPeriod')) + '</i></div>' +
             '<div class="u-kpi"><span>' + esc(d('kpiClosed')) + '</span><b>' + (demo ? cur.closed : '—') + '</b><i>' + esc(d('unitPeriod')) + '</i></div>' +
             '<div class="u-kpi"><span>' + esc(d('kpiUnposted')) + '</span><b>' + (demo ? cur.unposted : '—') + '</b><i>' + esc(d('unitPeriod')) + '</i></div>' +
