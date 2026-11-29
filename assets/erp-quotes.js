@@ -1,6 +1,6 @@
 /*!
  * UNO ERP: quotes module (erp-quotes.js). Live data only, no demo rows.
- * RPCs (admin session, direct call): crm_quotes_all2 (falls back to crm_quotes_all), crm_quote_share_create, crm_quote_share_revoke, crm_quote_to_invoice.
+ * RPCs (admin session, direct call): crm_quotes_all4 (falls back to crm_quotes_all2 only when 0200 is missing), crm_quote_share_create, crm_quote_share_revoke, crm_quote_to_invoice.
  * Creating a quote stays in the staff app (it starts from a lead). Needs erp-kernel.js. The share link is shown once and is never stored.
  */
 (function () {
@@ -44,7 +44,7 @@
   }
   function load(ctx) {
     var f = ctx.filters; f.filter = f.filter || 'all';
-    return rpc('crm_quotes_all2', {}).catch(function () { return rpc('crm_quotes_all', {}); }).then(function (rows) {
+    return rpc('crm_quotes_all2', {}).then(function (rows) {
       rows = Array.isArray(rows) ? rows : []; ROWS = {}; rows.forEach(function (q) { ROWS[q.id] = q; }); return rows;
     });
   }

@@ -5,7 +5,7 @@
   var T = S.T, esc = S.esc, flt = 'open';
   var STG = { new: ['جديد', 'New'], contacted: ['تم التواصل', 'Contacted'], quoted: ['عرض سعر', 'Quoted'], won: ['تم البيع', 'Won'], lost: ['خسارة', 'Lost'] };
   var NK = { call: ['اتصال', 'Call'], visit: ['زيارة', 'Visit'], whatsapp: ['واتساب', 'WhatsApp'], note: ['ملاحظة', 'Note'], stage: ['المرحلة', 'Stage'] };
-  var V4 = { crm_quote_status: 'crm_quote_status4', crm_quote_share_create: 'crm_quote_share_create4', crm_quote_share_revoke: 'crm_quote_share_revoke4', crm_quote_to_invoice: 'crm_quote_to_invoice4' };
+  var V4 = { crm_quote_status: 'crm_quote_status4', crm_quote_share_create: 'crm_quote_share_create4', crm_quote_share_revoke: 'crm_quote_share_revoke4', crm_quote_to_invoice: 'crm_quote_to_invoice4', crm_quotes_all: 'crm_quotes_all4', quote_settings_get: 'quote_settings_get2', crm_quotes_list3: 'crm_quotes_list4' };
   function rpc(n, b) {
     if (!V4[n]) return S.api('POST', 'rpc/' + n, b || {});
     /* branch-aware (0200) version first; old one only when the new function does not exist yet */
@@ -175,7 +175,7 @@
     var lines = [];
     /* MARK q2-A: read the 0194 fields; falls back to the old list if 0195 is not applied */
     /* MARK q3-L: branch-aware list (0200), then 0199, then the old lists */
-    rpc('crm_quotes_list4', { p_lead: id }).catch(function () { return rpc('crm_quotes_list3', { p_lead: id }); }).catch(function () { return rpc('crm_quotes_list2', { p_lead: id }); }).catch(function () { return rpc('crm_quotes_list', { p_lead: id }); }).then(function (qs) {
+    rpc('crm_quotes_list3', { p_lead: id }).then(function (qs) {
       var h = '<div class="panel"><h3>' + T(['العميل وعروض الأسعار', 'Customer & quotes']) + '</h3>';
       h += l.partner_id ? '<div class="hist">' + T(['مرتبط بسجل عميل', 'Linked to a customer record']) + '</div>' : (ed ? '<div class="acts"><button class="btn alt" id="cv">' + T(['تحويل إلى عميل', 'Convert to customer']) + '</button></div>' : '');
       h += qs.map(function (q) { return '<div class="hist" style="margin-top:8px"><b>#' + q.no + '</b> · ' + T(QS[q.status]) + ' · ' + money(q.total) + ' ' + T(['ج.م', 'EGP']) + '<br>' + q.lines.map(function (x) { return esc(x.name) + ' × ' + x.qty; }).join(' · ') +

@@ -4,6 +4,8 @@
   var S = window.UNO_SA; if (!S) return;
   var T = S.T;
   function rpc(n, b) { return S.api('POST', 'rpc/' + n, b || {}); }
+  /* branch-aware (0200) function first; the old one only when the new one does not exist */
+  function rpcv(n2, n1, b2, b1) { return rpc(n2, b2).catch(function (e) { if (/PGRST202|Could not find|not find the function|\b404\b/i.test(String(e && e.message || e))) return rpc(n1, b1); throw e; }); }
   function errmsg(e) { var m = String(e && e.message || e); return navigator.onLine ? m.replace(/^.*?:\s*/, '') : T(['لا يوجد اتصال', 'No connection']); }
   function css() {
     if (document.getElementById('qs-css')) return; var s = document.createElement('style'); s.id = 'qs-css';
@@ -24,7 +26,7 @@
     document.getElementById('qsb').textContent = T(['رجوع', 'Back']); document.getElementById('qsh').textContent = T(['إعدادات عرض السعر', 'Quote settings']);
     S.wire(); document.getElementById('qsb').onclick = S.home;
     var box = document.getElementById('qsx'); box.textContent = T(['جار التحميل…', 'Loading…']);
-    rpc('quote_settings_get').then(function (r) { build(box, (r && r.cfg) || {}, (r && r.company) || {}); }).catch(function (e) { box.textContent = errmsg(e); });
+    rpcv('quote_settings_get2', 'quote_settings_get', {}, {}).then(function (r) { build(box, (r && (r.company_cfg || r.cfg)) || {}, (r && r.company) || {}); }).catch(function (e) { box.textContent = errmsg(e); });
   }
   function build(box, cfg, co) {
     box.textContent = '';
@@ -74,7 +76,7 @@
         logo_choice: v('qs_logo'), default_lang: v('qs_lang'), default_valid_days: days, terms_presets: [] };
       [].forEach.call(tl.children, function (d) { var i = d.querySelectorAll('input,textarea,select'); var t = { title: i[0].value.trim(), lang: i[1].value, text: i[2].value.trim() }; if (t.title || t.text) out.terms_presets.push(t); });
       sv.disabled = true;
-      rpc('quote_settings_save', { p_cfg: out }).then(function () { sv.disabled = false; ok.textContent = T(['تم الحفظ', 'Saved']); try { window.UNO_QD_RESET && window.UNO_QD_RESET(); } catch (e) {} }).catch(function (e) { sv.disabled = false; er.textContent = errmsg(e); });
+      rpcv('quote_settings_save2', 'quote_settings_save', { p_branch: null, p_cfg: out }, { p_cfg: out }).then(function () { sv.disabled = false; ok.textContent = T(['تم الحفظ', 'Saved']); try { window.UNO_QD_RESET && window.UNO_QD_RESET(); } catch (e) {} }).catch(function (e) { sv.disabled = false; er.textContent = errmsg(e); });
     };
   }
   S.quotesettings = show;
