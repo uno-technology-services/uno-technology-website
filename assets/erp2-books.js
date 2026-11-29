@@ -1914,10 +1914,10 @@
           '<span class="u2n-in"><input type="number" step="0.01" inputmode="decimal" data-u2n-in data-pid="' + esc(r.product_id) + '"' +
             ' value="' + (c === null || isNaN(c) ? '' : esc(String(c))) + '" placeholder="—" aria-label="' + esc(T('العدد الفعلي', 'Counted')) + '"></span>' +
           '<span class="u2n-diff num' + (has ? (diff > 0 ? ' is-up' : ' is-down') : '') + '" data-u2n-diff>' +
-            '<i>' + esc(T('الفرق', 'Diff')) + '</i>' +
-            (diff === null ? '—' : (has ? (diff > 0 ? '+' : '−') + q(Math.abs(diff)) : '0')) + '</span>' +
-          '<span class="u2n-val num" data-u2n-dval><i>' + esc(T('قيمة الفرق', 'Value')) + '</i>' +
-            (has ? m(Math.abs(diff * (Number(r.avg_cost) || 0))) : '—') + '</span>' +
+            '<i>' + esc(T('الفرق', 'Diff')) + '</i><b>' +
+            (diff === null ? '—' : (has ? (diff > 0 ? '+' : '−') + q(Math.abs(diff)) : '0')) + '</b></span>' +
+          '<span class="u2n-val num" data-u2n-dval><i>' + esc(T('قيمة الفرق', 'Value')) + '</i><b>' +
+            (has ? m(Math.abs(diff * (Number(r.avg_cost) || 0))) : '—') + '</b></span>' +
         '</li>';
       }).join('') + '</ul>' +
     '</section>';
@@ -1956,12 +1956,12 @@
       var dEl = li.querySelector('[data-u2n-diff]');
       var vEl = li.querySelector('[data-u2n-dval]');
       if (dEl) {
-        dEl.innerHTML = '<i>' + esc(T('الفرق', 'Diff')) + '</i>' +
-          (diff === null ? '—' : (has ? (diff > 0 ? '+' : '−') + q(Math.abs(diff)) : '0'));
+        dEl.innerHTML = '<i>' + esc(T('الفرق', 'Diff')) + '</i><b>' +
+          (diff === null ? '—' : (has ? (diff > 0 ? '+' : '−') + q(Math.abs(diff)) : '0')) + '</b>';
         dEl.className = 'u2n-diff num' + (has ? (diff > 0 ? ' is-up' : ' is-down') : '');
       }
-      if (vEl) vEl.innerHTML = '<i>' + esc(T('قيمة الفرق', 'Value')) + '</i>' +
-        (has ? m(Math.abs(diff * (Number(r.avg_cost) || 0))) : '—');
+      if (vEl) vEl.innerHTML = '<i>' + esc(T('قيمة الفرق', 'Value')) + '</i><b>' +
+        (has ? m(Math.abs(diff * (Number(r.avg_cost) || 0))) : '—') + '</b>';
     });
     var st = cStats(rows, f);
     var set = function (sel, val) { var el = page.querySelector(sel); if (el) el.textContent = val; };
@@ -2167,6 +2167,176 @@
     };
     return true;
   }
+  /* ===== trial balance ===== */
+  var TB = { d: null, st: { q: '', type: 'all' } };
+  var TB_TYPE = { asset: ['أصول', 'Assets'], liability: ['التزامات', 'Liabilities'], equity: ['حقوق ملكية', 'Equity'], income: ['إيرادات', 'Income'], cogs: ['تكلفة المبيعات', 'Cost of sales'], expense: ['مصروفات', 'Expenses'] };
+
+  function tbName(r) { return ar() ? (r.ar || r.en || r.code) : (r.en || r.ar || r.code); }
+  function tbTypeLabel(t) { var x = TB_TYPE[t]; return x ? T(x[0], x[1]) : String(t || ''); }
+  function tbDate(v) { var s = String(v || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '—'; }
+
+  function loadTrial(ctx) {
+    return U.api.call('erp_trial_balance', { as_of: ctx.filters.as_of || '' }).then(function (d) {
+      TB.d = d || {}; TB.st.q = ''; TB.st.type = 'all';
+      return TB.d;
+    });
+  }
+
+  function tbFiltered() {
+    var rows = ((TB.d && TB.d.rows) || []).slice();
+    if (TB.st.type !== 'all') rows = rows.filter(function (r) { return r.type === TB.st.type; });
+    var q = String(TB.st.q || '').trim().toLowerCase();
+    if (q) rows = rows.filter(function (r) { return (r.code + ' ' + (r.ar || '') + ' ' + (r.en || '')).toLowerCase().indexOf(q) >= 0; });
+    return rows;
+  }
+
+  function tbHead(d) {
+    return '<header class="u2d-head">' +
+      '<div class="u2d-head-txt">' +
+        '<div class="u2d-crumb">' + esc(T('المالية', 'Accounting')) + '</div>' +
+        '<h1 class="u2d-h1">' + esc(T('ميزان المراجعة', 'Trial balance')) + '</h1>' +
+        '<p class="u2d-sub">' + esc(T('أرصدة كل الحسابات من أول اليوم لآخر تاريخ تختاره. الحساب اللي رصيده مدين يظهر في عمود المدين، والدائن في عمود الدائن، ومجموع العمودين لازم يتساوى.',
+          'Every account balance from the start of the books to the date you pick. A debit balance sits in the debit column, a credit balance in the credit column, and the two columns must agree.')) + '</p>' +
+      '</div>' +
+      '<div class="u2d-head-act">' +
+        '<label class="u2tb-date"><span>' + esc(T('حتى تاريخ', 'As of')) + '</span>' +
+          '<input type="date" class="num" data-u2tb-date value="' + esc(tbDate(d.as_of)) + '"></label>' +
+        '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2tb-export">' + U.icon('download', 16) +
+          '<span>' + esc(T('تصدير', 'Export')) + '</span></button>' +
+      '</div>' +
+    '</header>';
+  }
+
+  function tbChecks(d) {
+    var items = [
+      [!!d.balanced, T('المدين يساوي الدائن', 'Debit equals credit')],
+      [!!d.ties_treasuries, T('الخزائن مطابقة لشاشة الخزائن', 'Treasury accounts match the Treasuries screen')],
+      [!!d.ties_inventory, T('حساب المخزون مطابق لحركات المخزن', 'Inventory account matches the stock ledger') + ' · ' + m(d.stock_value)]
+    ];
+    return '<section class="u2tb-checks">' + items.map(function (it) {
+      return '<span class="u2tb-check' + (it[0] ? ' is-ok' : ' is-bad') + '">' + U.icon(it[0] ? 'check' : 'alert', 14) +
+        '<b>' + esc(it[1]) + '</b></span>';
+    }).join('') + '</section>';
+  }
+
+  function tbTip(d) {
+    var diff = U.util.round(Number(d.total_dr || 0) - Number(d.total_cr || 0), 2);
+    var ok = Math.abs(diff) < 0.01 && d.balanced !== false;
+    return '<section class="u2d-tip">' +
+      '<span class="u2d-tip-bot" data-bot aria-hidden="true"></span>' +
+      '<div class="u2d-tip-txt"><b>' + esc(T('مساعد أونو', 'Uno assistant')) + '</b><p>' + esc(ok
+        ? T('الميزان متوازن: المدين والدائن ' + m(d.total_dr) + ' على ' + tbDate(d.as_of) + '.',
+            'The books balance: debit and credit are both ' + m(d.total_dr) + ' as of ' + tbDate(d.as_of) + '.')
+        : T('في فرق ' + m(Math.abs(diff)) + ' بين المدين والدائن. راجع قيد قبل ما تعتمد الميزان.',
+            'There is a ' + m(Math.abs(diff)) + ' gap between debit and credit. Check the entry before you sign this off.')) + '</p></div>' +
+      '<button type="button" class="u2d-tip-act" data-act="u2tb-export">' + esc(T('صدّر الميزان', 'Export the sheet')) + '</button>' +
+    '</section>';
+  }
+
+  function tbStrip(d) {
+    var diff = U.util.round(Number(d.total_dr || 0) - Number(d.total_cr || 0), 2);
+    var bad = Math.abs(diff) > 0.004;
+    return '<section class="u2tb-strip">' +
+      '<div class="u2tb-cell u2tb-main"><span>' + esc(T('إجمالي المدين', 'Total debit')) + '</span>' +
+        '<b class="num">' + esc(m(d.total_dr)) + '</b><em>' + esc(cur()) + '</em></div>' +
+      '<div class="u2tb-cell"><span>' + esc(T('إجمالي الدائن', 'Total credit')) + '</span>' +
+        '<b class="num">' + esc(m(d.total_cr)) + '</b><em>' + esc(cur()) + '</em></div>' +
+      '<div class="u2tb-cell' + (bad ? ' is-bad' : '') + '"><span>' + esc(T('الفرق', 'Difference')) + '</span>' +
+        '<b class="num">' + esc(m(Math.abs(diff))) + '</b><em>' + esc(bad ? T('الميزان مش متوازن', 'Out of balance') : T('متوازن', 'Balanced')) + '</em></div>' +
+      '<div class="u2tb-cell"><span>' + esc(T('الحسابات', 'Accounts')) + '</span>' +
+        '<b class="num">' + esc(n(((d.rows) || []).length)) + '</b><em>' + esc(T('حتى ', 'as of ') + tbDate(d.as_of)) + '</em></div>' +
+    '</section>';
+  }
+
+  function tbBar() {
+    var types = ['all', 'asset', 'liability', 'equity', 'income', 'cogs', 'expense'];
+    return '<section class="u2tb-bar">' +
+      '<div class="u2tb-search">' + U.icon('search', 16) +
+        '<input type="search" inputmode="search" data-u2tb-search value="' + esc(TB.st.q || '') + '" placeholder="' +
+          esc(T('اسم الحساب أو الكود...', 'Account name or code...')) + '" aria-label="' + esc(T('بحث', 'Search')) + '"></div>' +
+      '<div class="u2tb-chips">' + types.map(function (k) {
+        return '<button type="button" class="u2tb-chip' + (TB.st.type === k ? ' is-on' : '') + '" data-act="u2tb-type" data-id="' + esc(k) + '">' +
+          esc(k === 'all' ? T('الكل', 'All') : tbTypeLabel(k)) + '</button>';
+      }).join('') + '</div>' +
+    '</section>';
+  }
+
+  function tbRows() {
+    var rows = tbFiltered();
+    if (!rows.length) {
+      return '<li class="u2tb-empty">' + U.icon('doc', 22) + '<p>' +
+        esc(T('مفيش حسابات مطابقة للفلتر ده.', 'No accounts match this filter.')) + '</p></li>';
+    }
+    return rows.map(function (r) {
+      return '<li class="u2tb-r" data-code="' + esc(r.code) + '">' +
+        '<span class="u2tb-acct"><b>' + esc(tbName(r)) + '</b><em class="num">' + esc(r.code) + '</em></span>' +
+        '<span class="u2tb-type">' + esc(tbTypeLabel(r.type)) + '</span>' +
+        '<span class="u2tb-dr num"><i>' + esc(T('مدين', 'Debit')) + '</i>' + (Number(r.dr) ? esc(m(r.dr)) : '<u>—</u>') + '</span>' +
+        '<span class="u2tb-cr num"><i>' + esc(T('دائن', 'Credit')) + '</i>' + (Number(r.cr) ? esc(m(r.cr)) : '<u>—</u>') + '</span>' +
+      '</li>';
+    }).join('');
+  }
+
+  function tbFoot() {
+    var rows = tbFiltered();
+    var dr = U.util.round(rows.reduce(function (s, r) { return s + Number(r.dr || 0); }, 0), 2);
+    var cr = U.util.round(rows.reduce(function (s, r) { return s + Number(r.cr || 0); }, 0), 2);
+    return '<b>' + esc(T('إجمالي', 'Total')) + '</b><span class="u2tb-type">' + esc(n(rows.length) + ' ' + T('حساب', 'accounts')) + '</span>' +
+      '<span class="u2tb-dr num"><i>' + esc(T('مدين', 'Debit')) + '</i>' + esc(m(dr)) + '</span>' +
+      '<span class="u2tb-cr num"><i>' + esc(T('دائن', 'Credit')) + '</i>' + esc(m(cr)) + '</span>';
+  }
+
+  function tbList() {
+    return '<section class="u2tb-wrap">' +
+      '<div class="u2tb-head"><span>' + esc(T('الحساب', 'Account')) + '</span>' +
+        '<span>' + esc(T('النوع', 'Type')) + '</span>' +
+        '<span class="u2tb-r2">' + esc(T('مدين', 'Debit')) + '</span>' +
+        '<span class="u2tb-r2">' + esc(T('دائن', 'Credit')) + '</span></div>' +
+      '<ul class="u2tb-list" data-u2tb-list>' + tbRows() + '</ul>' +
+      '<div class="u2tb-foot" data-u2tb-foot>' + tbFoot() + '</div>' +
+    '</section>';
+  }
+
+  function viewTrial(ctx, d) {
+    TB.d = d || TB.d || {};
+    return '<div class="u2d u2tb">' + tbHead(TB.d) + tbChecks(TB.d) + tbTip(TB.d) + tbStrip(TB.d) + tbBar() + tbList() + '</div>';
+  }
+
+  function tbPaint(page) {
+    var list = page.querySelector('[data-u2tb-list]');
+    if (list) list.innerHTML = tbRows();
+    var foot = page.querySelector('[data-u2tb-foot]');
+    if (foot) foot.innerHTML = tbFoot();
+  }
+
+  function afterTrial(ctx, page) {
+    var slot = page.querySelector('.u2d-tip-bot');
+    if (slot && window.UnoBot && window.UnoBot.mount) { try { window.UnoBot.mount(slot, { state: 'happy' }); } catch (e) {} }
+    var search = page.querySelector('[data-u2tb-search]');
+    if (search) search.addEventListener('input', function () { TB.st.q = search.value || ''; tbPaint(page); });
+    var date = page.querySelector('[data-u2tb-date]');
+    if (date) date.addEventListener('change', function () { ctx.setFilter('as_of', date.value || ''); ctx.reload(); });
+  }
+
+  var trialActions = {
+    'u2tb-type': function (ctx, el) {
+      TB.st.type = el.getAttribute('data-id') || 'all';
+      var page = ctx.page || document.querySelector('#erp-host');
+      var chips = page.querySelectorAll('[data-act="u2tb-type"]');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('is-on', chips[i].getAttribute('data-id') === TB.st.type);
+      tbPaint(page);
+    },
+    'u2tb-export': function (ctx) {
+      var rows = tbFiltered();
+      var head = [T('الكود', 'Code'), T('الحساب', 'Account'), T('النوع', 'Type'), T('مدين', 'Debit'), T('دائن', 'Credit')];
+      var body = rows.map(function (r) { return [r.code, tbName(r), tbTypeLabel(r.type), Number(r.dr || 0), Number(r.cr || 0)]; });
+      var tot = rows.reduce(function (a, r) { return [a[0] + Number(r.dr || 0), a[1] + Number(r.cr || 0)]; }, [0, 0]);
+      body.push([T('الإجمالي', 'Total'), '', '', U.util.round(tot[0], 2), U.util.round(tot[1], 2)]);
+      U.util.download('uno-trial-balance-' + tbDate(TB.d && TB.d.as_of) + '.csv', U.util.csv([head].concat(body)));
+      if (U.toast) U.toast(T('اتصدّر الميزان', 'Trial balance exported'));
+    }
+  };
+
   function installCount() {
     var entry = U.screens && U.screens['inventory.count'];
     if (!entry) return false;
@@ -2181,7 +2351,167 @@
     };
     return true;
   }
-  function installAll() { var a = install(); var b = installTreasuries(); var c = installExpenses(); var d = installJournal(); var e = installVat(); var f = installSuppliers(); var g = installLedger(); var h = installBalances(); var i = installCount(); return a && b && c && d && e && f && g && h && i; }
+  /* ===== profit and loss ===== */
+  var PL = { d: null };
+  var PL_RANGES = [['month', 'هذا الشهر', 'This month'], ['30d', 'آخر 30 يوم', 'Last 30 days'], ['all', 'كل الفترة', 'All time']];
+
+  function plName(r) { return ar() ? (r.ar || r.en || r.code) : (r.en || r.ar || r.code); }
+  function plPct(v, base) { return base ? U.util.round(Number(v || 0) / Number(base) * 100, 1) : 0; }
+
+  function loadPnl(ctx) {
+    var f = ctx.filters;
+    f.range = f.range || 'month';
+    return U.api.call('erp_pnl', { range: f.range }).then(function (d) { PL.d = d || {}; return PL.d; });
+  }
+
+  function plHead(d) {
+    return '<header class="u2d-head">' +
+      '<div class="u2d-head-txt">' +
+        '<div class="u2d-crumb">' + esc(T('المالية', 'Accounting')) + '</div>' +
+        '<h1 class="u2d-h1">' + esc(T('الأرباح والخسائر', 'Profit and loss')) + '</h1>' +
+        '<p class="u2d-sub">' + esc(T('قائمة الدخل من ' + tbDate(d.from) + ' إلى ' + tbDate(d.to) + ' على أساس الاستحقاق. المبيعات ناقص تكلفة المبيعات تساوي مجمل الربح، وناقص المصروفات تساوي صافي الربح.',
+          'Income statement from ' + tbDate(d.from) + ' to ' + tbDate(d.to) + ', accrual basis. Sales minus cost of sales is gross profit, minus expenses is net profit.')) + '</p>' +
+      '</div>' +
+      '<div class="u2d-head-act">' +
+        '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2pl-export">' + U.icon('download', 16) +
+          '<span>' + esc(T('تصدير', 'Export')) + '</span></button>' +
+      '</div>' +
+    '</header>';
+  }
+
+  function plBar(ctx) {
+    var rk = (ctx && ctx.filters && ctx.filters.range) || 'month';
+    return '<section class="u2pl-bar">' +
+      '<div class="u2pl-chips">' + PL_RANGES.map(function (r) {
+        return '<button type="button" class="u2pl-chip' + (rk === r[0] ? ' is-on' : '') + '" data-act="u2pl-range" data-id="' + esc(r[0]) + '">' +
+          esc(T(r[1], r[2])) + '</button>';
+      }).join('') + '</div>' +
+      '<span class="u2pl-basis">' + esc(T('أساس الاستحقاق', 'Accrual basis') + ' · ' + cur()) + '</span>' +
+    '</section>';
+  }
+
+  function plTip(d) {
+    var net = Number(d.net || 0), pct = Number(d.net_pct || 0);
+    var big = (d.expenses || []).slice().sort(function (a, b) { return Math.abs(Number(b.amount || 0)) - Math.abs(Number(a.amount || 0)); })[0];
+    var tip = net >= 0
+      ? T('صافي الربح ' + m(net) + ' بهامش ' + n(pct) + '٪ من المبيعات. أعلى بند مصروف هو ' + (big ? plName(big) : '—') + '.',
+          'Net profit is ' + m(net) + ', a ' + n(pct) + '% margin on sales. The biggest expense line is ' + (big ? plName(big) : '—') + '.')
+      : T('الفترة خسرانة ' + m(Math.abs(net)) + '. أكبر بند مصروف ' + (big ? plName(big) : '—') + ' بياخد ' + n(Math.abs(pct)) + '٪ من المبيعات.',
+          'The period is at a loss of ' + m(Math.abs(net)) + '. The biggest expense line, ' + (big ? plName(big) : '—') + ', takes ' + n(Math.abs(pct)) + '% of sales.');
+    return '<section class="u2d-tip">' +
+      '<span class="u2d-tip-bot" data-bot aria-hidden="true"></span>' +
+      '<div class="u2d-tip-txt"><b>' + esc(T('مساعد أونو', 'Uno assistant')) + '</b><p>' + esc(tip) + '</p></div>' +
+      '<button type="button" class="u2d-tip-act" data-act="u2pl-export">' + esc(T('صدّر القائمة', 'Export the statement')) + '</button>' +
+    '</section>';
+  }
+
+  function plStrip(d) {
+    var net = Number(d.net || 0);
+    return '<section class="u2pl-strip">' +
+      '<div class="u2pl-cell u2pl-main"><span>' + esc(T('المبيعات', 'Sales')) + '</span>' +
+        '<b class="num">' + esc(m(d.sales)) + '</b><em>' + esc(cur()) + '</em></div>' +
+      '<div class="u2pl-cell"><span>' + esc(T('مجمل الربح', 'Gross profit')) + '</span>' +
+        '<b class="num">' + esc(m(d.gross)) + '</b><em>' + esc(n(d.gross_pct) + '٪ ' + T('من المبيعات', 'of sales')) + '</em></div>' +
+      '<div class="u2pl-cell"><span>' + esc(T('المصروفات', 'Expenses')) + '</span>' +
+        '<b class="num">' + esc(m(d.total_expenses)) + '</b><em>' + esc(n(plPct(d.total_expenses, d.sales)) + '٪ ' + T('من المبيعات', 'of sales')) + '</em></div>' +
+      '<div class="u2pl-cell ' + (net >= 0 ? 'is-good' : 'is-bad') + '"><span>' + esc(T('صافي الربح', 'Net profit')) + '</span>' +
+        '<b class="num">' + esc(m(net)) + '</b><em>' + esc(n(d.net_pct) + '٪ ' + T('من المبيعات', 'of sales')) + '</em></div>' +
+    '</section>';
+  }
+
+  function plLine(cls, name, code, amount, pct, barPct, neg) {
+    return '<li class="u2pl-r ' + cls + '">' +
+      '<span class="u2pl-name"><b>' + esc(name) + '</b>' + (code ? '<em class="num">' + esc(code) + '</em>' : '') + '</span>' +
+      '<span class="u2pl-track"><i style="width:' + Math.max(0, Math.min(100, barPct)).toFixed(1) + '%"></i></span>' +
+      '<span class="u2pl-amt num"><i>' + esc(T('المبلغ', 'Amount')) + '</i><b>' + esc((neg ? '−' : '') + m(Math.abs(Number(amount || 0)))) + '</b></span>' +
+      '<span class="u2pl-pct num"><i>' + esc(T('النسبة', '%')) + '</i><b>' + esc(n(pct) + '٪') + '</b></span>' +
+    '</li>';
+  }
+
+  function plBody(d) {
+    var sales = Number(d.sales || 0), cogs = Number(d.cogs || 0);
+    var exp = (d.expenses || []).slice().sort(function (a, b) { return Math.abs(Number(b.amount || 0)) - Math.abs(Number(a.amount || 0)); });
+    var maxExp = exp.reduce(function (m2, r) { return Math.max(m2, Math.abs(Number(r.amount || 0))); }, 0) || 1;
+    var out = '';
+    out += plLine('is-top', T('المبيعات', 'Sales'), '4000', sales, 100, 100, false);
+    out += plLine('is-sub', T('تكلفة المبيعات', 'Cost of sales'), '5000', cogs, plPct(cogs, sales), plPct(cogs, sales), true);
+    out += plLine('is-total', T('مجمل الربح', 'Gross profit'), '', d.gross, d.gross_pct, Number(d.gross_pct || 0), Number(d.gross || 0) < 0);
+    out += '<li class="u2pl-sec"><span>' + esc(T('المصروفات التشغيلية', 'Operating expenses')) + '</span>' +
+      '<span class="u2pl-sec-n num">' + esc(m(d.total_expenses)) + '</span></li>';
+    out += exp.map(function (r) {
+      var a = Math.abs(Number(r.amount || 0));
+      return plLine('', plName(r), r.code, a, plPct(a, sales), a / maxExp * 100, true);
+    }).join('') || '<li class="u2pl-empty">' + esc(T('مفيش مصروفات مسجلة في الفترة دي.', 'No expenses booked in this period.')) + '</li>';
+    out += plLine('is-total', T('إجمالي المصروفات', 'Total expenses'), '', d.total_expenses, plPct(d.total_expenses, sales), plPct(d.total_expenses, sales), true);
+    out += plLine('is-final ' + (Number(d.net || 0) >= 0 ? 'is-good' : 'is-bad'), T('صافي الربح', 'Net profit'), '', d.net, d.net_pct, Math.abs(Number(d.net_pct || 0)), Number(d.net || 0) < 0);
+    return out;
+  }
+
+  function viewPnl(ctx, d) {
+    PL.d = d || PL.d || {};
+    var dd = PL.d;
+    return '<div class="u2d u2pl">' + plHead(dd) + plBar(ctx) + plTip(dd) + plStrip(dd) +
+      '<section class="u2pl-wrap">' +
+        '<div class="u2pl-head"><span>' + esc(T('البند', 'Line')) + '</span><span></span>' +
+          '<span class="u2pl-r2">' + esc(T('المبلغ', 'Amount')) + '</span>' +
+          '<span class="u2pl-r2">' + esc(T('النسبة', '%')) + '</span></div>' +
+        '<ul class="u2pl-list">' + plBody(dd) + '</ul>' +
+      '</section>' +
+    '</div>';
+  }
+
+  function afterPnl(ctx, page) {
+    var slot = page.querySelector('.u2d-tip-bot');
+    if (slot && window.UnoBot && window.UnoBot.mount) { try { window.UnoBot.mount(slot, { state: Number((PL.d || {}).net || 0) >= 0 ? 'happy' : 'think' }); } catch (e) {} }
+  }
+
+  var pnlActions = {
+    'u2pl-range': function (ctx, el) { ctx.setFilter('range', el.getAttribute('data-id') || 'month'); ctx.reload(); },
+    'u2pl-export': function (ctx) {
+      var d = (ctx && ctx.data) || PL.d || {};
+      var out = [[T('البند', 'Line'), T('الكود', 'Code'), T('المبلغ', 'Amount'), T('النسبة من المبيعات', '% of sales')]];
+      out.push([T('المبيعات', 'Sales'), '4000', Number(d.sales || 0), 100]);
+      out.push([T('تكلفة المبيعات', 'Cost of sales'), '5000', -Number(d.cogs || 0), plPct(d.cogs, d.sales)]);
+      out.push([T('مجمل الربح', 'Gross profit'), '', Number(d.gross || 0), Number(d.gross_pct || 0)]);
+      (d.expenses || []).forEach(function (r) { out.push([plName(r), r.code, -Math.abs(Number(r.amount || 0)), plPct(Math.abs(Number(r.amount || 0)), d.sales)]); });
+      out.push([T('إجمالي المصروفات', 'Total expenses'), '', -Number(d.total_expenses || 0), plPct(d.total_expenses, d.sales)]);
+      out.push([T('صافي الربح', 'Net profit'), '', Number(d.net || 0), Number(d.net_pct || 0)]);
+      U.util.download('uno-profit-loss-' + tbDate(d.from) + '_' + tbDate(d.to) + '.csv', U.util.csv(out));
+      U.toast(T('اتصدّرت القائمة', 'Statement exported'));
+    }
+  };
+
+  function installTrial() {
+    var entry = U.screens && U.screens['accounting.trial'];
+    if (!entry) return false;
+    var oa = origActions('accounting.trial');
+    entry.def = {
+      id: 'accounting.trial',
+      title: { ar: 'ميزان المراجعة', en: 'Trial balance' },
+      load: loadTrial,
+      view: viewTrial,
+      after: afterTrial,
+      actions: Object.assign({}, oa, trialActions)
+    };
+    return true;
+  }
+
+  function installPnl() {
+    var entry = U.screens && U.screens['accounting.pnl'];
+    if (!entry) return false;
+    var oa = origActions('accounting.pnl');
+    entry.def = {
+      id: 'accounting.pnl',
+      title: { ar: 'الأرباح والخسائر', en: 'Profit and loss' },
+      load: loadPnl,
+      view: viewPnl,
+      after: afterPnl,
+      actions: Object.assign({}, oa, pnlActions)
+    };
+    return true;
+  }
+
+  function installAll() { var a = install(); var b = installTreasuries(); var c = installExpenses(); var d = installJournal(); var e = installVat(); var f = installSuppliers(); var g = installLedger(); var h = installBalances(); var i = installCount(); var j = installTrial(); var k = installPnl(); return a && b && c && d && e && f && g && h && i && j && k; }
   if (!installAll()) {
     var tries = 0;
     var t = setInterval(function () {
