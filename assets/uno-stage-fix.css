@@ -1,0 +1,22 @@
+/* uno-stage-fix v1: contrast and 44px targets for the staged pos2-*, staff2-* and auth2-reset pages.
+   Additive: loaded after the page css, changes nothing in the designer files. */
+html:not([data-theme=dark]):root{--uno-orange:#C24600;--uno-text-3:#5F646B;--uno-ok:#15803D;--uno-info:#1D4FD7}
+html[data-theme=dark]:root{--uno-orange:#FF9E4A;--uno-orange-ink:#FFB070;--uno-text-3:#B4A79B}
+html[data-theme=dark] .sh-tab.is-on,html[data-theme=dark] .sa-chip.is-on{background:#C24600}
+.sh-tab.is-on,.sa-chip.is-on,.sa-av,.sa-found .sa-btn{background:#C24600!important;color:#fff!important}
+.sh-brand-s,.sh-ctx-l,.sh-chip{color:var(--uno-text-3)!important}
+@media (max-width:640px){
+ .sh-tool,.sa-ic,.sh-tab,.sa-chip,.sh-q,.hd-f,.hd-b,.rt-seg-b,.pr-cat-row,.sa-btn{min-height:44px;min-width:44px}
+ .sh-tool-ic{width:44px;height:44px}
+ article button,.sh-card button:not(.sh-tab){min-width:44px;min-height:44px}
+ input[type=checkbox]{width:24px;height:24px}
+}
+.pr-stock.is-in,.pr-cat-s.is-in,.sa-st.is-done{color:#15803D!important}
+html[data-theme=dark] .pr-stock.is-in,html[data-theme=dark] .pr-cat-s.is-in,html[data-theme=dark] .sa-st.is-done{color:#4ADE80!important}
+.sa-sec a,.sa-job-m,.sa-st.is-next{color:var(--uno-orange-ink,#A33800)!important}
+html[data-theme=dark] .sa-sec a,html[data-theme=dark] .sa-job-m,html[data-theme=dark] .sa-st.is-next,html[data-theme=dark] .eod-chk-ic,html[data-theme=dark] .sa-job-t,html[data-theme=dark] .sa-row em{color:#FFB070!important}
+@media (max-width:640px){.sa-sec a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center}}
+html[data-theme=dark] .sa-manual button,html[data-theme=dark] .sa-btn:not(.is-ghost),html[data-theme=dark] .sh-btn-p{background:#C24600!important;color:#fff!important}
+html[data-theme=dark] .sa-st.is-now{color:#FFB070!important}
+.pr-cat-s.is-low,.eod-chk-row.is-warn .eod-chk-ic{color:#A35A05!important}
+html[data-theme=dark] .pr-cat-s.is-low,html[data-theme=dark] .eod-chk-row.is-warn .eod-chk-ic{color:#FBBF24!important}
