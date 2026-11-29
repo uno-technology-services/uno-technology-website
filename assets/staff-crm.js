@@ -75,7 +75,7 @@
   }
 
   function money(n) { return Number(n || 0).toLocaleString(S.lang() === 'en' ? 'en-US' : 'ar-EG-u-nu-latn'); }
-  var QS = { draft: ['مسودة', 'Draft'], sent: ['مرسل', 'Sent'], accepted: ['مقبول', 'Accepted'], rejected: ['مرفوض', 'Rejected'] };
+  var QS = { draft: ['مسودة', 'Draft'], sent: ['مرسل', 'Sent'], accepted: ['مقبول', 'Accepted'], rejected: ['مرفوض', 'Rejected'], declined: ['مرفوض', 'Declined'], expired: ['منتهي', 'Expired'], invoiced: ['تم تحويله لفاتورة', 'Invoiced'] };
 
   /* Quote document: A4 overlay, printed or saved as PDF through the device print dialog. No server change, no company tax or phone numbers printed until confirmed. */
   /* MARK qd-1: new quote document (assets/quote-doc.js). Falls back to the old print view when the files cannot load or paper is A5. */
@@ -169,20 +169,19 @@
     var box = document.getElementById('qp'); if (!box) return;
     var lines = [];
     /* MARK q2-A: read the 0194 fields; falls back to the old list if 0195 is not applied */
-    rpc('crm_quotes_list2', { p_lead: id }).catch(function () { return rpc('crm_quotes_list', { p_lead: id }); }).then(function (qs) {
+    /* MARK q3-L: branch-aware list (0200), then 0199, then the old lists */
+    rpc('crm_quotes_list4', { p_lead: id }).catch(function () { return rpc('crm_quotes_list3', { p_lead: id }); }).catch(function () { return rpc('crm_quotes_list2', { p_lead: id }); }).catch(function () { return rpc('crm_quotes_list', { p_lead: id }); }).then(function (qs) {
       var h = '<div class="panel"><h3>' + T(['العميل وعروض الأسعار', 'Customer & quotes']) + '</h3>';
       h += l.partner_id ? '<div class="hist">' + T(['مرتبط بسجل عميل', 'Linked to a customer record']) + '</div>' : (ed ? '<div class="acts"><button class="btn alt" id="cv">' + T(['تحويل إلى عميل', 'Convert to customer']) + '</button></div>' : '');
       h += qs.map(function (q) { return '<div class="hist" style="margin-top:8px"><b>#' + q.no + '</b> · ' + T(QS[q.status]) + ' · ' + money(q.total) + ' ' + T(['ج.م', 'EGP']) + '<br>' + q.lines.map(function (x) { return esc(x.name) + ' × ' + x.qty; }).join(' · ') +
         (q.expired ? ' · <b>' + T(['منتهي الصلاحية', 'Expired']) + '</b>' : '') + (q.discount > 0 ? '<br>' + T(['خصم', 'Discount']) + ': ' + money(q.discount) : '') + (q.vat_rate ? ' · ' + T(['ضريبة', 'VAT']) + ' ' + q.vat_rate + '%' : '') +
-        '<div class="acts"><button class="btn alt" data-pdf="' + q.id + '">' + T(['PDF / طباعة', 'PDF / Print']) + '</button></div>' +
+        '<div class="acts"><button class="btn alt" data-pdf="' + q.id + '">' + T(['PDF / طباعة', 'PDF / Print']) + '</button>' + (ed && q.rev !== undefined && q.status !== 'invoiced' && !q.converted_doc_id ? '<button class="btn alt" data-ed="' + q.id + '">' + T(['تعديل', 'Edit']) + (q.rev > 1 ? ' (' + T(['نسخة', 'rev']) + ' ' + q.rev + ')' : '') + '</button>' : '') + '</div>' +
         /* MARK q2-C: share link, WhatsApp link, revoke, quote to draft invoice */
         (ed && q.share_active !== undefined && q.status !== 'rejected' ? '<div class="acts"><button class="btn alt" data-sh="' + q.id + '">' + T([q.share_active ? 'رابط جديد' : 'إنشاء رابط مشاركة', q.share_active ? 'New link' : 'Create share link']) + '</button>' + (q.share_active ? '<button class="btn alt bd" data-rv="' + q.id + '">' + T(['إلغاء الرابط', 'Revoke link']) + '</button>' : '') + '</div><div id="sl-' + q.id + '"></div>' : '') +
         (ed && q.status === 'accepted' && q.share_active !== undefined && !q.converted_doc_id ? '<div class="acts"><button class="btn" data-inv="' + q.id + '">' + T(['تحويل إلى فاتورة (مسودة)', 'Convert to draft invoice']) + '</button></div>' : '') + (q.converted_doc_id ? '<div class="hist">' + T(['تم التحويل إلى فاتورة مسودة', 'Converted to a draft invoice']) + '</div>' : '') +
         (ed && q.status === 'draft' ? '<div class="acts"><button class="btn alt" data-q="' + q.id + '|sent">' + T(['تم الإرسال', 'Mark sent']) + '</button></div>' : '') +
         (ed && q.status === 'sent' ? '<div class="acts"><button class="btn" data-q="' + q.id + '|accepted">' + T(['مقبول', 'Accepted']) + '</button><button class="btn alt bd" data-q="' + q.id + '|rejected">' + T(['مرفوض', 'Rejected']) + '</button></div>' : '') + '</div>'; }).join('');
-      if (ed && l.stage !== 'won' && l.stage !== 'lost') h += '<h3 style="margin-top:12px">' + T(['عرض سعر جديد', 'New quote']) + '</h3><div id="ql"></div><input id="qn" placeholder="' + T(['البند', 'Item']) + '"><div class="row2"><input id="qq" type="number" min="1" value="1" inputmode="decimal"><input id="qp2" type="number" min="0" placeholder="' + T(['السعر', 'Price']) + '" inputmode="decimal"><button class="sm" id="qa">+</button></div><div class="msg" id="qe" hidden></div>' +
-        /* MARK q2-E: customer, discount, VAT, validity, paper, customer-visible note */
-        '<label>' + T(['اسم العميل على العرض', 'Customer name on quote']) + '</label><input id="qcn" value="' + esc(l.name || '') + '" maxlength="120"><div class="row2"><input id="qdc" type="number" min="0" placeholder="' + T(['خصم', 'Discount']) + '" inputmode="decimal"><input id="qvr" type="number" min="0" max="100" placeholder="' + T(['ضريبة % (اختياري)', 'VAT % (optional)']) + '" inputmode="decimal"></div><div class="row2"><input id="qvu" type="date"><select id="qpaper"><option value="A4">A4</option><option value="A5">A5</option></select></div><input id="qpn" maxlength="500" placeholder="' + T(['ملاحظة تظهر للعميل (اختياري)', 'Note shown to the customer (optional)']) + '"><div class="acts"><button class="btn" id="qs" disabled>' + T(['حفظ كمسودة', 'Save draft']) + '</button></div>';
+      if (ed && l.stage !== 'won' && l.stage !== 'lost') h += '<div class="acts" style="margin-top:12px"><button class="btn" id="qnew">' + T(['عرض سعر جديد', 'New quote']) + '</button></div>';
       box.innerHTML = h + '</div>';
       var er = function (x) { var m = document.getElementById('qe'); if (m) { m.hidden = false; m.textContent = errmsg(x); } else alert(errmsg(x)); };
       var cv = document.getElementById('cv'); if (cv) cv.onclick = function () { cv.disabled = true; rpc('crm_convert_customer', { p_id: id }).then(function () { detail(id); }).catch(function (x) { cv.disabled = false; er(x); }); };
@@ -195,10 +194,8 @@
       [].forEach.call(box.querySelectorAll('[data-rv]'), function (b) { b.onclick = function () { b.disabled = true; rpc('crm_quote_share_revoke', { p_id: b.getAttribute('data-rv') }).then(function () { detail(id); }).catch(function (x) { b.disabled = false; er(x); }); }; });
       [].forEach.call(box.querySelectorAll('[data-inv]'), function (b) { b.onclick = function () { b.disabled = true; rpc('crm_quote_to_invoice', { p_id: b.getAttribute('data-inv') }).then(function () { detail(id); alert(T(['تم إنشاء فاتورة مسودة. راجعها في الحسابات قبل الإصدار.', 'Draft invoice created. Review it in accounting before issuing.'])); }).catch(function (x) { b.disabled = false; er(x); }); }; });
       [].forEach.call(box.querySelectorAll('[data-pdf]'), function (b) { b.onclick = function () { var q = qs.filter(function (z) { return z.id === b.getAttribute('data-pdf'); })[0]; if (q) quotePdf(q, l); }; });
-      var qa = document.getElementById('qa'); if (!qa) return;
-      var draw = function () { document.getElementById('ql').innerHTML = lines.map(function (x) { return '<div class="hist">' + esc(x.name) + ' × ' + x.qty + ' = ' + money(x.qty * x.price) + '</div>'; }).join(''); document.getElementById('qs').disabled = !lines.length; };
-      qa.onclick = function () { var n = val('qn'), q = Number(val('qq')), p = Number(val('qp2')); if (!n || !(q > 0) || !(p >= 0) || val('qp2') === '') return er(T(['أكمل البند والكمية والسعر', 'Complete item, quantity and price'])); lines.push({ name: n, qty: q, price: p }); document.getElementById('qn').value = ''; document.getElementById('qp2').value = ''; draw(); };
-      document.getElementById('qs').onclick = function () { var b = this; b.disabled = true; rpc('crm_quote_save2', { p: { lead_id: id, lines: lines, customer_name: val('qcn'), customer_phone: l.phone || '', discount: val('qdc') || 0, vat_rate: val('qvr'), valid_until: val('qvu'), paper: val('qpaper'), public_note: val('qpn') } }).then(function () { detail(id); }).catch(function (x) { b.disabled = false; er(x); }); };
+      [].forEach.call(box.querySelectorAll('[data-ed]'), function (b) { b.onclick = function () { var q = qs.filter(function (z) { return z.id === b.getAttribute('data-ed'); })[0]; if (q && S.quoteEditor) S.quoteEditor({ quote: q, lead: { id: id, name: l.name, phone: l.phone }, back: function () { detail(id); } }); }; });
+      var qn = document.getElementById('qnew'); if (qn) qn.onclick = function () { if (S.quoteEditor) S.quoteEditor({ lead: { id: id, name: l.name, phone: l.phone }, back: function () { detail(id); } }); };
     }).catch(function () { box.innerHTML = ''; });
   }
   function detail(id) {
