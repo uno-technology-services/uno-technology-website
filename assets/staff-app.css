@@ -142,3 +142,18 @@ h2.sec::before{content:"";width:4px;height:16px;border-radius:2px;background:var
 /* QA 6: robot and full logo on sign-in and home */
 .lhead .lrobot{width:96px;height:96px;border-radius:0;object-fit:contain;margin:0 auto var(--u-s2)}.lhead .lfull{width:150px;height:auto;border-radius:0;margin:0 auto var(--u-s3)}
 .hero{position:relative}.hero .hrobot{position:absolute;inset-inline-end:10px;bottom:0;width:84px;height:84px;object-fit:contain;pointer-events:none}.hero h1,.hero p{padding-inline-end:92px}
+
+/* QA batch 3 */
+.onb{align-items:center;justify-content:center;background:rgba(20,16,12,.55);padding:16px}
+.onb>*{width:100%;max-width:420px}
+.onb-card{display:flex;flex-direction:column;gap:12px}
+.onb-b,.onb-f,.onb-skip{background:var(--u-surface,#fff)}
+.onb-skip{align-self:center;border-radius:20px 20px 0 0;margin:0;padding:12px 18px 0;text-align:end;display:block}
+.onb-b{flex:0 0 auto;margin:0 auto;padding:8px 24px 16px;max-width:420px}
+.onb-f{margin:0 auto;padding:8px 24px 24px;border-radius:0 0 20px 20px;max-width:420px}
+.onb-ic:has(.onb-robot){background:transparent;width:120px;height:120px}
+.onb-robot{width:120px;height:120px;object-fit:contain}
+.lside .lslogo{display:inline-flex;align-self:flex-start;background:#fff;border-radius:16px;padding:10px 14px;position:relative}
+.lside .lslogo img{display:block;width:150px;height:auto}
+@media (min-width:700px){.mgrid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-items:stretch}.mtile{min-height:88px}}
+.onb-skip{border:0;width:100%;max-width:420px;box-sizing:border-box}.onb-b,.onb-f{width:100%;box-sizing:border-box}

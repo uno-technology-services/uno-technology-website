@@ -94,7 +94,7 @@
     function done() { try { localStorage.setItem('uno_sa_onb', '1'); } catch (e) {} o.remove(); }
     function draw() {
       var s = SL[i], last = i === SL.length - 1;
-      o.innerHTML = '<button class="onb-skip" id="onb-s">' + T(['تخطي', 'Skip']) + '</button><div class="onb-b"><div class="onb-ic"><svg viewBox="0 0 24 24">' + s.ic + '</svg></div><h2>' + T(s.t) + '</h2><p>' + T(s.d) + '</p></div>' +
+      o.innerHTML = '<button class="onb-skip" id="onb-s">' + T(['تخطي', 'Skip']) + '</button><div class="onb-b"><div class="onb-ic">' + (i === 0 ? '<img class="onb-robot" src="assets/robot-uno-3d.webp" alt="" width="120" height="120">' : '<svg viewBox="0 0 24 24">' + s.ic + '</svg>') + '</div><h2>' + T(s.t) + '</h2><p>' + T(s.d) + '</p></div>' +
         '<div class="onb-f"><div class="onb-dots">' + SL.map(function (_, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join('') + '</div><button class="btn" id="onb-n">' + T(last ? ['ابدأ', 'Get started'] : ['التالي', 'Next']) + '</button></div>';
       document.getElementById('onb-s').onclick = done;
       document.getElementById('onb-n').onclick = function () { if (last) done(); else { i++; draw(); } };
