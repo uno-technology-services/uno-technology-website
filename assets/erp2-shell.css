@@ -649,3 +649,120 @@ html .uerp .u2d-tbl tbody tr{ background:none; }
 html .uerp .u2d-tbl tbody tr:hover td{ background:var(--surface-2); }
 html .uerp .u2d-exp-bar i{ background:#B0A093; }
 html .uerp[data-theme=dark] .u2d-exp-bar i{ background:#9C8C7E; }
+
+/* ---------------------------------------------------- kernel table fixes */
+/* status pills wrapped to two lines inside a narrow column and got clipped
+   ("بانتظار الاستلا…"). One line, and the late-days note with it. */
+html .uerp .tbl .pill{ white-space:nowrap; }
+html .uerp .tbl .id-s{ white-space:nowrap; }
+
+/* --------------------------------------------------- supplier invoices */
+.u2i-sum{
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card);
+  box-shadow:var(--u2-s2); overflow:hidden;
+}
+.u2i-kpi{ padding:13px 16px 12px; display:flex; flex-direction:column; gap:2px; min-width:0; }
+.u2i-kpi + .u2i-kpi{ border-inline-start:1px solid var(--line-soft); }
+.u2i-kpi-l{ font-size:11px; font-weight:700; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.u2i-kpi-v{ font-size:20px; font-weight:800; letter-spacing:-.02em; color:var(--ink); }
+.u2i-kpi-s{ font-size:10.5px; font-weight:700; color:var(--ink-3); }
+.u2i-kpi.is-due .u2i-kpi-v{ color:var(--warn-ink); }
+
+.u2i-bar{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.u2i-tabs{ display:flex; gap:6px; flex:1 1 auto; min-width:0; overflow-x:auto; scrollbar-width:none; }
+.u2i-tabs::-webkit-scrollbar{ display:none; }
+.u2i-tab{
+  display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; height:34px; padding-inline:11px;
+  border-radius:99px; border:1px solid var(--line); background:var(--surface);
+  color:var(--ink-2); font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;
+  transition:border-color .15s var(--ease), background-color .15s var(--ease), color .15s var(--ease);
+}
+.u2i-tab b{ font-size:11px; font-weight:800; color:var(--ink-3); }
+.u2i-tab:hover{ border-color:var(--line-strong); color:var(--ink); }
+.u2i-tab.is-on{ background:var(--ink); border-color:var(--ink); color:var(--surface); }
+.u2i-tab.is-on b{ color:var(--surface); opacity:.7; }
+.u2i-bar-end{ display:flex; align-items:center; gap:8px; flex:0 1 auto; }
+.u2i-ranges{ display:inline-flex; padding:3px; border:1px solid var(--line); border-radius:99px; background:var(--surface-2); }
+.u2i-range{
+  height:28px; padding-inline:11px; border:0; border-radius:99px; background:none;
+  color:var(--ink-2); font-size:11.5px; font-weight:700; cursor:pointer; white-space:nowrap;
+}
+.u2i-range.is-on{ background:var(--surface); color:var(--ink); box-shadow:var(--u2-s1); }
+.u2i-search{
+  display:inline-flex; align-items:center; gap:7px; height:36px; padding-inline:11px;
+  border:1px solid var(--line); border-radius:var(--u2-r-sm); background:var(--surface); color:var(--ink-3);
+}
+.u2i-search input{
+  border:0; background:none; outline:none; font:inherit; font-size:12.5px; color:var(--ink);
+  width:210px; min-width:0; padding:0;
+}
+.u2i-search input::placeholder{ color:var(--ink-3); }
+
+.u2i-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card);
+  box-shadow:var(--u2-s2); overflow:hidden;
+}
+.u2i-tbl{ width:100%; table-layout:fixed; border-collapse:collapse; font-size:12.5px; }
+.u2i-tbl .w-doc{ width:27%; } .u2i-tbl .w-sup{ width:19%; } .u2i-tbl .w-date{ width:13%; }
+.u2i-tbl .w-st{ width:16%; } .u2i-tbl .w-amt{ width:12.5%; } .u2i-tbl .w-rem{ width:12.5%; }
+.u2i-tbl th{
+  text-align:start; font-size:10.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+  color:var(--ink-3); padding:11px 12px; border-block-end:1px solid var(--line); white-space:nowrap;
+  background:var(--surface-2);
+}
+.u2i-tbl td{ padding:10px 12px; border-block-end:1px solid var(--line-soft); color:var(--ink-2); vertical-align:middle; }
+.u2i-tbl tbody tr:last-child td{ border-block-end:0; }
+.u2i-tbl tbody tr{ cursor:pointer; transition:background-color .14s var(--ease); }
+.u2i-tbl tbody tr:hover td{ background:var(--surface-2); }
+.u2i-tbl .c-doc b{ display:block; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.u2i-tbl .c-sup{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink); font-weight:600; }
+.u2i-sub{
+  display:block; font-size:11px; font-weight:600; color:var(--ink-3); margin-block-start:2px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.u2i-sub.is-late{ color:var(--bad-ink); font-weight:700; }
+.u2i-tbl .c-amt, .u2i-tbl .c-rem{ text-align:end; white-space:nowrap; }
+.u2i-tbl th.c-amt, .u2i-tbl th.c-rem{ text-align:end; }
+.u2i-tbl .c-rem.is-due{ color:var(--warn-ink); font-weight:800; }
+.u2i-tbl .c-st{ white-space:nowrap; }
+.u2i-sm{ display:none; }
+.u2i-foot{ margin:0; padding:10px 12px 12px; font-size:11.5px; color:var(--ink-3); border-block-start:1px solid var(--line-soft); }
+.u2i-empty{ display:flex; flex-direction:column; align-items:center; gap:9px; padding:34px 16px; color:var(--ink-3); text-align:center; }
+.u2i-empty p{ margin:0; font-size:13px; }
+
+@media (max-width:1080px){
+  .u2i-sum{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .u2i-kpi:nth-child(3){ border-inline-start:0; }
+  .u2i-kpi:nth-child(n+3){ border-block-start:1px solid var(--line-soft); }
+}
+@media (max-width:900px){
+  .u2i-tbl .w-sup, .u2i-tbl .c-sup{ display:none; }
+  .u2i-tbl .w-doc{ width:34%; } .u2i-tbl .w-date{ width:16%; } .u2i-tbl .w-st{ width:20%; }
+  .u2i-tbl .w-amt{ width:15%; } .u2i-tbl .w-rem{ width:15%; }
+  .u2i-sm{ display:inline; }
+  .u2i-bar-end{ width:100%; }
+  .u2i-search{ flex:1 1 auto; }
+  .u2i-search input{ width:100%; }
+}
+@media (max-width:560px){
+  /* the phone keeps what the owner acts on: the document, its state and what is
+     still owed. The gross total lives on the invoice itself. */
+  .u2i-tbl .w-date, .u2i-tbl .c-date,
+  .u2i-tbl .w-amt, .u2i-tbl .c-amt{ display:none; }
+  .u2i-tbl .w-doc{ width:46%; } .u2i-tbl .w-st{ width:24%; }
+  .u2i-tbl .w-rem{ width:30%; }
+  .u2i-tabs{ flex-wrap:wrap; overflow:visible; }
+  .u2i-tbl th, .u2i-tbl td{ padding:9px 8px; }
+  .u2i-tbl{ font-size:12px; }
+  .u2i-ranges{ display:none; }
+  .u2i-kpi{ padding:11px 12px 10px; }
+  .u2i-kpi-v{ font-size:17px; }
+}
+
+/* phone tap targets: chips and the search box were 34-36px tall */
+@media (max-width:900px){
+  html .uerp .u2i-tab{ height:44px; padding-inline:13px; }
+  html .uerp .u2i-range{ height:36px; }
+  html .uerp .u2i-search{ height:44px; }
+}
