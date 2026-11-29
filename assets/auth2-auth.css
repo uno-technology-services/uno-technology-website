@@ -244,3 +244,6 @@ html[dir=rtl] .ua-input-wrap.has-btn .ua-input{ padding-left:14px; padding-right
 .ua-panel .ua-brand span{opacity:1}
 .ua-panel::before{content:""; position:absolute; inset:0; pointer-events:none; z-index:0; background:linear-gradient(to top,rgba(74,24,0,.46) 0%,rgba(74,24,0,.32) 38%,rgba(74,24,0,0) 70%)}
 .ua-panel > *{position:relative; z-index:1}
+
+/* the till hides the body until sign-in resolves: the login shell must stay visible */
+.ua{visibility:visible}
