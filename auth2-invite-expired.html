@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F65A00">
+<title>انتهت صلاحية الدعوة · Invite expired</title>
+<link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/auth2-auth.css?v=3">
+<link rel="stylesheet" href="assets/uno-type.css?v=1">
+<link rel="stylesheet" href="assets/uno-type2.css?v=1">
+<style>
+.ua-list{display:grid; gap:8px; margin:0; padding:0; list-style:none}
+.ua-list li{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--ua-surface-2); border:1px solid var(--ua-line); font-size:13px}
+.ua-list li b{font-weight:700} .ua-list li span{color:var(--uno-text-2,#5b6470); margin-inline-start:auto; font-size:12px}
+.ua-demo{display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.06em; padding:2px 8px; border-radius:99px; background:var(--uno-orange-soft,#FFF0E6); color:var(--ua-orange)}
+.ua-qr{width:148px; height:148px; margin:2px auto; border-radius:14px; border:2px dashed var(--ua-line-2,#ccc); display:grid; place-items:center; text-align:center; font-size:11.5px; color:var(--uno-text-2,#5b6470); padding:10px; background:var(--ua-surface-2)}
+.ua-actions .ua-btn{text-align:center; text-decoration:none; line-height:1.4}
+</style>
+</head>
+<body style="margin:0">
+<script src="assets/config.js"></script>
+<script src="assets/cloud.js"></script>
+<script src="assets/auth2-auth.js?v=2"></script>
+<script>
+(function () {
+  var DICT = {
+  "ar": {
+    "title": "انتهت صلاحية الدعوة",
+    "sub": "رابط الدعوة صالح لمدة محدودة وانتهى. اطلب من مديرك دعوة جديدة.",
+    "note": "لو الدعوة وصلتك من شخص ما تعرفوش، تجاهلها.",
+    "ask": "طلب دعوة جديدة",
+    "back": "رجوع للدخول",
+    "pending": "الخدمة دي لسه مش مفعّلة على الخادم، فمفيش تنفيذ حقيقي هنا. الشاشة جاهزة للربط."
+  },
+  "en": {
+    "title": "This invite has expired",
+    "sub": "Invite links work for a limited time and this one has ended. Ask your manager for a new invite.",
+    "note": "If the invite came from someone you do not know, ignore it.",
+    "ask": "Ask for a new invite",
+    "back": "Back to sign-in",
+    "pending": "This service is not enabled on the server yet, so nothing is really done here. The screen is ready to connect."
+  }
+};
+  var el = UnoAuth.card({
+    dict: DICT, logo: 'assets/logo-uno-technology.png', tone: 'bad', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7L11.5 6.8"/><path d="M14 10a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 0 0 5.7 5.7l1.1-1.1"/><path d="M4 4l16 16"/></svg>', note: true,
+    body: '',
+    actions: '<button type="button" class="ua-btn" id="ask" data-i="ask"></button>' + '<a class="ua-btn is-ghost" href="auth2-login.html" data-i="back"></a>'
+  });
+  document.body.appendChild(el);
+  var msg = el.querySelector('.ua-msg');
+  function d(k) { return (DICT[document.documentElement.lang === 'en' ? 'en' : 'ar'] || DICT.ar)[k]; }
+  function relabel() {
+    el.querySelectorAll('[data-i]').forEach(function (n) { n.textContent = d(n.getAttribute('data-i')); });
+  }
+  document.addEventListener('uno-lang', function () { relabel(); if (msg) { msg.textContent = ''; } });
+  relabel();
+  var b=el.querySelector('#ask'); if(b) b.onclick=function(){ msg.className='ua-msg'; msg.textContent=d('pending'); };
+})();
+</script>
+</body>
+</html>
