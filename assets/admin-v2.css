@@ -3,3 +3,27 @@
 html body button:not(#x),html body input:not(#x):not([type=checkbox]):not([type=radio]),html body select:not(#x),html body textarea:not(#x),
 html body .btn:not(#x),html body .ni:not(#x),html body .thumb:not(#x),html body .img img,html body .ph .pi img,html body .pw:not(#x){border-radius:var(--a-r1)}
 html body .main:not(#x),html body .card:not(#x){border-radius:var(--a-r2)}
+/* password fields (manager PIN) share the text-input look; they were left on the browser default */
+html body input[type=password]:not(#x){width:100%;font:inherit;padding:8px 12px;border:1.5px solid var(--ln);background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none;box-sizing:border-box}
+html[data-theme=dark] body input[type=password]:not(#x){background:rgb(51,44,39);border-color:rgb(70,59,51)}
+/* QA pass: contrast */
+html:not([data-theme=dark]) body .ni.on .n:not(#x){color:#A83A00}
+html:not([data-theme=dark]) body .sec:not(#x){color:#B03F00;border-color:#B03F00}
+html:not([data-theme=dark]) body .sub .on:not(#x){color:#B03F00}
+html body .mn div>button:not([class]):not([id]):not(#x){background:#C24600;color:#fff}
+html[data-theme=dark] body .ni.on .n:not(#x),html[data-theme=dark] body .sec:not(#x),html[data-theme=dark] body .sub .on:not(#x){color:#FF9E4A}
+html[data-theme=dark] body .sec:not(#x){border-color:#FF9E4A}
+html body button.uno-ar-sm:not(#x){background:#C24600;color:#fff}
+html[data-theme=dark] body header.top button:not(#x):not(.gh):not(.ni){color:#F6EFE8}
+html[data-theme=dark] body .dirty:not(#x){color:#FF8A7A}
+html[data-theme=dark] body .ql:not(#x){color:#B3A597}
+html[data-theme=dark] body .rmx .rmx-p:not(#x){background:rgb(36,30,26);color:#F6EFE8}
+/* QA pass: touch targets on phones and tablets */
+@media (max-width:900px){
+ html body .gh:not(#x),html body .ni:not(#x){min-height:44px}
+ html body header.top button:not(#x),html body #gsb:not(#x),html body #bell:not(#x),html body #thm:not(#x),html body #hb:not(#x){min-width:44px;min-height:44px}
+ html body .mn button:not(#x),html body #side button:not(#x),html body button.sm:not(#x){min-height:44px;height:auto}
+}
+html:not([data-theme=dark]) body legend:not(#x){color:#B03F00}
+html[data-theme=dark] body legend:not(#x){color:#FF9E4A}
+html body header.top button:not(#x){line-height:1.15;padding-inline:10px}
