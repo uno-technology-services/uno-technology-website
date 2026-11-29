@@ -1602,3 +1602,102 @@ html .uerp .u2b-st .u2l-pill{ font-size:10px }
   html .uerp .u2b-min i, html .uerp .u2b-avg i, html .uerp .u2b-cv i{ display:inline; font-size:10.5px; font-weight:700; color:var(--ink-3); margin-inline-end:5px }
   html .uerp .u2b-qty{ font-size:15px }
 }
+
+/* ==========================================================================
+   STOCK COUNT — the sheet you fill standing in the warehouse  (erp2-books.js)
+   The input is the screen. Everything else is a running check on what the
+   typed numbers add up to.
+   ========================================================================== */
+html .uerp .u2n{ display:flex; flex-direction:column; gap:14px }
+html .uerp .u2n .u2d-head-txt{ flex:1 1 360px }
+html .uerp .u2n-strip{
+  display:grid; grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card);
+  box-shadow:var(--u2-s1); overflow:hidden;
+}
+html .uerp .u2n-cell{ padding:12px 16px; display:flex; flex-direction:column; gap:2px; border-inline-end:1px solid var(--line) }
+html .uerp .u2n-cell:last-child{ border-inline-end:0 }
+html .uerp .u2n-cell > span{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2n-cell > b{ font-size:17px; font-weight:800; color:var(--ink) }
+html .uerp .u2n-cell > em{ font-style:normal; font-size:11px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2n-main > b{ font-size:26px; letter-spacing:-.02em }
+html .uerp .u2n-cell.is-warn{ background:var(--warn-soft) }
+html .uerp .u2n-cell.is-warn > b{ color:var(--warn-ink) }
+html .uerp .u2n-cell.is-ok > b{ color:var(--ok-ink) }
+html .uerp .u2n-cell.is-bad > b{ color:var(--bad-ink) }
+
+html .uerp .u2n-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+html .uerp .u2n-search{
+  display:flex; align-items:center; gap:8px; height:40px; padding:0 12px; min-width:0; flex:1 1 240px;
+  background:var(--surface); border:1px solid var(--line); border-radius:12px; color:var(--ink-3);
+}
+html .uerp .u2n-search input{ border:0; background:transparent; font:inherit; font-size:13px; color:var(--ink); width:100%; outline:none }
+html .uerp .u2n-chips{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; max-width:100%; min-width:0 }
+html .uerp .u2n-chips::-webkit-scrollbar{ display:none }
+html .uerp .u2n-chip{
+  border:1px solid var(--line); background:var(--surface); color:var(--ink-2); font:inherit;
+  font-size:12px; font-weight:700; padding:0 12px; height:34px; border-radius:99px; cursor:pointer; white-space:nowrap;
+}
+html .uerp .u2n-chip.is-on{ background:var(--ink); color:var(--surface); border-color:transparent }
+
+html .uerp .u2n-wrap{ background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card); box-shadow:var(--u2-s1); overflow:hidden }
+html .uerp .u2n-head{
+  display:grid; grid-template-columns:minmax(0,1.6fr) 100px 130px 100px 110px; gap:12px; align-items:center;
+  padding:0 16px; height:38px; background:var(--surface-2); border-bottom:1px solid var(--line);
+  font-size:11px; font-weight:800; color:var(--ink-3);
+}
+html .uerp .u2n-head > span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2n-head .u2n-r2{ text-align:end }
+html .uerp .u2n-list{ list-style:none; margin:0; padding:0 }
+html .uerp .u2n-r{
+  display:grid; grid-template-columns:minmax(0,1.6fr) 100px 130px 100px 110px; gap:12px; align-items:center;
+  padding:8px 16px; min-height:58px; border-bottom:1px solid var(--line);
+}
+html .uerp .u2n-r:last-child{ border-bottom:0 }
+html .uerp .u2n-item{ display:flex; flex-direction:column; align-items:flex-start; min-width:0 }
+html .uerp .u2n-item b{ font-size:13px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100% }
+html .uerp .u2n-item em{ font-style:normal; font-size:10.5px; color:var(--ink-3); font-weight:600 }
+html .uerp .u2n-book{ text-align:end; font-size:13px; font-weight:700; color:var(--ink-2) }
+html .uerp .u2n-r i{ display:none; font-style:normal }
+html .uerp .u2n-in{ display:flex; justify-content:flex-end }
+html .uerp .u2n-in input{
+  width:112px; height:44px; text-align:center; font:inherit; font-size:14px; font-weight:800; color:var(--ink);
+  background:var(--surface-2); border:1px solid var(--line); border-radius:12px; outline:none;
+  direction:ltr; unicode-bidi:isolate;
+}
+html .uerp .u2n-in input:focus{ border-color:var(--brand); background:var(--surface); box-shadow:0 0 0 3px rgba(246,90,0,.14) }
+html .uerp .u2n-in input::placeholder{ color:var(--ink-3); font-weight:600 }
+html .uerp .u2n-diff{ text-align:end; font-size:13px; font-weight:800; color:var(--ink-3) }
+html .uerp .u2n-diff.is-up{ color:var(--ok-ink) }
+html .uerp .u2n-diff.is-down{ color:var(--bad-ink) }
+html .uerp .u2n-val{ text-align:end; font-size:12.5px; font-weight:700; color:var(--ink-2) }
+
+@media (max-width:1023px){
+  html .uerp .u2n-strip{ grid-template-columns:1fr 1fr }
+  html .uerp .u2n-cell:nth-child(2){ border-inline-end:0 }
+  html .uerp .u2n-cell:nth-child(3), html .uerp .u2n-cell:nth-child(4){ border-top:1px solid var(--line) }
+  html .uerp .u2n-head, html .uerp .u2n-r{ grid-template-columns:minmax(0,1.35fr) 80px 112px 76px 92px; gap:10px }
+}
+@media (max-width:600px){
+  html .uerp .u2n-head{ display:none }
+  html .uerp .u2n-cell{ padding:10px 12px }
+  html .uerp .u2n-main > b{ font-size:21px }
+  html .uerp .u2n-cell > b{ font-size:15px }
+  html .uerp .u2n-cell > em{ font-size:10px }
+  html .uerp .u2n-bar{ gap:8px }
+  html .uerp .u2n-search{ flex:1 1 100%; height:44px }
+  html .uerp .u2n-chips{ flex:1 1 100%; flex-wrap:wrap; overflow:visible }
+  html .uerp .u2n-chip{ height:44px }
+  html .uerp .u2n-r{
+    grid-template-columns:minmax(0,1fr) 120px; grid-template-areas:"item item" "book in" "diff val";
+    row-gap:8px; padding:11px 14px;
+  }
+  html .uerp .u2n-item{ grid-area:item }
+  html .uerp .u2n-book{ grid-area:book; text-align:start; display:flex; align-items:baseline; gap:6px }
+  html .uerp .u2n-in{ grid-area:in }
+  html .uerp .u2n-diff{ grid-area:diff; text-align:start; display:block; direction:rtl; font-size:14px }
+  html .uerp .u2n-val{ grid-area:val; display:block; text-align:start; direction:rtl; font-size:13px }
+  html .uerp .u2n-r i{ display:inline; font-style:normal; font-size:10.5px; font-weight:700; color:var(--ink-3); margin-inline-end:5px }
+  html .uerp .u2n-diff > i, html .uerp .u2n-val > i{ display:block; margin:0 0 1px; font-size:10.5px; font-weight:700; color:var(--ink-3) }
+  html .uerp .u2n-in input{ width:100% }
+}

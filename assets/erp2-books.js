@@ -1782,6 +1782,269 @@
     }
   };
 
+
+  /* ======================================================================
+     STOCK COUNT — the sheet you fill while standing in the warehouse
+     Book quantity on one side, what you actually counted on the other, and
+     the difference in money right next to it. Only the difference posts.
+     ====================================================================== */
+  function cWhDefault(f) {
+    if (!f.warehouse) {
+      var whs = (U.state.meta && U.state.meta.warehouses) || [];
+      f.warehouse = whs[0] ? whs[0].id : 'w1';
+    }
+    if (!f.counted) f.counted = {};
+    return f;
+  }
+  function cCounted(r, f) {
+    var c = (f && f.counted) ? f.counted[r.product_id] : undefined;
+    return (c === undefined || c === '') ? null : Number(c);
+  }
+  function cStats(rows, f) {
+    var counted = 0, diffs = 0, val = 0;
+    (rows || []).forEach(function (r) {
+      var c = cCounted(r, f);
+      if (c === null || isNaN(c)) return;
+      counted++;
+      var d = c - Number(r.qty || 0);
+      if (Math.abs(d) > 0.0005) { diffs++; val += d * (Number(r.avg_cost) || 0); }
+    });
+    return { counted: counted, diffs: diffs, val: val, lines: (rows || []).length };
+  }
+
+  function cHead() {
+    return '<header class="u2d-head">' +
+      '<div class="u2d-head-txt">' +
+        '<div class="u2d-crumb">' + esc(T('المخزون', 'Inventory')) + '</div>' +
+        '<h1 class="u2d-h1">' + esc(T('ورقة الجرد', 'Count sheet')) + '</h1>' +
+        '<p class="u2d-sub">' + esc(T('اكتب العدد اللي عدّيته بإيدك جنب رصيد الدفاتر. الفرق بس هو اللي بيترحّل كتسوية، والرصيد نفسه مش بيتعدل.',
+          'Write what you actually counted next to the book quantity. Only the difference posts as an adjustment; the balance itself is never edited.')) + '</p>' +
+      '</div>' +
+      '<div class="u2d-head-act">' +
+        '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2n-export">' + U.icon('download', 16) +
+          '<span>' + esc(T('تصدير الورقة', 'Export sheet')) + '</span></button>' +
+        '<button type="button" class="u2d-btn u2d-btn-primary" data-act="post-count">' + U.icon('check', 16) +
+          '<span>' + esc(T('ترحيل الفروق', 'Post differences')) + '</span></button>' +
+      '</div>' +
+    '</header>';
+  }
+
+  function cTip(d) {
+    var st = cStats((d && d.rows) || [], (d && d.params) || {});
+    var tip, act, label;
+    if (!st.lines) {
+      tip = T('مفيش أصناف لها رصيد في المخزن ده. غيّر المخزن من فوق.',
+              'No items hold stock in this warehouse. Switch warehouse above.');
+      act = 'u2n-wh'; label = T('المخزن اللي بعده', 'Next warehouse');
+    } else if (st.counted === 0) {
+      tip = T('الورقة فيها ' + n(st.lines) + ' سطر ومحدش اتعدّ لسه. ابدأ من أول صنف وامشي.',
+              'The sheet has ' + n(st.lines) + ' lines and nothing counted yet. Start at the first item.');
+      act = 'u2n-first'; label = T('روح لأول سطر', 'Jump to the first line');
+    } else if (st.diffs) {
+      tip = T('عدّيت ' + n(st.counted) + ' من ' + n(st.lines) + '، وفيه ' + n(st.diffs) + ' سطر بفرق صافي قيمته ' + m(st.val) + '.',
+              n(st.counted) + ' of ' + n(st.lines) + ' counted, and ' + n(st.diffs) + ' lines differ by a net ' + m(st.val) + '.');
+      act = 'u2n-diffs'; label = T('اعرض الفروق', 'Show the differences');
+    } else {
+      tip = T('عدّيت ' + n(st.counted) + ' من ' + n(st.lines) + ' ومفيش فرق لحد دلوقتي. كمّل الباقي.',
+              n(st.counted) + ' of ' + n(st.lines) + ' counted with no differences so far. Keep going.');
+      act = 'u2n-export'; label = T('صدّر الورقة', 'Export the sheet');
+    }
+    return '<section class="u2d-tip">' +
+      '<span class="u2d-tip-bot" data-bot aria-hidden="true"></span>' +
+      '<div class="u2d-tip-txt"><b>' + esc(T('مساعد أونو', 'Uno assistant')) + '</b><p data-u2n-tip>' + esc(tip) + '</p></div>' +
+      '<button type="button" class="u2d-tip-act" data-act="' + esc(act) + '">' + esc(label) + '</button>' +
+    '</section>';
+  }
+
+  function cStrip(d) {
+    var st = cStats((d && d.rows) || [], (d && d.params) || {});
+    return '<section class="u2n-strip">' +
+      '<div class="u2n-cell u2n-main"><span>' + esc(T('أسطر الورقة', 'Lines on the sheet')) + '</span>' +
+        '<b class="num" data-u2n-lines>' + esc(n(st.lines)) + '</b>' +
+        '<em>' + esc(lWhName(((d && d.params) || {}).warehouse)) + '</em></div>' +
+      '<div class="u2n-cell"><span>' + esc(T('تم عدّها', 'Counted')) + '</span>' +
+        '<b class="num" data-u2n-counted>' + esc(n(st.counted)) + '</b>' +
+        '<em data-u2n-left>' + esc(T('فاضل ' + n(Math.max(0, st.lines - st.counted)), n(Math.max(0, st.lines - st.counted)) + ' left')) + '</em></div>' +
+      '<div class="u2n-cell' + (st.diffs ? ' is-warn' : '') + '"><span>' + esc(T('أسطر بفرق', 'Lines with a difference')) + '</span>' +
+        '<b class="num" data-u2n-diffs>' + esc(n(st.diffs)) + '</b>' +
+        '<em>' + esc(T('هي بس اللي بتترحّل', 'Only these post')) + '</em></div>' +
+      '<div class="u2n-cell ' + (st.val > 0 ? 'is-ok' : st.val < 0 ? 'is-bad' : '') + '"><span>' + esc(T('صافي قيمة الفرق', 'Net difference')) + '</span>' +
+        '<b class="num" data-u2n-val>' + esc(m(st.val)) + '</b>' +
+        '<em>' + esc(T('موجب = زيادة في المخزون', 'Positive = stock increase')) + '</em></div>' +
+    '</section>';
+  }
+
+  function cBar(d) {
+    var p = (d && d.params) || {};
+    var meta = lMeta();
+    return '<section class="u2n-bar">' +
+      '<div class="u2n-search">' + U.icon('search', 16) +
+        '<input type="search" inputmode="search" data-u2n-search value="' + esc(p.q || '') + '" placeholder="' +
+        esc(T('اسم الصنف أو الكود…', 'Item or SKU…')) + '"></div>' +
+      '<span class="grow"></span>' +
+      '<div class="u2n-chips">' + Object.keys(meta.whs).map(function (id) {
+        return '<button type="button" class="u2n-chip' + (p.warehouse === id ? ' is-on' : '') + '" data-act="u2n-wh" data-id="' + esc(id) + '">' +
+          esc(U.L(meta.whs[id])) + '</button>';
+      }).join('') + '</div>' +
+    '</section>';
+  }
+
+  function cList(d) {
+    var p = (d && d.params) || {};
+    var rows = (d && d.rows) || [];
+    if (!rows.length) {
+      return '<section class="u2d-card u2i-empty">' + U.icon('scale', 24) +
+        '<p>' + esc(T('مفيش أصناف لها رصيد في المخزن ده.', 'No items hold stock in this warehouse.')) + '</p></section>';
+    }
+    var meta = lMeta();
+    return '<section class="u2n-wrap">' +
+      '<div class="u2n-head"><span>' + esc(T('الصنف', 'Item')) + '</span>' +
+        '<span class="u2n-r2">' + esc(T('رصيد الدفاتر', 'On hand')) + '</span>' +
+        '<span class="u2n-r2">' + esc(T('العدد الفعلي', 'Counted')) + '</span>' +
+        '<span class="u2n-r2">' + esc(T('الفرق', 'Difference')) + '</span>' +
+        '<span class="u2n-r2">' + esc(T('قيمة الفرق', 'Difference value')) + '</span></div>' +
+      '<ul class="u2n-list">' + rows.map(function (r) {
+        var prod = meta.prods[r.product_id] || {};
+        var c = cCounted(r, p);
+        var diff = (c === null || isNaN(c)) ? null : c - Number(r.qty || 0);
+        var has = diff !== null && Math.abs(diff) > 0.0005;
+        return '<li class="u2n-r" data-u2n-row="' + esc(r.product_id) + '">' +
+          '<span class="u2n-item"><b>' + esc(U.L(prod) || r.product_id) + '</b><em class="num">' + esc(prod.sku || '') + '</em></span>' +
+          '<span class="u2n-book num"><i>' + esc(T('الدفاتر', 'Book')) + '</i>' + esc(q(r.qty)) + '</span>' +
+          '<span class="u2n-in"><input type="number" step="0.01" inputmode="decimal" data-u2n-in data-pid="' + esc(r.product_id) + '"' +
+            ' value="' + (c === null || isNaN(c) ? '' : esc(String(c))) + '" placeholder="—" aria-label="' + esc(T('العدد الفعلي', 'Counted')) + '"></span>' +
+          '<span class="u2n-diff num' + (has ? (diff > 0 ? ' is-up' : ' is-down') : '') + '" data-u2n-diff>' +
+            '<i>' + esc(T('الفرق', 'Diff')) + '</i>' +
+            (diff === null ? '—' : (has ? (diff > 0 ? '+' : '−') + q(Math.abs(diff)) : '0')) + '</span>' +
+          '<span class="u2n-val num" data-u2n-dval><i>' + esc(T('قيمة الفرق', 'Value')) + '</i>' +
+            (has ? m(Math.abs(diff * (Number(r.avg_cost) || 0))) : '—') + '</span>' +
+        '</li>';
+      }).join('') + '</ul>' +
+    '</section>';
+  }
+
+  function loadCount(ctx) {
+    var f = cWhDefault(ctx.filters);
+    return U.api.call('erp_stock_balances', { warehouse_id: f.warehouse, q: f.q || '' }).then(function (res) {
+      var rows = (res.rows || []).map(function (r) {
+        var c = f.counted[r.product_id];
+        var counted = (c === undefined || c === '') ? null : Number(c);
+        return {
+          product_id: r.product_id, qty: r.qty, avg_cost: r.avg_cost, min_qty: r.min_qty,
+          counted: counted,
+          diff: (counted === null || isNaN(counted)) ? null : U.util.round(counted - Number(r.qty || 0), 3)
+        };
+      });
+      return { rows: rows, totals: res.totals || {}, params: { q: f.q || '', warehouse: f.warehouse, counted: f.counted } };
+    });
+  }
+
+  function viewCount(ctx, d) {
+    return '<div class="u2d u2n">' + cHead() + cTip(d) + cStrip(d) + cBar(d) + cList(d) + '</div>';
+  }
+
+  /* live: type a count, the row's difference and the strip update without a reload */
+  function cRefresh(page, ctx) {
+    var rows = (ctx.data && ctx.data.rows) || [];
+    var f = ctx.filters;
+    rows.forEach(function (r) {
+      var li = page.querySelector('[data-u2n-row="' + r.product_id + '"]');
+      if (!li) return;
+      var c = cCounted(r, f);
+      var diff = (c === null || isNaN(c)) ? null : c - Number(r.qty || 0);
+      var has = diff !== null && Math.abs(diff) > 0.0005;
+      var dEl = li.querySelector('[data-u2n-diff]');
+      var vEl = li.querySelector('[data-u2n-dval]');
+      if (dEl) {
+        dEl.innerHTML = '<i>' + esc(T('الفرق', 'Diff')) + '</i>' +
+          (diff === null ? '—' : (has ? (diff > 0 ? '+' : '−') + q(Math.abs(diff)) : '0'));
+        dEl.className = 'u2n-diff num' + (has ? (diff > 0 ? ' is-up' : ' is-down') : '');
+      }
+      if (vEl) vEl.innerHTML = '<i>' + esc(T('قيمة الفرق', 'Value')) + '</i>' +
+        (has ? m(Math.abs(diff * (Number(r.avg_cost) || 0))) : '—');
+    });
+    var st = cStats(rows, f);
+    var set = function (sel, val) { var el = page.querySelector(sel); if (el) el.textContent = val; };
+    set('[data-u2n-counted]', n(st.counted));
+    set('[data-u2n-diffs]', n(st.diffs));
+    set('[data-u2n-val]', m(st.val));
+    set('[data-u2n-left]', T('فاضل ' + n(Math.max(0, st.lines - st.counted)), n(Math.max(0, st.lines - st.counted)) + ' left'));
+    var cell = page.querySelector('.u2n-cell.is-warn') || page.querySelectorAll('.u2n-cell')[2];
+    if (cell) { if (st.diffs) cell.classList.add('is-warn'); else cell.classList.remove('is-warn'); }
+  }
+
+  var nFocus = false, nTimer = null;
+  function afterCount(ctx, page) {
+    var slot = page.querySelector('.u2d-tip-bot');
+    if (slot && window.UnoBot && !slot.__mounted) {
+      try { slot.__mounted = window.UnoBot.mount(slot, { state: 'happy' }); } catch (e) { console.warn(e); }
+    }
+    page.querySelectorAll('[data-u2n-in]').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        var pid = inp.getAttribute('data-pid');
+        var v = inp.value;
+        if (v === '') delete ctx.filters.counted[pid];
+        else ctx.filters.counted[pid] = v;
+        cRefresh(page, ctx);
+      });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        var all = Array.prototype.slice.call(page.querySelectorAll('[data-u2n-in]'));
+        var i = all.indexOf(inp);
+        var next = all[i + 1];
+        if (next) next.focus();
+      });
+    });
+    var input = page.querySelector('[data-u2n-search]');
+    if (input) {
+      if (nFocus) { input.focus(); try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {} nFocus = false; }
+      input.addEventListener('input', function () {
+        var v = input.value;
+        clearTimeout(nTimer);
+        nTimer = setTimeout(function () { nFocus = true; ctx.setFilter('q', v); ctx.reload(); }, 420);
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); clearTimeout(nTimer); nFocus = true; ctx.setFilter('q', input.value); ctx.reload(); }
+      });
+    }
+  }
+
+  var countActions = {
+    'u2n-wh': function (ctx, el) {
+      var id = el.getAttribute('data-id');
+      if (id) { ctx.setFilter('warehouse', id); ctx.reload(); }
+      else {
+        var whs = Object.keys(lMeta().whs);
+        var cur = (ctx.filters.warehouse || '');
+        var i = whs.indexOf(cur);
+        ctx.setFilter('warehouse', whs[(i + 1) % whs.length] || 'w1'); ctx.reload();
+      }
+    },
+    'u2n-first': function () {
+      var el = document.querySelector('[data-u2n-in]');
+      if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    },
+    'u2n-diffs': function () {
+      var el = document.querySelector('.u2n-diff.is-up, .u2n-diff.is-down');
+      if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      else U.toast(T('مفيش فروق لحد دلوقتي', 'No differences yet'), 'ok');
+    },
+    'u2n-export': function (ctx) {
+      var rows = (ctx && ctx.data && ctx.data.rows) || [];
+      if (!rows.length) { U.toast(T('لا بيانات للتصدير', 'Nothing to export'), 'warn'); return; }
+      var out = [[T('الصنف', 'Item'), 'SKU', T('رصيد الدفاتر', 'On hand'), T('العدد الفعلي', 'Counted'),
+        T('الفرق', 'Difference'), T('قيمة الفرق', 'Difference value')]];
+      rows.forEach(function (r) {
+        var p = lProd(r.product_id);
+        out.push([U.L(p) || r.product_id, p.sku || '', r.qty, r.counted === null ? '' : r.counted,
+          r.diff === null ? '' : r.diff, r.diff === null ? '' : Math.abs(r.diff * (Number(r.avg_cost) || 0))]);
+      });
+      U.util.download('uno-count-sheet-' + U.util.todayISO() + '.csv', U.util.csv(out));
+      U.toast(T('تم تصدير الورقة', 'Count sheet exported'));
+    }
+  };
+
   /* ======================================================================
      install
      ====================================================================== */
@@ -1904,7 +2167,21 @@
     };
     return true;
   }
-  function installAll() { var a = install(); var b = installTreasuries(); var c = installExpenses(); var d = installJournal(); var e = installVat(); var f = installSuppliers(); var g = installLedger(); var h = installBalances(); return a && b && c && d && e && f && g && h; }
+  function installCount() {
+    var entry = U.screens && U.screens['inventory.count'];
+    if (!entry) return false;
+    var oa = origActions('inventory.count');
+    entry.def = {
+      id: 'inventory.count',
+      title: { ar: 'ورقة الجرد', en: 'Count sheet' },
+      load: loadCount,
+      view: viewCount,
+      after: afterCount,
+      actions: Object.assign({}, oa, countActions)
+    };
+    return true;
+  }
+  function installAll() { var a = install(); var b = installTreasuries(); var c = installExpenses(); var d = installJournal(); var e = installVat(); var f = installSuppliers(); var g = installLedger(); var h = installBalances(); var i = installCount(); return a && b && c && d && e && f && g && h && i; }
   if (!installAll()) {
     var tries = 0;
     var t = setInterval(function () {

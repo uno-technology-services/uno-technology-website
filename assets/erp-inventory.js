@@ -547,6 +547,9 @@
     var rows = (ctx.data.rows || []).filter(function (r) { return r.counted !== null && Math.abs((r.diff || 0)) > 0.0005; });
     if (!rows.length) { ui.toast(U.state.lang === 'ar' ? 'لا فروق لترحيلها' : 'No differences to post', 'warn'); return; }
     var lines = rows.map(function (r) { return { product_id: r.product_id, counted_qty: r.counted }; });
+    /* posting changes real stock: always ask first, once per click */
+    var ar = U.state.lang === 'ar';
+    if (!window.confirm(ar ? 'ترحيل ' + rows.length + ' تسوية جرد؟ هتتسجل كحركات مخزون ومش هينفع تتعدل، بس تتعكس بحركة مقابلة.' : 'Post ' + rows.length + ' count adjustments? They become stock movements and cannot be edited, only reversed by an opposite movement.')) return;
     U.api.call('erp_stock_count', {
       warehouse_id: f.warehouse, date: f.date || U.util.todayISO(), lines: lines, client_ref: U.util.uid('ref')
     }).then(function (res) {
