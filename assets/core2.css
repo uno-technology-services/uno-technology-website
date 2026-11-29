@@ -1,0 +1,48 @@
+/* core2.css: shell layout. Tokens come from uno-tokens.css; link uno-tokens.css and uno-type.css AFTER this file. */
+.c2{min-height:100vh;display:flex;flex-direction:column;background:var(--uno-bg);color:var(--uno-text)}
+.c2 *{box-sizing:border-box}
+.c2i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.c2-top{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--uno-surface);border-bottom:1px solid var(--uno-line);position:sticky;top:0;z-index:5}
+.c2-logo{border-radius:50%}
+.c2-brand{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.c2-sp{flex:1}
+.c2-chip{font-size:12px;padding:4px 10px;border-radius:var(--uno-pill);background:var(--uno-orange-soft,#fff1e8);color:var(--uno-orange-ink);white-space:nowrap}
+.c2-demo{font-size:12px;padding:4px 10px;border-radius:var(--uno-pill);background:var(--uno-warn-soft);color:var(--uno-warn-ink);white-space:nowrap}
+.c2b{width:44px;height:44px;border-radius:var(--uno-r-sm);border:1px solid var(--uno-line);background:var(--uno-surface);color:var(--uno-text-2);display:grid;place-items:center;cursor:pointer}
+.c2b:hover{background:var(--uno-surface-2)}
+.c2 :focus-visible{outline:2px solid var(--uno-orange);outline-offset:2px}
+.c2-body{flex:1;display:flex;min-height:0}
+.c2-side{width:244px;flex:none;padding:12px;border-inline-end:1px solid var(--uno-line);background:var(--uno-surface);overflow:auto}
+.c2-gl{font-size:12px;color:var(--uno-text-3);margin:14px 8px 4px}
+.c2-nv{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:var(--uno-r-sm);background:none;color:var(--uno-text-2);font:inherit;font-size:14px;text-align:start;cursor:pointer}
+.c2-nv:hover{background:var(--uno-surface-2)}
+.c2-nv.on{background:var(--uno-orange-soft,#fff1e8);color:var(--uno-orange-ink);font-weight:700}
+.c2-main{flex:1;min-width:0;padding:22px;outline:none}
+.c2-h1{font-size:22px;margin:0 0 4px}
+.c2-sub{color:var(--uno-text-2);font-size:14px;margin:0 0 16px}
+.c2-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.c2-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:96px;padding:16px;border:1px solid var(--uno-line);border-radius:var(--uno-r);background:var(--uno-surface);color:var(--uno-text);font:inherit;text-align:start;cursor:pointer}
+.c2-tile:hover{border-color:var(--uno-orange)}
+.c2-tile .c2i{color:var(--uno-orange)}
+.c2-tag{position:absolute;inset-block-start:10px;inset-inline-end:10px;font-size:12px;color:var(--uno-text-2)}
+.c2-ph{border:1px dashed var(--uno-line);border-radius:var(--uno-r);padding:24px;background:var(--uno-surface);display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.c2-ph code{unicode-bidi:isolate;font-size:13px}
+.c2-state{max-width:420px;margin:6vh auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.c2-state h2{margin:8px 0 0;font-size:20px}
+.c2-state p{margin:0;color:var(--uno-text-2)}
+.c2-cta{min-height:44px;padding:0 20px;border:0;border-radius:var(--uno-pill);background:var(--uno-orange);color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
+.c2-bottom{display:none}
+@media (max-width:820px){
+ .c2-side{display:none}
+ .c2.c2-sheet .c2-side{display:block;position:fixed;inset:57px 0 64px;width:auto;z-index:6}
+ .c2-main{padding:16px 14px 84px}
+ .c2-brand{font-size:13px}
+ .c2-chip{display:none}
+ .c2-bottom{display:flex;position:fixed;inset-inline:0;bottom:0;background:var(--uno-surface);border-top:1px solid var(--uno-line);z-index:7}
+ .c2-bn{flex:1;min-height:56px;border:0;background:none;color:var(--uno-text-2);font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;min-width:0}
+ .c2-bn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .c2-bn.on{color:var(--uno-orange-ink);font-weight:700}
+}
+.c2-a{display:inline-flex;align-items:center;text-decoration:none}
+.c2-frame{width:100%;min-height:70vh;border:0;border-radius:var(--uno-r);background:var(--uno-surface)}
+.c2 .c2-main:focus,.c2 .c2-main:focus-visible{outline:none}
