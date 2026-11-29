@@ -2931,6 +2931,9 @@ async function boot() {
   try { await window.UnoLive.init(); } catch (e) { document.body.style.visibility = ''; document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">تعذر تحميل البيانات: ' + esc(e.message) + '</p>'; return; }
   document.body.style.visibility = '';
   state.lang = LANG;
+  /* pos-theme BEGIN: the sign-in screen may have changed the theme after load() ran; re-read it now that sign-in is done */
+  try { const _ut = localStorage.getItem('uno-theme'); if (_ut === 'dark' || _ut === 'light') state.theme = _ut; } catch (e) {}
+  /* pos-theme END */
   if (params.get('lang') === 'en') state.lang = 'en';
   if (params.get('theme')) state.theme = params.get('theme');
   if (params.get('density')) state.density = params.get('density');
