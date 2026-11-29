@@ -8,3 +8,4 @@ html body #sb .sbf:not(#x){flex-wrap:wrap;gap:10px}
 .u-sbl img{height:34px;width:auto;display:block;max-width:100%}
 html[data-theme=dark] .u-sbl img{background:#fff;border-radius:10px;padding:4px 8px;height:38px}
 html body #ttl:empty:not(#x)::before{content:attr(data-fb)}
+html body #main:not(#x){padding-bottom:96px}
