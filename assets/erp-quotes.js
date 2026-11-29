@@ -34,7 +34,7 @@
   }
   function head(actions) {
     return '<div class="page-head"><div class="ph-txt"><div class="crumbs"><span>' + esc(AR('الرئيسية', 'Home')) + '</span>' + icon('chevStart', 12) + '<span>' + esc(AR('المالية', 'Accounting')) + '</span>' + icon('chevStart', 12) + '<span>' + esc(AR('عروض الأسعار', 'Quotes')) + '</span></div>' +
-      '<h1 class="page-title">' + esc(AR('عروض الأسعار', 'Quotes')) + '</h1><p class="page-sub">' + esc(AR('عروض الأسعار المرسلة للعملاء. الإنشاء من تطبيق الموظفين.', 'Quotes sent to customers. New quotes are created in the staff app.')) + '</p></div></div>';
+      '<h1 class="page-title">' + esc(AR('عروض الأسعار', 'Quotes')) + '</h1><p class="page-sub">' + esc(AR('عروض الأسعار المرسلة للعملاء. الإنشاء من تطبيق الموظفين.', 'Quotes sent to customers. New quotes are created in the staff app.')) + '</p></div><div class="page-actions"><a class="btn btn--primary" href="app.html#newquote" target="_blank" rel="noopener">' + esc(AR('عرض سعر جديد', 'New quote')) + '</a></div></div>';
   }
   function load(ctx) {
     var f = ctx.filters; f.filter = f.filter || 'all';
