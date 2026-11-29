@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="assets/uno2-boot.js?v=1"></script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta charset="utf-8">
@@ -8,12 +9,12 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#F65A00">
 <title>سجل النشاط · Activity timeline</title>
+<link rel="stylesheet" href="assets/uno2-a11y.css?v=1">
 <link rel="stylesheet" href="assets/uno-tokens.css?v=1">
-<link rel="stylesheet" href="assets/erp2-crm.css?v=2">
-<link rel="stylesheet" href="assets/erp2-lists.css?v=3">
+<link rel="stylesheet" href="assets/erp2-crm.css?v=1">
+<link rel="stylesheet" href="assets/erp2-lists.css?v=2">
 <link rel="stylesheet" href="assets/uno-type.css?v=1">
-<link rel="stylesheet" href="assets/uno-type2.css?v=10">
-<link rel="stylesheet" href="assets/uno-stage-fix.css?v=8">
+<link rel="stylesheet" href="assets/uno-type2.css?v=1">
 </head>
 <body style="margin:0">
 <div class="ucrm" id="crm"></div>
@@ -65,7 +66,7 @@
     var dr = demo ? '<aside class="u-drawer"><h3>' + esc(t('drawer')) + '</h3><dl class="u-kv">' +
       C.cols.map(function (c, i) { return '<dt>' + esc(L(c)) + '</dt><dd>' + cell(r[i]) + '</dd>'; }).join('') +
       '</dl><div class="u-tools" style="gap:6px">' + C.act.map(function (a, i) { return '<button class="u-btn' + (i ? '' : ' is-primary') + '">' + esc(L(a)) + '</button>'; }).join('') + '</div>' +
-      '<p style="font-size:11px;color:var(--c-ink-3);margin:8px 0 0">' + esc(t('note')) + '</p></aside>' : '';
+      '<p style="font-size:12px;color:var(--c-ink-3);margin:8px 0 0">' + esc(t('note')) + '</p></aside>' : '';
     var viz = '';
     if (demo && C.viz === 'cal') {
       var dn = lang() === 'en' ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] : ['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
@@ -108,5 +109,6 @@
   render();
 })();
 </script>
+<script src="assets/uno2-a11y.js?v=1" defer></script>
 </body>
 </html>
