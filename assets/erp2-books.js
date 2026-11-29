@@ -1261,6 +1261,317 @@
     }
   };
 
+
+  /* ======================================================================
+     STOCK LEDGER — the movement stream
+     The question here is not "how much" but "what changed, and does the
+     balance still add up". So the screen is a dated stream, and the check
+     that the movements equal the stored balances sits right above it.
+     ====================================================================== */
+  var L_PAGE = 25;
+
+  var L_SRC = {
+    opening: { ar: 'رصيد افتتاحي', en: 'Opening', tone: 'neutral' },
+    purchase: { ar: 'شراء', en: 'Purchase', tone: 'info' },
+    purchase_return: { ar: 'مرتجع شراء', en: 'Purchase return', tone: 'warn' },
+    sale: { ar: 'بيع', en: 'Sale', tone: 'ok' },
+    sale_return: { ar: 'مرتجع بيع', en: 'Sale return', tone: 'warn' },
+    transfer_in: { ar: 'تحويل وارد', en: 'Transfer in', tone: 'info' },
+    transfer_out: { ar: 'تحويل صادر', en: 'Transfer out', tone: 'info' },
+    count_adjust: { ar: 'تسوية جرد', en: 'Count adjustment', tone: 'neutral' },
+    waste: { ar: 'هالك', en: 'Waste', tone: 'bad' },
+    repair_part: { ar: 'قطعة صيانة', en: 'Repair part', tone: 'neutral' }
+  };
+  function lSrc(t) { return L_SRC[t] || { ar: t || '—', en: t || '—', tone: 'neutral' }; }
+  function q(v) { return fmt.qty ? fmt.qty(v) : n(v); }
+
+  function lRange(f) {
+    var today = U.util.todayISO();
+    var r = f.range || 'month';
+    if (r === 'today') return { from: today, to: today };
+    if (r === 'week') return { from: U.util.addDays(today, -6), to: today };
+    if (r === 'year') return { from: today.slice(0, 4) + '-01-01', to: today };
+    return { from: today.slice(0, 7) + '-01', to: today };
+  }
+  function lMeta() {
+    var meta = (U.state && U.state.meta) || {};
+    var whs = {}, prods = {};
+    (meta.warehouses || []).forEach(function (w) { whs[w.id] = w; });
+    (meta.products || []).forEach(function (p) { prods[p.id] = p; });
+    return { whs: whs, prods: prods };
+  }
+  function lWhName(id) {
+    var w = lMeta().whs[id];
+    return w ? U.L(w) : (id || '—');
+  }
+  function lProd(id) { return lMeta().prods[id] || {}; }
+
+  function lHead() {
+    return '<header class="u2d-head">' +
+      '<div class="u2d-head-txt">' +
+        '<div class="u2d-crumb">' + esc(T('المخزون', 'Inventory')) + '</div>' +
+        '<h1 class="u2d-h1">' + esc(T('حركات المخزون', 'Stock ledger')) + '</h1>' +
+        '<p class="u2d-sub">' + esc(T('كل تغيير في الكمية بيتسجل هنا، والرصيد بيتحسب من الحركات ومش بيتعدل بإيد. الشاشة دي هي الدليل.',
+          'Every quantity change is recorded here. Balances are derived from movements, never edited by hand. This screen is the proof.')) + '</p>' +
+      '</div>' +
+      '<div class="u2d-head-act">' +
+        '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2l-export">' + U.icon('download', 16) +
+          '<span>' + esc(T('تصدير الصفحة', 'Export page')) + '</span></button>' +
+        '<button type="button" class="u2d-btn u2d-btn-primary" data-act="open-move">' + U.icon('plus', 16) +
+          '<span>' + esc(T('تسوية يدوية', 'Manual adjustment')) + '</span></button>' +
+      '</div>' +
+    '</header>';
+  }
+
+  function lTip(d) {
+    var rec = d && d.rec;
+    var tip, act, label;
+    if (rec && rec.ok) {
+      tip = T('مجموع الحركات طابق الأرصدة المحفوظة في ' + n(rec.checked) + ' رصيد (صنف × مستودع). مفيش فرق يستاهل وقفة.',
+              'The movements add up to the stored balances across ' + n(rec.checked) + ' item/warehouse balances. No difference to chase.');
+      act = 'u2l-bal'; label = T('افتح الأرصدة', 'Open balances');
+    } else if (rec && (rec.mismatches || []).length) {
+      var k = (rec.mismatches || []).length;
+      tip = T('فيه ' + n(k) + ' رصيد مش مطابق للحركات. ده بيتشاف قبل أي تقفيل شهر.',
+              n(k) + ' balances do not match their movements. Worth a look before any month close.');
+      act = 'u2l-bal'; label = T('راجع الأرصدة', 'Review balances');
+    } else {
+      var tot = (d && d.totals) || {};
+      tip = T('في الفترة دي ' + n(tot.count || 0) + ' حركة: داخل ' + q(tot.in_qty || 0) + ' وحدة وخارج ' + q(tot.out_qty || 0) + '.',
+              n(tot.count || 0) + ' movements in this range: ' + q(tot.in_qty || 0) + ' units in, ' + q(tot.out_qty || 0) + ' out.');
+      act = 'u2l-export'; label = T('صدّر الحركات', 'Export the movements');
+    }
+    return '<section class="u2d-tip">' +
+      '<span class="u2d-tip-bot" data-bot aria-hidden="true"></span>' +
+      '<div class="u2d-tip-txt"><b>' + esc(T('مساعد أونو', 'Uno assistant')) + '</b><p>' + esc(tip) + '</p></div>' +
+      '<button type="button" class="u2d-tip-act" data-act="' + esc(act) + '">' + esc(label) + '</button>' +
+    '</section>';
+  }
+
+  function lStrip(d) {
+    var s = (d && d.summary) || {};
+    var wh = ((d && d.params) || {}).warehouse;
+    return '<section class="u2l-strip">' +
+      '<div class="u2l-cell u2l-main"><span>' + esc(T('قيمة المخزون بالتكلفة', 'Stock value at cost')) + '</span>' +
+        '<b class="num">' + esc(m(s.stock_value || 0)) + '<em>' + esc(cur()) + '</em></b>' +
+        '<em>' + esc(T('بمتوسط التكلفة المتحرك', 'Moving-average cost')) + '</em></div>' +
+      '<div class="u2l-cell"><span>' + esc(T('حركات الفترة', 'Movements')) + '</span>' +
+        '<b class="num">' + esc(n(s.movement_count || 0)) + '</b>' +
+        '<em>' + esc(lRangeLabel(d)) + '</em></div>' +
+      '<div class="u2l-cell is-ok"><span>' + esc(T('الوارد', 'In')) + '</span>' +
+        '<b class="num">' + esc(m(s.in_value || 0)) + '</b>' +
+        '<em>' + esc(T('مشتريات وتحويلات وتسويات', 'Purchases, transfers, counts')) + '</em></div>' +
+      '<div class="u2l-cell is-bad"><span>' + esc(T('الصادر', 'Out')) + '</span>' +
+        '<b class="num">' + esc(m(s.out_value || 0)) + '</b>' +
+        '<em>' + esc(T('مبيعات وتحويلات وهالك', 'Sales, transfers, waste')) + '</em></div>' +
+    '</section>' +
+    (wh ? '<p class="u2l-scope">' + esc(T('أرقام الشريط فوق على مستوى الشركة كلها؛ فلتر المخزن بيضيّق الحركات اللي تحت بس.',
+      'The strip above is company-wide; the warehouse filter only narrows the movements below.')) + '</p>' : '');
+  }
+
+  function lRangeLabel(d) {
+    var p = (d && d.params) || {};
+    var r = p.range || 'month';
+    if (r === 'today') return T('النهاردة', 'Today');
+    if (r === 'week') return T('آخر ٧ أيام', 'Last 7 days');
+    if (r === 'year') return T('السنة دي', 'This year');
+    return T('الشهر ده', 'This month');
+  }
+
+  function lCheck(d) {
+    var rec = d && d.rec;
+    if (!rec) return '';
+    var bad = (rec.mismatches || []).length;
+    if (rec.ok) {
+      return '<section class="u2l-ok"><span class="u2l-ok-i">' + U.icon('check', 15) + '</span>' +
+        '<span>' + esc(T('تحقق آلي: مجموع الحركات = الأرصدة المحفوظة في ' + n(rec.checked) + ' رصيد.',
+          'Automatic check: movement sum equals the cached balance across ' + n(rec.checked) + ' balances.')) + '</span></section>';
+    }
+    return '<section class="u2l-ok is-bad"><span class="u2l-ok-i">' + U.icon('alert', 15) + '</span>' +
+      '<span>' + esc(T(n(bad) + ' رصيد فيه فرق بين الحركات والرصيد المحفوظ.', n(bad) + ' balances disagree with their movements.')) + '</span></section>';
+  }
+
+  var L_GROUPS = [
+    { k: 'all', ar: 'الكل', en: 'All' },
+    { k: 'in', ar: 'وارد', en: 'In' },
+    { k: 'out', ar: 'صادر', en: 'Out' },
+    { k: 'purchase', ar: 'مشتريات', en: 'Purchases' },
+    { k: 'sale', ar: 'مبيعات', en: 'Sales' },
+    { k: 'transfer', ar: 'تحويلات', en: 'Transfers' },
+    { k: 'adjust', ar: 'تسويات وهالك', en: 'Adjustments' }
+  ];
+
+  function lBar(d) {
+    var p = (d && d.params) || {};
+    var meta = lMeta();
+    var opts = '<option value="">' + esc(T('كل المخازن', 'All warehouses')) + '</option>' +
+      Object.keys(meta.whs).map(function (id) {
+        var w = meta.whs[id];
+        return '<option value="' + esc(id) + '"' + (p.warehouse === id ? ' selected' : '') + '>' + esc(U.L(w)) + '</option>';
+      }).join('');
+    var ranges = [['today', 'النهاردة', 'Today'], ['week', 'أسبوع', 'Week'], ['month', 'شهر', 'Month'], ['year', 'سنة', 'Year']];
+    return '<section class="u2l-bar">' +
+      '<div class="u2l-search">' + U.icon('search', 16) +
+        '<input type="search" inputmode="search" data-u2l-search value="' + esc(p.q || '') + '" placeholder="' +
+        esc(T('رقم المستند أو الصنف…', 'Document or item…')) + '"></div>' +
+      '<select class="u2l-sel" data-u2l-wh aria-label="' + esc(T('المخزن', 'Warehouse')) + '">' + opts + '</select>' +
+      '<div class="u2l-seg">' + ranges.map(function (r) {
+        return '<button type="button" class="u2l-sg' + ((p.range || 'month') === r[0] ? ' is-on' : '') +
+          '" data-act="u2l-range" data-id="' + r[0] + '">' + esc(ar() ? r[1] : r[2]) + '</button>';
+      }).join('') + '</div>' +
+      '<span class="grow"></span>' +
+      '<div class="u2l-chips">' + L_GROUPS.map(function (g) {
+        return '<button type="button" class="u2l-chip' + ((p.group || 'all') === g.k ? ' is-on' : '') +
+          '" data-act="u2l-group" data-id="' + g.k + '">' + esc(ar() ? g.ar : g.en) + '</button>';
+      }).join('') + '</div>' +
+    '</section>';
+  }
+
+  function lDayIndex(sum) {
+    var idx = {};
+    ((sum && sum.series) || []).forEach(function (x) { idx[x.date] = x; });
+    return idx;
+  }
+
+  function lList(d) {
+    var rows = (d && d.rows) || [];
+    if (!rows.length) {
+      return '<section class="u2d-card u2i-empty">' + U.icon('layers', 24) +
+        '<p>' + esc(T('مفيش حركات في الاختيار ده.', 'No movements in this selection.')) + '</p></section>';
+    }
+    var p0 = (d && d.params) || {};
+    /* the per-day figures come from a whole-range, all-warehouse summary, so they
+       are only shown while the list is unfiltered; otherwise they would describe
+       a wider set than the rows underneath them */
+    var clean = (p0.group || 'all') === 'all' && !p0.q && !p0.warehouse;
+    var idx = clean ? lDayIndex(d.summary) : {};
+    var meta = lMeta();
+    var out = [], last = null;
+    rows.forEach(function (r) {
+      if (!last || last.date !== r.date) {
+        var day = idx[r.date];
+        out.push('<li class="u2l-day" data-day="' + esc(r.date) + '"><b>' + esc(fmt.date(r.date)) + '</b>' +
+          (day ? '<span class="u2l-di">' + esc(T('داخل ', 'in ')) + '<i class="num">' + esc(m(day.in || 0)) + '</i></span>' +
+                 '<span class="u2l-do">' + esc(T('خارج ', 'out ')) + '<i class="num">' + esc(m(day.out || 0)) + '</i></span>' : '') +
+          '</li>');
+        last = { date: r.date };
+      }
+      var p = meta.prods[r.product_id] || {};
+      var src = lSrc(r.source_type);
+      var neg = Number(r.qty) < 0;
+      out.push('<li class="u2l-r">' +
+        '<span class="u2l-doc"><b class="num">' + esc(r.doc || '—') + '</b>' +
+          '<span class="u2l-pill is-' + esc(src.tone) + '">' + esc(U.L(src)) + '</span></span>' +
+        '<span class="u2l-item"><b>' + esc(U.L(p) || r.product_id) + '</b><em class="num">' + esc(p.sku || '') + '</em></span>' +
+        '<span class="u2l-wh">' + esc(lWhName(r.warehouse_id)) + '</span>' +
+        '<span class="u2l-qty num"><i>' + esc(T('كمية', 'Qty')) + '</i><b class="' + (neg ? 'is-out' : 'is-in') + '">' +
+          esc((neg ? '−' : '+') + q(Math.abs(Number(r.qty) || 0))) + '</b></span>' +
+        '<span class="u2l-bal num"><i>' + esc(T('الرصيد', 'Balance')) + '</i><b>' + esc(q(r.balance_after)) + '</b></span>' +
+        '<span class="u2l-val num"><i>' + esc(T('قيمة', 'Value')) + '</i><b>' + esc(m(r.value || 0)) + '</b></span>' +
+      '</li>');
+    });
+    var count = Number(d.count) || rows.length;
+    var size = Number(d.size) || L_PAGE;
+    var page = Number(d.page) || 1;
+    var first = (page - 1) * size + 1;
+    var lastN = first + rows.length - 1;
+    var pages = Math.max(1, Math.ceil(count / size));
+    return '<section class="u2l-wrap">' +
+      '<div class="u2l-head"><span>' + esc(T('المستند', 'Document')) + '</span><span>' + esc(T('الصنف', 'Item')) + '</span>' +
+        '<span class="u2l-hw">' + esc(T('المخزن', 'Warehouse')) + '</span>' +
+        '<span class="u2l-r2">' + esc(T('الكمية', 'Qty')) + '</span>' +
+        '<span class="u2l-r2">' + esc(T('الرصيد بعد', 'Balance after')) + '</span>' +
+        '<span class="u2l-r2">' + esc(T('القيمة', 'Value')) + '</span></div>' +
+      '<ul class="u2l-list">' + out.join('') + '</ul>' +
+      '<div class="u2l-foot"><span class="num">' +
+        esc(T('عرض ' + n(first) + '–' + n(lastN) + ' من ' + n(count), 'Showing ' + n(first) + '–' + n(lastN) + ' of ' + n(count))) +
+      '</span>' +
+        '<span class="grow"></span>' +
+        '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2l-page" data-id="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>' +
+          esc(T('السابق', 'Previous')) + '</button>' +
+        '<span class="u2l-pgn num">' + esc(n(page) + ' / ' + n(pages)) + '</span>' +
+        '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2l-page" data-id="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>' +
+          esc(T('التالي', 'Next')) + '</button>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function loadLedger(ctx) {
+    var f = ctx.filters;
+    f.range = f.range || 'month';
+    f.group = f.group || 'all';
+    f.page = Number(f.page) || 1;
+    var r = lRange(f);
+    var base = { from: r.from, to: r.to, warehouse_id: f.warehouse || null, q: f.q || '', page: f.page, page_size: L_PAGE };
+    return Promise.all([
+      U.api.call('erp_stock_ledger', Object.assign({}, base, { source_group: f.group })),
+      U.api.call('erp_stock_summary', { from: r.from, to: r.to }).catch(function () { return null; }),
+      U.api.call('erp_stock_reconcile', {}).catch(function () { return null; })
+    ]).then(function (res) {
+      var d = res[0] || {};
+      return {
+        rows: d.rows || [], count: d.count || 0, page: d.page || f.page, size: d.page_size || L_PAGE,
+        totals: d.totals || {}, summary: res[1] || {}, rec: res[2] || null,
+        params: { range: f.range, group: f.group, q: f.q || '', warehouse: f.warehouse || '' }
+      };
+    });
+  }
+
+  function viewLedger(ctx, d) {
+    return '<div class="u2d u2l">' + lHead() + lTip(d) + lStrip(d) + lCheck(d) + lBar(d) + lList(d) + '</div>';
+  }
+
+  var lFocus = false, lTimer = null;
+  function afterLedger(ctx, page) {
+    var slot = page.querySelector('.u2d-tip-bot');
+    if (slot && window.UnoBot && !slot.__mounted) {
+      try { slot.__mounted = window.UnoBot.mount(slot, { state: 'happy' }); } catch (e) { console.warn(e); }
+    }
+    var input = page.querySelector('[data-u2l-search]');
+    if (input) {
+      if (lFocus) { input.focus(); try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {} lFocus = false; }
+      input.addEventListener('input', function () {
+        var v = input.value;
+        clearTimeout(lTimer);
+        lTimer = setTimeout(function () { lFocus = true; ctx.setFilter('page', 1); ctx.setFilter('q', v); ctx.reload(); }, 420);
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); clearTimeout(lTimer); lFocus = true; ctx.setFilter('page', 1); ctx.setFilter('q', input.value); ctx.reload(); }
+      });
+    }
+    var sel = page.querySelector('[data-u2l-wh]');
+    if (sel) {
+      sel.addEventListener('change', function () {
+        ctx.setFilter('page', 1); ctx.setFilter('warehouse', sel.value); ctx.reload();
+      });
+    }
+  }
+
+  var ledActions = {
+    'u2l-range': function (ctx, el) { ctx.setFilter('page', 1); ctx.setFilter('range', el.getAttribute('data-id')); ctx.reload(); },
+    'u2l-group': function (ctx, el) { ctx.setFilter('page', 1); ctx.setFilter('group', el.getAttribute('data-id')); ctx.reload(); },
+    'u2l-page': function (ctx, el) {
+      var p = Number(el.getAttribute('data-id'));
+      if (!p || p < 1) return;
+      ctx.setFilter('page', p); ctx.reload();
+    },
+    'u2l-bal': function () { U.go('inventory.balances'); },
+    'u2l-export': function (ctx) {
+      var d = (ctx && ctx.data) || {};
+      var rows = d.rows || [];
+      if (!rows.length) { U.toast(T('لا بيانات للتصدير', 'Nothing to export'), 'warn'); return; }
+      var out = [[T('التاريخ', 'Date'), T('المستند', 'Document'), T('النوع', 'Type'), T('الصنف', 'Item'), 'SKU',
+        T('المخزن', 'Warehouse'), T('الكمية', 'Qty'), T('الرصيد بعد', 'Balance after'), T('تكلفة الوحدة', 'Unit cost'), T('القيمة', 'Value')]];
+      rows.forEach(function (r) {
+        var p = lProd(r.product_id);
+        out.push([r.date || '', r.doc || '', U.L(lSrc(r.source_type)), U.L(p) || r.product_id, p.sku || '',
+          lWhName(r.warehouse_id), r.qty, r.balance_after, r.unit_cost, r.value]);
+      });
+      U.util.download('uno-stock-ledger-' + U.util.todayISO() + '.csv', U.util.csv(out));
+      U.toast(T('تم تصدير الصفحة', 'Page exported'));
+    }
+  };
+
   /* ======================================================================
      install
      ====================================================================== */
@@ -1355,7 +1666,21 @@
     };
     return true;
   }
-  function installAll() { var a = install(); var b = installTreasuries(); var c = installExpenses(); var d = installJournal(); var e = installVat(); var f = installSuppliers(); return a && b && c && d && e && f; }
+  function installLedger() {
+    var entry = U.screens && U.screens['inventory.ledger'];
+    if (!entry) return false;
+    var oa = origActions('inventory.ledger');
+    entry.def = {
+      id: 'inventory.ledger',
+      title: { ar: 'حركات المخزون', en: 'Stock ledger' },
+      load: loadLedger,
+      view: viewLedger,
+      after: afterLedger,
+      actions: Object.assign({}, oa, ledActions)
+    };
+    return true;
+  }
+  function installAll() { var a = install(); var b = installTreasuries(); var c = installExpenses(); var d = installJournal(); var e = installVat(); var f = installSuppliers(); var g = installLedger(); return a && b && c && d && e && f && g; }
   if (!installAll()) {
     var tries = 0;
     var t = setInterval(function () {
