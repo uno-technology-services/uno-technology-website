@@ -89,3 +89,11 @@ a:has(>img[src*="banner-"]){display:inline-block;min-height:44px}
   #chat-fab{inset-inline-start:auto!important;inset-inline-end:12px;width:56px;height:56px}
   #top-btn{inset-inline-end:auto!important;inset-inline-start:12px}
 }
+
+/* v6: checkout header targets, secure chip contrast, store filter checkboxes with a real 44px hit area */
+.uo-brand,.uo-head__support,.uo-back{min-height:44px;display:inline-flex;align-items:center}
+html:not([data-theme=dark]) .uo-chip--sec,html:not([data-theme=dark]) .uo-chip--secure{color:#15803D}
+main.us input[type=checkbox]{-webkit-appearance:none;appearance:none;width:44px;height:44px;margin:0 -8px;display:inline-grid;place-items:center;background:transparent;border:0;cursor:pointer;flex:none}
+main.us input[type=checkbox]::before{content:"";width:22px;height:22px;border-radius:6px;border:2px solid #8a8f98;background:var(--bg,#fff);box-sizing:border-box;transition:background .15s,border-color .15s}
+main.us input[type=checkbox]:checked::before{background:#C24600 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;border-color:#C24600}
+.uo-sugg__card em{background:#191A1E}
