@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="assets/uno2-boot.js?v=1"></script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta charset="utf-8">
@@ -8,8 +9,9 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#F65A00">
 <title>كلمة مرور جديدة · New password</title>
+<link rel="stylesheet" href="assets/uno2-a11y.css?v=1">
 <link rel="stylesheet" href="assets/uno-tokens.css?v=1">
-<link rel="stylesheet" href="assets/auth2-auth.css?v=3">
+<link rel="stylesheet" href="assets/auth2-auth.css?v=1">
 <link rel="stylesheet" href="assets/uno-type.css?v=1">
 <link rel="stylesheet" href="assets/uno-type2.css?v=1">
 <style>
@@ -17,7 +19,7 @@
 .ua-pwbar i{ display:block; height:100%; width:0; border-radius:99px; background:#c33a3a; transition:width .18s ease, background .18s ease }
 .ua-rules{ list-style:none; margin:0 0 14px; padding:0; display:grid; gap:6px }
 .ua-rules li{ display:block; font-size:12px; line-height:1.9; color:var(--uno-text-2,#5b6470) }
-.ua-rules li em{ width:15px; height:15px; border-radius:99px; display:inline-grid; place-items:center; font-style:normal; font-size:9.5px; font-weight:800; background:rgba(0,0,0,.07); color:var(--uno-text-2,#5b6470); margin-inline-end:7px; vertical-align:-2px }
+.ua-rules li em{ width:15px; height:15px; border-radius:99px; display:inline-grid; place-items:center; font-style:normal; font-size:12px; font-weight:800; background:rgba(0,0,0,.07); color:var(--uno-text-2,#5b6470); margin-inline-end:7px; vertical-align:-2px }
 .ua-card{ gap:10px }
 .ua-hint{ min-height:18px; font-size:12px; font-weight:600; color:var(--uno-text-2,#5b6470); margin-top:-4px }
 .ua-hint.is-ok{ color:#1f8a53 } .ua-hint.is-bad{ color:#c33a3a }
@@ -29,7 +31,7 @@
 <body style="margin:0">
 <script src="assets/config.js"></script>
 <script src="assets/cloud.js"></script>
-<script src="assets/auth2-auth.js?v=2"></script>
+<script src="assets/auth2-auth.js?v=1"></script>
 <script>
 (function () {
   var DICT = {
@@ -140,5 +142,6 @@
   setTimeout(function () { try { p1.focus(); } catch (e) {} }, 200);
 })();
 </script>
+<script src="assets/uno2-a11y.js?v=1" defer></script>
 </body>
 </html>
