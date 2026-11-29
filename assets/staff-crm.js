@@ -5,7 +5,12 @@
   var T = S.T, esc = S.esc, flt = 'open';
   var STG = { new: ['جديد', 'New'], contacted: ['تم التواصل', 'Contacted'], quoted: ['عرض سعر', 'Quoted'], won: ['تم البيع', 'Won'], lost: ['خسارة', 'Lost'] };
   var NK = { call: ['اتصال', 'Call'], visit: ['زيارة', 'Visit'], whatsapp: ['واتساب', 'WhatsApp'], note: ['ملاحظة', 'Note'], stage: ['المرحلة', 'Stage'] };
-  function rpc(n, b) { return S.api('POST', 'rpc/' + n, b || {}); }
+  var V4 = { crm_quote_status: 'crm_quote_status4', crm_quote_share_create: 'crm_quote_share_create4', crm_quote_share_revoke: 'crm_quote_share_revoke4', crm_quote_to_invoice: 'crm_quote_to_invoice4' };
+  function rpc(n, b) {
+    if (!V4[n]) return S.api('POST', 'rpc/' + n, b || {});
+    /* branch-aware (0200) version first; old one only when the new function does not exist yet */
+    return S.api('POST', 'rpc/' + V4[n], b || {}).catch(function (e) { if (/PGRST202|Could not find|not find the function|\b404\b/i.test(String(e && e.message || e))) return S.api('POST', 'rpc/' + n, b || {}); throw e; });
+  }
   function can(p) { var c = S.ctx; return c.role === 'owner' || (c.perms || []).indexOf(p) >= 0; }
   function errmsg(e) { var m = String(e && e.message || e); return navigator.onLine ? m.replace(/^.*?:\s*/, '') : T(['لا يوجد اتصال', 'No connection']); }
   function val(i) { return document.getElementById(i).value.trim(); }

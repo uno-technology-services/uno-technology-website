@@ -11,7 +11,7 @@
   var AR = function (ar, en) { return U.state.lang === 'ar' ? ar : en; };
   var ROWS = {};
 
-  function rpc(name, args) {
+  function rpcRaw(name, args) {
     if (!C || !CL || !CL.token) return Promise.reject(new Error(AR('الخدمة غير متصلة', 'Not connected')));
     return CL.token().then(function (tk) {
       return fetch(C.url + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: C.key, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) })
@@ -26,6 +26,12 @@
           });
         });
     });
+  }
+  var V4 = { crm_quote_share_create: 'crm_quote_share_create4', crm_quote_share_revoke: 'crm_quote_share_revoke4', crm_quote_to_invoice: 'crm_quote_to_invoice4', crm_quotes_all2: 'crm_quotes_all4' };
+  /* branch-aware (0200) version first; old one only when the new function does not exist yet */
+  function rpc(name, args) {
+    if (!V4[name]) return rpcRaw(name, args);
+    return rpcRaw(V4[name], args).catch(function (e) { if (/PGRST202|Could not find|not find the function|\b404\b/i.test(String(e && e.message || e))) return rpcRaw(name, args); throw e; });
   }
   var STAT = { draft: ['مسودة', 'Draft', 'neutral'], sent: ['مرسل', 'Sent', 'info'], accepted: ['مقبول', 'Accepted', 'ok'], rejected: ['مرفوض', 'Rejected', 'bad'] };
   function statusPill(q) {
