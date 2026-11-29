@@ -107,6 +107,8 @@
     document.getElementById('qpc').onclick = function () { el.remove(); };
     document.getElementById('qpp').onclick = function () { try { window.print(); } catch (e) { alert(T(['الطباعة غير متاحة على هذا الجهاز', 'Printing is not available on this device'])); } };
   }
+  /* MARK nq-1: expose the print view to the standalone New quote screen */
+  S.quotePdf = quotePdf;
   function quotes(id, l, ed) {
     var box = document.getElementById('qp'); if (!box) return;
     var lines = [];
