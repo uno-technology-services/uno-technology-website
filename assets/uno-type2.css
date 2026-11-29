@@ -118,3 +118,6 @@ html:not([data-theme=dark]) .wrap.art a.back,html:not([data-theme=dark]) .wrap.a
 .wrap.art a.back{display:inline-flex;align-items:center;min-height:44px}
 .wrap.art .shr,.wrap.art button.shr{min-height:44px;display:inline-flex;align-items:center}
 html:not([data-theme=dark]) .wrap.art .acta .btn.alt,html:not([data-theme=dark]) .wrap.art .acta .btn.alt *{color:#B03F00}
+/* v10: article table of contents contrast and tap size */
+.toc button{color:#B03F00!important;min-height:44px;display:flex!important;align-items:center;box-sizing:border-box}
+html[data-theme=dark] .toc button{color:#FF9E4A!important}
