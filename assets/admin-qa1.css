@@ -1,0 +1,4 @@
+/* QA fix 5: phone numbers in tables stay plain text in the panel colours (iOS and some browsers auto-link them in blue with an underline). */
+a[x-apple-data-detectors],td a[href^="tel:"],.tbl a[href^="tel:"]{color:inherit!important;text-decoration:none!important;font:inherit!important}
+/* QA fix 4: empty list state with the robot */
+.qa-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 12px;text-align:center}.qa-empty img{width:96px;height:96px;object-fit:contain}.qa-empty .sub{margin:0}
