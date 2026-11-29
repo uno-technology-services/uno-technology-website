@@ -1,0 +1,5 @@
+/* Admin v2: one radius scale (12 controls, 16 panels). Additive, loaded last. The :not(#x) part lifts specificity above the id rules injected by the admin scripts. No admin control uses a pill or circle radius, checked on every screen. */
+:root{--a-r1:12px;--a-r2:16px}
+html body button:not(#x),html body input:not(#x):not([type=checkbox]):not([type=radio]),html body select:not(#x),html body textarea:not(#x),
+html body .btn:not(#x),html body .ni:not(#x),html body .thumb:not(#x),html body .img img,html body .ph .pi img,html body .pw:not(#x){border-radius:var(--a-r1)}
+html body .main:not(#x),html body .card:not(#x){border-radius:var(--a-r2)}
