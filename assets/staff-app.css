@@ -67,6 +67,7 @@ h2.sec::before{content:"";width:4px;height:16px;border-radius:2px;background:var
 .u-nav a{flex:none;padding:12px 0;font-size:11px}
 .u-nav a:hover{background:var(--u-surface-2);color:var(--u-text)}
 .u-nav a.on{background:var(--u-orange-soft,#FFF1E8)}
+.u-nav .fab{margin-top:6px;width:48px;height:48px;align-self:center;border-width:3px}
 .lsplit{margin-inline-start:-88px}}
 /* login */
 .lsplit{min-height:100vh;display:block}.lmain{padding:var(--u-s4);display:flex;flex-direction:column;align-items:center}.lbar{align-self:stretch;display:flex;justify-content:flex-end;padding:8px 0}

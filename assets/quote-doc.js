@@ -24,7 +24,8 @@
   }
   function arWords(n) {
     if (n === 0) return 'صفر';
-    var th = Math.floor(n / 1000), r = n % 1000, p = [];
+    var mi = Math.floor(n / 1e6), th = Math.floor((n % 1e6) / 1000), r = n % 1000, p = [];
+    if (mi) p.push(mi === 1 ? 'مليون' : mi === 2 ? 'مليونان' : mi <= 10 ? ar999(mi) + ' ملايين' : ar999(mi) + ' مليون');
     if (th) {
       var w;
       if (th === 1) w = 'ألف'; else if (th === 2) w = 'ألفان'; else if (th <= 10) w = ar999(th) + ' آلاف'; else w = ar999(th) + ' ألف';
@@ -49,7 +50,7 @@
   }
   function words(total, lang) {
     var n = Math.floor(total + 1e-9), c = Math.round((total - n) * 100);
-    if (lang === 'ar') { var m = n % 100, cu = (m >= 3 && m <= 10) ? 'جنيهات مصرية' : (m >= 11) ? 'جنيهًا مصريًا' : 'جنيه مصري'; return arWords(n) + ' ' + cu + (c ? ' و' + arWords(c) + ' قرشًا' : '') + ' فقط لا غير'; }
+    if (lang === 'ar') { var m = n % 100, cu = (m >= 3 && m <= 10) ? 'جنيهات مصرية' : (m >= 11) ? 'جنيهًا مصريًا' : 'جنيه مصري'; var cuw = (n === 1) ? 'جنيه مصري واحد' : (n === 2) ? 'جنيهان مصريان' : null; return (cuw ? (n === 1 ? 'جنيه مصري واحد' : 'جنيهان مصريان') : (n === 200 ? 'مائتا ' + 'جنيه مصري' : arWords(n) + ' ' + cu)) + (c ? ' و' + arWords(c) + ' قرشًا' : '') + ' فقط لا غير'; }
     if (lang === 'en') { var s = enWords(n) + ' Egyptian pounds' + (c ? ' and ' + enWords(c) + ' piasters' : '') + ' only'; return s.charAt(0).toUpperCase() + s.slice(1); }
     return '';
   }
