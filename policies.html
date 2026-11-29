@@ -30,4 +30,4 @@ function draw(){var t=T[lang];document.documentElement.lang=lang;document.docume
  if(location.hash){var e=document.getElementById(location.hash.slice(1));e&&e.scrollIntoView()}}
 lg.onclick=function(){lang=lang==='ar'?'en':'ar';localStorage.setItem('uno_lang',lang);localStorage.setItem('lang',lang);draw()};
 draw();UNO_STORE_RPC('store_meta',{}).then(function(r){data=r.policies||{};draw()}).catch(function(){draw()});
-</script><link rel="stylesheet" href="assets/uno-font.css?v=3"><script src="assets/uno-arfix.js?v=1" defer></script><link rel="stylesheet" href="assets/uno-type2.css?v=4"></body></html>
+</script><link rel="stylesheet" href="assets/uno-font.css?v=3"><script src="assets/uno-arfix.js?v=1" defer></script><link rel="stylesheet" href="assets/uno-type2.css?v=5"></body></html>
