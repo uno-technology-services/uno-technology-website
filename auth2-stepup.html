@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F65A00">
+<title>تأكيد العملية · Step-up</title>
+<link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/auth2-auth.css?v=4">
+<link rel="stylesheet" href="assets/uno-type.css?v=1">
+<link rel="stylesheet" href="assets/uno-type2.css?v=1">
+</head>
+<body style="margin:0">
+<script src="assets/config.js"></script>
+<script src="assets/cloud.js"></script>
+<script src="assets/uno-staff-email.js?v=1"></script>
+<script src="assets/auth2-auth.js?v=2"></script>
+<script>
+(function () {
+  var DICT = {
+    ar: {
+      title: 'تأكيد العملية', sub: 'العملية دي محتاجة تأكيد هويتك مرة تانية.',
+      note: 'بنطلب التأكيد للأعمال الحساسة زي المرتجعات، الخصومات الكبيرة، وإلغاء الفواتير.',
+      verify: 'تأكيد', cancel: 'إلغاء', pwLabel: 'كلمة المرور', pw: 'كلمة المرور', acctLabel: 'الحساب',
+      show: 'إظهار', hide: 'إخفاء', working: 'جارٍ التأكيد…', errPrefix: 'فشل التأكيد: ',
+      wrong: 'أدخل كلمة المرور للتأكيد.'
+    },
+    en: {
+      title: 'Confirm this action', sub: 'This action needs you to confirm your identity again.',
+      note: 'We ask for confirmation on sensitive actions: returns, large discounts and voided invoices.',
+      verify: 'Confirm', cancel: 'Cancel', pwLabel: 'Password', pw: 'Password', acctLabel: 'Account',
+      show: 'Show', hide: 'Hide', working: 'Confirming…', errPrefix: 'Confirmation failed: ',
+      wrong: 'Enter your password to confirm.'
+    }
+  };
+  var reason = new URLSearchParams(location.search).get('reason') || '';
+  var el = UnoAuth.card({
+    dict: DICT, logo: 'assets/logo-uno-technology.png', bot: true, state: 'thinking', note: true,
+    body: '<div class="ua-acct"><span data-ua-k="acctLabel"></span><b id="a2acct" dir="ltr"></b></div>' +
+          '<div class="ua-field"><label for="a2pw" data-ua-k="pwLabel"></label>' +
+          '<div class="ua-input-wrap has-btn"><input class="ua-input" id="a2pw" type="password" dir="ltr" autocomplete="current-password" data-ua-ph="pw">' +
+          '<button type="button" class="ua-eye" data-ua-k="show"></button></div></div>' +
+          (reason ? '<div class="ua-count" id="a2reason"></div>' : ''),
+    actions: '<button type="button" class="ua-btn" id="a2ok" data-ua-k="verify"></button>' +
+             '<button type="button" class="ua-btn is-ghost" id="a2no" data-ua-k="cancel"></button>'
+  });
+  document.body.appendChild(el);
+  if (reason) el.querySelector('#a2reason').textContent = reason;
+  (function () {
+    var box = el.querySelector('#a2acct'); if (!box) return;
+    var em = '';
+    try { em = window.CLOUD && window.CLOUD.email ? String(window.CLOUD.email() || '') : ''; } catch (e) { em = ''; }
+    if (!em) { box.parentNode.style.display = 'none'; return; }
+    box.textContent = window.UnoStaffEmail ? window.UnoStaffEmail.full(em) : em;
+  })();
+  var pw = el.querySelector('#a2pw'), eye = el.querySelector('.ua-eye'), msg = el.querySelector('.ua-msg');
+  eye.onclick = function () {
+    var h = pw.type === 'password'; pw.type = h ? 'text' : 'password';
+    var d = DICT[el.getAttribute('data-lang') || 'ar'];
+    eye.textContent = h ? d.hide : d.show;
+  };
+  el.querySelector('#a2no').onclick = function () { if (history.length > 1) history.back(); else location.href = 'app.html'; };
+  el.querySelector('#a2ok').onclick = function () {
+    var d = DICT[el.getAttribute('data-lang') || 'ar'];
+    if (!pw.value) { msg.className = 'ua-msg'; msg.textContent = d.wrong; return; }
+    msg.className = 'ua-msg'; msg.textContent = d.working;
+    /* re-authenticate with the same credential the session was created with */
+    window.CLOUD.login(window.CLOUD.email(), pw.value).then(function () {
+      msg.className = 'ua-msg is-ok'; msg.textContent = 'OK';
+      setTimeout(function () { if (history.length > 1) history.back(); }, 350);
+    }, function (e) { msg.className = 'ua-msg'; msg.textContent = d.errPrefix + e.message; });
+  };
+  pw.focus();
+})();
+</script>
+</body>
+</html>

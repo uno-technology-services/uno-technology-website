@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F65A00">
+<title>رمز التحقق · Verification code</title>
+<link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/auth2-auth.css?v=4">
+<link rel="stylesheet" href="assets/uno-type.css?v=1">
+<link rel="stylesheet" href="assets/uno-type2.css?v=1">
+</head>
+<body style="margin:0">
+<script src="assets/config.js"></script>
+<script src="assets/cloud.js"></script>
+<script src="assets/auth2-auth.js?v=2"></script>
+<script>
+(function () {
+  var DICT = {
+    ar: {
+      title: 'تأكيد الرمز', sub: 'أرسلنا رمز من ٦ أرقام إلى بريدك.',
+      note: 'الرمز صالح ١٠ دقائق. لو ما وصلش، اضغط إعادة الإرسال بعد انتهاء العدّاد.',
+      verify: 'تأكيد', resend: 'إعادة إرسال الرمز', back: 'رجوع للدخول',
+      wait: 'إعادة الإرسال بعد', sent: 'تم إرسال رمز جديد.', wrong: 'الرمز غير مكتمل.',
+      pending: 'خدمة التحقق (OTP) لسه مش مفعّلة على الخادم، فمفيش تحقق حقيقي هنا.',
+      pendingEn: 'The OTP verification service is not enabled on the server yet, so nothing is really verified here.'
+    },
+    en: {
+      title: 'Confirm the code', sub: 'We sent a 6-digit code to your email.',
+      note: 'The code is valid for 10 minutes. If it did not arrive, resend once the timer ends.',
+      verify: 'Verify', resend: 'Resend code', back: 'Back to sign-in',
+      wait: 'Resend in', sent: 'A new code was sent.', wrong: 'The code is incomplete.',
+      pending: 'The OTP verification service is not enabled on the server yet, so nothing is really verified here.',
+      pendingEn: 'The OTP verification service is not enabled on the server yet, so nothing is really verified here.'
+    }
+  };
+  var el = UnoAuth.card({
+    dict: DICT, logo: 'assets/logo-uno-technology.png', bot: true, state: 'listening', note: true,
+    body: '<div class="ua-otp-slot"></div><div class="ua-count" id="a2count"></div>',
+    actions: '<button type="button" class="ua-btn" id="a2ok"></button>' +
+             '<a class="ua-btn is-ghost" href="auth2-login.html" id="a2back" style="text-align:center;text-decoration:none;line-height:1.4"></a>'
+  });
+  document.body.appendChild(el);
+  var boxes = UnoAuth.otp(6, submit);
+  el.querySelector('.ua-otp-slot').appendChild(boxes);
+  var msg = el.querySelector('.ua-msg'), okBtn = el.querySelector('#a2ok');
+  var left = 30, timer;
+  function paint() {
+    var d = DICT[el.getAttribute('data-lang') || 'ar'];
+    okBtn.textContent = d.verify;
+    el.querySelector('#a2back').textContent = d.back;
+    document.getElementById('a2count').innerHTML = left > 0
+      ? d.wait + ' <b>' + left + 's</b>'
+      : '<a class="ua-link" href="#" id="a2resend">' + d.resend + '</a>';
+    var r = document.getElementById('a2resend');
+    if (r) r.onclick = function (e) { e.preventDefault(); left = 30; msg.className = 'ua-msg is-ok'; msg.textContent = d.sent; start(); paint(); };
+  }
+  function start() { clearInterval(timer); timer = setInterval(function () { left--; if (left < 0) left = 0; paint(); if (!left) clearInterval(timer); }, 1000); }
+  function submit(code) {
+    var d = DICT[el.getAttribute('data-lang') || 'ar'];
+    if (code.length !== 6) { msg.className = 'ua-msg'; msg.textContent = d.wrong; return; }
+    /* no auth_otp_verify RPC exists yet - say so instead of pretending to verify */
+    msg.className = 'ua-msg';
+    msg.textContent = d.pending;
+    okBtn.disabled = true;
+  }
+  okBtn.onclick = function () { submit(boxes.value()); };
+  document.addEventListener('uno-lang', paint);
+  paint(); start(); boxes.focusFirst();
+})();
+</script>
+</body>
+</html>

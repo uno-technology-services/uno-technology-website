@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F65A00">
+<title>محاولة أخرى بعد قليل · Try again shortly</title>
+<link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/auth2-auth.css?v=4">
+<link rel="stylesheet" href="assets/uno-type.css?v=1">
+<link rel="stylesheet" href="assets/uno-type2.css?v=1">
+</head>
+<body style="margin:0">
+<script src="assets/config.js"></script>
+<script src="assets/cloud.js"></script>
+<script src="assets/auth2-auth.js?v=2"></script>
+<script>
+(function () {
+  var DICT = {
+    ar: {
+      title: 'حاول مرة أخرى بعد دقائق', sub: 'أوقفنا تسجيل الدخول لوقت قصير بعد عدة محاولات. يمكنك أيضًا إعادة تعيين كلمة المرور الآن.',
+      note: 'الحماية دي بتقلل محاولات التخمين على حسابك. لو كنت صاحب الحساب، استنى العدّاد وجرّب تاني.',
+      retry: 'المحاولة تاني', reset: 'إعادة تعيين كلمة المرور', wait: 'حاول بعد'
+    },
+    en: {
+      title: 'Try again in a few minutes', sub: 'We paused sign-in for a short while after several attempts. You can also reset your password now.',
+      note: 'This slows down guessing attempts on your account. If it is your account, wait for the timer and try again.',
+      retry: 'Try again', reset: 'Reset password', wait: 'Try again in'
+    }
+  };
+  var until = Number(new URLSearchParams(location.search).get('until') || 0);
+  var el = UnoAuth.card({
+    dict: DICT, logo: 'assets/logo-uno-technology.png', bot: true, state: 'idle', note: true,
+    body: '<div class="ua-count" id="a2t" style="font-size:15px;text-align:center;padding:14px;border-radius:14px;background:var(--ua-surface-2);border:1px solid var(--ua-line)"></div>',
+    actions: '<a class="ua-btn" href="set-password.html" data-ua-k="reset" style="text-align:center;text-decoration:none;line-height:1.4"></a>' +
+             '<a class="ua-btn is-ghost" href="auth2-login.html" data-ua-k="retry" style="text-align:center;text-decoration:none;line-height:1.4"></a>'
+  });
+  document.body.appendChild(el);
+  var box = el.querySelector('#a2t');
+  function tick() {
+    var d = DICT[el.getAttribute('data-lang') || 'ar'];
+    var secs = Math.max(0, Math.round((until - Date.now()) / 1000));
+    var m = Math.floor(secs / 60), s = secs % 60;
+    box.innerHTML = d.wait + ' <b style="font-variant-numeric:tabular-nums;font-size:22px">' +
+      (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s + '</b>';
+    if (secs === 0) { box.innerHTML = '<a class="ua-link" href="auth2-login.html">' + d.retry + '</a>'; clearInterval(iv); }
+  }
+  if (!until || until < Date.now()) until = Date.now() + 15 * 60 * 1000;
+  var iv = setInterval(tick, 1000);
+  document.addEventListener('uno-lang', tick);
+  tick();
+})();
+</script>
+</body>
+</html>
