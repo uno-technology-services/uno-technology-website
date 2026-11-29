@@ -113,3 +113,8 @@ nav a{min-width:44px;justify-content:center}
 .acc .go.alt,.acc button.go.alt{background:transparent;color:#B03F00;border-color:#B03F00}
 .acc .go.alt *{color:#B03F00}
 html[data-theme=dark] .acc .go.alt,html[data-theme=dark] .acc .go.alt *{color:#FF9E4A;border-color:#FF9E4A}
+/* v9: blog article back link, share buttons, alt button */
+html:not([data-theme=dark]) .wrap.art a.back,html:not([data-theme=dark]) .wrap.art a.back *{color:#B03F00}
+.wrap.art a.back{display:inline-flex;align-items:center;min-height:44px}
+.wrap.art .shr,.wrap.art button.shr{min-height:44px;display:inline-flex;align-items:center}
+html:not([data-theme=dark]) .wrap.art .acta .btn.alt,html:not([data-theme=dark]) .wrap.art .acta .btn.alt *{color:#B03F00}
