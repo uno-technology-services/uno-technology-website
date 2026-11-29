@@ -1,0 +1,4 @@
+/* erp2-lists: selected row for the list pages (contacts, quotes, products, suppliers, expenses, contracts) */
+.ucrm tbody tr.is-sel td{background:var(--c-orange-soft)}
+.ucrm tbody tr{cursor:pointer}
+.ucrm tbody tr:focus-visible{outline:2px solid var(--c-orange); outline-offset:-2px}
