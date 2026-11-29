@@ -38,7 +38,7 @@
   };
   function ic(n, c) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (c ? ' class="' + c + '"' : '') + '>' + (I[n] || I.box) + '</svg>'; }
   function cur() { return lang === 'en' ? (ST.currency_en || '') : (ST.currency_ar || ''); }
-  function fmt(n) { try { return new Intl.NumberFormat(lang === 'ar' ? 'en-EG' : 'en-GB', { maximumFractionDigits: 2 }).format(n); } catch (e) { return String(n); } }
+  function fmt(n) { try { return new Intl.NumberFormat(lang === 'ar' ? 'en-EG' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n); } catch (e) { return String(n); } }
   function money(n) { return has(n) && isFinite(n) ? '<span class="num">' + fmt(n) + '</span> <small>' + esc(cur()) + '</small>' : ''; }
   function href(pg, o) { var q = []; o = o || {}; for (var k in o) if (has(o[k])) q.push(k + '=' + encodeURIComponent(o[k])); if (demo) q.push('demo=1'); return 'store2-' + pg + '.html' + (q.length ? '?' + q.join('&') : ''); }
   function linkTo(l) { l = String(l || ''); return /^[a-z0-9-]+$/.test(l) ? href(l) : (safe(l) || href('listing')); }
@@ -90,6 +90,7 @@
     var n = Math.round(Math.max(0, Math.min(5, r)));
     return '<span class="stars" role="img" aria-label="' + esc(r) + ' / 5">' + [1, 2, 3, 4, 5].map(function (k) { return ic('star', k <= n ? 'on' : ''); }).join('') + '<small class="num">' + esc(Math.round(r * 10) / 10) + '</small></span>';
   }
+  function dlg(cls, label, inner) { return '<dialog class="ov ' + cls + '" aria-label="' + esc(label) + '">' + inner + '</dialog>'; }
   function empty(a, b, c) { return '<div class="empty"><img src="assets/robot-uno-3d.webp" alt=""><b>' + esc(a) + '</b><span>' + esc(b) + '</span>' + (c || '') + '</div>'; }
   function dtag() { return ST.demo ? ' <span class="demo">' + L('بيانات تجريبية', 'Demo data') + '</span>' : ''; }
   function skeleton(n) { var s = ''; for (var i = 0; i < n; i++) s += '<div class="card sk" aria-hidden="true"><div class="im"></div><div class="cb"><span class="skl"></span><span class="skl s"></span></div></div>'; return '<div class="grid" role="status" aria-label="' + L('جاري التحميل', 'Loading') + '">' + s + '</div>'; }
@@ -127,9 +128,9 @@
   function mega() {
     if (U.panel !== 'mega') return '';
     var pr = ST.promo;
-    return '<div class="scrim" data-a="panel" data-v=""></div><section class="mega" role="dialog" aria-label="' + L('الأقسام', 'Categories') + '"><div class="mh"><b>' + L('الأقسام', 'Categories') + '</b><button class="ib" data-a="panel" data-v="" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x') + '</button></div><div class="mg">' +
+    return dlg('mega', L('الأقسام', 'Categories'), '<div class="mh"><b>' + L('الأقسام', 'Categories') + '</b><button class="ib" data-a="panel" data-v="" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x') + '</button></div><div class="mg">' +
       CATS.map(function (c) { return '<div class="mc"><a class="mt" href="' + href('listing', { cat: c.id }) + '">' + ic('box') + esc(nm(c)) + '</a>' + (c.children || []).map(function (s) { return '<a href="' + href('listing', { cat: s.id }) + '">' + esc(nm(s)) + '</a>'; }).join('') + '</div>'; }).join('') +
-      (pr ? '<a class="promo" href="' + linkTo(pr.link) + '"><b>' + esc(tx(pr, 'title')) + '</b><span>' + esc(tx(pr, 'text')) + '</span></a>' : '') + '</div></section>';
+      (pr ? '<a class="promo" href="' + linkTo(pr.link) + '"><b>' + esc(tx(pr, 'title')) + '</b><span>' + esc(tx(pr, 'text')) + '</span></a>' : '') + '</div>');
   }
   function tabbar() {
     var items = [['home', 'home', L('الرئيسية', 'Home')], ['store', 'listing', L('المتجر', 'Store')], ['fav', 'favorites', L('المفضلة', 'Favorites')], ['cart', 'cart', L('السلة', 'Cart')], ['acc', 'home', L('حسابي', 'Account')]];
@@ -146,17 +147,17 @@
   function foot() { return '<div class="foot"><img src="assets/logo-uno-technology.png" alt="Uno Technology Services"></div>'; }
   /* pages */
   function home() {
-    var h = '<div class="wrap">';
+    var h = '<div class="wrap"><h1 class="vh">' + L('أونو للخدمات التكنولوجية', 'Uno Technology Services') + '</h1>';
     if (D.loading) return h + skeleton(4) + '</div>';
     if (D.error) return h + errBox() + '</div>';
     var bn = ST.banners || [];
-    if (bn.length) h += '<section class="hero" aria-roledescription="carousel"><div class="hs-track">' + bn.map(function (s, k) { var im = s.image && safe(s.image); return '<div class="slide sl' + (k % 3) + '"><div class="hud"></div><div class="st">' + (ST.demo ? '<span class="demo">' + L('بيانات تجريبية', 'Demo data') + '</span>' : '') + '<h1>' + esc(tx(s, 'title')) + '</h1>' + (tx(s, 'text') ? '<p>' + esc(tx(s, 'text')) + '</p>' : '') + (s.link ? '<a class="add cta" href="' + linkTo(s.link) + '">' + L('تسوق الآن', 'Shop now') + '</a>' : '') + '</div>' + (im ? '<img class="rb" src="' + esc(im) + '" alt="">' : '') + '</div>'; }).join('') + '</div>' +
+    if (bn.length) h += '<section class="hero" aria-roledescription="carousel"><div class="hs-track">' + bn.map(function (s, k) { var im = s.image && safe(s.image); return '<div class="slide sl' + (k % 3) + '"><div class="hud"></div><div class="st">' + (ST.demo ? '<span class="demo">' + L('بيانات تجريبية', 'Demo data') + '</span>' : '') + '<h2 class="ht">' + esc(tx(s, 'title')) + '</h2>' + (tx(s, 'text') ? '<p>' + esc(tx(s, 'text')) + '</p>' : '') + (s.link ? '<a class="add cta" href="' + linkTo(s.link) + '">' + L('تسوق الآن', 'Shop now') + '</a>' : '') + '</div>' + (im ? '<img class="rb" src="' + esc(im) + '" alt="">' : '') + '</div>'; }).join('') + '</div>' +
       (bn.length > 1 ? '<div class="dots">' + bn.map(function (s, k) { return '<button data-a="hero" data-i="' + k + '" aria-label="' + (k + 1) + '" aria-pressed="' + (k === U.hero) + '"></button>'; }).join('') + '</div>' : '') + '</section>';
     if (CATS.length) h += '<section class="sec"><div class="sh"><h2>' + L('تسوق حسب القسم', 'Shop by category') + '</h2></div><div class="ct">' + CATS.map(function (c) { return '<a class="cat" href="' + href('listing', { cat: c.id }) + '">' + ic('box') + '<b>' + esc(nm(c)) + '</b></a>'; }).join('') + '</div></section>';
     if (D.offers && D.offers.length) h += '<section class="sec"><div class="sh"><h2>' + ic('bolt', 'in') + L('عروض', 'Offers') + '</h2></div><div class="hs">' + D.offers.map(function (x) { return card(x); }).join('') + '</div></section>';
     h += trust(ST.trust) + row(L('الأعلى تقييما', 'Top rated'), (D.pop || []).filter(function (x) { return has(x.rating); })) + row(L('وصل حديثا', 'New arrivals'), D.fresh);
     if (ST.brands && ST.brands.length) h += '<section class="sec"><div class="sh"><h2>' + L('الماركات', 'Brands') + '</h2></div><div class="brands">' + ST.brands.map(function (b) { return '<a class="brand" href="' + href('listing', { q: b }) + '">' + esc(b) + '</a>'; }).join('') + '</div></section>';
-    if (h === '<div class="wrap">') h += empty(L('لا توجد منتجات بعد', 'No products yet'), L('هتظهر العروض والأقسام والمنتجات هنا من إعدادات المتجر.', 'Offers, categories and products show here from the store settings.'));
+    if (h.indexOf('class="hero"') < 0 && h.indexOf('class="sec"') < 0) h += empty(L('لا توجد منتجات بعد', 'No products yet'), L('هتظهر العروض والأقسام والمنتجات هنا من إعدادات المتجر.', 'Offers, categories and products show here from the store settings.'));
     return h + foot() + '</div>';
   }
   function activeFilters() {
@@ -245,14 +246,15 @@
     if (!D.cart.length) return h + empty(L('السلة فاضية', 'Your cart is empty'), L('ضيف منتجات قبل إتمام الطلب.', 'Add products before checkout.'), '<a class="add cta" href="' + href('listing') + '">' + L('ابدأ التسوق', 'Start shopping') + '</a>') + foot() + '</div>';
     var steps = [L('العنوان', 'Address'), L('الشحن', 'Shipping'), L('الدفع', 'Payment'), L('المراجعة', 'Review')];
     var st = '<ol class="steps" aria-label="' + L('خطوات الطلب', 'Checkout steps') + '">' + steps.map(function (s, i) { return '<li class="' + (i < U.step ? 'done' : i === U.step ? 'now' : '') + '"' + (i === U.step ? ' aria-current="step"' : '') + '><span class="dot num">' + (i < U.step ? ic('chk') : i + 1) + '</span><b>' + esc(s) + '</b></li>'; }).join('') + '</ol>';
-    var f = function (k, l, w, type) { return '<label class="fld' + (w ? ' w' : '') + '"><span>' + l + '</span><input data-f="' + k + '" value="' + esc(U.form[k]) + '"' + (type ? ' type="' + type + '"' : '') + ' autocomplete="off"></label>'; };
-    var sel = function (k, l, arr) { return '<label class="fld"><span>' + l + '</span><select class="sel" data-f="' + k + '" data-a="sel"><option value="">' + L('اختر', 'Select') + '</option>' + arr.map(function (g) { return '<option value="' + esc(g.id) + '"' + (String(U.form[k]) === String(g.id) ? ' selected' : '') + '>' + esc(nm(g)) + '</option>'; }).join('') + '</select></label>'; };
+    var bad = function (k) { return U.err && U.errField === k ? ' aria-invalid="true" aria-describedby="s2err"' : ''; };
+    var f = function (k, l, w, type) { return '<label class="fld' + (w ? ' w' : '') + '"><span>' + l + '</span><input data-f="' + k + '" value="' + esc(U.form[k]) + '"' + (type ? ' type="' + type + '"' : '') + bad(k) + ' autocomplete="off"></label>'; };
+    var sel = function (k, l, arr) { return '<label class="fld"><span>' + l + '</span><select class="sel" data-f="' + k + '" data-a="sel"' + bad(k) + '><option value="">' + L('اختر', 'Select') + '</option>' + arr.map(function (g) { return '<option value="' + esc(g.id) + '"' + (String(U.form[k]) === String(g.id) ? ' selected' : '') + '>' + esc(nm(g)) + '</option>'; }).join('') + '</select></label>'; };
     var body = '', govs = ST.governorates || [], pays = ST.payment_methods || [];
     if (U.step === 0) body = '<h2>' + L('عنوان التوصيل', 'Delivery address') + '</h2><div class="fg">' + f('name', L('الاسم', 'Name')) + f('phone', L('الموبايل', 'Phone'), 0, 'tel') + (govs.length ? sel('gov', L('المحافظة', 'Governorate'), govs) : f('gov', L('المحافظة', 'Governorate'))) + f('city', L('المدينة', 'City')) + f('address', L('العنوان بالتفصيل', 'Full address'), 1) + '</div>';
     else if (U.step === 1) body = '<h2>' + L('طريقة الشحن', 'Shipping method') + '</h2>' + (U.ships.length ? '<div class="rd">' + U.ships.map(function (s) { return '<button class="ro" data-a="ship" data-id="' + esc(s.id) + '" aria-pressed="' + (String(U.shipId) === String(s.id)) + '"><span class="rr"></span><span><b>' + esc(nm(s)) + '</b>' + (tx(s, 'eta') ? '<small>' + esc(tx(s, 'eta')) + '</small>' : '') + '</span>' + (has(s.price) ? '<span class="pr">' + money(s.price) + '</span>' : '') + '</button>'; }).join('') + '</div>' : '<p class="note" style="font-size:14px">' + L('لا توجد طرق شحن لهذه المحافظة.', 'No shipping methods for this governorate.') + '</p>');
     else if (U.step === 2) body = '<h2>' + L('طريقة الدفع', 'Payment method') + '</h2>' + (pays.length ? '<div class="rd">' + pays.map(function (m) { return '<button class="ro" data-a="pay" data-id="' + esc(m.id) + '" aria-pressed="' + (String(U.payId) === String(m.id)) + '"><span class="rr"></span><span><b>' + esc(nm(m)) + '</b>' + (tx(m, 'text') ? '<small>' + esc(tx(m, 'text')) + '</small>' : '') + '</span></button>'; }).join('') + '</div>' : '<p class="note" style="font-size:14px">' + L('لا توجد طرق دفع مفعّلة.', 'No payment methods enabled.') + '</p>');
     else body = '<h2>' + L('مراجعة الطلب', 'Review order') + '</h2><div class="cl">' + cartItemsHtml(false) + '</div><p class="note" style="font-size:13.5px">' + esc(U.form.name) + ' · <span class="num">' + esc(U.form.phone) + '</span><br>' + esc(U.form.address) + '</p>';
-    var nav = (U.err ? '<p class="err" role="alert">' + esc(U.err) + '</p>' : '') + '<div class="sn">' + (U.step > 0 ? '<button class="ghost" data-a="back">' + L('رجوع', 'Back') + '</button>' : '<a class="ghost lk" href="' + href('cart') + '">' + L('للسلة', 'To cart') + '</a>') + (U.step < 3 ? '<button class="add" data-a="next">' + L('التالي', 'Next') + '</button>' : '<button class="add" data-a="place"' + (U.busy ? ' disabled' : '') + '>' + (U.busy ? L('جاري الإرسال', 'Sending') : L('تأكيد الطلب', 'Confirm order')) + '</button>') + '</div>';
+    var nav = (U.err ? '<p class="err" id="s2err" role="alert" tabindex="-1">' + esc(U.err) + '</p>' : '') + '<div class="sn">' + (U.step > 0 ? '<button class="ghost" data-a="back">' + L('رجوع', 'Back') + '</button>' : '<a class="ghost lk" href="' + href('cart') + '">' + L('للسلة', 'To cart') + '</a>') + (U.step < 3 ? '<button class="add" data-a="next">' + L('التالي', 'Next') + '</button>' : '<button class="add" data-a="place"' + (U.busy ? ' disabled' : '') + '>' + (U.busy ? L('جاري الإرسال', 'Sending') : L('تأكيد الطلب', 'Confirm order')) + '</button>') + '</div>';
     return h + st + '<div class="cartpage"><section class="box">' + body + nav + '</section>' + summary('', true) + '</div>' + foot() + '</div>';
   }
   function confirmV() {
@@ -268,19 +270,19 @@
   function filterSheet() {
     if (U.panel !== 'filter') return '';
     var br = (D.facets && D.facets.brands) || (ST.brands || []), rat = D.list.some(function (x) { return has(x.rating); });
-    return '<div class="scrim" data-a="panel" data-v=""></div><section class="sheet" role="dialog" aria-label="' + L('بحث وتصفية', 'Search and filter') + '"><div class="mh"><b>' + L('بحث وتصفية', 'Search and filter') + '</b><button class="ib" data-a="panel" data-v="" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x') + '</button></div>' +
+    return dlg('sheet', L('بحث وتصفية', 'Search and filter'), '<div class="mh"><b>' + L('بحث وتصفية', 'Search and filter') + '</b><button class="ib" data-a="panel" data-v="" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x') + '</button></div>' +
       '<label class="fld"><span>' + L('بحث', 'Search') + '</span><input type="search" data-f="q" value="' + esc(U.q) + '" placeholder="' + L('ابحث بالاسم أو الماركة', 'Search by name or brand') + '"></label>' +
       '<h3>' + L('السعر', 'Price') + '</h3><div class="row"><label class="fld sm"><span>' + L('من', 'From') + '</span><input inputmode="numeric" data-f="minPrice" value="' + esc(has(U.f.minPrice) ? U.f.minPrice : '') + '"></label><label class="fld sm"><span>' + L('إلى', 'To') + '</span><input inputmode="numeric" data-f="maxPrice" value="' + esc(has(U.f.maxPrice) ? U.f.maxPrice : '') + '"></label></div>' +
       '<h3>' + L('التوفر', 'Availability') + '</h3><label class="ck"><input type="checkbox" data-a="stock"' + (U.f.inStock ? ' checked' : '') + '><span>' + L('المتوفر فقط', 'In stock only') + '</span></label>' +
       (br.length ? '<h3>' + L('الماركة', 'Brand') + '</h3>' + br.map(function (b) { return '<label class="ck"><input type="checkbox" data-a="brand" data-id="' + esc(b) + '"' + (U.f.brands.indexOf(b) > -1 ? ' checked' : '') + '><span>' + esc(b) + '</span></label>'; }).join('') : '') +
       (rat ? '<h3>' + L('التقييم', 'Rating') + '</h3><label class="ck"><input type="checkbox" data-a="rate"' + (U.f.minRating ? ' checked' : '') + '><span>' + L('4 فأكثر', '4 and up') + '</span></label>' : '') +
-      '<div class="sn"><button class="ghost" data-a="reset">' + L('مسح', 'Clear') + '</button><button class="add" data-a="apply">' + L('عرض النتائج', 'Show results') + '</button></div></section>';
+      '<div class="sn"><button class="ghost" data-a="reset">' + L('مسح', 'Clear') + '</button><button class="add" data-a="apply">' + L('عرض النتائج', 'Show results') + '</button></div>');
   }
   function quick() {
     var x = U.panel === 'qv' ? prod(U.qv) : null; if (!x) return '';
     var multi = x.variants && x.variants.length > 1, out = stockState(x) === 'out';
-    return '<div class="scrim" data-a="panel" data-v=""></div><section class="modal" role="dialog" aria-label="' + esc(nm(x)) + '"><button class="ib x" data-a="panel" data-v="" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x') + '</button><div class="qvg">' + img(x, 'big') + '<div>' + (x.brand ? '<span class="br">' + esc(x.brand) + '</span>' : '') + '<h2>' + esc(nm(x)) + '</h2>' + stars(x.rating) + ' ' + stockChip(x) + (has(x.price) ? '<div class="price">' + money(x.price) + (onSale(x) ? ' <s class="op">' + money(x.old_price) + '</s>' : '') + '</div>' : '') +
-      (tx(x, 'description') ? '<p class="note">' + esc(tx(x, 'description')) + '</p>' : '') + '<div class="row">' + (multi ? '' : '<button class="add" data-a="add" data-id="' + esc(x.id) + '"' + (out ? ' disabled' : '') + '>' + L('أضف للسلة', 'Add to cart') + '</button>') + '<a class="ghost lk" href="' + href('product', { id: x.id }) + '">' + L('التفاصيل', 'Details') + '</a></div></div></div></section>';
+    return dlg('modal', nm(x), '<button class="ib x" data-a="panel" data-v="" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x') + '</button><div class="qvg">' + img(x, 'big') + '<div>' + (x.brand ? '<span class="br">' + esc(x.brand) + '</span>' : '') + '<h2>' + esc(nm(x)) + '</h2>' + stars(x.rating) + ' ' + stockChip(x) + (has(x.price) ? '<div class="price">' + money(x.price) + (onSale(x) ? ' <s class="op">' + money(x.old_price) + '</s>' : '') + '</div>' : '') +
+      (tx(x, 'description') ? '<p class="note">' + esc(tx(x, 'description')) + '</p>' : '') + '<div class="row">' + (multi ? '' : '<button class="add" data-a="add" data-id="' + esc(x.id) + '"' + (out ? ' disabled' : '') + '>' + L('أضف للسلة', 'Add to cart') + '</button>') + '<a class="ghost lk" href="' + href('product', { id: x.id }) + '">' + L('التفاصيل', 'Details') + '</a></div></div></div>');
   }
   function compare() {
     var list = U.cmp.map(prod).filter(Boolean), tray = '';
@@ -291,22 +293,26 @@
     if (list.some(function (x) { return has(x.stock); })) rows.push([L('التوفر', 'Availability'), function (x) { var s = stockState(x); return s ? esc(s === 'out' ? L('نفد', 'Out of stock') : s === 'low' ? L('كمية محدودة', 'Low stock') : L('متوفر', 'In stock')) : '—'; }]);
     if (list.some(function (x) { return has(x.rating); })) rows.push([L('التقييم', 'Rating'), function (x) { return has(x.rating) ? '<span class="num">' + esc(x.rating) + '</span>' : '—'; }]);
     keys.forEach(function (k) { rows.push([esc(k), function (x) { var r = specRows(x).filter(function (y) { return y[0] === k; })[0]; return r ? esc(r[1]) : '—'; }]); });
-    return tray + '<div class="scrim" data-a="panel" data-v=""></div><section class="modal wide" role="dialog" aria-label="' + L('مقارنة', 'Compare') + '"><button class="ib x" data-a="panel" data-v="" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x') + '</button><h2>' + L('مقارنة المنتجات', 'Product comparison') + '</h2><div class="tw"><table class="spec cmpt"><thead><tr><th></th>' + list.map(function (x) { return '<th>' + esc(nm(x)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      rows.map(function (r) { return '<tr><th>' + r[0] + '</th>' + list.map(function (x) { return '<td>' + r[1](x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></section>';
+    return tray + dlg('modal wide', L('مقارنة', 'Compare'), '<button class="ib x" data-a="panel" data-v="" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x') + '</button><h2>' + L('مقارنة المنتجات', 'Product comparison') + '</h2><div class="tw"><table class="spec cmpt"><thead><tr><th></th>' + list.map(function (x) { return '<th>' + esc(nm(x)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><th>' + r[0] + '</th>' + list.map(function (x) { return '<td>' + r[1](x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>');
   }
   function zoomLayer() {
     var x = D.product, u = x && x.images && safe(x.images[U.gal]);
     if (!U.zoom || !u) return '';
-    return '<div class="scrim" data-a="zoom"></div><div class="lb" role="dialog" aria-label="' + L('عرض مكبر', 'Zoomed view') + '"><button class="ib x" data-a="zoom" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x') + '</button><div class="lbi" data-z><img src="' + esc(u) + '" alt="' + esc(nm(x)) + '"></div><p class="note" style="text-align:center">' + L('حرّك المؤشر أو اسحب لتكبير التفاصيل.', 'Move the pointer or drag to inspect details.') + '</p></div>';
+    return dlg('lb', L('عرض مكبر', 'Zoomed view'), '<button class="ib x" data-a="zoom" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x') + '</button><div class="lbi" data-z><img src="' + esc(u) + '" alt="' + esc(nm(x)) + '"></div><p class="note" style="text-align:center">' + L('حرّك المؤشر أو اسحب لتكبير التفاصيل.', 'Move the pointer or drag to inspect details.') + '</p>');
   }
   function render() {
-    var h = document.documentElement; h.lang = lang; h.dir = lang === 'en' ? 'ltr' : 'rtl'; h.setAttribute('data-theme', theme);
+    var h = document.documentElement; document.title = ({ home: L('الرئيسية', 'Home'), listing: L('المتجر', 'Store'), product: L('المنتج', 'Product'), favorites: L('المفضلة', 'Favorites'), cart: L('السلة', 'Cart'), checkout: L('إتمام الطلب', 'Checkout'), confirm: L('تأكيد الطلب', 'Order confirmation') }[page] || document.title) + ' · ' + L('أونو', 'Uno'); h.lang = lang; h.dir = lang === 'en' ? 'ltr' : 'rtl'; h.setAttribute('data-theme', theme);
     if (!A) { root.className = 's2'; root.innerHTML = '<main><div class="wrap">' + empty(L('المتجر غير متصل', 'Store not connected'), L('بيانات المتجر غير متاحة الآن.', 'Store data is not available right now.')) + foot() + '</div></main>'; return; }
     var act = document.activeElement, keepF = act && act.getAttribute && act.getAttribute('data-f'), pos = act && act.selectionStart;
     var pg = { home: home, listing: listing, product: product, favorites: favorites, cart: cartV, checkout: checkout, confirm: confirmV }[page]();
     root.className = 's2' + (page === 'product' && D.product ? ' has-buy' : '') + (U.cmp.length ? ' has-cmp' : '');
-    root.innerHTML = head() + '<main>' + pg + '</main>' + tabbar() + bot() + compare() + mega() + filterSheet() + quick() + zoomLayer();
-    var d = root.querySelector('.sheet,.modal,.mega,.lb');
+    root.innerHTML = '<a class="skip" href="#main">' + L('انتقل إلى المحتوى', 'Skip to content') + '</a>' + head() + '<main id="main" tabindex="-1">' + pg + '</main>' + tabbar() + bot() + compare() + mega() + filterSheet() + quick() + zoomLayer();
+    var d = root.querySelector('dialog.ov');
+    root.querySelectorAll('dialog.ov').forEach(function (x) { try { x.showModal(); } catch (e) { x.setAttribute('open', ''); } });
+    document.body.classList.toggle('s2-lock', !!d);
+    if (!d && U.retSel) { var re = root.querySelectorAll(U.retSel)[U.retIdx || 0] || root.querySelector(U.retSel); U.retSel = ''; if (re) { re.focus(); return; } }
+    if (U.focusF) { var ef = U.focusF === '_' ? root.querySelector('#s2err') : root.querySelector('[data-f="' + U.focusF + '"]'); U.focusF = ''; if (ef) { ef.focus(); return; } }
     if (keepF) { var el = root.querySelector('[data-f="' + keepF + '"]'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
     else if (d && !d.contains(document.activeElement)) { var f = d.querySelector('button,input'); if (f) f.focus(); }
   }
@@ -319,17 +325,20 @@
   function setCart(c) { return p(A.cart.set(c)).then(function () { D.cart = cartItems(); return getMany(D.cart.map(function (r) { return r.id; })); }); }
   function shipLoad() { U.ships = []; U.shipId = ''; if (!U.form.gov || !A.shipping) return p(); return p(A.shipping(U.form.gov)).then(function (r) { U.ships = (r && r.options) || []; }).catch(function () { U.ships = []; }); }
   function applyF() { var mn = parseFloat(U.f.minPrice), mx = parseFloat(U.f.maxPrice); U.f.minPrice = isFinite(mn) ? mn : null; U.f.maxPrice = isFinite(mx) ? mx : null; }
+  function closeAll() { U.panel = ''; U.zoom = false; render(); }
+  root.addEventListener('cancel', function (e) { e.preventDefault(); closeAll(); }, true);
   root.addEventListener('click', function (e) {
+    if (e.target.tagName === 'DIALOG') { var rc = e.target.getBoundingClientRect(); if (e.clientX < rc.left || e.clientX > rc.right || e.clientY < rc.top || e.clientY > rc.bottom) closeAll(); return; }
     var b = e.target.closest('[data-a]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT') return;
-    var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), i = Number(b.getAttribute('data-i')), k = Number(b.getAttribute('data-k')), v = b.getAttribute('data-v'), y = window.scrollY, again = false;
+    U.retIdx = 0; var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), i = Number(b.getAttribute('data-i')), k = Number(b.getAttribute('data-k')), v = b.getAttribute('data-v'), y = window.scrollY, again = false;
     if (a === 'zoom' && U.zoom && e.target.closest('.lb') && !e.target.closest('.x')) return;
     if (a === 'lang') { lang = lang === 'ar' ? 'en' : 'ar'; wr('uno-lang', lang); }
     else if (a === 'theme') { theme = theme === 'dark' ? 'light' : 'dark'; wr('uno-theme', theme); }
     else if (a === 'retry') { loadPage(); return; }
     else if (a === 'tip') U.tip = !U.tip;
-    else if (a === 'panel') U.panel = U.panel === v ? '' : v;
+    else if (a === 'panel') { U.panel = U.panel === v ? '' : v; if (v) U.retSel = '[data-a="panel"][data-v="' + v + '"]'; U.retIdx = Array.prototype.indexOf.call(root.querySelectorAll(U.retSel), b); }
     else if (a === 'fav') { toggle(FAV, id); saveFav(); if (page === 'favorites') loadPage(); }
-    else if (a === 'qv') { U.qv = id; U.panel = 'qv'; }
+    else if (a === 'qv') { U.qv = id; U.panel = 'qv'; U.retSel = '[data-a="qv"][data-id="' + id + '"]'; }
     else if (a === 'cmp') { if (U.cmp.indexOf(id) > -1) toggle(U.cmp, id); else if (U.cmp.length < 3) U.cmp.push(id); if (U.cmp.length < 2 && U.panel === 'cmp') U.panel = ''; }
     else if (a === 'add') { addCart(id, 1, '').then(function () { if (U.panel === 'qv') U.panel = ''; render(); }); return; }
     else if (a === 'addp' || a === 'buynow') { var x = D.product; addCart(x.id, U.qty, U.variant).then(function () { if (a === 'buynow') location.href = href('checkout'); else render(); }); return; }
@@ -340,7 +349,7 @@
     else if (a === 'view') U.view = v;
     else if (a === 'reset') { U.f = { inStock: false, brands: [], minRating: 0, minPrice: null, maxPrice: null }; U.q = ''; again = true; }
     else if (a === 'apply') { applyF(); U.panel = ''; if (page !== 'listing') { location.href = href('listing', { q: U.q }); return; } again = true; }
-    else if (a === 'zoom') U.zoom = !U.zoom;
+    else if (a === 'zoom') { U.zoom = !U.zoom; if (U.zoom) U.retSel = '[data-a="zoom"]'; }
     else if (a === 'qm') U.qty = Math.max(1, U.qty - 1); else if (a === 'qp') U.qty = Math.min(99, U.qty + 1);
     else if (a === 'cm' || a === 'cp' || a === 'rm') { var c = cartItems(); if (a === 'rm') c.splice(k, 1); else c[k].qty = Math.max(1, Math.min(99, c[k].qty + (a === 'cp' ? 1 : -1))); setCart(c).then(render); return; }
     else if (a === 'coupon') {
@@ -352,12 +361,12 @@
       U.err = '';
       if (U.step === 0) {
         var m = ['name', 'phone', 'gov', 'address'].filter(function (q2) { return !String(U.form[q2]).trim(); });
-        if (m.length) U.err = L('أكمل الاسم والموبايل والمحافظة والعنوان.', 'Fill in name, phone, governorate and address.');
-        else if (!/^[0-9+\s-]{7,16}$/.test(U.form.phone.trim())) U.err = L('رقم الموبايل غير صحيح.', 'The phone number is not valid.');
+        if (m.length) { U.err = L('أكمل الاسم والموبايل والمحافظة والعنوان.', 'Fill in name, phone, governorate and address.'); U.errField = m[0]; U.focusF = m[0]; }
+        else if (!/^[0-9+\s-]{7,16}$/.test(U.form.phone.trim())) { U.err = L('رقم الموبايل غير صحيح.', 'The phone number is not valid.'); U.errField = 'phone'; U.focusF = 'phone'; }
         else { shipLoad().then(function () { U.step = 1; render(); window.scrollTo(0, y); }); return; }
       }
-      else if (U.step === 1) { if (!U.shipId && U.ships.length) U.err = L('اختر طريقة الشحن.', 'Choose a shipping method.'); else U.step = 2; }
-      else if (U.step === 2) { if (!U.payId && (ST.payment_methods || []).length) U.err = L('اختر طريقة الدفع.', 'Choose a payment method.'); else U.step = 3; }
+      else if (U.step === 1) { if (!U.shipId && U.ships.length) { U.err = L('اختر طريقة الشحن.', 'Choose a shipping method.'); U.errField = '_'; U.focusF = '_'; } else U.step = 2; }
+      else if (U.step === 2) { if (!U.payId && (ST.payment_methods || []).length) { U.err = L('اختر طريقة الدفع.', 'Choose a payment method.'); U.errField = '_'; U.focusF = '_'; } else U.step = 3; }
     }
     else if (a === 'back') { U.step = Math.max(0, U.step - 1); U.err = ''; }
     else if (a === 'ship') U.shipId = id; else if (a === 'pay') U.payId = id;
