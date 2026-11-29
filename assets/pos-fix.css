@@ -43,7 +43,8 @@ html body .p2-bot-fab-art *{display:none}
  html body #connPill>span:last-child{display:inline!important;font-size:13px;font-weight:700}
  html body #tourPill{font-size:0!important;gap:6px;padding:0 14px}
  html body #tourPill::after{content:"جولة";font-size:13px;font-weight:700}
- html[lang=en] body #tourPill::after{content:"Tour"}
+ html body #tourPill[data-l=en]::after{content:"Tour"}
 }
 html body #tourPill,html body #tourPill::after{color:#fff!important}
 html body .p2-bot-fab-art{background:url(robot-uno-3d.webp) center/contain no-repeat!important}
+html[data-theme=dark] body #connPill,html[data-theme=dark] body #connPill span{color:#F2EEE9!important}
