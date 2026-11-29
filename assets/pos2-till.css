@@ -507,6 +507,10 @@ html[data-theme="dark"] .tile .mono.has-img{
 .input:focus, .select:focus{ border-color: var(--uno-brand); box-shadow: 0 0 0 3px var(--uno-brand-soft); }
 .method{ border-radius:14px; border:1px solid var(--uno-line); background: var(--uno-surface); }
 .method.is-on{ border-color: var(--uno-brand); background: var(--uno-brand-soft); color: var(--uno-brand-ink); }
+.quick{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:6px; }
+.quick button{ height:40px; border-radius:11px; background: var(--uno-surface-2); border:1px solid var(--uno-line); color: var(--uno-text); font-weight:700; }
+.quick button:hover{ border-color: var(--p2-ring); color: var(--uno-brand-ink); }
+.quick button:nth-child(odd):last-child{ grid-column: 1 / -1; }
 .numpad button{ border-radius:12px; background: var(--uno-surface-2); }
 .numpad button:hover{ background: var(--uno-surface-3); }
 
