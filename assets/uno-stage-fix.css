@@ -20,3 +20,11 @@ html[data-theme=dark] .sa-manual button,html[data-theme=dark] .sa-btn:not(.is-gh
 html[data-theme=dark] .sa-st.is-now{color:#FFB070!important}
 .pr-cat-s.is-low,.eod-chk-row.is-warn .eod-chk-ic{color:#A35A05!important}
 html[data-theme=dark] .pr-cat-s.is-low,html[data-theme=dark] .eod-chk-row.is-warn .eod-chk-ic{color:#FBBF24!important}
+.pr-cat-s.is-out{color:#B3262B!important}
+html[data-theme=dark] .pr-cat-s.is-out{color:#FF8A8F!important}
+.eod-chk-row .eod-chk-ic{color:#15803D}
+html[data-theme=dark] .eod-chk-row .eod-chk-ic{color:#4ADE80}
+.eod-chk-row.is-warn .eod-chk-ic{color:#A35A05!important}
+html[data-theme=dark] .eod-chk-row.is-warn .eod-chk-ic{color:#FBBF24!important}
+@media (max-width:640px){.u-btn,.ua-tool,.ua-eye{min-height:44px;min-width:44px}}
+@media (max-width:900px){.ucrm .u-nav a{flex:0 0 auto;white-space:nowrap}}
