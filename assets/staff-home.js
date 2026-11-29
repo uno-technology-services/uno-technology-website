@@ -48,7 +48,14 @@
       }
       document.querySelector('.wrap .empty').outerHTML = h;
       try { localStorage.setItem('uno_sa_seen', JSON.stringify(all.map(sig))); } catch (e) {}
-    }).catch(function () { document.querySelector('.wrap .empty').textContent = T(['تعذر التحميل', 'Could not load']); });
+    }).catch(function (e) {
+      /* QA 1: a role that is not allowed to read the overview (support, for example) gets an empty state, not an error. A real failure keeps the error text. */
+      var el = document.querySelector('.wrap .empty');
+      /* permission refusal = HTTP 401/403, SQL code 42501, or the database's own refusal message of mgr_overview (raised as a plain exception, so it has no special code) */
+      var denied = e && (e.status === 401 || e.status === 403 || e.code === '42501' || String(e.message || '').trim() === 'غير مصرح');
+      if (denied) el.textContent = T(['لا توجد إشعارات لدورك.', 'No notifications for your role.']);
+      else el.textContent = T(['تعذر التحميل', 'Could not load']);
+    });
   };
 
   /* ---- home: bell badge and stat strip ---- */

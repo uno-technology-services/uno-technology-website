@@ -138,3 +138,7 @@ h2.sec::before{content:"";width:4px;height:16px;border-radius:2px;background:var
 .mtile{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:76px;padding:12px;background:var(--u-surface);border:1px solid var(--u-line);border-radius:var(--u-r);text-decoration:none;color:inherit;min-width:0}
 .mtile b{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
 .mtile small{font-size:11px;color:var(--u-text-3)}.mtile small.in{color:var(--u-ok-ink,#0E7A37);font-weight:700}
+
+/* QA 6: robot and full logo on sign-in and home */
+.lhead .lrobot{width:96px;height:96px;border-radius:0;object-fit:contain;margin:0 auto var(--u-s2)}.lhead .lfull{width:150px;height:auto;border-radius:0;margin:0 auto var(--u-s3)}
+.hero{position:relative}.hero .hrobot{position:absolute;inset-inline-end:10px;bottom:0;width:84px;height:84px;object-fit:contain;pointer-events:none}.hero h1,.hero p{padding-inline-end:92px}
