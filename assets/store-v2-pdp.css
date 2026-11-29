@@ -32,3 +32,15 @@ html[dir=rtl] .us-drawer{border-radius:0 var(--v2-r2) var(--v2-r2) 0;box-shadow:
 .us-drawer .us-btn.pri{background:var(--v2-fill);border-color:var(--v2-fill);color:#fff;border-radius:var(--v2-r1);min-height:48px;font-weight:800}
 .us-drawer .us-row.tot b{color:var(--tx);font-size:1.15rem}
 html[data-theme=light] .us-drawer .us-row.tot,html[data-theme=light] .us-drawer .us-row.tot *,html[data-theme=light] .us-drawer .us-ci .us-pr b{color:#C24600}
+/* wishlist and compare (v2): the orbit rule "#app .us-wrap > div" made the grid and table wrapper flex on mobile; restore them, then apply the card recipe */
+#app .us-wrap > .ud-grid{display:grid;flex-wrap:nowrap;align-items:stretch;gap:12px}
+#app .us-wrap > .ud-tw{display:block}
+#app .us-wrap > .ud-pghead{display:flex}
+.ud-wrap .ud-card{border-radius:var(--v2-r2,20px);box-shadow:var(--v2-sh,0 8px 24px rgba(194,70,0,.12))}
+.ud-wrap .ud-card-img{background:radial-gradient(circle at 50% 45%,rgba(246,90,0,.14),transparent 64%),var(--ud-s2)}
+.ud-wrap .ud-card-img img{object-fit:contain;padding:6%}
+.ud-wrap .ud-btn.pri,.ud-tray .ud-btn.pri{background:#C24600;border-color:#C24600;color:#fff;border-radius:12px;font-weight:800}
+.ud-wrap .ud-tw{border-radius:var(--v2-r2,20px);box-shadow:var(--v2-sh,0 8px 24px rgba(194,70,0,.12))}
+.ud-ch img{background:#fff}
+.ud-table{min-width:520px}
+@media (max-width:640px){.ud-wrap .ud-card-b{padding:10px 10px 14px}.ud-table{table-layout:auto;min-width:0}.ud-table td{min-width:136px}.ud-table .ud-btn{white-space:nowrap}}
