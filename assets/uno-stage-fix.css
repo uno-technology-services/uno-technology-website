@@ -32,3 +32,9 @@ html[data-theme=dark] .eod-chk-row.is-warn .eod-chk-ic{color:#FBBF24!important}
 
 /* 12px floor for crumbs and KPI captions on the staged ERP pages */
 html body .u-crumb,html body .u-kpi span,html body .u-kpi i{font-size:12px}
+html body .ucrm .v-ev,html body .ucrm .v-dow,html body .ucrm .v-hb div{font-size:12px}
+@media(max-width:560px){html body .ucrm .v-dow{font-size:12px}}
+/* v8: 12px floor, specificity above erp2-crm */
+html body .ucrm .u-crumb,html body .ucrm .u-pill,html body .ucrm .u-kpi span,html body .ucrm .u-kpi i,html body .ucrm th,html body .ucrm .u-drawer p,html body .ucrm .u-drawer small{font-size:12px}
+html body .ucrm :is(.u-crumb,.u-sub,.u-av,.u-pill,.u-kpi span,.u-kpi i,th,td em,td span,.u-drawer p,.u-drawer small,.u-note,.u-hint,p.u-sub,.u-empty p,.u-body p,.u-col-h em,.u-card span,.u-card em){font-size:12px!important}
+@media(max-width:560px){html body .ucrm .v-ev{font-size:0!important}}
