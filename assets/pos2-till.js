@@ -242,6 +242,22 @@
       '<button type="button" class="p2-bot-fab" aria-label="tips"><span class="p2-bot-fab-art" aria-hidden="true"></span></button>';
     document.body.appendChild(wrap);
     var panel = wrap.querySelector('.p2-bot-panel'), fab = wrap.querySelector('.p2-bot-fab');
+    /* phones: dock the assistant inside the till bar so it never covers a tap target */
+    (function place() {
+      var bar = document.getElementById('mBar');
+      var small = window.matchMedia('(max-width: 1023px)').matches;
+      if (small && bar && wrap.parentNode !== bar) { bar.appendChild(wrap); wrap.classList.add('is-docked'); }
+      else if (!small && wrap.parentNode !== document.body) { document.body.appendChild(wrap); wrap.classList.remove('is-docked'); }
+    })();
+    var lastSmall = window.matchMedia('(max-width: 1023px)').matches;
+    window.addEventListener('resize', function () {
+      var small = window.matchMedia('(max-width: 1023px)').matches;
+      if (small === lastSmall) return;
+      lastSmall = small;
+      var bar = document.getElementById('mBar');
+      if (small && bar) { bar.appendChild(wrap); wrap.classList.add('is-docked'); }
+      else { document.body.appendChild(wrap); wrap.classList.remove('is-docked'); }
+    });
     if (window.UnoAuth) {
       window.UnoAuth.bot(wrap.querySelector('.p2-bot-art'), 'idle');
       window.UnoAuth.bot(wrap.querySelector('.p2-bot-fab-art'), 'happy');

@@ -555,10 +555,20 @@ html[data-theme="dark"] .tile .mono.has-img{
   .search input{ height:42px; padding-inline: 38px 12px; font-size:14px; }
   .search kbd{ display:none; }
   .rail{
-    flex-direction: row; align-items:stretch;
-    padding: 8px 10px; gap:6px;
-    border-inline-end:0; border-block-end:1px solid var(--p2-glass-line);
-    overflow-x:auto; overflow-y:hidden;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+    align-items: stretch;
+    padding: 8px 10px; gap: 6px;
+    border-inline-end: 0; border-block-end: 1px solid var(--p2-glass-line);
+    overflow: visible;
+  }
+  .cat{ min-height: 54px; }
+  .mbar .p2-bot{ position: static; inset: auto; }
+  .mbar .p2-bot-fab{ width: 48px; height: 48px; box-shadow: 0 6px 16px rgba(24,18,12,.14), 0 0 0 4px rgba(246,90,0,.05); }
+  .mbar .p2-bot-fab-art,.mbar .p2-bot-fab-art .ub,.mbar .p2-bot-fab-art .ub-svg{ width: 32px; }
+  .mbar .p2-bot-panel{
+    position: fixed; inset-block-end: calc(84px + env(safe-area-inset-bottom));
+    inset-inline-start: 10px; inset-inline-end: 10px; width: auto;
   }
   .cat{ min-width:76px; min-height:56px; padding:7px 6px; border-radius:13px; font-size:10.5px; }
   .cat.is-active::before{ inset-block:auto; inset-block-end:-8px; inset-inline:12px; width:auto; height:3px; border-radius:3px 3px 0 0; }
@@ -580,6 +590,16 @@ html[data-theme="dark"] .tile .mono.has-img{
   .cart{ inset-inline:0; inset-block-end:0; height:88dvh; border-radius: 24px 24px 0 0; }
 }
 
+@media (max-width: 430px){
+  .topbar{ gap:6px; padding-inline:10px; }
+  .top-meta{ gap:5px; min-width:0; }
+  .topbar .search{ min-width:0; flex:1 1 auto; }
+  #connPill{ min-width:32px; padding-inline:6px; justify-content:center; }
+  #connPill span:not(.dot){ display:none; }
+  #shiftPill{ max-width:104px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-inline:8px; }
+  #shiftPill .shift-dur{ display:none; }
+  .tour-pill{ min-width:36px !important; padding-inline:6px; }
+}
 @media (max-width: 520px){
   #shiftPill .shift-dur{ display:none; }
   .brand-name, .brand-sub{ display:none; }
@@ -652,6 +672,7 @@ html[data-theme="dark"] .tile .mono.has-img{
 /* ==========================================================================
    Uno assistant — static till tips (pos2-till.js builds the markup)
    ========================================================================== */
+.tour-pill{ color: var(--uno-text-2); font-weight:800; }
 .p2-bot{position:fixed; inset-block-end:14px; inset-inline-start:14px; z-index:900; font-family:var(--uno-font,inherit)}
 .p2-bot-fab{
   width:54px; height:54px; padding:0; border-radius:50%; cursor:pointer; display:grid; place-items:center;
@@ -696,7 +717,62 @@ html[data-theme=dark] .p2-bot-head span,html[data-theme=dark] .p2-bot-tips li{co
 html[data-theme=dark] .p2-bot-x{background:#221F1C; color:#B7B1A9}
 html[data-theme=dark] .p2-bot-ok{background:rgba(246,90,0,.14); color:#F0C39B}
 @media(max-width:600px){
-  .p2-bot{inset-block-end:10px; inset-inline-start:10px}
-  .p2-bot-fab{width:48px; height:48px}
-  .p2-bot-fab-art,.p2-bot-fab-art .ub,.p2-bot-fab-art .ub-svg{width:34px}
+  .p2-bot{inset-block-end:calc(90px + env(safe-area-inset-bottom)); inset-inline-start:10px}
+  .p2-bot-fab{width:42px; height:42px; box-shadow:0 8px 20px rgba(24,18,12,.18), 0 0 0 5px rgba(246,90,0,.06)}
+  .p2-bot-fab-art,.p2-bot-fab-art .ub,.p2-bot-fab-art .ub-svg{width:29px}
+  .mbar .p2-bot{ position: static; inset: auto; }
+  .mbar .p2-bot-fab{ width:46px; height:46px; }
+  .mbar .p2-bot-fab-art,.mbar .p2-bot-fab-art .ub,.mbar .p2-bot-fab-art .ub-svg{ width:30px; }
 }
+
+/* ------------------------------------------- 11. dark-mode contrast fixes */
+html[data-theme=dark] .p2-bot-fab{
+  background:#F7F4F0; border-color:rgba(246,90,0,.28);
+  box-shadow:0 10px 26px rgba(0,0,0,.55), 0 0 0 6px rgba(246,90,0,.10);
+}
+html[data-theme=dark] .tabadd{
+  color: var(--uno-text-2); border-color: var(--uno-line);
+  background: var(--uno-surface-2);
+}
+html[data-theme=dark] .tabadd:hover{ color: var(--uno-brand-ink); border-color: var(--uno-brand); }
+html[data-theme=dark] .tabstrip .tabx.on{ background: var(--uno-surface-2); }
+
+/* ------------------------------------------------ 12. official brand mark */
+.brand-mark{
+  background: transparent; padding: 0; overflow: hidden;
+  box-shadow: 0 2px 8px rgba(24,18,12,.10);
+}
+.brand-mark img{ width:100%; height:100%; display:block; object-fit:contain; border-radius:inherit; }
+/* docked assistant: real robot artwork, whole figure (crop pending head box) */
+.mbar .p2-bot-fab{ overflow:hidden; display:grid; place-items:center; }
+.mbar .p2-bot-fab-art{ width:100%; height:100%; display:grid; place-items:center; }
+.mbar .p2-bot-fab-art .ub,
+.mbar .p2-bot-fab-art .ub-svg{
+  width: 34px !important; height: auto !important; max-width: none !important;
+  margin: 0 !important;
+}
+
+/* ------------------------------------------- 13. phone tap targets (>=40-44) */
+@media (max-width: 1023px){
+  .tile .t-sb{ min-width:44px; min-height:44px; }
+  .tile .t-step{ gap:2px; }
+  .chip{ min-height:40px; padding-inline:14px; }
+  .cart-close{ min-width:44px; min-height:44px; }
+  .tour-pill{ min-width:44px !important; min-height:44px; }
+  #connPill{ min-width:38px; min-height:38px; }
+  #shiftPill{ min-height:38px; }
+  .tabadd{ min-width:40px; min-height:40px; }
+  .cart-head .cust{ min-height:40px; }
+  .dock-actions button{ min-height:44px; }
+}
+
+/* ------------------------------------------- 14. focus ring token (keyboard) */
+:root{ --uno-focus: var(--uno-brand, #F65A00); }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible{
+  outline: 3px solid var(--uno-focus);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+.tile:focus-visible, .cat:focus-visible{ outline-offset: 3px; }
+/* phone: keep the last row clear of the fixed bar */
+@media (max-width:1023px){ .grid-scroll{ padding-block-end: 132px; } }

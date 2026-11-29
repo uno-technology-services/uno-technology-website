@@ -63,7 +63,7 @@
   }
   function mount() {
     var m = document.querySelector('.top-meta'); if (!m || document.getElementById('tourPill')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.id = 'tourPill'; b.className = 'pill btn'; b.textContent = '?'; b.setAttribute('aria-label', 'Tutorial'); b.title = 'شرح الاستخدام / Tutorial'; b.style.minWidth = '44px'; b.style.minHeight = '44px';
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'tourPill'; b.className = 'pill btn tour-pill'; b.textContent = '\u25B6'; b.setAttribute('aria-label', 'Tutorial'); b.title = 'شرح الاستخدام / Tutorial'; b.style.minWidth = '44px'; b.style.minHeight = '44px';
     b.onclick = start; m.insertBefore(b, m.firstChild);
     var seen = false; try { seen = localStorage.getItem(KEY) === '1'; } catch (e) {}
     if (!seen) whenSignedIn(function () { setTimeout(start, 900); });
