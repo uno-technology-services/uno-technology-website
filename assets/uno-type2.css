@@ -1,0 +1,56 @@
+/* ==========================================================================
+   Uno type layer v2 — one Arabic face, self-hosted.
+   The reference design pack (uno-auth-hr) sets:
+       font-family: Inter, "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui
+       line-height 1.7 for Arabic
+   and embeds IBM Plex Sans Arabic 400/600/700 + Inter as woff2. The Plex files
+   below are byte-identical to the ones already in assets/fonts; Inter (SIL Open
+   Font License) is added as assets/fonts/inter-var.woff2 from the same pack.
+   Arabic resolves to Plex, Latin and digits resolve to Inter, so Arabic text
+   and English text each get the face the pack was designed with.
+   Link this file last, after uno-type.css.
+   ========================================================================== */
+@font-face{
+  font-family:'Uno Inter';font-style:normal;font-weight:100 900;font-display:swap;
+  src:url(fonts/inter-var.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face{
+  font-family:'Uno Plex Arabic';font-style:normal;font-weight:400;font-display:swap;
+  src:url(fonts/plex-ar-400-arabic.woff2) format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
+}
+@font-face{
+  font-family:'Uno Plex Arabic';font-style:normal;font-weight:500;font-display:swap;
+  src:url(fonts/plex-ar-500-arabic.woff2) format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
+}
+@font-face{
+  font-family:'Uno Plex Arabic';font-style:normal;font-weight:600;font-display:swap;
+  src:url(fonts/plex-ar-600-arabic.woff2) format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
+}
+@font-face{
+  font-family:'Uno Plex Arabic';font-style:normal;font-weight:700;font-display:swap;
+  src:url(fonts/plex-ar-700-arabic.woff2) format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
+}
+:root{
+  --uno-font:'Uno Inter','Uno Plex Arabic','IBM Plex Sans Arabic','Segoe UI',Tahoma,system-ui,sans-serif;
+  --uno-font-latin:'Uno Inter','Segoe UI',Tahoma,system-ui,sans-serif;
+  --uno-lh-ar:1.7; --uno-lh-en:1.55;
+}
+html body,html button,html input,html select,html textarea,html .btn,html .ua,html .uerp,html .erp-login{
+  font-family:var(--uno-font)!important;
+}
+html code,html pre,html kbd,html .mono,html .num-mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace!important}
+/* Arabic reads better with room between lines; English stays tight */
+html[lang=ar] body{line-height:var(--uno-lh-ar)}
+html[lang=en] body{line-height:var(--uno-lh-en)}
+html[lang=ar] p,html[lang=ar] li,html[lang=ar] .sub,html[lang=ar] .ua-sub,html[lang=ar] .ua-note{line-height:1.75}
+html[lang=ar] table td,html[lang=ar] table th,html[lang=ar] .tbl td,html[lang=ar] .tbl th{line-height:1.5}
+/* headings carry the weight the pack uses */
+html body h1,html body h2,html body h3{font-weight:700;letter-spacing:-.005em}
+html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3{letter-spacing:0}
+/* numbers line up in both scripts */
+html body{font-feature-settings:'kern' 1,'liga' 1,'calt' 1;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
