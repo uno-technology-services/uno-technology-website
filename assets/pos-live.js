@@ -200,9 +200,10 @@
         r[2].forEach(function (c) { DEMO_CATEGORIES.push({ id: c.id, ar: c.name_ar || c.name_en, en: c.name_en || c.name_ar }); });
         var stock = {}; r[4].forEach(function (s) { if (!L.wh || s.warehouse_id === L.wh) stock[s.product_id] = (stock[s.product_id] || 0) + Number(s.qty); });
         var UN = {}; (r[6] || []).forEach(function (u) { UN[u.product_id] = u; });
+        /* pos-fix v6 BEGIN: category name rides on mono after a bar; pos-fix.js turns it into a tile icon */ var CATN = {}; r[2].forEach(function (c) { CATN[c.id] = (c.name_en || '') + ' ' + (c.name_ar || ''); }); /* pos-fix v6 END */
         state.products = r[3].map(function (p) {
           var u = UN[p.id], ms = !!(u && u.sold_by && u.sold_by !== 'unit'), tag = p.is_demo ? ' (تجريبي)' : '';
-          return { id: p.id, cat: p.category_id || 'all', ar: (p.name_ar || p.name_en) + tag, en: (p.name_en || p.name_ar) + (p.is_demo ? ' (demo)' : ''), price: P(p.price), stock: ms ? Math.max(0, Math.round((stock[p.id] || 0) * 1000)) : Math.max(0, Math.floor(stock[p.id] || 0)), barcode: p.barcode || '', scale: p.scale_code || '', weighted: ms, step: ms ? Math.max(1, Math.round(Number(u.step || 0.001) * 1000)) : 1, unitAr: ms ? (u.unit || 'كجم') : 'قطعة', unitEn: ms ? (UEN[u.unit] || u.unit || 'kg') : 'pc', mono: (p.name_ar || p.name_en || '?').charAt(0) };
+          return { id: p.id, cat: p.category_id || 'all', ar: (p.name_ar || p.name_en) + tag, en: (p.name_en || p.name_ar) + (p.is_demo ? ' (demo)' : ''), price: P(p.price), stock: ms ? Math.max(0, Math.round((stock[p.id] || 0) * 1000)) : Math.max(0, Math.floor(stock[p.id] || 0)), barcode: p.barcode || '', scale: p.scale_code || '', weighted: ms, step: ms ? Math.max(1, Math.round(Number(u.step || 0.001) * 1000)) : 1, unitAr: ms ? (u.unit || 'كجم') : 'قطعة', unitEn: ms ? (UEN[u.unit] || u.unit || 'kg') : 'pc', mono: (p.name_ar || p.name_en || '?').charAt(0) + '|' + (CATN[p.category_id] || '') };
         });
         state.customers = r[5].map(function (c) { return { id: c.id, ar: c.name, en: c.name, phone: c.phone || '', credit_limit: P(c.credit_limit), balance: P(c.balance), tier: 'retail' }; });
         /* receipt footer lines (promo, hours): empty and hidden unless the owner switches them on */
