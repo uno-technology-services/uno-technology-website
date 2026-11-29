@@ -53,3 +53,32 @@ button.ux{min-width:44px;min-height:44px}
 .us-heart{min-width:44px;min-height:44px}
 button.ud-x,button.ud-mic{min-width:44px;min-height:44px}
 select{min-height:44px}
+
+/* ===== v4: contrast, one focus ring, 44px targets on every public page ===== */
+:root{--uno-or-fill:#C24600;--uno-or-fill-h:#A33B00;--uno-ring:#C24600}
+html[data-theme=dark]{--uno-ring:#FF9A4D}
+/* text-bearing orange fills: brand orange stays on logos and large graphics; text on it uses the darker fill (white on #C24600 = 5.04:1) */
+.btn:not(.alt):not(.ghost){background:var(--uno-or-fill)}
+.btn:not(.alt):not(.ghost):hover{background:var(--uno-or-fill-h)}
+.us-pg button[aria-current=page]{background:var(--uno-or-fill);border-color:var(--uno-or-fill)}
+html:not([data-theme=dark]) .btn.alt,
+html:not([data-theme=dark]) .cta .btn,
+html:not([data-theme=dark]) nav a.act,
+html:not([data-theme=dark]) .us-links a{color:var(--uno-or-fill)}
+html:not([data-theme=dark]) .btn.alt{border-color:var(--uno-or-fill)}
+/* one focus ring everywhere */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible,[role=button]:focus-visible{
+  outline:3px solid var(--uno-ring)!important;outline-offset:2px!important;box-shadow:0 0 0 2px #fff!important;border-radius:inherit}
+html[data-theme=dark] a:focus-visible,html[data-theme=dark] button:focus-visible{box-shadow:0 0 0 2px #14181d!important}
+/* 44px targets */
+nav a{display:inline-flex;align-items:center;min-height:44px}
+footer.ft a,.fcols a{min-height:44px!important;display:flex;align-items:center}
+.soc,.fl{min-height:44px!important;display:inline-flex;align-items:center;justify-content:center}
+.icb{width:44px;height:44px}
+.hs-n{width:44px;height:44px}
+.chip{min-height:44px}
+.hs-d button{width:44px!important;height:44px!important}
+.hs-d button.on{width:52px!important}
+.hcta{min-height:44px}
+label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;display:flex;align-items:center;gap:8px}
+a:has(>img[src*="banner-"]){display:inline-block;min-height:44px}
