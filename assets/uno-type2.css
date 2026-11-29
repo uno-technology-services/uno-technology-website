@@ -106,3 +106,10 @@ html[data-theme=dark] .hcta,html[data-theme=dark] .steps .n{background:#C24600;c
 .fcta .btn:not(.ghost) *{background:transparent}
 nav a{min-width:44px;justify-content:center}
 .us-tbtn{min-height:44px!important}
+/* v8: contrast on blog kicker and account buttons */
+.sth-k,html:not([data-theme=dark]) .sth-k{background:#C24600!important}
+.acc .go,.acc button.go{background:#C24600;color:#fff}
+.acc .go *{color:#fff}
+.acc .go.alt,.acc button.go.alt{background:transparent;color:#B03F00;border-color:#B03F00}
+.acc .go.alt *{color:#B03F00}
+html[data-theme=dark] .acc .go.alt,html[data-theme=dark] .acc .go.alt *{color:#FF9E4A;border-color:#FF9E4A}
