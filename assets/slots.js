@@ -22,7 +22,7 @@ function run(){
  if(P==="home"||P==="blog")when("[data-uno-slot]",function(){[].forEach.call(document.querySelectorAll("[data-uno-slot]"),function(h){fill(h.dataset.unoSlot,h,"in")})});
  if(P==="home")when("#services",function(a){fill("home_mid",a,"after")});
  when(".ft",function(a){fill("footer_strip",a,"before")});
- var sx=0;try{sx=sessionStorage.getItem("uno_sticky_x")==="1"||/\/(store|checkout|order)[^\/]*$/.test(location.pathname)}catch(e){}
+ var sx=0;try{sx=sessionStorage.getItem("uno_sticky_x")==="1"||/\/(store|checkout|order|blog)[^\/]*$/.test(location.pathname)}catch(e){}
  if(!sx&&window.matchMedia("(max-width:720px)").matches)fill("mobile_sticky",document.body,"in");
 }
 run();window.UNO_SLOTS={scan:run};
