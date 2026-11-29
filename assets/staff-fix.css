@@ -1,0 +1,45 @@
+/* staff-fix v1: additive overlay on staff.html (contrast, marks, desktop polish). Remove the two links to roll back. */
+html body .st.hl{background:#C24100;color:#fff}
+html body .st.hl b{font-size:24px;font-weight:800;color:#fff}
+html body .st.hl span{color:#fff;font-size:13px;font-weight:600}
+html body .bd{background:#C24100;color:#fff;font-size:13px;font-weight:800;min-width:22px}
+html body .nav .bd{font-size:11px;min-width:18px}
+html body .st span{font-size:13px;color:#4A5360}
+html.dk body .st span{color:#C9C3BB}
+html body .th p,html body .th time{color:#4A5360}
+html body .th time{font-size:12.5px}
+html body .th p{font-size:13.5px}
+html.dk body .th p,html.dk body .th time{color:#C9C3BB}
+html body .th.un p{color:var(--ink)}
+html body .th.wxr{min-height:64px}
+html body .th b{font-size:15px;font-weight:800}
+html body .chip{font-size:14px;color:#4A5360;min-height:40px}
+html.dk body .chip{color:#C9C3BB}
+html body .chip.on{color:var(--bg)}
+html body .pill{font-size:13px;font-weight:700;padding:6px 10px;color:#4A5360}
+html body .pill.g{background:#E9F7EF;color:#0B6430}
+html body .pill.o{background:#FEF3E2;color:#7F4400}
+html body .pill.x{background:#FDECEA;color:#A8281F}
+html.dk body .pill.g{background:rgba(22,163,74,.18);color:#8FE3B1}
+html.dk body .pill.o{background:rgba(217,119,6,.18);color:#FFD08A}
+html.dk body .pill.x{background:rgba(229,72,77,.18);color:#FFB3B5}
+html body .wxr em{font-style:normal;font-size:13px;font-weight:700;border-radius:99px;padding:2px 8px;background:#FEF3E2;color:#7F4400}
+html body .wxr em.x{background:#E9F7EF;color:#0B6430}
+html body .wxr em.w{background:#FDECEA;color:#A8281F}
+html.dk body .wxr em{background:rgba(217,119,6,.18);color:#FFD08A}
+html.dk body .wxr em.x{background:rgba(22,163,74,.18);color:#8FE3B1}
+html.dk body .wxr em.w{background:rgba(229,72,77,.18);color:#FFB3B5}
+html body .wxq,html body .wxq span{color:#4A5360;font-size:13px}
+html.dk body .wxq,html.dk body .wxq span{color:#C9C3BB}
+html body .wxq b{color:#C24100}
+html.dk body .wxq b{color:#FF9A57}
+.sfx-mark{width:40px;height:40px;border-radius:12px;flex:none;object-fit:contain;background:#fff;padding:4px;box-shadow:var(--sh)}
+.sfx-tip{display:flex;gap:12px;align-items:center;margin:12px 4px;padding:12px 14px;border-radius:18px;background:var(--cd);box-shadow:var(--sh);font-size:13.5px;color:var(--ink)}
+.sfx-tip img{width:52px;height:52px;object-fit:contain;flex:none}
+.sfx-tip b{display:block;font-size:14px}
+.lst::-webkit-scrollbar{width:0}.lst{scrollbar-width:none}
+@media(min-width:760px){
+ body{background:radial-gradient(1200px 600px at 50% -10%,rgba(246,90,0,.10),transparent 60%),var(--bg)}
+ #app{max-width:520px;inset:20px 0;border-radius:28px;background:var(--bg);box-shadow:0 20px 60px rgba(23,32,42,.14),0 0 0 1px var(--ln)}
+ html.dk #app{box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px var(--ln)}
+}

@@ -1,0 +1,282 @@
+/* ==========================================================================
+   UNO staff app — mobile shell
+   Prototype styles. Tokens come from uno-tokens.css (linked last).
+   ========================================================================== */
+
+*,*::before,*::after{ box-sizing:border-box }
+html,body{ margin:0; padding:0 }
+body{
+  background:var(--uno-bg,#F6F7F9);
+  color:var(--uno-text,#111);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100dvh;
+}
+html[lang="ar"] body{ font-family:Alexandria,Inter,system-ui,sans-serif }
+.num{ font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1 }
+
+/* ---------- stage: centers the app column on wide screens ---------------- */
+.sa-stage{
+  min-height:100dvh; display:flex; align-items:flex-start; justify-content:center;
+  gap:28px; padding:0;
+  background:
+    radial-gradient(900px 420px at 50% -8%, rgba(246,90,0,.10), transparent 70%),
+    var(--uno-bg,#F6F7F9);
+}
+html[data-theme="dark"] .sa-stage{
+  background:
+    radial-gradient(900px 420px at 50% -8%, rgba(246,90,0,.16), transparent 70%),
+    var(--uno-bg,#0E1318);
+}
+
+/* ---------- the app column ---------------------------------------------- */
+.sa{
+  width:100%; max-width:430px; min-height:100dvh;
+  display:flex; flex-direction:column;
+  background:var(--uno-bg,#F6F7F9);
+  position:relative;
+}
+@media (min-width:900px){
+  .sa{
+    min-height:calc(100dvh - 40px); margin:20px 0 40px;
+    border:1px solid var(--uno-line,rgba(0,0,0,.08));
+    border-radius:28px; overflow:hidden;
+    box-shadow:0 24px 60px rgba(16,20,26,.14);
+  }
+}
+
+/* ---------- top bar ------------------------------------------------------ */
+.sa-top{
+  display:flex; align-items:center; gap:12px;
+  padding:16px 18px 10px;
+  position:sticky; top:0; z-index:20;
+  background:var(--uno-bg,#F6F7F9);
+}
+.sa-top::after{
+  content:""; position:absolute; inset-inline:0; bottom:-12px; height:12px; pointer-events:none;
+  background:linear-gradient(var(--uno-bg,#F6F7F9), transparent);
+}
+.sa-av{
+  width:42px; height:42px; border-radius:14px; flex:0 0 auto;
+  display:grid; place-items:center; font-weight:800; font-size:15px;
+  background:var(--uno-orange,#F65A00); color:#fff;
+  box-shadow:0 6px 14px rgba(246,90,0,.28);
+}
+.sa-hello{ min-width:0; flex:1 1 auto }
+.sa-hello b{ display:block; font-size:15px; font-weight:800; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.sa-hello span{ display:block; font-size:11.5px; color:var(--uno-text-2,#5B6470); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.sa-tools{ display:flex; gap:8px; flex:0 0 auto }
+.sa-ic{
+  width:35px; height:35px; border-radius:12px; border:1px solid var(--uno-line,rgba(0,0,0,.08));
+  background:var(--uno-surface,#fff); color:var(--uno-text,#111);
+  display:grid; place-items:center; cursor:pointer; position:relative; padding:0;
+}
+.sa-ic svg{ width:18px; height:18px }
+.sa-ic .is-dot{
+  position:absolute; top:8px; inset-inline-end:8px; width:7px; height:7px; border-radius:99px;
+  background:var(--uno-orange,#F65A00); border:1.5px solid var(--uno-surface,#fff);
+}
+
+/* ---------- scroll body -------------------------------------------------- */
+.sa-body{ flex:1 1 auto; padding:2px 16px 104px; display:grid; gap:12px; align-content:start }
+
+/* ---------- shift card --------------------------------------------------- */
+.sa-shift{
+  border-radius:20px; padding:16px;
+  color:#fff; position:relative; overflow:hidden;
+  background:linear-gradient(135deg,#F65A00,#C94800 62%,#8F3300);
+  box-shadow:0 14px 30px rgba(200,72,0,.28);
+}
+.sa-shift::after{
+  content:""; position:absolute; inset-block-start:-40px; inset-inline-end:-30px;
+  width:150px; height:150px; border-radius:50%; background:rgba(255,255,255,.12);
+}
+.sa-shift-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; position:relative; z-index:1 }
+.sa-shift-h span{ font-size:12px; font-weight:700; opacity:.9 }
+.sa-pill{
+  font-size:10.5px; font-weight:800; padding:4px 9px; border-radius:99px;
+  background:rgba(255,255,255,.18); backdrop-filter:blur(2px);
+}
+.sa-clock{
+  font-size:34px; font-weight:800; letter-spacing:-.02em; line-height:1.1;
+  margin:8px 0 2px; position:relative; z-index:1;
+}
+.sa-clock small{ font-size:12.5px; font-weight:700; opacity:.85; margin-inline-start:6px }
+.sa-shift-sub{ font-size:11.5px; opacity:.9; position:relative; z-index:1 }
+.sa-shift-act{ display:flex; gap:8px; margin-top:14px; position:relative; z-index:1 }
+.sa-btn{
+  border:0; border-radius:12px; font:inherit; font-size:12.5px; font-weight:800;
+  padding:10px 14px; cursor:pointer; background:#fff; color:#B23F00;
+  flex:1 1 auto;
+}
+.sa-btn.is-ghost{ background:rgba(255,255,255,.16); color:#fff }
+
+/* ---------- section head ------------------------------------------------- */
+.sa-sec{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px; padding:0 2px }
+.sa-sec h2{ margin:0; font-size:13.5px; font-weight:800; letter-spacing:-.01em }
+.sa-sec a{ font-size:11.5px; font-weight:800; color:var(--uno-orange,#F65A00); text-decoration:none }
+
+/* ---------- job list ----------------------------------------------------- */
+.sa-jobs{ display:grid; gap:9px }
+.sa-job{
+  display:flex; align-items:center; gap:11px;
+  background:var(--uno-surface,#fff); border:1px solid var(--uno-line,rgba(0,0,0,.08));
+  border-radius:16px; padding:12px; cursor:pointer;
+}
+.sa-job-t{
+  flex:0 0 auto; width:52px; text-align:center; border-radius:10px; padding:6px 0;
+  background:var(--uno-surface-2,#F1F3F6); font-size:11.5px; font-weight:800;
+}
+.sa-job.is-now .sa-job-t{ background:rgba(246,90,0,.12); color:#C94800 }
+.sa-job-m{ min-width:0; flex:1 1 auto }
+.sa-job-m b{ display:block; font-size:13px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.sa-job-m span{ display:block; font-size:11px; color:var(--uno-text-2,#5B6470); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.sa-st{ flex:0 0 auto; font-size:10.5px; font-weight:800; padding:4px 9px; border-radius:99px }
+.sa-st.is-now{ background:rgba(246,90,0,.12); color:#C94800 }
+.sa-st.is-next{ background:rgba(30,120,220,.12); color:#1E78DC }
+.sa-st.is-done{ background:rgba(34,160,90,.14); color:#1F8A53 }
+
+/* ---------- quick actions ------------------------------------------------ */
+.sa-quick{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px }
+.sa-q{
+  border:1px solid var(--uno-line,rgba(0,0,0,.08)); background:var(--uno-surface,#fff);
+  border-radius:16px; padding:12px 6px 10px; display:grid; gap:7px; justify-items:center;
+  font:inherit; font-size:10.5px; font-weight:800; color:var(--uno-text,#111); cursor:pointer;
+}
+.sa-q i{ width:34px; height:34px; border-radius:11px; display:grid; place-items:center; background:rgba(246,90,0,.10); color:#C94800 }
+.sa-q svg{ width:17px; height:17px }
+
+/* ---------- tip card ----------------------------------------------------- */
+.sa-tip{
+  display:flex; align-items:center; gap:10px; border-radius:16px; padding:12px;
+  background:var(--uno-surface-2,#F1F3F6); border:1px solid var(--uno-line,rgba(0,0,0,.06));
+}
+.sa-tip-art{ flex:0 0 auto; width:52px; height:auto; aspect-ratio:332/560 }
+.sa-tip-art img,.sa-tip-art svg{ width:100%; height:100%; object-fit:contain }
+.sa-tip p{ margin:0; font-size:11.5px; line-height:1.55; color:var(--uno-text-2,#5B6470) }
+.sa-tip b{ display:block; font-size:11.5px; color:var(--uno-text,#111); margin-bottom:2px }
+
+/* ---------- bottom nav --------------------------------------------------- */
+.sa-nav{
+  position:sticky; bottom:0; z-index:30;
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:2px; padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb, var(--uno-surface,#fff) 92%, transparent);
+  border-top:1px solid var(--uno-line,rgba(0,0,0,.08));
+  backdrop-filter:blur(12px);
+}
+@media (min-width:900px){ .sa-nav{ position:absolute; inset-inline:0; bottom:0 } }
+.sa-nav button{
+  border:0; background:none; font:inherit; cursor:pointer;
+  display:grid; justify-items:center; gap:4px; padding:7px 0;
+  font-size:10px; font-weight:800; color:var(--uno-text-2,#5B6470);
+}
+.sa-nav button.is-on{ color:var(--uno-orange,#F65A00) }
+.sa-nav svg{ width:20px; height:20px }
+
+/* ---------- toast -------------------------------------------------------- */
+.sa-toast{
+  position:fixed; inset-inline:0; bottom:96px; margin:0 auto; width:max-content; max-width:86vw;
+  background:#111; color:#fff; font-size:12px; font-weight:700;
+  padding:10px 16px; border-radius:99px; opacity:0; pointer-events:none;
+  transition:opacity .18s ease, transform .18s ease; transform:translateY(6px); z-index:60;
+}
+.sa-toast.is-on{ opacity:1; transform:none }
+
+@media (max-width:360px){
+  .sa-quick{ grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+
+/* icon swap for the theme toggle */
+.sa-ic .ic-moon{ display:none }
+html[data-theme="dark"] .sa-ic .ic-sun{ display:none }
+html[data-theme="dark"] .sa-ic .ic-moon{ display:block }
+
+/* ---------- job detail --------------------------------------------------- */
+.sa-back{ display:flex; align-items:center; gap:10px; padding:14px 16px 8px; position:sticky; top:0; z-index:20; background:var(--uno-bg,#F6F7F9) }
+.sa-back h1{ margin:0; font-size:15px; font-weight:800; flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.sa-hero{ border-radius:20px; padding:16px; background:var(--uno-surface,#fff); border:1px solid var(--uno-line,rgba(0,0,0,.08)); display:grid; gap:10px }
+.sa-hero-h{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px }
+.sa-hero-h b{ font-size:16px; font-weight:800; letter-spacing:-.01em; display:block }
+.sa-hero-h span{ display:block; font-size:11.5px; color:var(--uno-text-2,#5B6470); margin-top:3px }
+.sa-row{ display:flex; align-items:center; gap:10px; padding:11px 0; border-top:1px dashed var(--uno-line,rgba(0,0,0,.08)); font-size:12.5px }
+.sa-row:first-of-type{ border-top:0 }
+.sa-row i{ width:30px; height:30px; border-radius:10px; display:grid; place-items:center; background:var(--uno-surface-2,#F1F3F6); color:var(--uno-text-2,#5B6470); flex:0 0 auto }
+.sa-row svg{ width:16px; height:16px }
+.sa-row span{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.sa-row em{ font-style:normal; font-size:11px; font-weight:800; color:var(--uno-orange,#F65A00) }
+.sa-card{ background:var(--uno-surface,#fff); border:1px solid var(--uno-line,rgba(0,0,0,.08)); border-radius:18px; padding:14px }
+.sa-card h3{ margin:0 0 10px; font-size:12.5px; font-weight:800 }
+.sa-step{ display:flex; align-items:center; gap:10px; padding:9px 0; font-size:12.5px; border-top:1px solid var(--uno-line,rgba(0,0,0,.06)); cursor:pointer }
+.sa-step:first-of-type{ border-top:0 }
+.sa-step input{ appearance:none; width:20px; height:20px; border-radius:7px; border:1.5px solid var(--uno-line-2,rgba(0,0,0,.18)); flex:0 0 auto; margin:0; cursor:pointer; position:relative }
+.sa-step input:checked{ background:var(--uno-orange,#F65A00); border-color:var(--uno-orange,#F65A00) }
+.sa-step input:checked::after{ content:"✓"; position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-size:12px; font-weight:800 }
+.sa-step span{ flex:1 1 auto }
+.sa-step.is-done span{ color:var(--uno-text-3,#8A929C); text-decoration:line-through }
+.sa-photos{ display:grid; grid-template-columns:1fr 1fr; gap:9px }
+.sa-photo{
+  border:1.5px dashed var(--uno-line-2,rgba(0,0,0,.18)); border-radius:14px; background:var(--uno-surface-2,#F1F3F6);
+  padding:16px 8px; display:grid; justify-items:center; gap:6px; font:inherit; font-size:11px; font-weight:800;
+  color:var(--uno-text-2,#5B6470); cursor:pointer;
+}
+.sa-photo svg{ width:18px; height:18px }
+.sa-note{ width:100%; min-height:64px; resize:vertical; font:inherit; font-size:12.5px; padding:10px 12px; border-radius:12px;
+  border:1px solid var(--uno-line,rgba(0,0,0,.08)); background:var(--uno-surface-2,#F1F3F6); color:inherit }
+.sa-cta{
+  position:sticky; bottom:0; z-index:30; padding:10px 16px calc(12px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb, var(--uno-bg,#F6F7F9) 92%, transparent); border-top:1px solid var(--uno-line,rgba(0,0,0,.08));
+  backdrop-filter:blur(10px);
+}
+.sa-cta button{
+  width:100%; border:0; border-radius:14px; padding:14px; font:inherit; font-size:14px; font-weight:800; cursor:pointer;
+  background:var(--uno-orange,#F65A00); color:#fff; box-shadow:0 10px 22px rgba(246,90,0,.28);
+}
+.sa-cta button.is-done{ background:rgba(34,160,90,.14); color:#1F8A53; box-shadow:none }
+
+/* ---------- jobs list ---------------------------------------------------- */
+.sa-head{ padding:14px 16px 6px; position:sticky; top:0; z-index:20; background:var(--uno-bg,#F6F7F9); display:grid; gap:10px }
+.sa-head-r{ display:flex; align-items:center; gap:10px }
+.sa-head-r h1{ margin:0; font-size:17px; font-weight:800; letter-spacing:-.01em; flex:1 1 auto; min-width:0 }
+.sa-chips{ display:flex; gap:7px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none }
+.sa-chips::-webkit-scrollbar{ display:none }
+.sa-chip{
+  border:1px solid var(--uno-line,rgba(0,0,0,.08)); background:var(--uno-surface,#fff); color:var(--uno-text-2,#5B6470);
+  border-radius:99px; padding:7px 13px; font:inherit; font-size:11.5px; font-weight:800; white-space:nowrap; cursor:pointer;
+}
+.sa-chip.is-on{ background:var(--uno-orange,#F65A00); border-color:var(--uno-orange,#F65A00); color:#fff }
+.sa-group-h{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 2px 0; font-size:11.5px; font-weight:800; color:var(--uno-text-2,#5B6470) }
+.sa-group-h b{ color:var(--uno-text,#111) }
+.sa-empty{ text-align:center; padding:26px 14px; display:grid; gap:8px; justify-items:center }
+.sa-empty b{ font-size:14px; font-weight:800 }
+.sa-empty span{ font-size:11.5px; color:var(--uno-text-2,#5B6470); line-height:1.6; max-width:32ch }
+.sa-empty-art{ width:64px; height:auto; aspect-ratio:332/560 }
+a.sa-job{ text-decoration:none; color:inherit }
+
+[hidden]{ display:none !important }
+
+/* ---------- scan --------------------------------------------------------- */
+.sa-scan{ position:relative; margin:6px 16px 0; border-radius:22px; overflow:hidden; background:#111; aspect-ratio:1/1.05; display:grid; place-items:center }
+.sa-scan-glow{ position:absolute; inset:0; background:radial-gradient(120% 90% at 50% 40%, rgba(246,90,0,.22), transparent 65%) }
+.sa-frame{ position:relative; width:66%; aspect-ratio:1/1; border-radius:18px; box-shadow:0 0 0 2000px rgba(0,0,0,.42) }
+.sa-frame i{ position:absolute; width:26px; height:26px; border:3px solid #fff; border-radius:6px; opacity:.92 }
+.sa-frame i:nth-child(1){ inset-block-start:-3px; inset-inline-start:-3px; border-width:3px 0 0 3px }
+.sa-frame i:nth-child(2){ inset-block-start:-3px; inset-inline-end:-3px; border-width:3px 3px 0 0 }
+.sa-frame i:nth-child(3){ inset-block-end:-3px; inset-inline-start:-3px; border-width:0 0 3px 3px }
+.sa-frame i:nth-child(4){ inset-block-end:-3px; inset-inline-end:-3px; border-width:0 3px 3px 0 }
+.sa-laser{ position:absolute; inset-inline:6%; height:2px; border-radius:2px; background:linear-gradient(90deg,transparent,#F65A00,transparent); animation:sa-laser 2.6s ease-in-out infinite }
+@keyframes sa-laser{ 0%,100%{ inset-block-start:12% } 50%{ inset-block-start:86% } }
+.sa-scan-hint{ position:absolute; inset-block-end:14px; inset-inline:0; text-align:center; color:#fff; font-size:11.5px; font-weight:700; opacity:.9 }
+.sa-scan-tools{ position:absolute; inset-block-start:12px; inset-inline-end:12px; display:flex; gap:8px }
+.sa-scan-tools button{ background:rgba(255,255,255,.16); border:0; color:#fff; width:34px; height:34px; border-radius:11px; display:grid; place-items:center; cursor:pointer }
+.sa-manual{ display:flex; gap:8px; margin-top:2px }
+.sa-manual input{ flex:1 1 auto; min-width:0; font:inherit; font-size:13px; padding:11px 13px; border-radius:12px; border:1px solid var(--uno-line,rgba(0,0,0,.08)); background:var(--uno-surface,#fff); color:inherit }
+.sa-manual button{ border:0; border-radius:12px; padding:0 16px; font:inherit; font-size:12.5px; font-weight:800; background:var(--uno-orange,#F65A00); color:#fff; cursor:pointer }
+.sa-found{ border-radius:18px; border:1px solid var(--uno-line,rgba(0,0,0,.08)); background:var(--uno-surface,#fff); padding:14px; display:grid; gap:10px }
+.sa-found-h{ display:flex; align-items:center; justify-content:space-between; gap:10px }
+.sa-found-h b{ font-size:14px; font-weight:800 }
+.sa-found p{ margin:0; font-size:11.5px; color:var(--uno-text-2,#5B6470); line-height:1.6 }
+.sa-found .sa-btn{ background:var(--uno-orange,#F65A00); color:#fff; text-align:center; display:block; text-decoration:none; padding:12px; border-radius:12px; font-size:13px }
+
+/* Uno icon in the app header */
+.sa-mark{ width:30px; height:30px; border-radius:50%; flex:0 0 auto; display:block; object-fit:cover }
