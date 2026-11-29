@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="assets/uno2-boot.js?v=1"></script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta charset="utf-8">
@@ -8,15 +9,16 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#F65A00">
 <title>دخول أونو · Uno sign-in</title>
+<link rel="stylesheet" href="assets/uno2-a11y.css?v=1">
 <link rel="stylesheet" href="assets/uno-tokens.css?v=1">
-<link rel="stylesheet" href="assets/auth2-auth.css?v=4">
+<link rel="stylesheet" href="assets/auth2-auth.css?v=1">
 <link rel="stylesheet" href="assets/uno-type.css?v=1">
 <link rel="stylesheet" href="assets/uno-type2.css?v=1">
 </head>
 <body style="margin:0">
 <script src="assets/config.js"></script>
 <script src="assets/cloud.js"></script>
-<script src="assets/uno-staff-email.js?v=1"></script><script src="assets/auth2-auth.js?v=2"></script>
+<script src="assets/uno-staff-email.js?v=1"></script><script src="assets/auth2-auth.js?v=1"></script>
 <script>
 (function () {
   var DICT = {
@@ -26,7 +28,7 @@
       chips: ['الكاشير', 'المخزون', 'الحسابات', 'الموارد البشرية'], foot: 'دخول محمي · جلسة مشفّرة',
       title: 'تسجيل الدخول', sub: 'بالبريد الإلكتروني وكلمة المرور',
       emailLabel: 'البريد الإلكتروني', pwLabel: 'كلمة المرور',
-      email: 'name', pw: '••••••••',
+      email: 'ahmed', pw: '••••••••',
       show: 'إظهار', hide: 'إخفاء', submit: 'دخول',
       note: 'لو نسيت كلمة المرور، اطلب من مدير الحساب إعادة تعيينها من لوحة الإدارة.',
       errEmpty: 'أدخل البريد وكلمة المرور.', working: 'جارٍ الدخول…', errPrefix: 'فشل الدخول: '
@@ -37,15 +39,13 @@
       chips: ['Till', 'Inventory', 'Accounting', 'HR'], foot: 'Protected sign-in · encrypted session',
       title: 'Sign in', sub: 'With your email and password',
       emailLabel: 'Email', pwLabel: 'Password',
-      email: 'name', pw: '••••••••',
+      email: 'ahmed', pw: '••••••••',
       show: 'Show', hide: 'Hide', submit: 'Sign in',
       note: 'If you forgot your password, ask your account manager to reset it from the admin console.',
       errEmpty: 'Enter your email and password.', working: 'Signing in…', errPrefix: 'Sign-in failed: '
     }
   };
-  /* uno-fix: only same-site relative paths are accepted for next (no open redirect) */
   var next = new URLSearchParams(location.search).get('next') || 'app.html';
-  if (!/^[A-Za-z0-9][A-Za-z0-9._\/?=&#%-]*$/.test(next) || /^[A-Za-z][A-Za-z0-9+.-]*:/.test(next) || next.indexOf('//') >= 0) next = 'app.html';
   var el = UnoAuth.loginShell({
     dict: DICT, logo: 'assets/logo-uno-technology.png',
     onSubmit: function (ctx) {
@@ -55,5 +55,6 @@
   document.body.appendChild(el);
 })();
 </script>
+<script src="assets/uno2-a11y.js?v=1" defer></script>
 </body>
 </html>
