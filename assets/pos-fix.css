@@ -16,3 +16,21 @@ html.dk body .tile .mono::before,html[data-theme=dark] body .tile .mono::before{
 }
 html body .tabs .tab,html body #newInvoice,html body [data-act=new-tab],html body [data-act=customer-pick]{min-height:44px}
 html body #shiftPill,html body #shiftPill span{color:#fff}
+/* v3 */
+html:has(body[style*="visibility: hidden"])::after{content:"";position:fixed;z-index:1;inset-block-start:50%;inset-inline-start:50%;width:44px;height:44px;margin:-22px;border-radius:50%;border:4px solid rgba(246,90,0,.18);border-top-color:#F65A00;animation:ufx-spin .8s linear infinite}
+@keyframes ufx-spin{to{transform:rotate(360deg)}}
+html body .tabx button,html body .tabadd,html body .cust,html body .cart-note{min-height:44px}
+html body .tabadd{min-width:44px}
+html body .cart-lines .empty .e-ico,html body .cart-lines .empty>svg:first-child{width:112px;height:112px;background:url(robot-uno-3d.webp) center/contain no-repeat;border-radius:0;box-shadow:none;margin-inline:auto}
+html body .cart-lines .empty .e-ico *,html body .cart-lines .empty>svg:first-child *{display:none}
+@media(hover:none),(max-width:900px){html body kbd,html body .dock-actions small,html body .dock-actions kbd{display:none!important}}
+@media(max-width:640px){
+ :root{--topbar-h:auto!important}
+ html body .topbar{flex-wrap:wrap;height:auto!important;min-height:0;padding-block:8px;row-gap:8px}
+ html body .topbar .search{order:9;flex:1 1 100%;min-height:44px;height:44px}
+ html body .topbar .top-meta{margin-inline-start:auto}
+ html body .topbar .brand{flex:0 0 auto}
+}
+html body .search input,html body .search{min-height:44px!important}
+html body .cust,html body #custBtn,html body .cart-note,html body .tabx button,html body .tabadd{min-height:44px!important}
+@media(max-width:640px){html body .app{grid-template-rows:auto auto minmax(0,1fr)!important}html body .topbar{max-height:none!important}}
