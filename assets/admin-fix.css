@@ -1,0 +1,10 @@
+/* admin-fix.css: additive. 44px targets and the sidebar footer lockup. */
+html body #sb button:not(#x),html body header.top button:not(#x),html body #ctools button:not(#x),html body #nav .gh:not(#x){min-height:44px}
+html body #sb .col:not(#x),html body #col:not(#x),html body #thm:not(#x),html body #bell:not(#x),html body #gsb:not(#x),html body #lgt:not(#x){min-width:44px;min-height:44px}
+html body #b-out:not(#x){min-width:64px}
+html body #lk-btn:not(#x){min-height:44px}
+html body #sb .sbf:not(#x){flex-wrap:wrap;gap:10px}
+.u-sbl{flex:0 0 100%;display:flex;justify-content:center;padding:6px 0 2px;border-top:1px solid var(--line,rgba(0,0,0,.08));margin-top:4px}
+.u-sbl img{height:34px;width:auto;display:block;max-width:100%}
+html[data-theme=dark] .u-sbl img{background:#fff;border-radius:10px;padding:4px 8px;height:38px}
+html body #ttl:empty:not(#x)::before{content:attr(data-fb)}
