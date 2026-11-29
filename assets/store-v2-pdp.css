@@ -44,3 +44,10 @@ html[data-theme=light] .us-drawer .us-row.tot,html[data-theme=light] .us-drawer 
 .ud-ch img{background:#fff}
 .ud-table{min-width:520px}
 @media (max-width:640px){.ud-wrap .ud-card-b{padding:10px 10px 14px}.ud-table{table-layout:auto;min-width:0}.ud-table td{min-width:136px}.ud-table .ud-btn{white-space:nowrap}}
+/* QA: light-theme contrast and tap targets (prices, stock, support button, small icon buttons) */
+html:not([data-theme=dark]) .ud-price,html:not([data-theme=dark]) .us-rel-c i,html:not([data-theme=dark]) .ud-wrow .ud-price{color:#B03F00}
+html:not([data-theme=dark]) .ud-st.ok,html:not([data-theme=dark]) .us-stock-ok{color:#15803D}
+.uno-pdp-help__b{color:#fff}
+@media (max-width:640px){.ud-ib,.ud-card-tools .ud-ib,.ud-ib.sm,.ud-btn.sm{min-width:44px;min-height:44px;width:auto}.ud-card-tools .ud-ib{width:44px;height:44px}}
+html:not([data-theme=dark]) .ud-off,html:not([data-theme=dark]) .ud-badge,html:not([data-theme=dark]) .ud-table td.best,html:not([data-theme=dark]) .ud-table td.best b{color:#15803D}
+.uno-pdp-help .uno-pdp-help__b{color:#fff!important}
