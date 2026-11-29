@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F65A00">
+<title>كلمة مرور جديدة · New password</title>
+<link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/auth2-auth.css?v=3">
+<link rel="stylesheet" href="assets/uno-type.css?v=1">
+<link rel="stylesheet" href="assets/uno-type2.css?v=1">
+<style>
+.ua-pwbar{ height:6px; border-radius:99px; background:var(--uno-line,rgba(0,0,0,.1)); overflow:hidden; margin:12px 0 10px }
+.ua-pwbar i{ display:block; height:100%; width:0; border-radius:99px; background:#c33a3a; transition:width .18s ease, background .18s ease }
+.ua-rules{ list-style:none; margin:0 0 14px; padding:0; display:grid; gap:6px }
+.ua-rules li{ display:block; font-size:12px; line-height:1.9; color:var(--uno-text-2,#5b6470) }
+.ua-rules li em{ width:15px; height:15px; border-radius:99px; display:inline-grid; place-items:center; font-style:normal; font-size:9.5px; font-weight:800; background:rgba(0,0,0,.07); color:var(--uno-text-2,#5b6470); margin-inline-end:7px; vertical-align:-2px }
+.ua-card{ gap:10px }
+.ua-hint{ min-height:18px; font-size:12px; font-weight:600; color:var(--uno-text-2,#5b6470); margin-top:-4px }
+.ua-hint.is-ok{ color:#1f8a53 } .ua-hint.is-bad{ color:#c33a3a }
+.ua-badge-ic.is-bot{ width:74px }
+.ua-rules li.is-ok{ color:#1f8a53 }
+.ua-rules li.is-ok em{ background:rgba(34,160,90,.16); color:#1f8a53 }
+</style>
+</head>
+<body style="margin:0">
+<script src="assets/config.js"></script>
+<script src="assets/cloud.js"></script>
+<script src="assets/auth2-auth.js?v=2"></script>
+<script>
+(function () {
+  var DICT = {
+    ar: {
+      title: 'كلمة مرور جديدة',
+      sub: 'اختر كلمة مرور لحسابك. الرابط اللي جالك صالح مرة واحدة.',
+      pw1: 'كلمة المرور الجديدة', pw2: 'تأكيد كلمة المرور', show: 'إظهار', hide: 'إخفاء',
+      r1: '8 أحرف على الأقل', r2: 'حرف كبير وحرف صغير', r3: 'رقم واحد على الأقل', r4: 'رمز مثل ! @ # $',
+      save: 'حفظ كلمة المرور', back: 'رجوع للدخول',
+      mismatch: 'الكلمتان غير متطابقتين.', match: 'الكلمتان متطابقتان', nomatch: 'لسه مش متطابقتين', done: 'تم تجهيز كلمة المرور. بعد الربط هتدخل بيها.', weak: 'كلمة المرور ضعيفة. كمّل الشروط.',
+      pending: 'خدمة تغيير كلمة المرور لسه مش مفعّلة على الخادم، فمفيش حفظ حقيقي هنا. الشاشة جاهزة للربط.',
+      note: 'الشاشة جاهزة للربط بخدمة تغيير كلمة المرور.'
+    },
+    en: {
+      title: 'New password',
+      sub: 'Choose a password for your account. The link you received works once.',
+      pw1: 'New password', pw2: 'Confirm password', show: 'Show', hide: 'Hide',
+      r1: 'At least 8 characters', r2: 'Upper and lower case', r3: 'At least one number', r4: 'A symbol like ! @ # $',
+      save: 'Save password', back: 'Back to sign-in',
+      mismatch: 'The two passwords do not match.', match: 'Passwords match', nomatch: 'Not matching yet', done: 'Password ready. After wiring you can sign in with it.', weak: 'That password is weak. Finish the rules.',
+      pending: 'The password change service is not enabled on the server yet, so nothing is really saved here. The screen is ready to wire.',
+      note: 'The screen is ready to connect to the password change service.'
+    }
+  };
+  var el = UnoAuth.card({
+    dict: DICT, logo: 'assets/logo-uno-technology.png', bot: true, state: 'listening', note: false,
+    body:
+      '<div class="ua-field"><label for="p1" data-i="pw1"></label>' +
+        '<div class="ua-input-wrap has-btn"><input class="ua-input" id="p1" type="password" dir="ltr" autocomplete="new-password" required>' +
+        '<button type="button" class="ua-eye" data-eye="p1" data-i="show"></button></div></div>' +
+      '<div class="ua-field"><label for="p2" data-i="pw2"></label>' +
+        '<div class="ua-input-wrap has-btn"><input class="ua-input" id="p2" type="password" dir="ltr" autocomplete="new-password" required>' +
+        '<button type="button" class="ua-eye" data-eye="p2" data-i="show"></button></div></div>' +
+      '<div class="ua-hint" id="hint" aria-live="polite"></div>' +
+      '<div class="ua-pwbar"><i id="bar"></i></div>' +
+      '<ul class="ua-rules">' +
+        '<li id="r1"><em>•</em><span data-i="r1"></span></li>' +
+        '<li id="r2"><em>•</em><span data-i="r2"></span></li>' +
+        '<li id="r3"><em>•</em><span data-i="r3"></span></li>' +
+        '<li id="r4"><em>•</em><span data-i="r4"></span></li>' +
+      '</ul>',
+    actions: '<button type="button" class="ua-btn" id="ok" disabled></button>' +
+             '<a class="ua-btn is-ghost" href="auth2-login.html" data-i="back" style="text-align:center;text-decoration:none;line-height:1.4"></a>'
+  });
+  document.body.appendChild(el);
+  var p1 = el.querySelector('#p1'), p2 = el.querySelector('#p2');
+  var bar = el.querySelector('#bar'), ok = el.querySelector('#ok'), msg = el.querySelector('.ua-msg');
+  function lang() { return document.documentElement.lang === 'en' ? 'en' : 'ar'; }
+  function d(k) { return (DICT[lang()] || DICT.ar)[k]; }
+
+  function score(v) {
+    return [v.length >= 8, /[a-z]/.test(v) && /[A-Z]/.test(v), /\d/.test(v), /[^A-Za-z0-9]/.test(v)];
+  }
+  function paint() {
+    var v = p1.value, s = score(v), n = s.filter(Boolean).length;
+    var cols = ['#c33a3a', '#c33a3a', '#c9821a', '#c9821a', '#1f8a53'];
+    bar.style.width = (n / 4 * 100) + '%';
+    bar.style.background = cols[n];
+    s.forEach(function (on, i) {
+      var li = el.querySelector('#r' + (i + 1));
+      li.classList.toggle('is-ok', on);
+      li.querySelector('em').textContent = on ? '✓' : '•';
+    });
+    var h = el.querySelector('#hint');
+    if (!p2.value) { h.textContent = ''; h.className = 'ua-hint'; }
+    else if (p2.value === v) { h.textContent = '✓ ' + d('match'); h.className = 'ua-hint is-ok'; }
+    else { h.textContent = d('nomatch'); h.className = 'ua-hint is-bad'; }
+    ok.disabled = !(n === 4 && v.length >= 8 && v === p2.value);
+  }
+  p1.addEventListener('input', paint);
+  p2.addEventListener('input', paint);
+  el.addEventListener('click', function (e) {
+    var eye = e.target.closest('[data-eye]');
+    if (eye) {
+      var inp = el.querySelector('#' + eye.getAttribute('data-eye'));
+      var hidden = inp.type === 'password';
+      inp.type = hidden ? 'text' : 'password';
+      eye.textContent = hidden ? d('hide') : d('show');
+      return;
+    }
+  });
+  ok.onclick = function () {
+    if (p1.value !== p2.value) { msg.className = 'ua-msg'; msg.textContent = d('mismatch'); return; }
+    if (score(p1.value).filter(Boolean).length < 4) { msg.className = 'ua-msg'; msg.textContent = d('weak'); return; }
+    if (typeof window.UNO_AUTH_SET_PASSWORD === 'function') {
+      msg.className = 'ua-msg'; msg.textContent = '…';
+      Promise.resolve(window.UNO_AUTH_SET_PASSWORD(p1.value)).then(function () {
+        msg.className = 'ua-msg is-ok'; msg.textContent = d('done');
+      }).catch(function () { msg.className = 'ua-msg'; msg.textContent = d('pending'); });
+      return;
+    }
+    /* no set-password service yet - say so instead of pretending it saved */
+    msg.className = 'ua-msg';
+    msg.textContent = d('pending');
+  };
+  function relabel() {
+    el.querySelectorAll('[data-i]').forEach(function (n) { n.textContent = d(n.getAttribute('data-i')); });
+    ok.textContent = d('save');
+    var eyes = el.querySelectorAll('[data-eye]');
+    eyes.forEach(function (b) {
+      var inp = el.querySelector('#' + b.getAttribute('data-eye'));
+      b.textContent = inp.type === 'password' ? d('show') : d('hide');
+    });
+    paint();
+  }
+  document.addEventListener('uno-lang', relabel);
+  relabel();
+  setTimeout(function () { try { p1.focus(); } catch (e) {} }, 200);
+})();
+</script>
+</body>
+</html>
