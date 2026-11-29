@@ -199,7 +199,13 @@
   background: var(--surface-2);
   border-bottom: 1px solid var(--line);
   padding: 10px 12px; white-space: nowrap;
+  text-align: start;
 }
+/* numeric columns must line up with their own header, not sit between columns */
+.uerp .tbl thead th.ta-end{ text-align: end; }
+.uerp .tbl thead th.ta-center{ text-align: center; }
+.uerp .tbl thead th.num{ text-align: end; }
+.uerp .tbl tbody td.ta-end{ text-align: end; }
 .uerp .tbl tbody td{
   padding: 12px; border-bottom: 1px solid var(--line-soft);
   vertical-align: middle;
