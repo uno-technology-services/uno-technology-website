@@ -766,3 +766,253 @@ html .uerp .tbl .id-s{ white-space:nowrap; }
   html .uerp .u2i-range{ height:36px; }
   html .uerp .u2i-search{ height:44px; }
 }
+
+/* the mark sits in the header when the rail is hidden (phones and tablets) */
+.u2-mark-top{ width:22px; height:22px; display:inline-block; border-radius:50%; margin-inline-end:8px; vertical-align:-5px; }
+
+/* --- small screens: the mark owns the header, the user tile lives in the drawer --- */
+@media (max-width:1023px){
+  html .uerp .topbar .who{ display:none }
+  html .uerp .side .u2-who-side{
+    margin: auto 12px 10px; padding:10px 12px; display:flex; align-items:center; gap:10px;
+    border-top:1px solid var(--line); padding-top:14px;
+  }
+  html .uerp .side .u2-av{
+    width:34px; height:34px; border-radius:11px; flex:0 0 auto; display:grid; place-items:center;
+    background:linear-gradient(150deg,var(--brand-2,#ff9a3d),var(--brand,#f2760c)); color:#fff;
+    font-size:15px; font-weight:800;
+  }
+  html .uerp .side .u2-who-txt{ display:flex; flex-direction:column; line-height:1.25; min-width:0 }
+  html .uerp .side .u2-who-t{ font-size:13.5px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  html .uerp .side .u2-who-s{ font-size:11.5px; color:var(--ink-2) }
+}
+@media (max-width:1023px){
+  html .uerp .topbar-title{ text-align:center; padding-inline:2px }
+}
+
+/* ==========================================================================
+   CUSTOMERS — the debt board  (erp2-books.js)
+   Cards, not a table: the debt is a relationship, so each customer gets a
+   face, a balance, a limit gauge and its own aging strip.
+   ========================================================================== */
+html .uerp .u2c{ display:flex; flex-direction:column; gap:16px }
+
+/* ---- hero ---- */
+html .uerp .u2c-hero{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-hero);
+  box-shadow:var(--u2-s2); overflow:hidden;
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:0;
+}
+html .uerp .u2c-hero-l{ padding:20px 22px 18px; display:flex; flex-direction:column; gap:6px; justify-content:center }
+html .uerp .u2c-hero-lb{ font-size:12.5px; font-weight:700; color:var(--ink-2); letter-spacing:.01em }
+html .uerp .u2c-hero-v{
+  font-size:40px; font-weight:800; letter-spacing:-.02em; color:var(--ink); line-height:1.05;
+  display:flex; align-items:baseline; gap:7px;
+}
+html .uerp .u2c-hero-v span{ font-size:13px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2c-hero-meta{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:12.5px; color:var(--ink-2); margin-top:2px }
+html .uerp .u2c-meta-bad{ color:var(--bad-ink); background:var(--bad-soft); padding:2px 9px; border-radius:99px; font-weight:800 }
+html .uerp .u2c-hero-r{
+  padding:18px 22px; border-inline-start:1px solid var(--line);
+  background:linear-gradient(180deg,var(--surface-2),transparent 70%);
+  display:flex; flex-direction:column; gap:10px; justify-content:center;
+}
+html .uerp .u2c-hero-rt{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:12px; color:var(--ink-2); font-weight:700 }
+html .uerp .u2c-hero-rt b{ font-size:13px; font-weight:800; color:var(--ink) }
+html .uerp .u2c-tie{
+  grid-column:1/-1; display:flex; align-items:center; gap:8px; padding:9px 22px;
+  font-size:12px; font-weight:700; border-top:1px solid var(--line);
+}
+html .uerp .u2c-tie.is-ok{ color:var(--ok-ink); background:var(--ok-soft) }
+html .uerp .u2c-tie.is-bad{ color:var(--bad-ink); background:var(--bad-soft) }
+html .uerp .u2c-tie svg{ flex:0 0 auto }
+
+/* ---- aging bar ---- */
+html .uerp .u2c-aging{ display:flex; height:12px; border-radius:99px; overflow:hidden; background:var(--surface-3); gap:2px }
+html .uerp .u2c-aging.is-thin{ height:6px; gap:1px; margin-top:2px }
+html .uerp .u2c-seg{ display:block; height:100% }
+html .uerp .u2c-seg.a1, html .uerp .u2c-dot.a1{ background:#2E9E6B }
+html .uerp .u2c-seg.a2, html .uerp .u2c-dot.a2{ background:#E0A100 }
+html .uerp .u2c-seg.a3, html .uerp .u2c-dot.a3{ background:#E8720C }
+html .uerp .u2c-seg.a4, html .uerp .u2c-dot.a4{ background:#C4341F }
+html .uerp .u2c-legend{ display:flex; flex-wrap:wrap; gap:6px 16px; font-size:11.5px; color:var(--ink-2) }
+html .uerp .u2c-lg{ display:inline-flex; align-items:center; gap:6px }
+html .uerp .u2c-lg.is-zero{ opacity:.45 }
+html .uerp .u2c-lg b{ color:var(--ink); font-weight:800 }
+html .uerp .u2c-dot{ width:8px; height:8px; border-radius:50%; display:inline-block; flex:0 0 auto }
+
+/* ---- filter bar ---- */
+html .uerp .u2c-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+html .uerp .u2c-chips{ display:flex; gap:6px; flex-wrap:wrap }
+html .uerp .u2c-chip{
+  display:inline-flex; align-items:center; gap:7px; padding:8px 13px; border-radius:99px;
+  border:1px solid var(--line); background:var(--surface); color:var(--ink-2);
+  font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; transition:background .15s,color .15s,border-color .15s;
+}
+html .uerp .u2c-chip b{ font-size:11px; font-weight:800; background:var(--surface-3); color:var(--ink-2); padding:1px 6px; border-radius:99px }
+html .uerp .u2c-chip:hover{ background:var(--surface-2); color:var(--ink) }
+html .uerp .u2c-chip.is-on{ background:var(--u2-g2); color:#fff; border-color:transparent }
+html .uerp .u2c-chip.is-on b{ background:rgba(255,255,255,.18); color:#fff }
+html .uerp .u2c-search{
+  margin-inline-start:auto; display:flex; align-items:center; gap:8px; min-width:260px; flex:0 1 320px;
+  padding:0 12px; height:38px; border-radius:var(--u2-r-sm); border:1px solid var(--line);
+  background:var(--surface); color:var(--ink-3);
+}
+html .uerp .u2c-search input{ flex:1; min-width:0; border:0; background:none; outline:none; font:inherit; font-size:13px; color:var(--ink) }
+html .uerp .u2c-search input::placeholder{ color:var(--ink-3) }
+
+/* ---- cards ---- */
+html .uerp .u2c-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+html .uerp .u2c-card{
+  display:flex; flex-direction:column; gap:10px; text-align:start;
+  padding:15px 16px 12px; border-radius:var(--u2-r-card); border:1px solid var(--line);
+  background:var(--surface); box-shadow:var(--u2-s1); cursor:pointer;
+  transition:box-shadow .16s, border-color .16s, transform .16s;
+}
+html .uerp .u2c-card:hover{ box-shadow:var(--u2-s2); border-color:color-mix(in srgb, var(--u2-focus) 35%, var(--line)); transform:translateY(-1px) }
+html .uerp .u2c-top{ display:flex; align-items:center; gap:10px }
+html .uerp .u2c-av{
+  width:34px; height:34px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center;
+  background:var(--surface-3); color:var(--ink-2); font-size:15px; font-weight:800;
+}
+html .uerp .u2c-nm{ display:flex; flex-direction:column; min-width:0; flex:1 }
+html .uerp .u2c-nm b{ font-size:13.5px; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2c-ph{ font-size:11.5px; color:var(--ink-3); letter-spacing:.02em; text-align:start }
+html .uerp .u2c-tags{ display:flex; gap:6px; flex:0 0 auto }
+html .uerp .u2c-bal{ display:flex; align-items:baseline; gap:6px }
+html .uerp .u2c-bal b{ font-size:26px; font-weight:800; letter-spacing:-.02em; color:var(--ink) }
+html .uerp .u2c-bal span{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2c-bal em{ margin-inline-start:auto; font-style:normal; font-size:11px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2c-lim{ display:flex; flex-direction:column; gap:5px }
+html .uerp .u2c-lim.is-cash{ font-size:11.5px; color:var(--ink-3) }
+html .uerp .u2c-track{ height:6px; border-radius:99px; background:var(--surface-3); overflow:hidden }
+html .uerp .u2c-fill{ display:block; height:100%; border-radius:99px; background:var(--u2-g1) }
+html .uerp .u2c-fill.is-near{ background:linear-gradient(135deg,#E0A100,#F0B62A) }
+html .uerp .u2c-fill.is-over{ background:linear-gradient(135deg,#C4341F,#E4573A) }
+html .uerp .u2c-lim-txt{ display:flex; align-items:baseline; justify-content:space-between; font-size:11.5px; color:var(--ink-3); font-weight:600 }
+html .uerp .u2c-lim-txt b{ font-weight:800; color:var(--ink-2) }
+html .uerp .u2c-lim-txt b.is-over{ color:var(--bad-ink) }
+html .uerp .u2c-foot{
+  display:flex; flex-wrap:wrap; gap:4px 14px; padding-top:9px; border-top:1px dashed var(--line);
+  font-size:11px; color:var(--ink-3); font-weight:600;
+}
+html .uerp .u2c-foot span{ display:inline-flex; align-items:center; gap:4px }
+
+/* ---- narrow ---- */
+@media (max-width:1023px){
+  html .uerp .u2c-hero{ grid-template-columns:1fr }
+  html .uerp .u2c-hero-r{ border-inline-start:0; border-top:1px solid var(--line) }
+  html .uerp .u2c-hero-v{ font-size:32px }
+  html .uerp .u2c-grid{ grid-template-columns:1fr }
+}
+@media (max-width:430px){
+  html .uerp .u2c-hero-l, html .uerp .u2c-hero-r{ padding:16px 16px }
+  html .uerp .u2c-hero-v{ font-size:28px }
+  html .uerp .u2c-search{ margin-inline-start:0; flex:1 1 100%; min-width:0 }
+  html .uerp .u2c-legend{ gap:4px 10px; font-size:11px }
+  html .uerp .u2c-bal b{ font-size:23px }
+}
+
+/* dark: the aging palette keeps its hue but lifts for contrast on ink */
+.uerp[data-theme=dark] .u2c-seg.a1, .uerp[data-theme=dark] .u2c-dot.a1{ background:#4CC38A }
+.uerp[data-theme=dark] .u2c-seg.a2, .uerp[data-theme=dark] .u2c-dot.a2{ background:#E8B33A }
+.uerp[data-theme=dark] .u2c-seg.a3, .uerp[data-theme=dark] .u2c-dot.a3{ background:#F2882F }
+.uerp[data-theme=dark] .u2c-seg.a4, .uerp[data-theme=dark] .u2c-dot.a4{ background:#EF6A50 }
+.uerp[data-theme=dark] .u2c-av{ background:rgba(255,255,255,.06); color:var(--ink-2) }
+@media (max-width:430px){
+  html .uerp .u2c .u2d-head-act{ width:100%; justify-content:flex-start }
+}
+@media (max-width:430px){
+  html .uerp .u2c .u2d-head-act .u2d-btn-ghost{ border:1px solid var(--line); background:var(--surface) }
+}
+
+/* ==========================================================================
+   TREASURIES — the cash room  (erp2-books.js)
+   Liquidity first, then a tile per box, then the movements as a statement
+   grouped by day with a running balance.
+   ========================================================================== */
+html .uerp .u2t{ display:flex; flex-direction:column; gap:16px }
+html .uerp .u2t-hero{
+  display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-hero);
+  box-shadow:var(--u2-s2); overflow:hidden;
+}
+html .uerp .u2t-hero-l{ padding:20px 22px; display:flex; flex-direction:column; gap:8px }
+html .uerp .u2t-hero-lb{ font-size:12.5px; font-weight:700; color:var(--ink-2) }
+html .uerp .u2t-hero-v{ font-size:40px; font-weight:800; letter-spacing:-.02em; color:var(--ink); line-height:1.05; display:flex; align-items:baseline; gap:7px }
+html .uerp .u2t-hero-v span{ font-size:13px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2t-split{ display:flex; height:12px; border-radius:99px; overflow:hidden; background:var(--surface-3); gap:2px; margin-top:4px }
+html .uerp .u2t-s-cash{ background:var(--u2-g1); height:100% }
+html .uerp .u2t-s-bank{ background:#3D7BB8; height:100% }
+html .uerp .u2t-split-lg{ display:flex; gap:18px; font-size:11.5px; color:var(--ink-2); font-weight:700; flex-wrap:wrap }
+html .uerp .u2t-split-lg span{ display:inline-flex; align-items:center; gap:6px }
+html .uerp .u2t-split-lg b{ color:var(--ink); font-weight:800 }
+html .uerp .u2t-dot{ width:8px; height:8px; border-radius:50%; display:inline-block }
+html .uerp .u2t-dot.is-cash{ background:#F2760C }
+html .uerp .u2t-dot.is-bank{ background:#3D7BB8 }
+html .uerp .u2t-hero-r{ padding:18px 22px; border-inline-start:1px solid var(--line); display:flex; flex-direction:column; justify-content:center; gap:12px; background:linear-gradient(180deg,var(--surface-2),transparent 75%) }
+html .uerp .u2t-hero-stat{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:12px; color:var(--ink-2); font-weight:700 }
+html .uerp .u2t-hero-stat b{ font-size:14px; font-weight:800; color:var(--ink) }
+html .uerp .u2t-hero-stat b.is-ok{ color:var(--ok-ink) }
+html .uerp .u2t-hero-stat b.is-bad{ color:var(--bad-ink) }
+
+html .uerp .u2t-tiles{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
+html .uerp .u2t-tile{
+  position:relative; display:flex; flex-direction:column; gap:8px; text-align:start;
+  padding:14px 15px; border-radius:var(--u2-r-card); border:1px solid var(--line);
+  background:var(--surface); box-shadow:var(--u2-s1); cursor:pointer; transition:box-shadow .16s,border-color .16s,transform .16s;
+}
+html .uerp .u2t-tile:hover{ box-shadow:var(--u2-s2); transform:translateY(-1px) }
+html .uerp .u2t-tile.is-on{ border-color:var(--u2-focus); box-shadow:0 0 0 2px color-mix(in srgb,var(--u2-focus) 22%,transparent), var(--u2-s2) }
+html .uerp .u2t-ico{ width:30px; height:30px; border-radius:10px; display:grid; place-items:center; background:var(--surface-3); color:var(--ink-2) }
+html .uerp .u2t-tn{ display:flex; flex-direction:column; font-size:13px; font-weight:800; color:var(--ink) }
+html .uerp .u2t-tn em{ font-style:normal; font-size:11px; font-weight:600; color:var(--ink-3) }
+html .uerp .u2t-tb{ text-align:start; font-size:22px; font-weight:800; letter-spacing:-.02em; color:var(--ink) }
+html .uerp .u2t-tm{ display:flex; gap:14px; font-size:11px; color:var(--ink-3); font-weight:600; flex-wrap:wrap }
+html .uerp .u2t-tm b{ color:var(--ink-2); font-weight:800 }
+html .uerp .u2t-tbad{ position:absolute; inset-block-start:12px; inset-inline-end:12px }
+html .uerp .u2t-hint{ font-size:11.5px; color:var(--ink-3); font-weight:600 }
+
+html .uerp .u2t-state{ background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card); box-shadow:var(--u2-s1); overflow:hidden }
+html .uerp .u2t-state-h, html .uerp .u2t-row{
+  display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.8fr);
+  align-items:center; gap:12px; padding:0 16px;
+}
+html .uerp .u2t-state-h{ height:38px; font-size:11px; font-weight:800; color:var(--ink-3); background:var(--surface-2); border-bottom:1px solid var(--line) }
+html .uerp .u2t-state-h span:nth-child(3), html .uerp .u2t-state-h span:nth-child(4){ text-align:end }
+html .uerp .u2t-day{ border-bottom:1px solid var(--line) }
+html .uerp .u2t-day:last-child{ border-bottom:0 }
+html .uerp .u2t-day-h{
+  display:flex; align-items:baseline; justify-content:flex-start; gap:10px;
+  padding:8px 16px; background:var(--surface-2); font-size:11.5px; font-weight:800; color:var(--ink-2);
+}
+html .uerp .u2t-row{ height:46px; border-top:1px solid var(--line) }
+html .uerp .u2t-day-h + .u2t-row{ border-top:0 }
+html .uerp .u2t-row:hover{ background:var(--surface-2) }
+html .uerp .u2t-r-doc{ display:flex; align-items:center; gap:8px; min-width:0 }
+html .uerp .u2t-r-doc b{ font-size:12.5px; font-weight:800; color:var(--ink); white-space:nowrap }
+html .uerp .u2t-r-party{ font-size:12.5px; color:var(--ink); min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2t-r-party em{ display:block; font-style:normal; font-size:10.5px; color:var(--ink-3) }
+html .uerp .u2t-r-amt, html .uerp .u2t-r-bal{ text-align:end; font-size:13px; font-weight:800 }
+html .uerp .u2t-r-bal{ color:var(--ink-2); font-weight:700 }
+html .uerp .u2t-r-amt.is-in, html .uerp .u2t-day-h b.is-in{ color:var(--ok-ink) }
+html .uerp .u2t-r-amt.is-out, html .uerp .u2t-day-h b.is-out{ color:var(--bad-ink) }
+html .uerp .u2t-state-f{ display:flex; gap:18px; flex-wrap:wrap; padding:10px 16px; border-top:1px solid var(--line); background:var(--surface-2); font-size:11.5px; color:var(--ink-2); font-weight:700 }
+
+@media (max-width:1023px){
+  html .uerp .u2t-hero{ grid-template-columns:1fr }
+  html .uerp .u2t-hero-r{ border-inline-start:0; border-top:1px solid var(--line); flex-direction:row; flex-wrap:wrap; gap:10px 22px; justify-content:flex-start }
+  html .uerp .u2t-tiles{ grid-template-columns:1fr }
+  html .uerp .u2t-hero-v{ font-size:32px }
+}
+@media (max-width:560px){
+  html .uerp .u2t-state-h{ display:none }
+  html .uerp .u2t-row{ grid-template-columns:minmax(0,1fr) minmax(0,.9fr); grid-template-areas:"doc amt" "party bal"; row-gap:2px; height:auto; padding:10px 14px }
+  html .uerp .u2t-r-doc{ grid-area:doc }
+  html .uerp .u2t-r-amt{ grid-area:amt }
+  html .uerp .u2t-r-party{ grid-area:party }
+  html .uerp .u2t-r-bal{ grid-area:bal; font-size:11.5px }
+  html .uerp .u2t-r-bal::before{ content:attr(data-l); }
+  html .uerp .u2t-hero-v{ font-size:28px }
+}
+.uerp[data-theme=dark] .u2t-s-bank, .uerp[data-theme=dark] .u2t-dot.is-bank{ background:#6BA6E0 }

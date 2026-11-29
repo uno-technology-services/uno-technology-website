@@ -38,6 +38,43 @@
       tile.classList.add('is-marked');
     }
 
+    /* phones and tablets hide the rail, so the header carries the mark there */
+    var top = root.querySelector('.topbar');
+    var narrow = window.matchMedia && window.matchMedia('(max-width:1023px)').matches;
+    var existing = top && top.querySelector('.u2-mark-top');
+    if (top && narrow && !existing) {
+      var ti = top.querySelector('.topbar-title');
+      if (ti) top.insertBefore(makeImg(22, 'u2-mark-top'), ti);
+    } else if (existing && !narrow) {
+      existing.remove();
+    }
+
+    /* the header belongs to the brand on small screens: the user tile moves
+       down into the drawer, which is where the menu already lives */
+    var who = root.querySelector('.topbar .who');
+    var side = root.querySelector('.side');
+    if (side) {
+      var sideWho = side.querySelector('.u2-who-side');
+      if (narrow && who) {
+        var initial = (who.querySelector('.avatar') || {}).textContent || '';
+        var nm2 = (who.querySelector('.who-t') || {}).textContent || '';
+        var role = (who.querySelector('.who-s') || {}).textContent || '';
+        if (!sideWho) {
+          sideWho = document.createElement('div');
+          sideWho.className = 'u2-who-side';
+          sideWho.innerHTML = '<span class="u2-av"></span><span class="u2-who-txt">' +
+            '<span class="u2-who-t"></span><span class="u2-who-s"></span></span>';
+          var foot = side.querySelector('.side-foot');
+          side.insertBefore(sideWho, foot || null);
+        }
+        sideWho.querySelector('.u2-av').textContent = initial.trim();
+        sideWho.querySelector('.u2-who-t').textContent = nm2.trim();
+        sideWho.querySelector('.u2-who-s').textContent = role.trim();
+      } else if (!narrow && sideWho) {
+        sideWho.remove();
+      }
+    }
+
     var head = root.querySelector('.side-head');
     if (head && !head.querySelector('.u2-side-mark')) {
       var box = document.createElement('span');
@@ -72,6 +109,7 @@
       new MutationObserver(schedule).observe(host, { childList: true, subtree: true });
     } catch (e) { console.warn('[UnoERP chrome]', e); }
     window.addEventListener('hashchange', schedule);
+    window.addEventListener('resize', schedule);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

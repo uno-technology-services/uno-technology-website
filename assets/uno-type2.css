@@ -46,3 +46,10 @@ html body h1,html body h2,html body h3{font-weight:700;letter-spacing:-.005em}
 html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3{letter-spacing:0;font-weight:700}
 html[lang=ar] .ua-card h2,html[lang=ar] .ua-panel h1,html[lang=ar] .u-top h1,html[lang=ar] .u-empty b{font-weight:800}
 html body{font-feature-settings:'kern' 1,'liga' 1,'calt' 1;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* touch targets: 44px minimum on public screens (footer, social, close, hearts, selects) */
+.fcols a{min-height:44px;margin-bottom:0}
+.soc,.fl,.totop{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+button.ux{min-width:44px;min-height:44px}
+.us-heart{min-width:44px;min-height:44px}
+button.ud-x,button.ud-mic{min-width:44px;min-height:44px}
+select{min-height:44px}
