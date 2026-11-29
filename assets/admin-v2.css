@@ -26,4 +26,12 @@ html[data-theme=dark] body .rmx .rmx-p:not(#x){background:rgb(36,30,26);color:#F
 }
 html:not([data-theme=dark]) body legend:not(#x){color:#B03F00}
 html[data-theme=dark] body legend:not(#x){color:#FF9E4A}
-html body header.top button:not(#x){line-height:1.15;padding-inline:10px}
+html body #b-pub:not(#x),html body #b-exp:not(#x){background:#C24600;color:#fff}
+html body header.top button:not(#x){line-height:1.15}
+html body #lk-btn.uno-ar-sm:not(#x){background:transparent}
+@media (max-width:560px){
+ html body #lk-btn:not(#x){font-size:0;width:44px;min-width:44px;padding:0;position:relative}
+ html body #lk-btn:not(#x)::before{content:"";position:absolute;inset:0;margin:auto;width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l10 18H2L12 3z'/%3E%3Cpath d='M12 10v5M12 18h.01'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l10 18H2L12 3z'/%3E%3Cpath d='M12 10v5M12 18h.01'/%3E%3C/svg%3E") center/contain no-repeat}
+ html body #lk-btn.on:not(#x){color:#B42318}
+}
+@media (max-width:480px){html body header.top #ttl:not(#x){display:none}}
