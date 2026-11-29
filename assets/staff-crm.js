@@ -90,12 +90,23 @@
   function qdCompany(cb) {
     if (QD_CO) return cb(QD_CO);
     var d = { name_ar: 'أونو للخدمات التكنولوجية', name_en: 'Uno Technology Services', phone: '01505946321', show_address: false };
+    var step = 0, fin = function () { if (++step < 2) return; QD_CO = d; cb(d); };
     rpc('doc_settings_get').then(function (r) {
       var c = (r && r.company) || {};
       if (c && !c.is_placeholder) { if (c.name_ar) d.name_ar = c.name_ar; if (c.name_en) d.name_en = c.name_en; if (c.phone) d.phone = c.phone; if (c.address) d.address = c.address; if (c.tax_id) d.tax = c.tax_id; if (c.commercial_reg) d.reg = c.commercial_reg; }
-      QD_CO = d; cb(d);
-    }).catch(function () { QD_CO = d; cb(d); });
+      fin();
+    }).catch(fin);
+    rpc('quote_settings_get').then(function (r) {
+      var c = (r && r.cfg) || {};
+      if (c.name_ar) d.name_ar = c.name_ar; if (c.name_en) d.name_en = c.name_en; if (c.phone) d.phone = c.phone;
+      d.address_ar = c.address_ar; d.address_en = c.address_en; d.show_address = c.show_address === true; d.show_phone = c.show_phone !== false;
+      d.logo = c.logo_choice || 'icon'; d.watermark = c.watermark !== false;
+      var bk = [c.bank, c.instapay && ('InstaPay: ' + c.instapay), c.wallet && ('Wallet: ' + c.wallet)].filter(Boolean).join('\n'); if (bk) d.bank = bk;
+      d.default_lang = c.default_lang; d.terms_presets = c.terms_presets || [];
+      fin();
+    }).catch(fin);
   }
+  window.UNO_QD_RESET = function () { QD_CO = null; };
   function qdPdf(q, l) {
     var old = document.getElementById('qpdf'); if (old) old.remove();
     if (!document.getElementById('qpdf-css2')) { var st = document.createElement('style'); st.id = 'qpdf-css2'; st.textContent =
@@ -105,6 +116,7 @@
       document.head.appendChild(st); }
     var ps = document.getElementById('qpdf-pg'); if (!ps) { ps = document.createElement('style'); ps.id = 'qpdf-pg'; document.head.appendChild(ps); } ps.textContent = '@media print{@page{size:A4;margin:0}}';
     var LG = [['ar', 'العربية'], ['en', 'English'], ['fr', 'Français'], ['de', 'Deutsch'], ['es', 'Español'], ['tr', 'Türkçe']], lang = q.lang || (S.lang() === 'en' ? 'en' : 'ar');
+    /* default language from settings is applied after load below */
     var el = document.createElement('div'); el.id = 'qpdf';
     el.innerHTML = '<div class="qbar"><button class="btn" id="qpp"></button><select id="qpl" aria-label="Language"></select><button class="btn alt" id="qpc"></button></div><div class="qdw" id="qdw"></div>';
     document.body.appendChild(el);
@@ -114,10 +126,10 @@
       var qd = { lang: sel.value, no: q.no, status: q.status, at: q.at, valid_until: q.valid_until, title: q.reference || q.title, customer_name: q.customer_name || l.name || '', customer_phone: l.phone || q.customer_phone || '',
         customer_company: q.customer_company, customer_address: q.customer_address, customer_tax_id: q.customer_tax_id, customer_contact: q.customer_contact, lines: q.lines, discount: q.discount, vat_rate: q.vat_rate,
         public_note: q.public_note, pay_terms: q.pay_terms, deposit: q.deposit, delivery: q.delivery, warranty: q.warranty, install_note: q.install_note, prepared_by: q.prepared_by };
-      var w = el.querySelector('#qdw'); w.innerHTML = window.UNO_QDOC.html(qd, co, {});
+      var w = el.querySelector('#qdw'); var co2 = Object.assign({}, co); co2.address = (sel.value === 'ar' ? co.address_ar : co.address_en) || co.address_ar || co.address_en || co.address; w.innerHTML = window.UNO_QDOC.html(qd, co2, {});
       var pg = w.querySelector('.qd'); pg.style.zoom = Math.min(1, (window.innerWidth - 24) / 794);
     }
-    qdCompany(function (co) { draw(co); sel.onchange = function () { draw(co); }; });
+    qdCompany(function (co) { if (!q.lang && co.default_lang) sel.value = co.default_lang; draw(co); sel.onchange = function () { draw(co); }; });
     el.querySelector('#qpc').onclick = function () { el.remove(); if (l.onclose) l.onclose(); };
     el.querySelector('#qpp').onclick = function () { try { window.print(); } catch (e) { alert(T(['الطباعة غير متاحة على هذا الجهاز', 'Printing is not available on this device'])); } };
   }

@@ -103,6 +103,7 @@
     var can = function (arr) { return role === 'owner' || arr.some(function (p) { return perms.indexOf(p) >= 0; }); };
     if (location.hash === '#notif' && window.UNO_SA.notif) return window.UNO_SA.notif();
     if (location.hash === '#more' && window.UNO_SA.more) return window.UNO_SA.more();
+    if (location.hash === '#quotesettings' && window.UNO_SA.quotesettings && can(['core'])) return window.UNO_SA.quotesettings(); /* MARK qs-1 */
     if (location.hash === '#newquote' && window.UNO_SA.newquote && can(['crm.edit','core'])) return window.UNO_SA.newquote(); /* MARK nq-2 */
     var rt = { '#jobs': 'jobs', '#hr': 'hr', '#crm': 'crm', '#offline': 'offline', '#overview': 'overview' }[location.hash]; var tl = TILES.filter(function (x) { return x.h === location.hash; })[0]; if (rt && window.UNO_SA[rt] && tl && can(tl.p)) return window.UNO_SA[rt]();
     var secs = ['work', 'soon', 'admin'], html = '';

@@ -29,6 +29,7 @@
       '<div class="tot"><span>' + T(['الإجمالي', 'Total']) + '</span><span id="nqt">0</span></div><div class="er" id="nqe" role="alert"></div>' +
       '<button class="btn" id="nqs" type="button" style="margin-top:6px">' + T(['حفظ وعرض النسخة للطباعة', 'Save and show printable quote']) + '</button></div>';
     S.wire(); document.getElementById('nqb').onclick = S.home;
+    rpc('quote_settings_get').then(function (r) { var d = r && r.cfg && r.cfg.default_valid_days, u = document.getElementById('nqu'); if (d && u && first) u.value = new Date(Date.now() + 2 * 3600e3 + d * 864e5).toISOString().slice(0, 10); }).catch(function () {});
     var L = document.getElementById('nql');
     function row() {
       var d = document.createElement('div'); d.className = 'li';
