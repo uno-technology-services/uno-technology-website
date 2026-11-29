@@ -46,7 +46,10 @@
       }).join('') + '</div>';
   }
   function embedOk(mod) { try { var u = new G.URL(mod.href, G.location.href); return u.origin === G.location.origin && /\.html$/.test(u.pathname); } catch (e) { return false; } }
+  /* Demo only: Muse mock module pages (mock data). The map file is loaded by core2.html only; live core.html never has it. */
+  function museUrl(mod) { var M = G.UnoCoreMuse; if (!S.demo || !M || !mod || typeof M[mod.id] !== 'string') return ''; return /^modules\/module-[a-z0-9-]+\.html$/.test(M[mod.id]) ? M[mod.id] : ''; }
   function panel(mod) {
+    if (S.demo && museUrl(mod)) return null; /* embed(): demo module page */
     if (S.demo) return '<h1 class="c2-h1">' + esc(t(mod.ar, mod.en)) + '</h1><div class="c2-ph"><span class="c2-demo">' + esc(t('بيانات تجريبية', 'Demo data')) + '</span><p>' + esc(t('هنا بتتفتح الشاشة الحالية: ', 'The existing screen opens here: ')) + '<code dir="ltr">' + esc(mod.href) + '</code></p></div>';
     if (S.embedAllowed && embedOk(mod)) return null; /* embed(): built after innerHTML */
     return '<h1 class="c2-h1">' + esc(t(mod.ar, mod.en)) + '</h1><div class="c2-ph"><p>' + esc(t('الشاشة دي بتفتح في صفحتها.', 'This screen opens in its own page.')) + '</p><a class="c2-cta c2-a" href="' + esc(mod.href) + '">' + esc(t('افتح', 'Open')) + '</a></div>';
@@ -55,9 +58,13 @@
      messages, exact-origin postMessage, and only messages from our own frame window are accepted. */
   var msgBound = false;
   function embed(mod, main) {
-    var u = new G.URL(mod.href, G.location.href); u.searchParams.set('embed', '1');
-    main.innerHTML = '<iframe class="c2-frame" title="' + esc(t(mod.ar, mod.en)) + '" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="same-origin" src="' + esc(u.pathname + u.search + u.hash) + '"></iframe>';
-    var fr = main.firstChild;
+    var mu = museUrl(mod);
+    var u = new G.URL(mu || mod.href, G.location.href); u.searchParams.set('embed', '1');
+    if (mu) { u.searchParams.set('lang', P.get('lang') === 'en' ? 'en' : 'ar'); u.searchParams.set('theme', P.get('theme') === 'dark' ? 'dark' : 'light'); }
+    main.innerHTML = '<h1 class="c2-h1">' + esc(t(mod.ar, mod.en)) + '</h1>' + (mu ? '<p><span class="c2-demo">' + esc(t('بيانات تجريبية', 'Demo data')) + '</span></p>' : '') + '<iframe class="c2-frame" title="' + esc(t(mod.ar, mod.en)) + '" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="same-origin" src="' + esc(u.pathname + u.search + u.hash) + '"></iframe>';
+    var fr = main.querySelector('.c2-frame');
+    /* the host decides language and theme; the module page reads them from its html element and accepts no messages */
+    fr.addEventListener('load', function () { try { var d = fr.contentDocument.documentElement, h = G.document.documentElement; d.setAttribute('lang', h.getAttribute('lang') || 'ar'); d.setAttribute('dir', h.getAttribute('dir') || 'rtl'); d.setAttribute('data-theme', h.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'); } catch (e) {} });
     if (!msgBound) { msgBound = true; G.addEventListener('message', function (e) {
       if (e.origin !== G.location.origin) return;
       var f = host && host.querySelector('.c2-frame'); if (!f || e.source !== f.contentWindow) return;

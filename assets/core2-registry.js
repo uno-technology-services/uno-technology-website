@@ -4,32 +4,43 @@
 (function (G) {
   'use strict';
   var ALL = ['owner','admin','store_manager','content_editor','support','cashier','accountant','technician','engineer','sales','hr_staff','stock_keeper'];
-  /* groups: sell, customers, money, stock, people, site, system */
+  /* groups (Hossam, 1:00): main, web (website and content), store (store control), company (ERP/POS/CRM, incl. system settings), c360 (customer 360) */
   var MODULES = [
     { id:'home',      icon:'i-home',    ar:'الرئيسية',        en:'Home',            group:'main',      href:'core.html#home',            roles:ALL, perm:null },
-    { id:'pos',       icon:'i-grid',    ar:'الكاشير',         en:'Till',            group:'sell',      href:'pos.html',                   roles:['owner','admin','cashier'], perm:'pos' },
-    { id:'pos_back',  icon:'i-chart',   ar:'تقارير نقطة البيع', en:'POS reports',   group:'sell',      href:'pos.html',                   roles:['owner','admin'], perm:'pos_report', note:'in the registry only admin holds pos_report' },
-    { id:'orders',    icon:'i-doc',     ar:'الطلبات',         en:'Orders',          group:'sell',      href:'admin.html#ord',             roles:['owner','admin','store_manager','support'], perm:'orders' },
-    { id:'inbox',     icon:'i-send',    ar:'محادثات الدعم',   en:'Support inbox',   group:'customers', href:'admin.html#inbox',           roles:['owner','admin','support'], perm:'chat', note:'staff.html is local only; live inbox is the admin module' },
-    { id:'crm',       icon:'i-users',   ar:'العملاء المحتملون وعروض الأسعار', en:'CRM and quotes', group:'customers', href:'erp.html', roles:['owner','admin','sales'], perm:'crm.view' },
-    { id:'requests',icon:'i-bell',    ar:'طلبات العملاء',   en:'Customer requests', group:'customers', href:'admin.html#req',           roles:['owner','admin','support'], perm:'requests' },
-    { id:'accounting',icon:'i-log',     ar:'الحسابات',        en:'Accounting',      group:'money',     href:'erp.html',                   roles:['owner','admin','accountant'], perm:'accounting.view' },
-    { id:'receivables',icon:'i-doc',    ar:'الذمم والفواتير', en:'Invoices and receivables', group:'money', href:'erp.html',                roles:['owner','admin'], perm:'receivables.view', note:'accountant has no receivables.view in the registry' },
-    { id:'purchasing',icon:'i-db',      ar:'المشتريات',       en:'Purchasing',      group:'stock',     href:'erp.html',                   roles:['owner','admin','accountant'], perm:'purchases.view' },
-    { id:'inventory', icon:'i-db',      ar:'المخزون',         en:'Inventory',       group:'stock',     href:'erp.html',                   roles:['owner','admin','accountant','stock_keeper','sales','engineer','technician'], perm:'inventory.view' },
-    { id:'jobs', exists:false,      icon:'i-pulse',   ar:'المهام الفنية',   en:'Jobs',            group:'people',    href:'jobs.html',                  roles:['owner','admin','engineer','technician'], perm:'jobs.view', note:'jobs perms exist; no screen found yet, placeholder name' },
-    { id:'hr', exists:false,        icon:'i-users',   ar:'الموارد البشرية', en:'HR',              group:'people',    href:'hr.html',                    roles:['owner','admin','hr_staff'], perm:'hr.manage', aal2:true, note:'prototype only, placeholder name' },
-    { id:'content',   icon:'i-edit',    ar:'محتوى الموقع',    en:'Site content',    group:'site',      href:'admin.html#content',         roles:['owner','admin','content_editor'], perm:'content' },
-    { id:'store',     icon:'i-grid',    ar:'متجر الموقع',     en:'Web store',       group:'site',      href:'admin.html#prod',            roles:['owner','admin','store_manager'], perm:'store' },
+    { id:'dashboard', icon:'i-chart',   ar:'لوحة القيادة',    en:'Dashboard',       group:'main',      href:'admin.html#dash',            roles:['owner','admin','accountant','content_editor','store_manager','support'], perm:'dashv' },
+    { id:'pos',       icon:'i-grid',    ar:'الكاشير',         en:'Till',            group:'company',      href:'pos.html',                   roles:['owner','admin','cashier'], perm:'pos' },
+    { id:'pos_back',  icon:'i-chart',   ar:'تقارير نقطة البيع', en:'POS reports',   group:'company',      href:'pos.html',                   roles:['owner','admin'], perm:'pos_report', note:'in the registry only admin holds pos_report' },
+    { id:'orders',    icon:'i-doc',     ar:'الطلبات',         en:'Orders',          group:'store',      href:'admin.html#ord',             roles:['owner','admin','store_manager','support'], perm:'orders' },
+    { id:'inbox',     icon:'i-send',    ar:'محادثات الدعم',   en:'Support inbox',   group:'c360', href:'admin.html#inbox',           roles:['owner','admin','support'], perm:'chat', note:'staff.html is local only; live inbox is the admin module' },
+    { id:'crm',       icon:'i-users',   ar:'العملاء المحتملون وعروض الأسعار', en:'CRM and quotes', group:'company', href:'erp.html', roles:['owner','admin','sales'], perm:'crm.view' },
+    { id:'requests',icon:'i-bell',    ar:'طلبات العملاء',   en:'Customer requests', group:'c360', href:'admin.html#req',           roles:['owner','admin','support'], perm:'requests' },
+    { id:'accounting',icon:'i-log',     ar:'الحسابات',        en:'Accounting',      group:'company',     href:'erp.html',                   roles:['owner','admin','accountant'], perm:'accounting.view' },
+    { id:'receivables',icon:'i-doc',    ar:'الذمم والفواتير', en:'Invoices and receivables', group:'company', href:'erp.html',                roles:['owner','admin'], perm:'receivables.view', note:'accountant has no receivables.view in the registry' },
+    { id:'purchasing',icon:'i-db',      ar:'المشتريات',       en:'Purchasing',      group:'company',     href:'erp.html',                   roles:['owner','admin','accountant'], perm:'purchases.view' },
+    { id:'inventory', icon:'i-db',      ar:'المخزون',         en:'Inventory',       group:'company',     href:'erp.html',                   roles:['owner','admin','accountant','stock_keeper','sales','engineer','technician'], perm:'inventory.view' },
+    { id:'jobs', exists:false,      icon:'i-pulse',   ar:'المهام الفنية',   en:'Jobs',            group:'company',    href:'jobs.html',                  roles:['owner','admin','engineer','technician'], perm:'jobs.view', note:'jobs perms exist; no screen found yet, placeholder name' },
+    { id:'hr', exists:false,        icon:'i-users',   ar:'الموارد البشرية', en:'HR',              group:'company',    href:'hr.html',                    roles:['owner','admin','hr_staff'], perm:'hr.manage', aal2:true, note:'prototype only, placeholder name' },
+    { id:'c360', exists:false, icon:'i-users', ar:'ملف العميل ٣٦٠', en:'Customer 360', group:'c360', href:'admin.html#c360', roles:['owner','admin','store_manager','support'], perm:'c360.view', note:'PLANNED perm c360.view. customer_360 RPC inside staff.html, gated by has_scope; no page and no perm yet. Customer credentials only as an encrypted, permission-gated, audited vault item, never shown plain.' },
+    { id:'content',   icon:'i-edit',    ar:'محتوى الموقع',    en:'Site content',    group:'web',      href:'admin.html#content',         roles:['owner','admin','content_editor'], perm:'content' },
+    { id:'store',     icon:'i-grid',    ar:'متجر الموقع',     en:'Web store',       group:'store',      href:'admin.html#prod',            roles:['owner','admin','store_manager'], perm:'store' },
     { id:'users',     icon:'i-users',   ar:'المستخدمون والصلاحيات', en:'Users and roles', group:'system', href:'admin.html#users',        roles:['owner'], perm:'users', aal2:true, note:'perm users is in the owner my_perms list only; not in perm_registry, so owner only' },
+    { id:'branches',  icon:'i-db',      ar:'الفروع والمخازن', en:'Branches and warehouses', group:'system', href:'admin.html#cbr',        roles:['owner','admin'], perm:'core', note:'admin.html section cbr, perm core' },
     { id:'control',   icon:'i-sliders', ar:'مركز التحكم',     en:'Control Center',  group:'system',    href:'admin.html#cset',            roles:['owner','admin'], perm:'core', aal2:true },
     { id:'audit',     icon:'i-pulse',   ar:'سجل التدقيق',     en:'Audit log',       group:'system',    href:'admin.html#aud',             roles:['owner','admin'], perm:'audit', aal2:true },
-    { id:'assistant', exists:false, icon:'i-bell',    ar:'مساعد الدعم',     en:'Support assistant', group:'system',  href:'assist.html',                roles:['owner'], perm:null, aal2:true, note:'admin only via an explicit usup grant' }
+    { id:'developer', exists:false, icon:'i-pulse', ar:'المطور', en:'Developer', group:'dev', href:'dev.html', roles:['owner','admin'], perm:'dev.view', aal2:true, note:'PLANNED perm (not in live perm_registry). Site health, read-only files, site content strings.' },
+    { id:'assistant', exists:false, icon:'i-ear', ar:'المساعد', en:'Assistant', group:'assist', href:'assist.html', roles:['owner','admin','support'], perm:'assistant.view', aal2:true, note:'PLANNED perm (not in live perm_registry). Bot control, conversations, health, API keys (keys via vault only). Keys and config actions need assistant.manage (admin only).' },
+    { id:'support', exists:false, icon:'i-send', ar:'دعم العملاء المباشر', en:'Support desk', group:'c360', href:'support.html', roles:['owner', 'admin', 'support'], perm:'support.view', note:'PLANNED perm (not in live perm_registry). Chat plus live handoff (ai, waiting, human, closed), takeover, transcripts. Voice later, free tier only.' },
+    { id:'archive', exists:false, icon:'i-doc', ar:'الأرشيف', en:'Archive', group:'company', href:'archive.html', roles:['owner', 'admin', 'accountant'], perm:'archive.view', note:'PLANNED perm (not in live perm_registry). Documents with metadata and retention.' },
+    { id:'notifications', exists:false, icon:'i-bell', ar:'مركز الإشعارات', en:'Notification center', group:'main', href:'notifications.html', roles:['owner', 'admin', 'store_manager', 'accountant'], perm:'notify.view', note:'PLANNED perm (not in live perm_registry). Low stock, overdue invoices, shift differences.' },
+    { id:'reports', exists:false, icon:'i-pulse', ar:'التقارير الجاهزة', en:'Ready reports', group:'company', href:'reports.html', roles:['owner', 'admin', 'accountant'], perm:'report.view', note:'PLANNED perm (not in live perm_registry). PDF/Excel export and daily schedule to the manager.' },
+    { id:'service', exists:false, icon:'i-sliders', ar:'الصيانة والضمان', en:'Maintenance and warranty', group:'company', href:'service.html', roles:['owner', 'admin', 'engineer', 'technician'], perm:'service.view', note:'PLANNED perm (not in live perm_registry). Tickets, technicians, spare parts, warranty per customer.' },
+    { id:'marketing', exists:false, icon:'i-send', ar:'التسويق', en:'Marketing', group:'company', href:'marketing.html', roles:['owner', 'admin'], perm:'mkt.view', note:'PLANNED perm (not in live perm_registry). Campaigns, coupons, offers. Bot sending OFF, policy DRAFT, paid provider needs the owner OK.' },
+    { id:'settings', exists:false, icon:'i-sliders', ar:'النسخ الاحتياطي والإعدادات', en:'Backups and settings', group:'system', href:'settings.html', roles:['owner'], perm:'backup.view', aal2:true, note:'PLANNED perm (not in live perm_registry). Backups, one-click restore (owner, aal2), change log.' }
   ];
   var GROUPS = [
-    ['main',{ar:'الرئيسية',en:'Home'}],['sell',{ar:'البيع',en:'Sales'}],['customers',{ar:'العملاء',en:'Customers'}],
-    ['money',{ar:'المال',en:'Money'}],['stock',{ar:'المخزون',en:'Stock'}],['people',{ar:'الأفراد',en:'People'}],
-    ['site',{ar:'الموقع',en:'Website'}],['system',{ar:'النظام',en:'System'}]
+    ['main',{ar:'الرئيسية',en:'Home'}],['web',{ar:'الموقع والمحتوى',en:'Website and content'}],['store',{ar:'التحكم في المتجر',en:'Store control'}],
+    ['company',{ar:'الشركة: ERP والكاشير وCRM',en:'Company: ERP, POS and CRM'}],['c360',{ar:'العملاء ٣٦٠',en:'Customer 360'}],
+    ['assist',{ar:'المساعد',en:'Assistant'}],['dev',{ar:'المطور',en:'Developer'}],['system',{ar:'إعدادات النظام',en:'System settings'}]
   ];
   /* where each role lands after login */
   var HOME = { owner:'home', admin:'home', store_manager:'home', content_editor:'content', support:'inbox', cashier:'pos',
