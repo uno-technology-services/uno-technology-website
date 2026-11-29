@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F65A00">
+<title>تعيين الشكاوى ومهل الحل · Complaint assignment and SLA</title>
+<link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/erp2-crm.css?v=2">
+<link rel="stylesheet" href="assets/erp2-lists.css?v=2">
+<link rel="stylesheet" href="assets/uno-type.css?v=1">
+<link rel="stylesheet" href="assets/uno-type2.css?v=10">
+<link rel="stylesheet" href="assets/uno-stage-fix.css?v=7">
+</head>
+<body style="margin:0">
+<div class="ucrm" id="crm"></div>
+<script src="assets/auth2-auth.js?v=1"></script>
+<script>
+(function () {
+  var C = {"file": "erp2-sla.html", "navk": "sla", "title": ["تعيين الشكاوى ومهل الحل", "Complaint assignment and SLA"], "crumb": ["الشكاوى ← التعيين والمهل", "Complaints > Assignment and SLA"], "search": ["ابحث باسم المسؤول…", "Search by owner…"], "newb": ["قاعدة تعيين جديدة", "New assignment rule"], "kpis": [["المسؤولون", "Owners"], ["داخل المهلة", "Within SLA"], ["قاربت على التأخر", "At risk"], ["متأخرة", "Late"]], "cols": [["المسؤول", "Owner"], ["الفريق", "Team"], ["الحالة", "Status"], ["مفتوحة", "Open"], ["متأخرة", "Late"], ["المهلة", "SLA"]], "rows": [[{"n": "U-1"}, ["فريق تجريبي 1", "Demo team 1"], {"p": "ok", "t": ["داخل المهلة", "Within SLA"]}, {"n": "0"}, {"n": "0"}, ["مهلة من الإعدادات", "From settings"]], [{"n": "U-2"}, ["فريق تجريبي 1", "Demo team 1"], {"p": "warn", "t": ["قاربت على التأخر", "At risk"]}, {"n": "0"}, {"n": "0"}, ["مهلة من الإعدادات", "From settings"]], [{"n": "U-3"}, ["فريق تجريبي 2", "Demo team 2"], {"p": "bad", "t": ["متأخرة", "Late"]}, {"n": "0"}, {"n": "0"}, ["مهلة من الإعدادات", "From settings"]]], "kk": ["ok", "warn", "bad"], "empty": ["لا توجد قواعد تعيين", "No assignment rules yet"], "emptyS": ["هتظهر قواعد التعيين ومهل الحل هنا لما النظام يوفّر بيانات الشكاوى. المهل بتتحدد من الإعدادات.", "Assignment rules and SLA appear here once the system provides complaint data. Deadlines are set in settings."], "act": [["تعديل القاعدة", "Edit rule"], ["إعادة التعيين", "Reassign"]]}, NAV = [["crm", "العملاء والفرص", "Customers & deals", "erp2-crm.html", "crm"], ["contacts", "جهات الاتصال", "Contacts", "erp2-contacts.html", "crm"], ["tasks", "المهام", "Tasks", "erp2-tasks.html", "acc"], ["calendar", "التقويم", "Calendar", "erp2-calendar.html", "quote"], ["timeline", "سجل النشاط", "Activity timeline", "erp2-timeline.html", "crm"], ["complaints", "الشكاوى", "Complaints", "erp2-complaints.html", "compl"], ["sla", "التعيين والمهل", "Assignment and SLA", "erp2-sla.html", "compl"], ["escalations", "التصعيد", "Escalations", "erp2-escalations.html", "compl"], ["templates", "قوالب الردود", "Reply templates", "erp2-templates.html", "compl"], ["analytics", "تحليلات الشكاوى", "Complaint analytics", "erp2-analytics.html", "compl"], ["quotes", "عروض الأسعار", "Quotes", "erp2-quotes.html", "quote"], ["contracts", "العقود", "Contracts", "erp2-contracts.html", "quote"], null, ["accounts", "نظرة على الحسابات", "Accounts overview", "erp2-accounts.html", "acc"], ["products", "المنتجات", "Products", "erp2-products.html", "inv"], ["stock", "حركات المخزون", "Stock moves", "erp2-stock.html", "inv"], ["suppliers", "الموردون", "Suppliers", "erp2-suppliers.html", "purch"], ["payments", "المدفوعات", "Payments", "erp2-payments.html", "acc"], ["expenses", "المصروفات", "Expenses", "erp2-expenses.html", "acc"], ["fiscal", "الحسابات", "Accounting", "erp2-fiscal.html", "acc"]];
+  var T = { ar: { brand:'أونو للخدمات التكنولوجية', brandSub:'النظام', navSales:'المبيعات', navFin:'المالية والمخزون', demoTag:'بيانات تجريبية', allStatus:'كل الحالات', note:'الأزرار هنا للعرض فقط ولا تنفّذ شيئًا في هذا النموذج.', drawer:'التفاصيل' },
+            en: { brand:'Uno Technology Services', brandSub:'System', navSales:'Sales', navFin:'Finance and stock', demoTag:'DEMO data', allStatus:'All statuses', note:'These buttons are for display only and do nothing in this prototype.', drawer:'Details' } };
+  var demo = new URLSearchParams(location.search).get('demo') === '1';
+  var lang = function () { return document.documentElement.lang === 'en' ? 'en' : 'ar'; };
+  var L = function (a) { return a[lang() === 'en' ? 1 : 0]; };
+  var t = function (k) { return T[lang()][k]; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); };
+  var money = function (n) { return new Intl.NumberFormat(lang() === 'ar' ? 'en-EG' : 'en-GB').format(n) + ' ' + (lang() === 'ar' ? 'ج.م' : 'EGP'); };
+  var ic = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
+  var ICON = {
+    crm: ic('<path d="M16 21v-2a4 4 0 00-8 0v2"/><circle cx="12" cy="7" r="4"/>'),
+    compl: ic('<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>'),
+    quote: ic('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/>'),
+    inv: ic('<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/>'),
+    purch: ic('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"/>'),
+    acc: ic('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 15h3"/>')
+  };
+  function cell(c) {
+    if (c && c.p) return '<span class="u-pill ' + esc(c.p) + '">' + esc(L(c.t)) + '</span>';
+    if (c && c.m != null) return '<span class="num">' + esc(money(c.m)) + '</span>';
+    if (c && c.n != null) return '<span class="num" dir="ltr">' + esc(c.n) + '</span>';
+    return esc(L(c));
+  }
+  var sel = 0;
+  function render() {
+    var root = document.getElementById('crm');
+    root.setAttribute('data-lang', lang());
+    var nav = '', sec = 0;
+    NAV.forEach(function (n) {
+      if (!n) { nav += '<div class="u-nav-h">' + esc(t('navFin')) + '</div>'; return; }
+      if (!sec) { nav += '<div class="u-nav-h">' + esc(t('navSales')) + '</div>'; sec = 1; }
+      nav += '<a' + (n[0] === C.navk ? ' class="is-on"' : '') + ' href="' + esc(n[3]) + (demo ? '?demo=1' : '') + '">' + ICON[n[4]] + esc(L([n[1], n[2]])) + '</a>';
+    });
+    var rows = C.rows, r = rows[sel] || rows[0];
+    var kv = [demo ? rows.length : '—'].concat(C.kk.map(function (kind) {
+      return demo ? rows.filter(function (x) { return x[2] && x[2].p === kind; }).length : '—';
+    }));
+    var kp = C.kpis.map(function (k, i) { return '<div class="u-kpi"><span>' + esc(L(k)) + '</span><b>' + esc(kv[i]) + '</b><i>—</i></div>'; }).join('');
+    var tr = demo ? rows.map(function (x, i) {
+      return '<tr data-i="' + i + '"' + (i === sel ? ' class="is-sel"' : '') + ' tabindex="0">' + x.map(function (c) { return '<td>' + cell(c) + '</td>'; }).join('') + '</tr>';
+    }).join('') : '';
+    var dr = demo ? '<aside class="u-drawer"><h3>' + esc(t('drawer')) + '</h3><dl class="u-kv">' +
+      C.cols.map(function (c, i) { return '<dt>' + esc(L(c)) + '</dt><dd>' + cell(r[i]) + '</dd>'; }).join('') +
+      '</dl><div class="u-tools" style="gap:6px">' + C.act.map(function (a, i) { return '<button class="u-btn' + (i ? '' : ' is-primary') + '">' + esc(L(a)) + '</button>'; }).join('') + '</div>' +
+      '<p style="font-size:11px;color:var(--c-ink-3);margin:8px 0 0">' + esc(t('note')) + '</p></aside>' : '';
+    root.innerHTML =
+      '<aside class="u-side"><div class="u-brand"><img src="assets/logo-circle.png" alt="" width="34" height="34"><div><b>' + esc(t('brand')) + '</b><span>' + esc(t('brandSub')) + '</span></div></div>' +
+      '<nav class="u-nav">' + nav + '</nav>' +
+      '<div class="u-side-logo"><img src="assets/logo-uno-technology.png" alt=""></div>' +
+      '<div class="u-side-foot"><button class="u-btn" data-lang>EN</button><button class="u-btn" data-theme>◐</button></div></aside>' +
+      '<div class="u-main"><header class="u-top"><div><span class="u-crumb">' + esc(L(C.crumb)) + '</span><h1>' + esc(L(C.title)) + (demo ? ' <span class="u-pill info" style="vertical-align:middle">' + esc(t('demoTag')) + '</span>' : '') + '</h1></div>' +
+      '<div class="u-search">' + esc(L(C.search)) + '</div><button class="u-btn is-primary">+ ' + esc(L(C.newb)) + '</button></header>' +
+      '<div class="u-body"><div class="u-kpis">' + kp + '</div>' +
+      (demo ? '<div class="u-split"><div class="u-tbl-wrap"><table class="u-tbl-cases"><thead><tr>' + C.cols.map(function (c) { return '<th>' + esc(L(c)) + '</th>'; }).join('') + '</tr></thead><tbody>' + tr + '</tbody></table></div>' + dr + '</div>'
+        : '<div class="u-empty"><div class="u-empty-bot" aria-hidden="true"></div><b>' + esc(L(C.empty)) + '</b><span>' + esc(L(C.emptyS)) + '</span><button class="u-btn is-primary">+ ' + esc(L(C.newb)) + '</button></div>') +
+      '</div></div>';
+    var lb = root.querySelector('[data-lang]'), tb = root.querySelector('[data-theme]');
+    lb.textContent = lang() === 'ar' ? 'EN' : 'ع';
+    lb.onclick = function () { UnoAuth.setLang(lang() === 'ar' ? 'en' : 'ar'); render(); };
+    tb.onclick = function () { UnoAuth.setTheme(UnoAuth.theme() === 'dark' ? 'light' : 'dark'); render(); };
+    root.querySelectorAll('tbody tr').forEach(function (el) {
+      var go = function () { sel = Number(el.getAttribute('data-i')); render(); };
+      el.onclick = go; el.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    });
+  }
+  document.addEventListener('uno-lang', render);
+  render();
+})();
+</script>
+</body>
+</html>
