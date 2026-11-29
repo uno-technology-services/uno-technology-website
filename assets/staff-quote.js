@@ -57,8 +57,7 @@
         return rpc('crm_quote_save2', { p: { lead_id: lid, lines: ln, customer_name: nm, customer_phone: ph, discount: dc, vat_rate: vrs === '' ? null : num(vrs), valid_until: document.getElementById('nqu').value, paper: document.getElementById('nqz').value, public_note: document.getElementById('nqo').value.trim() } }).then(function () { return rpc('crm_quotes_list2', { p_lead: lid }); }).then(function (qs) { return { q: qs[0], lid: lid }; });
       }).then(function (r) {
         if (!r.q) throw new Error(T(['تم الحفظ لكن تعذر فتح العرض', 'Saved but the quote could not be opened']));
-        if (S.quotePdf) S.quotePdf(r.q, { name: nm, phone: ph });
-        var c = document.getElementById('qpc'); if (c) c.onclick = function () { var e = document.getElementById('qpdf'); if (e) e.remove(); show(); };
+        if (S.quotePdf) S.quotePdf(r.q, { name: nm, phone: ph, onclose: show });
       }).catch(function (x) { saving = false; b.disabled = false; er.textContent = errmsg(x); });
     };
     if (first) setTimeout(function () { var n = document.getElementById('nqn'); if (n) n.focus(); }, 50);

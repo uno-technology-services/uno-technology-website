@@ -78,7 +78,51 @@
   var QS = { draft: ['مسودة', 'Draft'], sent: ['مرسل', 'Sent'], accepted: ['مقبول', 'Accepted'], rejected: ['مرفوض', 'Rejected'] };
 
   /* Quote document: A4 overlay, printed or saved as PDF through the device print dialog. No server change, no company tax or phone numbers printed until confirmed. */
+  /* MARK qd-1: new quote document (assets/quote-doc.js). Falls back to the old print view when the files cannot load or paper is A5. */
+  var QD_CO = null;
+  function qdLoad(cb) {
+    if (window.UNO_QDOC && window.UnoQBC) return cb(true);
+    var done = false, fin = function (ok) { if (!done) { done = true; cb(ok); } };
+    var a = document.createElement('script'); a.src = 'assets/quote-bc.js?v=1';
+    a.onload = function () { var b = document.createElement('script'); b.src = 'assets/quote-doc.js?v=1'; b.onload = function () { fin(!!window.UNO_QDOC); }; b.onerror = function () { fin(false); }; document.head.appendChild(b); };
+    a.onerror = function () { fin(false); }; document.head.appendChild(a);
+  }
+  function qdCompany(cb) {
+    if (QD_CO) return cb(QD_CO);
+    var d = { name_ar: 'أونو للخدمات التكنولوجية', name_en: 'Uno Technology Services', phone: '01505946321', show_address: false };
+    rpc('doc_settings_get').then(function (r) {
+      var c = (r && r.company) || {};
+      if (c && !c.is_placeholder) { if (c.name_ar) d.name_ar = c.name_ar; if (c.name_en) d.name_en = c.name_en; if (c.phone) d.phone = c.phone; if (c.address) d.address = c.address; if (c.tax_id) d.tax = c.tax_id; if (c.commercial_reg) d.reg = c.commercial_reg; }
+      QD_CO = d; cb(d);
+    }).catch(function () { QD_CO = d; cb(d); });
+  }
+  function qdPdf(q, l) {
+    var old = document.getElementById('qpdf'); if (old) old.remove();
+    if (!document.getElementById('qpdf-css2')) { var st = document.createElement('style'); st.id = 'qpdf-css2'; st.textContent =
+      '#qpdf{position:fixed;inset:0;z-index:999;background:#e9e6e1;overflow:auto;padding:12px}#qpdf .qbar{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:0;z-index:2}#qpdf .qbar .btn{width:auto;flex:0 0 auto;min-width:130px;min-height:44px}#qpdf .qbar select{min-height:44px;font-size:16px;border-radius:10px;padding:0 10px}' +
+      '#qpdf .qdw{box-shadow:0 6px 24px rgba(0,0,0,.12);width:fit-content;margin:0 auto;background:#fff}' +
+      '@media print{body>*:not(#qpdf){display:none!important}#qpdf{position:static;background:#fff;padding:0;overflow:visible}#qpdf .qbar{display:none}#qpdf .qdw{box-shadow:none}#qpdf .qd{zoom:1!important}}';
+      document.head.appendChild(st); }
+    var ps = document.getElementById('qpdf-pg'); if (!ps) { ps = document.createElement('style'); ps.id = 'qpdf-pg'; document.head.appendChild(ps); } ps.textContent = '@media print{@page{size:A4;margin:0}}';
+    var LG = [['ar', 'العربية'], ['en', 'English'], ['fr', 'Français'], ['de', 'Deutsch'], ['es', 'Español'], ['tr', 'Türkçe']], lang = q.lang || (S.lang() === 'en' ? 'en' : 'ar');
+    var el = document.createElement('div'); el.id = 'qpdf';
+    el.innerHTML = '<div class="qbar"><button class="btn" id="qpp"></button><select id="qpl" aria-label="Language"></select><button class="btn alt" id="qpc"></button></div><div class="qdw" id="qdw"></div>';
+    document.body.appendChild(el);
+    el.querySelector('#qpp').textContent = T(['طباعة / حفظ PDF', 'Print / Save PDF']); el.querySelector('#qpc').textContent = T(['إغلاق', 'Close']);
+    var sel = el.querySelector('#qpl'); LG.forEach(function (g) { var o = document.createElement('option'); o.value = g[0]; o.textContent = g[1]; if (g[0] === lang) o.selected = true; sel.appendChild(o); });
+    function draw(co) {
+      var qd = { lang: sel.value, no: q.no, status: q.status, at: q.at, valid_until: q.valid_until, title: q.reference || q.title, customer_name: q.customer_name || l.name || '', customer_phone: l.phone || q.customer_phone || '',
+        customer_company: q.customer_company, customer_address: q.customer_address, customer_tax_id: q.customer_tax_id, customer_contact: q.customer_contact, lines: q.lines, discount: q.discount, vat_rate: q.vat_rate,
+        public_note: q.public_note, pay_terms: q.pay_terms, deposit: q.deposit, delivery: q.delivery, warranty: q.warranty, install_note: q.install_note, prepared_by: q.prepared_by };
+      var w = el.querySelector('#qdw'); w.innerHTML = window.UNO_QDOC.html(qd, co, {});
+      var pg = w.querySelector('.qd'); pg.style.zoom = Math.min(1, (window.innerWidth - 24) / 794);
+    }
+    qdCompany(function (co) { draw(co); sel.onchange = function () { draw(co); }; });
+    el.querySelector('#qpc').onclick = function () { el.remove(); if (l.onclose) l.onclose(); };
+    el.querySelector('#qpp').onclick = function () { try { window.print(); } catch (e) { alert(T(['الطباعة غير متاحة على هذا الجهاز', 'Printing is not available on this device'])); } };
+  }
   function quotePdf(q, l) {
+    if (q.paper !== 'A5' && !q.__old) { qdLoad(function (ok) { if (ok) qdPdf(q, l || {}); else { q.__old = 1; quotePdf(q, l); } }); return; }
     var ar = S.lang() !== 'en', old = document.getElementById('qpdf'); if (old) old.remove();
     if (!document.getElementById('qpdf-css')) { var st = document.createElement('style'); st.id = 'qpdf-css'; st.textContent =
       '#qpdf{position:fixed;inset:0;z-index:999;background:#e9e6e1;overflow:auto;padding:12px}#qpdf .qbar{display:flex;gap:8px;justify-content:center;margin-bottom:12px;position:sticky;top:0}#qpdf .qbar .btn{width:auto;flex:0 0 auto;min-width:130px}' +
@@ -104,7 +148,7 @@
       '<div class="qt">' + T(['الإجمالي', 'Total']) + ': ' + money(q.total) + ' ' + T(['ج.م', 'EGP']) + '</div>' +
       (q.public_note ? '<div class="qn">' + esc(q.public_note) + '</div>' : '') + '<div class="qn">' + T(['الأسعار بالجنيه المصري. هذا عرض سعر وليس فاتورة.', 'Prices in Egyptian pounds. This is a quotation, not an invoice.']) + '</div></div>';
     document.body.appendChild(el);
-    document.getElementById('qpc').onclick = function () { el.remove(); };
+    document.getElementById('qpc').onclick = function () { el.remove(); if (l.onclose) l.onclose(); };
     document.getElementById('qpp').onclick = function () { try { window.print(); } catch (e) { alert(T(['الطباعة غير متاحة على هذا الجهاز', 'Printing is not available on this device'])); } };
   }
   /* MARK nq-1: expose the print view to the standalone New quote screen */
