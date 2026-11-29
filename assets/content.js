@@ -44,6 +44,10 @@ window.UNO={
   }
  },
  "nav": {
+  "team": {
+   "ar": "فريق القيادة",
+   "en": "Leadership"
+  },
   "about": {
    "ar": "من نحن",
    "en": "About"
