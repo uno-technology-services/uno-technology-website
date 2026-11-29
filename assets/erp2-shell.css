@@ -1492,3 +1492,113 @@ html .uerp .u2l-foot .u2d-btn[disabled]{ opacity:.4; cursor:default }
   html .uerp .u2l-foot{ flex-wrap:wrap; row-gap:8px }
   html .uerp .u2l-foot .u2d-btn{ flex:1 1 auto; justify-content:center }
 }
+
+/* ==========================================================================
+   BALANCES — where the stock actually is  (erp2-books.js)
+   The bar measures each balance against that item's own minimum, with a tick
+   at the minimum line, so "enough" is visible without reading the numbers.
+   ========================================================================== */
+html .uerp .u2b{ display:flex; flex-direction:column; gap:14px }
+html .uerp .u2b .u2d-head-txt{ flex:1 1 360px }
+html .uerp .u2b-strip{
+  display:grid; grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card);
+  box-shadow:var(--u2-s1); overflow:hidden;
+}
+html .uerp .u2b-cell{ padding:12px 16px; display:flex; flex-direction:column; gap:2px; border-inline-end:1px solid var(--line) }
+html .uerp .u2b-cell:last-child{ border-inline-end:0 }
+html .uerp .u2b-cell > span{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2b-cell > b{ font-size:17px; font-weight:800; color:var(--ink); display:flex; align-items:baseline; gap:5px }
+html .uerp .u2b-cell > b em{ font-style:normal; font-size:11px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2b-cell > em{ font-style:normal; font-size:11px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2b-main > b{ font-size:26px; letter-spacing:-.02em }
+html .uerp .u2b-cell.is-bad{ background:var(--bad-soft) }
+html .uerp .u2b-cell.is-bad > b{ color:var(--bad-ink) }
+
+html .uerp .u2b-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+html .uerp .u2b-search{
+  display:flex; align-items:center; gap:8px; height:40px; padding:0 12px; min-width:0; flex:1 1 240px;
+  background:var(--surface); border:1px solid var(--line); border-radius:12px; color:var(--ink-3);
+}
+html .uerp .u2b-search input{ border:0; background:transparent; font:inherit; font-size:13px; color:var(--ink); width:100%; outline:none }
+html .uerp .u2b-chips{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; max-width:100%; min-width:0 }
+html .uerp .u2b-chips::-webkit-scrollbar{ display:none }
+html .uerp .u2b-chip{
+  border:1px solid var(--line); background:var(--surface); color:var(--ink-2); font:inherit;
+  font-size:12px; font-weight:700; padding:0 12px; height:34px; border-radius:99px; cursor:pointer; white-space:nowrap;
+  display:inline-flex; align-items:center; gap:6px;
+}
+html .uerp .u2b-chip.is-on{ background:var(--ink); color:var(--surface); border-color:transparent }
+html .uerp .u2b-chip.is-flag.is-on{ background:var(--bad-ink); color:#fff }
+
+html .uerp .u2b-wrap{ background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card); box-shadow:var(--u2-s1); overflow:hidden }
+html .uerp .u2b-head{
+  display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) 80px 100px 110px 90px; gap:12px; align-items:center;
+  padding:0 16px; height:38px; background:var(--surface-2); border-bottom:1px solid var(--line);
+  font-size:11px; font-weight:800; color:var(--ink-3);
+}
+html .uerp .u2b-head > span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2b-head .u2b-r2{ text-align:end }
+html .uerp .u2b-list{ list-style:none; margin:0; padding:0 }
+html .uerp .u2b-grp{ border-bottom:1px solid var(--line) }
+html .uerp .u2b-grp:last-child{ border-bottom:0 }
+html .uerp .u2b-ghead{
+  display:flex; align-items:center; gap:10px; padding:8px 16px; background:var(--surface-2);
+  border-bottom:1px solid var(--line); font-size:11.5px; color:var(--ink-3); font-weight:700;
+}
+html .uerp .u2b-ghead b{ font-size:12.5px; font-weight:800; color:var(--ink-2) }
+html .uerp .u2b-glow{ color:var(--bad-ink); background:var(--bad-soft); padding:1px 7px; border-radius:99px; font-size:10.5px; font-weight:800; white-space:nowrap }
+html .uerp .u2b-gval{ font-size:12px; font-weight:800; color:var(--ink-2) }
+html .uerp .u2b-rows{ list-style:none; margin:0; padding:0 }
+html .uerp .u2b-r{
+  display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) 80px 100px 110px 90px; gap:12px; align-items:center;
+  padding:9px 16px; min-height:52px; border-bottom:1px solid var(--line);
+}
+html .uerp .u2b-r:last-child{ border-bottom:0 }
+html .uerp .u2b-item{ display:flex; flex-direction:column; align-items:flex-start; min-width:0 }
+html .uerp .u2b-item b{ font-size:13px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100% }
+html .uerp .u2b-item em{ font-style:normal; font-size:10.5px; color:var(--ink-3); font-weight:600 }
+html .uerp .u2b-g{ display:flex; align-items:center; gap:10px; min-width:0 }
+html .uerp .u2b-qty{ font-size:13.5px; font-weight:800; color:var(--ink); min-width:34px }
+html .uerp .u2b-qty.is-low{ color:var(--warn-ink) }
+html .uerp .u2b-qty.is-out{ color:var(--bad-ink) }
+html .uerp .u2b-track{ position:relative; flex:1 1 auto; height:6px; border-radius:99px; background:var(--surface-3); overflow:hidden; min-width:40px }
+html .uerp .u2b-track i{ display:block; height:100%; border-radius:99px; background:linear-gradient(135deg,#2E9E6B,#4CC38A) }
+html .uerp .u2b-track i.is-low{ background:linear-gradient(135deg,#E0A100,#F0B62A) }
+html .uerp .u2b-track i.is-out{ background:linear-gradient(135deg,#C4341F,#E4573A) }
+html .uerp .u2b-track b{ position:absolute; top:-2px; bottom:-2px; width:2px; background:var(--ink-3); opacity:.55 }
+html .uerp .u2b-min, html .uerp .u2b-avg, html .uerp .u2b-cv{ text-align:end; font-size:12.5px; font-weight:700; color:var(--ink-2) }
+html .uerp .u2b-min i, html .uerp .u2b-avg i, html .uerp .u2b-cv i{ display:none; font-style:normal }
+html .uerp .u2b-st{ text-align:end }
+html .uerp .u2b-st .u2l-pill{ font-size:10px }
+
+@media (max-width:1023px){
+  html .uerp .u2b-strip{ grid-template-columns:1fr 1fr }
+  html .uerp .u2b-cell:nth-child(2){ border-inline-end:0 }
+  html .uerp .u2b-cell:nth-child(3), html .uerp .u2b-cell:nth-child(4){ border-top:1px solid var(--line) }
+  html .uerp .u2b-head, html .uerp .u2b-r{ grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 100px 84px }
+  html .uerp .u2b-min, html .uerp .u2b-avg, html .uerp .u2b-head .u2b-r2:nth-child(3), html .uerp .u2b-head .u2b-r2:nth-child(4){ display:none }
+}
+@media (max-width:600px){
+  html .uerp .u2b-head{ display:none }
+  html .uerp .u2b-cell{ padding:10px 12px }
+  html .uerp .u2b-main > b{ font-size:21px }
+  html .uerp .u2b-cell > b{ font-size:15px }
+  html .uerp .u2b-cell > em{ font-size:10px }
+  html .uerp .u2b-bar{ gap:8px }
+  html .uerp .u2b-search{ flex:1 1 100%; height:44px }
+  html .uerp .u2b-chips{ flex:1 1 100% }
+  html .uerp .u2b-chip{ height:44px }
+  html .uerp .u2b-ghead{ padding:8px 14px; flex-wrap:wrap; row-gap:5px }
+  html .uerp .u2b-ghead .grow{ display:none }
+  html .uerp .u2b-gval{ margin-inline-start:auto }
+  html .uerp .u2b-r{
+    grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"item st" "g g" "cv cv"; row-gap:8px; padding:11px 14px;
+  }
+  html .uerp .u2b-item{ grid-area:item }
+  html .uerp .u2b-g{ grid-area:g }
+  html .uerp .u2b-cv{ grid-area:cv; text-align:start; display:flex; gap:6px; align-items:baseline }
+  html .uerp .u2b-st{ grid-area:st }
+  html .uerp .u2b-min i, html .uerp .u2b-avg i, html .uerp .u2b-cv i{ display:inline; font-size:10.5px; font-weight:700; color:var(--ink-3); margin-inline-end:5px }
+  html .uerp .u2b-qty{ font-size:15px }
+}

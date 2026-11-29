@@ -1572,6 +1572,216 @@
     }
   };
 
+
+  /* ======================================================================
+     BALANCES — where the stock actually is
+     One row per item per warehouse, with the quantity set against its own
+     minimum, because the only question a balance asks is "is this enough".
+     ====================================================================== */
+  function bHead() {
+    return '<header class="u2d-head">' +
+      '<div class="u2d-head-txt">' +
+        '<div class="u2d-crumb">' + esc(T('المخزون', 'Inventory')) + '</div>' +
+        '<h1 class="u2d-h1">' + esc(T('أرصدة المخزون', 'Stock balances')) + '</h1>' +
+        '<p class="u2d-sub">' + esc(T('كل صنف في كل مخزن، بالتكلفة والبيع. الشريط بيمتلئ لما الرصيد يوصل ضعف الحد الأدنى — يعني هامش آمن. العلامة في نصه هي الحد الأدنى نفسه، فأي رصيد بيقف قبلها محتاج طلب.',
+          'Every item in every warehouse, at cost and retail. The bar fills as the balance reaches twice its minimum, so a full bar means a safe margin. The tick at its middle is the minimum itself: a fill that stops short of it needs reordering.')) + '</p>' +
+      '</div>' +
+      '<div class="u2d-head-act">' +
+        '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2b-export">' + U.icon('download', 16) +
+          '<span>' + esc(T('تصدير', 'Export')) + '</span></button>' +
+      '</div>' +
+    '</header>';
+  }
+
+  function bTip(d) {
+    var rows = (d && d.rows) || [];
+    var low = rows.filter(function (r) { return r.status !== 'ok'; });
+    var worst = low.slice().sort(function (a, b) {
+      var ra = Number(a.min_qty) ? Number(a.qty) / Number(a.min_qty) : 0;
+      var rb = Number(b.min_qty) ? Number(b.qty) / Number(b.min_qty) : 0;
+      return ra - rb;
+    })[0];
+    var tip, act, label;
+    if (worst) {
+      var prod = lProd(worst.product_id);
+      tip = T('«' + U.L(prod) + '» في ' + lWhName(worst.warehouse_id) + ' عند ' + q(worst.qty) + ' والحد الأدنى ' + q(worst.min_qty) +
+        '. ' + n(low.length) + ' رصيد تحت الحد أو نافد.',
+        U.L(prod) + ' in ' + lWhName(worst.warehouse_id) + ' sits at ' + q(worst.qty) + ' against a minimum of ' + q(worst.min_qty) +
+        '. ' + n(low.length) + ' balances are low or out.');
+      act = 'u2b-low'; label = T('اعرض اللي تحت الحد', 'Show the low ones');
+    } else {
+      tip = T('كل الأرصدة فوق الحد الأدنى. مفيش حاجة محتاجة إعادة طلب دلوقتي.',
+              'Every balance is above its minimum. Nothing needs reordering right now.');
+      act = 'u2b-export'; label = T('صدّر الأرصدة', 'Export the balances');
+    }
+    return '<section class="u2d-tip">' +
+      '<span class="u2d-tip-bot" data-bot aria-hidden="true"></span>' +
+      '<div class="u2d-tip-txt"><b>' + esc(T('مساعد أونو', 'Uno assistant')) + '</b><p>' + esc(tip) + '</p></div>' +
+      '<button type="button" class="u2d-tip-act" data-act="' + esc(act) + '">' + esc(label) + '</button>' +
+    '</section>';
+  }
+
+  function bStrip(d) {
+    var t = (d && d.totals) || {};
+    var marginPct = t.retail_value ? (t.margin / t.retail_value) * 100 : 0;
+    return '<section class="u2b-strip">' +
+      '<div class="u2b-cell u2b-main"><span>' + esc(T('قيمة المخزون بالتكلفة', 'Stock value at cost')) + '</span>' +
+        '<b class="num">' + esc(m(t.cost_value || 0)) + '<em>' + esc(cur()) + '</em></b>' +
+        '<em>' + esc(T('اللي دفعناه فيه', 'What we paid for it')) + '</em></div>' +
+      '<div class="u2b-cell"><span>' + esc(T('قيمته لو اتباع', 'At retail')) + '</span>' +
+        '<b class="num">' + esc(m(t.retail_value || 0)) + '</b>' +
+        '<em>' + esc(T('بسعر القائمة', 'At list price')) + '</em></div>' +
+      '<div class="u2b-cell"><span>' + esc(T('الهامش المتوقع', 'Expected margin')) + '</span>' +
+        '<b class="num">' + esc(fmt.pct ? fmt.pct(marginPct, 1) : n(marginPct) + '%') + '</b>' +
+        '<em class="num">' + esc(m(t.margin || 0)) + '</em></div>' +
+      '<div class="u2b-cell' + (Number(t.low) ? ' is-bad' : '') + '"><span>' + esc(T('تحت الحد الأدنى', 'Below minimum')) + '</span>' +
+        '<b class="num">' + esc(n(t.low || 0)) + '</b>' +
+        '<em>' + esc(T('محتاجة إعادة طلب', 'Need reordering')) + '</em></div>' +
+    '</section>';
+  }
+
+  function bBar(d) {
+    var p = (d && d.params) || {};
+    var meta = lMeta();
+    var whs = Object.keys(meta.whs);
+    return '<section class="u2b-bar">' +
+      '<div class="u2b-search">' + U.icon('search', 16) +
+        '<input type="search" inputmode="search" data-u2b-search value="' + esc(p.q || '') + '" placeholder="' +
+        esc(T('اسم الصنف أو الكود…', 'Item or SKU…')) + '"></div>' +
+      '<span class="grow"></span>' +
+      '<div class="u2b-chips">' +
+        '<button type="button" class="u2b-chip' + (!p.warehouse ? ' is-on' : '') + '" data-act="u2b-wh" data-id="">' +
+          esc(T('كل المخازن', 'All warehouses')) + '</button>' +
+        whs.map(function (id) {
+          return '<button type="button" class="u2b-chip' + (p.warehouse === id ? ' is-on' : '') + '" data-act="u2b-wh" data-id="' + esc(id) + '">' +
+            esc(U.L(meta.whs[id])) + '</button>';
+        }).join('') +
+        '<button type="button" class="u2b-chip is-flag' + (p.low ? ' is-on' : '') + '" data-act="u2b-toggle-low">' +
+          U.icon('alert', 14) + '<span>' + esc(T('تحت الحد', 'Below minimum')) + '</span></button>' +
+      '</div>' +
+    '</section>';
+  }
+
+  /* the bar is scaled to the largest holding in the same warehouse, and the tick
+     marks that item's own minimum, so the fill tells you both size and safety */
+  function bGauge(r, gmax) {
+    var min = Number(r.min_qty) || 0;
+    var qty = Number(r.qty) || 0;
+    var status = r.status || (qty <= 0 ? 'out' : (min && qty < min ? 'low' : 'ok'));
+    var top = Math.max(min * 2, 1);
+    var pct = Math.max(0, Math.min(100, qty / top * 100));
+    var markPct = min > 0 ? 50 : -1;
+    return '<div class="u2b-g">' +
+      '<span class="u2b-qty num is-' + esc(status) + '">' + esc(q(qty)) + '</span>' +
+      '<span class="u2b-track"><i class="is-' + esc(status) + '" style="width:' + pct.toFixed(1) + '%"></i>' +
+        (markPct >= 0 ? '<b style="inset-inline-start:' + markPct.toFixed(1) + '%"></b>' : '') + '</span>' +
+    '</div>';
+  }
+
+  function bList(d) {
+    var rows = (d && d.rows) || [];
+    if (!rows.length) {
+      return '<section class="u2d-card u2i-empty">' + U.icon('box', 24) +
+        '<p>' + esc(T('مفيش أرصدة في الاختيار ده.', 'No balances in this selection.')) + '</p></section>';
+    }
+    var meta = lMeta();
+    var groups = {}, order = [];
+    rows.forEach(function (r) {
+      if (!groups[r.warehouse_id]) { groups[r.warehouse_id] = []; order.push(r.warehouse_id); }
+      groups[r.warehouse_id].push(r);
+    });
+    var body = order.map(function (wid) {
+      var list = groups[wid];
+      var val = 0, low = 0, gmax = 0;
+      list.forEach(function (r) {
+        val += Number(r.cost_value) || 0;
+        if (r.status && r.status !== 'ok') low++;
+        gmax = Math.max(gmax, Number(r.qty) || 0);
+      });
+      return '<li class="u2b-grp">' +
+        '<div class="u2b-ghead"><b>' + esc(lWhName(wid)) + '</b>' +
+          '<span class="num">' + esc(n(list.length)) + ' ' + esc(T('صنف', 'items')) + '</span>' +
+          (low ? '<span class="u2b-glow">' + esc(n(low) + ' ' + T('تحت الحد', 'low')) + '</span>' : '') +
+          '<span class="grow"></span>' +
+          '<span class="u2b-gval num">' + esc(m(val)) + '</span></div>' +
+        '<ul class="u2b-rows">' + list.map(function (r) {
+          var prod = meta.prods[r.product_id] || {};
+          var status = r.status || (Number(r.qty) <= 0 ? 'out' : 'ok');
+          return '<li class="u2b-r">' +
+            '<span class="u2b-item"><b>' + esc(U.L(prod) || r.product_id) + '</b><em class="num">' + esc(prod.sku || '') + '</em></span>' +
+            bGauge(r, gmax) +
+            '<span class="u2b-min num"><i>' + esc(T('الحد', 'Min')) + '</i>' + esc(q(r.min_qty)) + '</span>' +
+            '<span class="u2b-avg num"><i>' + esc(T('متوسط', 'Avg')) + '</i>' + esc(m(r.avg_cost)) + '</span>' +
+            '<span class="u2b-cv num"><i>' + esc(T('قيمة', 'Value')) + '</i>' + esc(m(r.cost_value)) + '</span>' +
+            '<span class="u2b-st"><span class="u2l-pill is-' + (status === 'ok' ? 'ok' : status === 'low' ? 'warn' : 'bad') + '">' +
+              esc(status === 'ok' ? T('متوفر', 'In stock') : status === 'low' ? T('تحت الحد', 'Low') : T('نافد', 'Out')) + '</span></span>' +
+          '</li>';
+        }).join('') + '</ul>' +
+      '</li>';
+    }).join('');
+    return '<section class="u2b-wrap">' +
+      '<div class="u2b-head"><span>' + esc(T('الصنف', 'Item')) + '</span><span>' + esc(T('الرصيد', 'On hand')) + '</span>' +
+        '<span class="u2b-r2">' + esc(T('الحد الأدنى', 'Minimum')) + '</span>' +
+        '<span class="u2b-r2">' + esc(T('متوسط التكلفة', 'Avg cost')) + '</span>' +
+        '<span class="u2b-r2">' + esc(T('قيمة التكلفة', 'Cost value')) + '</span>' +
+        '<span class="u2b-r2">' + esc(T('الحالة', 'Status')) + '</span></div>' +
+      '<ul class="u2b-list">' + body + '</ul>' +
+    '</section>';
+  }
+
+  function loadBalances(ctx) {
+    var f = ctx.filters;
+    return U.api.call('erp_stock_balances', { warehouse_id: f.warehouse || null, q: f.q || '', low_only: !!f.low, as_of: f.as_of || null })
+      .then(function (res) {
+        return { rows: res.rows || [], totals: res.totals || {}, params: { q: f.q || '', warehouse: f.warehouse || '', low: !!f.low } };
+      });
+  }
+
+  function viewBalances(ctx, d) {
+    return '<div class="u2d u2b">' + bHead() + bTip(d) + bStrip(d) + bBar(d) + bList(d) + '</div>';
+  }
+
+  var bFocus = false, bTimer = null;
+  function afterBalances(ctx, page) {
+    var slot = page.querySelector('.u2d-tip-bot');
+    if (slot && window.UnoBot && !slot.__mounted) {
+      try { slot.__mounted = window.UnoBot.mount(slot, { state: 'happy' }); } catch (e) { console.warn(e); }
+    }
+    var input = page.querySelector('[data-u2b-search]');
+    if (input) {
+      if (bFocus) { input.focus(); try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {} bFocus = false; }
+      input.addEventListener('input', function () {
+        var v = input.value;
+        clearTimeout(bTimer);
+        bTimer = setTimeout(function () { bFocus = true; ctx.setFilter('q', v); ctx.reload(); }, 420);
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); clearTimeout(bTimer); bFocus = true; ctx.setFilter('q', input.value); ctx.reload(); }
+      });
+    }
+  }
+
+  var balActions = {
+    'u2b-wh': function (ctx, el) { ctx.setFilter('warehouse', el.getAttribute('data-id')); ctx.reload(); },
+    'u2b-toggle-low': function (ctx) {
+      var on = !!(ctx.data && ctx.data.params && ctx.data.params.low);
+      ctx.setFilter('low', on ? '' : '1'); ctx.reload();
+    },
+    'u2b-low': function (ctx) { ctx.setFilter('low', '1'); ctx.reload(); },
+    'u2b-export': function (ctx) {
+      var rows = (ctx && ctx.data && ctx.data.rows) || [];
+      if (!rows.length) { U.toast(T('لا بيانات للتصدير', 'Nothing to export'), 'warn'); return; }
+      var out = [[T('الصنف', 'Item'), 'SKU', T('المخزن', 'Warehouse'), T('الرصيد', 'On hand'), T('الحد الأدنى', 'Minimum'),
+        T('متوسط التكلفة', 'Avg cost'), T('قيمة التكلفة', 'Cost value'), T('قيمة البيع', 'Retail value'), T('الحالة', 'Status')]];
+      rows.forEach(function (r) {
+        var p = lProd(r.product_id);
+        out.push([U.L(p) || r.product_id, p.sku || '', lWhName(r.warehouse_id), r.qty, r.min_qty, r.avg_cost, r.cost_value, r.retail_value, r.status]);
+      });
+      U.util.download('uno-stock-balances-' + U.util.todayISO() + '.csv', U.util.csv(out));
+      U.toast(T('تم تصدير الأرصدة', 'Balances exported'));
+    }
+  };
+
   /* ======================================================================
      install
      ====================================================================== */
@@ -1680,7 +1890,21 @@
     };
     return true;
   }
-  function installAll() { var a = install(); var b = installTreasuries(); var c = installExpenses(); var d = installJournal(); var e = installVat(); var f = installSuppliers(); var g = installLedger(); return a && b && c && d && e && f && g; }
+  function installBalances() {
+    var entry = U.screens && U.screens['inventory.balances'];
+    if (!entry) return false;
+    var oa = origActions('inventory.balances');
+    entry.def = {
+      id: 'inventory.balances',
+      title: { ar: 'أرصدة المخزون', en: 'Stock balances' },
+      load: loadBalances,
+      view: viewBalances,
+      after: afterBalances,
+      actions: Object.assign({}, oa, balActions)
+    };
+    return true;
+  }
+  function installAll() { var a = install(); var b = installTreasuries(); var c = installExpenses(); var d = installJournal(); var e = installVat(); var f = installSuppliers(); var g = installLedger(); var h = installBalances(); return a && b && c && d && e && f && g && h; }
   if (!installAll()) {
     var tries = 0;
     var t = setInterval(function () {
