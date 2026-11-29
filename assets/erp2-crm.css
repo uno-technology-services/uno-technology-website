@@ -179,7 +179,7 @@ html[data-theme=dark] .ucrm{
     mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
   }
   .ucrm .u-nav::-webkit-scrollbar{display:none}
-  .ucrm .u-nav a{white-space:nowrap; padding:7px 10px; font-size:12.5px; scroll-snap-align:start}
+  .ucrm .u-nav a{flex:0 0 auto; white-space:nowrap; padding:7px 10px; font-size:12.5px; scroll-snap-align:start}
   .ucrm .u-nav a:first-child{margin-inline-start:2px} .ucrm .u-nav a:last-child{margin-inline-end:2px}
   .ucrm .u-board{grid-auto-columns:minmax(212px,1fr)}
   .ucrm .u-tbl-wrap{overflow-x:auto}
