@@ -14,10 +14,27 @@
   var reduce = false;
   try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
-  /* pos.js keeps `state` in the script's lexical scope, so read it through an
-     indirect eval (global scope) instead of a bare reference. */
-  function g(name) { try { return (0, eval)(name); } catch (e) { return undefined; } }
-  function state() { var s = g('state'); return s && s.shift !== undefined ? s : null; }
+  /* pos.js declares state/money/cur/shiftSales at the top level of a classic
+     script, so the same names resolve here. typeof guards keep this safe if
+     any of them ever disappears. */
+  function posState() {
+    /* no local named `state` here, so this resolves to pos.js's binding */
+    try { return (typeof state !== 'undefined' && state && state.shift !== undefined) ? state : null; }
+    catch (e) { return null; }
+  }
+  function fn(name) {
+    try {
+      if (name === 'money' && typeof money === 'function') return money;
+      if (name === 'cur' && typeof cur === 'function') return cur;
+      if (name === 'shiftSales' && typeof shiftSales === 'function') return shiftSales;
+    } catch (e) {}
+    return null;
+  }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
 
   /* ---------------------------------------------------- tile thumbnails */
   function paintTiles() {
@@ -33,7 +50,7 @@
       t.style.setProperty('--p2-thumb', 'var(' + THUMBS[key % THUMBS.length] + ')');
       /* real product image, when the catalog carries one, fills the tile */
       try {
-        var prod = (state() && state().products || []).filter(function (x) { return x.id === id; })[0];
+        var prod = (posState() && posState().products || []).filter(function (x) { return x.id === id; })[0];
         var img = prod && (prod.image || prod.img || prod.photo || prod.photo_url || prod.thumb);
         var mono = t.querySelector('.mono');
         if (img && mono && !mono.classList.contains('has-img')) {
@@ -62,20 +79,21 @@
     return (Math.round(v * 100) / 100).toFixed(2);
   }
   function cur() {
-    var c = g('cur');
-    try { if (typeof c === 'function') return c(); } catch (e) {}
+    var c = fn('cur');
+    try { if (c) return c(); } catch (e) {}
     return 'ج.م';
   }
   function sales() {
-    var f = g('shiftSales');
-    try { if (typeof f === 'function') return f(); } catch (e) {}
+    var f = fn('shiftSales');
+    try { if (f) return f(); } catch (e) {}
     return null;
   }
 
   function spark(series) {
     if (!series || series.length < 2) return '';
     var w = 74, h = 26, max = Math.max.apply(null, series.concat([1]));
-    var pts = series.map(function (v, i) {
+    var pts = series.map(function (v0, i) {
+      var v = Number(v0) || 0;
       var x = (i / (series.length - 1)) * w;
       var y = h - Math.max(2, (v / max) * (h - 3));
       return x.toFixed(1) + ',' + y.toFixed(1);
@@ -104,7 +122,7 @@
   function renderKpis() {
     var host = kpiHost();
     if (!host) return;
-    var s = state();
+    var s = posState();
     var sum = sales();
     if (!s || !s.shift || !sum) { host.hidden = true; return; }
     host.hidden = false;
@@ -127,9 +145,9 @@
     ];
 
     host.innerHTML = cards.map(function (c) {
-      return '<div class="k2"><span class="k2-l">' + c.l + '</span>' +
-        '<span class="k2-v">' + c.v + (c.u ? '<i>' + c.u + '</i>' : '') + '</span>' +
-        '<span class="k2-d' + (c.flat ? ' is-flat' : '') + '">' + c.d + '</span>' +
+      return '<div class="k2"><span class="k2-l">' + esc(c.l) + '</span>' +
+        '<span class="k2-v">' + esc(c.v) + (c.u ? '<i>' + esc(c.u) + '</i>' : '') + '</span>' +
+        '<span class="k2-d' + (c.flat ? ' is-flat' : '') + '">' + esc(c.d) + '</span>' +
         (c.spark ? spark(c.spark) : '') + '</div>';
     }).join('');
   }
