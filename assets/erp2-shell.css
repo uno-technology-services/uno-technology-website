@@ -1961,3 +1961,8 @@ html .uerp .u2ch-empty p{ margin:0; font-size:13px; font-weight:700 }
   html .uerp .u2ch-foot .u2ch-type{ grid-area:f2; text-align:end }
   html .uerp .u2ch-foot > span:not(.u2ch-type){ display:none }
 }
+
+/* ERP language switch stays visible on phones (kernel hides it in the top bar at 600px) */
+@media (max-width:600px){
+  html .uerp .topbar .icon-btn[data-act="toggle-lang"]{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+}
