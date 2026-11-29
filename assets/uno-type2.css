@@ -97,3 +97,12 @@ main.us input[type=checkbox]{-webkit-appearance:none;appearance:none;width:44px;
 main.us input[type=checkbox]::before{content:"";width:22px;height:22px;border-radius:6px;border:2px solid #8a8f98;background:var(--bg,#fff);box-sizing:border-box;transition:background .15s,border-color .15s}
 main.us input[type=checkbox]:checked::before{background:#C24600 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;border-color:#C24600}
 .uo-sugg__card em{background:#191A1E}
+
+/* v7: bare "Alexandria" alias (checkout headings fell back to DejaVu), dark-theme fills, narrow nav targets, band button */
+@font-face{font-family:'Alexandria';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/alexandria-var-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Alexandria';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/alexandria-var-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+html[data-theme=dark] .hcta,html[data-theme=dark] .steps .n{background:#C24600;color:#fff}
+.fcta .btn:not(.ghost),.fcta .btn:not(.ghost) *{background:#fff;color:#B03F00!important}
+.fcta .btn:not(.ghost) *{background:transparent}
+nav a{min-width:44px;justify-content:center}
+.us-tbtn{min-height:44px!important}

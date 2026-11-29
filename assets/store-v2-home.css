@@ -39,3 +39,4 @@ html.us-f .uh{display:none}
 .uh-sec h3{min-height:0;height:auto;padding:0}.uh-dock{min-height:0;height:auto}
 .uh section.uh-sec{padding:0!important;margin:28px 0 0!important;min-height:0!important}.uh section.uh-hero{margin:0!important}
 html[data-theme=dark] .uh{background:var(--uh-bg)}
+@media(max-width:767px){.uh-bot{display:none}}
