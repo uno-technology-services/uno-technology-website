@@ -2,8 +2,9 @@
 (function () {
   'use strict';
   var C = window.UNO_CFG, app = document.getElementById('app'), CL = window.CLOUD;
-  var LANG = (function () { try { return localStorage.getItem('uno_sa_lang') || 'ar'; } catch (e) { return 'ar'; } })();
-  var THEME = (function () { try { return localStorage.getItem('uno_sa_theme') || 'light'; } catch (e) { return 'light'; } })();
+  /* shared keys uno-lang / uno-theme (same as the other Uno apps) win; the old staff keys stay as fallback and mirror */
+  var LANG = (function () { try { var v = localStorage.getItem('uno-lang'); return (v === 'ar' || v === 'en') ? v : (localStorage.getItem('uno_sa_lang') || 'ar'); } catch (e) { return 'ar'; } })();
+  var THEME = (function () { try { var v = localStorage.getItem('uno-theme'); return (v === 'light' || v === 'dark') ? v : (localStorage.getItem('uno_sa_theme') || 'light'); } catch (e) { return 'light'; } })();
   var BUILTIN = {
     owner: ['audit', 'dashv', 'pos', 'users', 'log', 'content', 'store', 'orders', 'requests', 'core', 'chat', 'jobs.view', 'hr.self', 'crm.view'],
     admin: ['audit', 'dashv', 'pos', 'log', 'content', 'store', 'orders', 'requests', 'core', 'chat'],
@@ -82,8 +83,8 @@
   function wire() {
     nav();
     var l = document.getElementById('lg'), t = document.getElementById('th');
-    if (l) l.onclick = function () { LANG = LANG === 'en' ? 'ar' : 'en'; try { localStorage.setItem('uno_sa_lang', LANG); } catch (e) {} start(); };
-    if (t) t.onclick = function () { THEME = THEME === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('uno_sa_theme', THEME); } catch (e) {} start(); };
+    if (l) l.onclick = function () { LANG = LANG === 'en' ? 'ar' : 'en'; try { localStorage.setItem('uno_sa_lang', LANG); localStorage.setItem('uno-lang', LANG); } catch (e) {} start(); };
+    if (t) t.onclick = function () { THEME = THEME === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('uno_sa_theme', THEME); localStorage.setItem('uno-theme', THEME); } catch (e) {} start(); };
   }
   function login(msg) {
     applyTheme(); var on = document.querySelector('.u-nav'); if (on) on.remove(); document.body.classList.remove('has-nav'); window.UNO_SA.ctx = {};
