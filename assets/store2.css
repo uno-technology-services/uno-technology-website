@@ -285,3 +285,21 @@ html[data-theme=dark] .s2 .stk.ok{background:rgba(22,163,74,.18);color:#8FE3B1}h
 
 .s2 .gal .main .zh svg{width:15px;height:15px;opacity:1}
 .s2 .gal .main{border:1px solid var(--ln)}
+/* v3 additions */
+.s2 .err{color:#B42318;font-size:13px;font-weight:700;margin:10px 0}
+html[data-theme=dark] .s2 .err{color:#FDA29B}
+.s2 .op{color:var(--tx2);font-weight:500;font-size:.8em;text-decoration:line-through}
+.s2 .card.sk .im{background:var(--sf2)}
+.s2 .skl{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--sf2),var(--ln),var(--sf2));background-size:200% 100%;animation:s2sh 1.2s linear infinite;margin:8px 0}
+.s2 .skl.s{width:55%}
+@keyframes s2sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.s2 .skl{animation:none}}
+.s2 .im img{width:100%;height:100%;object-fit:cover;display:block}
+.s2 .gal .main img{width:100%;height:100%;object-fit:contain;display:block}
+.s2 .th button img,.s2 .bth img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.s2 .lbi img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .15s;transform-origin:var(--zx) var(--zy)}
+.s2 .lbi:hover img{transform:scale(1.8)}
+.s2 a.brand{text-decoration:none;color:var(--tx);font-weight:700}
+.s2 .fld .sel{width:100%;min-height:44px}
+.s2 .add.lk{display:grid;place-items:center;text-decoration:none}
+.s2 .ghost.lk{display:inline-grid;place-items:center;text-decoration:none}
