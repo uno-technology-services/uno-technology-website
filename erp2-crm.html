@@ -10,9 +10,10 @@
 <title>العملاء والفرص · CRM pipeline</title>
 <link rel="stylesheet" href="assets/uno-tokens.css?v=1">
 <link rel="stylesheet" href="assets/erp2-crm.css?v=2">
+<link rel="stylesheet" href="assets/erp2-lists.css?v=2">
 <link rel="stylesheet" href="assets/uno-type.css?v=1">
 <link rel="stylesheet" href="assets/uno-type2.css?v=10">
-<link rel="stylesheet" href="assets/uno-stage-fix.css?v=6">
+<link rel="stylesheet" href="assets/uno-stage-fix.css?v=7">
 </head>
 <body style="margin:0">
 <div class="ucrm" id="crm"></div>
@@ -57,11 +58,11 @@
   };
   var demo = new URLSearchParams(location.search).get('demo') === '1';
   var DEALS = [
-    { co: {ar:'شركة النيل للشبكات', en:'Nile Networks'}, stage:'new', v:185000, own:'حسام', next:{ar:'مكالمة تعريفية',en:'Intro call'}, last:'2026-11-27' },
-    { co: {ar:'مصنع الدلتا للأثاث', en:'Delta Furniture'}, stage:'contact', v:420000, own:'منى', next:{ar:'إرسال عرض',en:'Send quote'}, last:'2026-11-28' },
-    { co: {ar:'مدارس المستقبل', en:'Future Schools'}, stage:'quote', v:960000, own:'حسام', next:{ar:'متابعة العرض',en:'Chase quote'}, last:'2026-11-28' },
-    { co: {ar:'صيدلية الرحمة', en:'Rahma Pharmacy'}, stage:'nego', v:74000, own:'كريم', next:{ar:'توقيع العقد',en:'Sign contract'}, last:'2026-11-29' },
-    { co: {ar:'مطاعم بيت الشام', en:'Beit Al Sham'}, stage:'won', v:268000, own:'منى', next:{ar:'تركيب ودفع',en:'Install & invoice'}, last:'2026-11-29' }
+    { co: {ar:'عميل تجريبي 1', en:'Demo customer 1'}, stage:'new', v:185000, own:'U-1', next:{ar:'مكالمة تعريفية',en:'Intro call'}, last:'2026-11-27' },
+    { co: {ar:'عميل تجريبي 2', en:'Demo customer 2'}, stage:'contact', v:420000, own:'U-2', next:{ar:'إرسال عرض',en:'Send quote'}, last:'2026-11-28' },
+    { co: {ar:'عميل تجريبي 3', en:'Demo customer 3'}, stage:'quote', v:960000, own:'U-1', next:{ar:'متابعة العرض',en:'Chase quote'}, last:'2026-11-28' },
+    { co: {ar:'عميل تجريبي 4', en:'Demo customer 4'}, stage:'nego', v:74000, own:'U-3', next:{ar:'توقيع العقد',en:'Sign contract'}, last:'2026-11-29' },
+    { co: {ar:'عميل تجريبي 5', en:'Demo customer 5'}, stage:'won', v:268000, own:'U-2', next:{ar:'تركيب ودفع',en:'Install & invoice'}, last:'2026-11-29' }
   ];
   var lang = function () { return document.documentElement.lang === 'en' ? 'en' : 'ar'; };
   var t = function (k) { return T[lang()][k]; };
@@ -77,6 +78,15 @@
     purch: ic('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"/>'),
     acc: ic('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>')
   };
+    var NAVX = [["crm", "العملاء والفرص", "Customers & deals", "erp2-crm.html", "crm"],["contacts", "جهات الاتصال", "Contacts", "erp2-contacts.html", "crm"],["tasks", "المهام", "Tasks", "erp2-tasks.html", "acc"],["complaints", "الشكاوى", "Complaints", "erp2-complaints.html", "compl"],["escalations", "التصعيد", "Escalations", "erp2-escalations.html", "compl"],["templates", "قوالب الردود", "Reply templates", "erp2-templates.html", "compl"],["quotes", "عروض الأسعار", "Quotes", "erp2-quotes.html", "quote"],["contracts", "العقود", "Contracts", "erp2-contracts.html", "quote"],null,["products", "المنتجات", "Products", "erp2-products.html", "inv"],["stock", "حركات المخزون", "Stock moves", "erp2-stock.html", "inv"],["suppliers", "الموردون", "Suppliers", "erp2-suppliers.html", "purch"],["payments", "المدفوعات", "Payments", "erp2-payments.html", "acc"],["expenses", "المصروفات", "Expenses", "erp2-expenses.html", "acc"],["fiscal", "الحسابات", "Accounting", "erp2-fiscal.html", "acc"]];
+  function navHtml(active) {
+    var ar = lang() === 'ar', out = '<div class="u-nav-h">' + (ar ? 'المبيعات' : 'Sales') + '</div>';
+    NAVX.forEach(function (n) {
+      if (!n) { out += '<div class="u-nav-h">' + (ar ? 'المالية والمخزون' : 'Finance and stock') + '</div>'; return; }
+      out += '<a' + (n[0] === active ? ' class="is-on"' : '') + ' href="' + n[3] + (demo ? '?demo=1' : '') + '">' + ICON[n[4]] + (ar ? n[1] : n[2]) + '</a>';
+    });
+    return out;
+  }
   function render() {
     var d = t;
     var root = document.getElementById('crm');
@@ -104,17 +114,9 @@
     }).join('') : '';
     root.innerHTML =
       '<aside class="u-side">' +
-        '<div class="u-brand"><img src="assets/logo-uno-technology.png" alt=""><div><b>' + esc(d('brand')) + '</b><span>' + esc(d('brandSub')) + '</span></div></div>' +
-        '<nav class="u-nav">' +
-          '<div class="u-nav-h">' + esc(d('navSales')) + '</div>' +
-          '<a class="is-on" href="#">' + ICON.crm + esc(d('navCrm')) + '</a>' +
-          '<a href="erp2-complaints.html">' + ICON.compl + esc(d('navComplaints')) + '</a>' +
-          '<a href="#">' + ICON.quote + esc(d('navQuotes')) + '</a>' +
-          '<div class="u-nav-h">' + esc(d('navFin')) + '</div>' +
-          '<a href="#">' + ICON.inv + esc(d('navInv')) + '</a>' +
-          '<a href="#">' + ICON.purch + esc(d('navPurch')) + '</a>' +
-          '<a href="#">' + ICON.acc + esc(d('navAcc')) + '</a>' +
-        '</nav>' +
+        '<div class="u-brand"><img src="assets/logo-circle.png" alt="" width="34" height="34"><div><b>' + esc(d('brand')) + '</b><span>' + esc(d('brandSub')) + '</span></div></div>' +
+        '<nav class="u-nav">' + navHtml('crm') + '</nav>' +
+        '<div class="u-side-logo"><img src="assets/logo-uno-technology.png" alt=""></div>' +
         '<div class="u-side-foot"><button class="u-btn" data-lang>EN</button><button class="u-btn" data-theme>◐</button></div>' +
       '</aside>' +
       '<div class="u-main">' +

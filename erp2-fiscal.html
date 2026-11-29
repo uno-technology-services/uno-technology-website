@@ -10,9 +10,10 @@
 <title>السنوات المالية · Fiscal years</title>
 <link rel="stylesheet" href="assets/uno-tokens.css?v=1">
 <link rel="stylesheet" href="assets/erp2-crm.css?v=2">
+<link rel="stylesheet" href="assets/erp2-lists.css?v=2">
 <link rel="stylesheet" href="assets/uno-type.css?v=1">
 <link rel="stylesheet" href="assets/uno-type2.css?v=10">
-<link rel="stylesheet" href="assets/uno-stage-fix.css?v=6">
+<link rel="stylesheet" href="assets/uno-stage-fix.css?v=7">
 </head>
 <body style="margin:0">
 <div class="ucrm" id="crm"></div>
@@ -88,6 +89,15 @@
   function stPill(st) { return st === 'open' ? 'ok' : st === 'closed' ? 'warn' : 'mute'; }
   function stText(st) { return st === 'open' ? t('stOpen') : st === 'closed' ? t('stClosed') : t('stLocked'); }
 
+    var NAVX = [["crm", "العملاء والفرص", "Customers & deals", "erp2-crm.html", "crm"],["contacts", "جهات الاتصال", "Contacts", "erp2-contacts.html", "crm"],["tasks", "المهام", "Tasks", "erp2-tasks.html", "acc"],["complaints", "الشكاوى", "Complaints", "erp2-complaints.html", "compl"],["escalations", "التصعيد", "Escalations", "erp2-escalations.html", "compl"],["templates", "قوالب الردود", "Reply templates", "erp2-templates.html", "compl"],["quotes", "عروض الأسعار", "Quotes", "erp2-quotes.html", "quote"],["contracts", "العقود", "Contracts", "erp2-contracts.html", "quote"],null,["products", "المنتجات", "Products", "erp2-products.html", "inv"],["stock", "حركات المخزون", "Stock moves", "erp2-stock.html", "inv"],["suppliers", "الموردون", "Suppliers", "erp2-suppliers.html", "purch"],["payments", "المدفوعات", "Payments", "erp2-payments.html", "acc"],["expenses", "المصروفات", "Expenses", "erp2-expenses.html", "acc"],["fiscal", "الحسابات", "Accounting", "erp2-fiscal.html", "acc"]];
+  function navHtml(active) {
+    var ar = lang() === 'ar', out = '<div class="u-nav-h">' + (ar ? 'المبيعات' : 'Sales') + '</div>';
+    NAVX.forEach(function (n) {
+      if (!n) { out += '<div class="u-nav-h">' + (ar ? 'المالية والمخزون' : 'Finance and stock') + '</div>'; return; }
+      out += '<a' + (n[0] === active ? ' class="is-on"' : '') + ' href="' + n[3] + (demo ? '?demo=1' : '') + '">' + ICON[n[4]] + (ar ? n[1] : n[2]) + '</a>';
+    });
+    return out;
+  }
   function render() {
     var d = t, root = document.getElementById('crm');
     root.setAttribute('data-lang', lang());
@@ -107,15 +117,9 @@
 
     root.innerHTML =
       '<aside class="u-side">' +
-        '<div class="u-brand"><img src="assets/logo-uno-technology.png" alt=""><div><b>' + esc(d('brand')) + '</b><span>' + esc(d('brandSub')) + '</span></div></div>' +
-        '<nav class="u-nav"><div class="u-nav-h">' + esc(d('navSales')) + '</div>' +
-          '<a href="erp2-crm.html">' + ICON.crm + esc(d('navCrm')) + '</a>' +
-          '<a href="erp2-complaints.html">' + ICON.compl + esc(d('navComplaints')) + '</a>' +
-          '<a href="#">' + ICON.quote + esc(d('navQuotes')) + '</a>' +
-          '<div class="u-nav-h">' + esc(d('navFin')) + '</div>' +
-          '<a href="#">' + ICON.inv + esc(d('navInv')) + '</a><a href="#">' + ICON.purch + esc(d('navPurch')) + '</a>' +
-          '<a class="is-on" href="#">' + ICON.acc + esc(d('navAcc')) + '</a>' +
-        '</nav>' +
+        '<div class="u-brand"><img src="assets/logo-circle.png" alt="" width="34" height="34"><div><b>' + esc(d('brand')) + '</b><span>' + esc(d('brandSub')) + '</span></div></div>' +
+        '<nav class="u-nav">' + navHtml('fiscal') + '</nav>' +
+        '<div class="u-side-logo"><img src="assets/logo-uno-technology.png" alt=""></div>' +
         '<div class="u-side-foot"><button class="u-btn" data-lang>EN</button><button class="u-btn" data-theme>◐</button></div>' +
       '</aside>' +
       '<div class="u-main">' +
