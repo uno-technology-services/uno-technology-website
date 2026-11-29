@@ -136,7 +136,7 @@
           '<div class="ua-foot"><i></i><span data-ua-k="foot"></span></div>' +
         '</aside>' +
         '<main class="ua-card">' +
-          '<div class="ua-top"><img src="' + esc(opts.logo || 'assets/logo-uno-technology.png') + '" alt="">' + tools() + '</div>' +
+          '<div class="ua-top"><img src="' + esc(opts.mark || 'assets/logo-circle.png') + '" alt="">' + tools() + '</div>' +
           '<div class="ua-mbot" data-ua-bot-m aria-hidden="true"></div>' +
           '<h2 data-ua-k="title"></h2>' +
           '<p class="ua-sub" data-ua-k="sub"></p>' +
@@ -155,6 +155,7 @@
             '<div class="ua-msg" role="status" aria-live="polite"></div>' +
           '</form>' +
           '<div class="ua-note"><div class="ua-note-bot" data-ua-bot-n aria-hidden="true"></div><div data-ua-k="note"></div></div>' +
+          '<div class="ua-flogo is-shell"><img src="' + esc(opts.logo || 'assets/logo-uno-technology.png') + '" alt=""></div>' +
         '</main>' +
       '</div>';
     if (G.UnoStaffEmail) G.UnoStaffEmail.mount(root.querySelector('#uaE'));
@@ -204,7 +205,7 @@
       '<div class="ua-bg" aria-hidden="true"></div>' +
       '<div class="ua-mini">' +
         '<main class="ua-card is-plain">' +
-          '<div class="ua-top"><img src="' + esc(opts.logo || 'assets/logo-uno-technology.png') + '" alt="">' + tools() + '</div>' +
+          '<div class="ua-top"><img src="' + esc(opts.mark || 'assets/logo-circle.png') + '" alt="">' + tools() + '</div>' +
           (opts.bot ? '<div class="ua-badge-ic is-bot" data-ua-bot aria-hidden="true"></div>'
                     : '<div class="ua-badge-ic' + (opts.tone === 'bad' ? ' is-bad' : '') + '">' + (opts.icon || '') + '</div>') +
           '<h2 data-ua-k="title"></h2>' +
@@ -213,6 +214,7 @@
           '<div class="ua-msg" role="status" aria-live="polite"></div>' +
           '<div class="ua-actions">' + (opts.actions || '') + '</div>' +
           (opts.note ? '<div class="ua-note"><div class="ua-note-bot" data-ua-bot-n aria-hidden="true"></div><div data-ua-k="note"></div></div>' : '') +
+        '<div class="ua-flogo"><img src="' + esc(opts.logo || 'assets/logo-uno-technology.png') + '" alt=""></div>' +
         '</main>' +
       '</div>';
     var api = bindLang(root, dict);
