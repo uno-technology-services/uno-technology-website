@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="color-scheme" content="light dark">
+<title>المسح — UNO Staff</title>
+<link rel="stylesheet" href="assets/staff2-app.css?v=2">
+<link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/uno-type.css?v=1">
+<link rel="stylesheet" href="assets/uno-type2.css?v=1">
+</head>
+<body>
+
+<div class="sa-stage">
+  <div class="sa" id="sa">
+
+    <div class="sa-back">
+      <button type="button" class="sa-ic" data-act="back" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <img class="sa-mark" src="assets/logo-circle.png" alt="" width="30" height="30">
+      <h1 data-i="title">مسح كود</h1>
+      <button type="button" class="sa-ic" data-act="lang" aria-label="Language"><span id="langLabel" style="font-size:11.5px;font-weight:800">EN</span></button>
+      <button type="button" class="sa-ic" data-act="theme" aria-label="Theme">
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3.4v2M12 18.6v2M3.4 12h2M18.6 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 019.6 4a8.4 8.4 0 1010.4 10.4z"/></svg>
+      </button>
+    </div>
+
+    <div class="sa-body" style="padding-bottom:20px">
+
+      <div class="sa-scan">
+        <div class="sa-scan-glow" aria-hidden="true"></div>
+        <div class="sa-frame" aria-hidden="true"><i></i><i></i><i></i><i></i><div class="sa-laser"></div></div>
+        <div class="sa-scan-tools">
+          <button type="button" data-act="torch" aria-label="Torch">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 2h6l-1 5H10z"/><path d="M10 7v13a2 2 0 004 0V7"/></svg>
+          </button>
+        </div>
+        <div class="sa-scan-hint" data-i="hint">وجّه الكاميرا على باركود أمر الشغل أو الصنف</div>
+      </div>
+
+      <div class="sa-card">
+        <h3 data-i="manualT">أو اكتب الكود يدويًا</h3>
+        <div class="sa-manual">
+          <input id="code" class="num" dir="ltr" autocomplete="off" data-ph="codePh" placeholder="WO-318">
+          <button type="button" data-act="lookup" data-i="lookup">بحث</button>
+        </div>
+        <p style="margin:10px 0 0;font-size:11px;color:var(--uno-text-2,#5B6470)" data-i="note">الكاميرا مش موصولة في النموذج. اكتب WO-318 أو 6221031001234 وشوف النتيجة.</p>
+      </div>
+
+      <div class="sa-found" id="found" hidden>
+        <div class="sa-found-h">
+          <b id="fTitle">WO-318</b>
+          <span class="sa-st is-now" id="fKind" data-i="kJob">أمر شغل</span>
+        </div>
+        <p id="fBody" data-i="fJobBody">تركيب راك · عميل تجريبي 1 · اليوم 10:30</p>
+        <a class="sa-btn" href="staff2-job.html" data-i="openJob">فتح المهمة</a>
+      </div>
+
+      <div class="sa-found" id="notFound" hidden>
+        <div class="sa-found-h"><b data-i="nfT">مفيش حاجة بالكود ده</b></div>
+        <p data-i="nfB">راجع الكود أو امسحه تاني. في النسخة الحقيقية البحث بيقرأ من أوامر الشغل والأصناف.</p>
+      </div>
+
+          <div class="sa-tip">
+        <div class="sa-tip-art" id="tipArt" aria-hidden="true"></div>
+        <p><b data-i="botName">مساعد أونو</b><span data-i="tip"></span></p>
+      </div>
+    </div>
+
+    <nav class="sa-nav">
+      <button type="button" data-act="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10.5L12 4l8 6.5V20H4z"/></svg>
+        <span data-i="navHome">الرئيسية</span>
+      </button>
+      <button type="button" data-act="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17"/></svg>
+        <span data-i="navJobs">المهام</span>
+      </button>
+      <button type="button" class="is-on" data-act="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5.5A1.5 1.5 0 015.5 4H8M16 4h2.5A1.5 1.5 0 0120 5.5V8M20 16v2.5a1.5 1.5 0 01-1.5 1.5H16M8 20H5.5A1.5 1.5 0 014 18.5V16M4 12h16"/></svg>
+        <span data-i="navScan">المسح</span>
+      </button>
+      <button type="button" data-act="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></svg>
+        <span data-i="navMe">حسابي</span>
+      </button>
+    </nav>
+
+    <div class="sa-toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<script src="assets/uno-bot.js?v=20261128g"></script>
+<script>
+(function () {
+  'use strict';
+  var root = document.getElementById('sa');
+  var toast = document.getElementById('toast');
+  var lang = 'ar';
+  var shown = false;
+
+  var I18N = {
+    botName: ['مساعد أونو', 'Uno assistant'],
+    tip: ['وجّه الكاميرا ناحية الكود. لو مش واضح، قرّب أو شغّل الإضاءة.', 'Point the camera at the code. If it is blurry, move closer or turn on the light.'],
+    title: ['مسح كود', 'Scan a code'],
+    hint: ['وجّه الكاميرا على باركود أمر الشغل أو الصنف', 'Point the camera at a work order or product barcode'],
+    manualT: ['أو اكتب الكود يدويًا', 'Or type the code'],
+    codePh: ['WO-318', 'WO-318'],
+    lookup: ['بحث', 'Find'],
+    note: ['الكاميرا مش موصولة في النموذج. اكتب WO-318 أو 6221031001234 وشوف النتيجة.', 'The camera is not connected in this prototype. Type WO-318 or 6221031001234 to see a result.'],
+    kJob: ['أمر شغل', 'Work order'],
+    kItem: ['صنف', 'Product'],
+    fJobBody: ['تركيب راك · عميل تجريبي 1 · اليوم 10:30', 'Rack install · Demo customer 1 · today 10:30'],
+    fItemBody: ['سلك شاحن Type-C 25W · 320.00 ج.م · 12 قطعة متاحة', 'Type-C 25W charger cable · 320.00 EGP · 12 in stock'],
+    openJob: ['فتح المهمة', 'Open the job'],
+    openItem: ['فتح الصنف', 'Open the product'],
+    nfT: ['مفيش حاجة بالكود ده', 'Nothing matches that code'],
+    nfB: ['راجع الكود أو امسحه تاني. في النسخة الحقيقية البحث بيقرأ من أوامر الشغل والأصناف.', 'Check the code or scan again. In the real build the lookup reads work orders and products.'],
+    navHome: ['الرئيسية', 'Home'],
+    navJobs: ['المهام', 'Jobs'],
+    navScan: ['المسح', 'Scan'],
+    navMe: ['حسابي', 'Me'],
+    tBack: ['نموذج — رجوع', 'Prototype — back'],
+    tTorch: ['نموذج — الكشاف مش موصول', 'Prototype — the torch is not connected'],
+    tEmpty: ['اكتب كود الأول', 'Type a code first'],
+    tTab: ['نموذج — الشاشة دي لسه ما اتبنتش', 'Prototype — that screen is not built yet']
+  };
+  function t(k) { var p = I18N[k]; return p ? p[lang === 'ar' ? 0 : 1] : k; }
+
+  function flash(msg) {
+    toast.textContent = msg;
+    toast.classList.add('is-on');
+    clearTimeout(flash.t);
+    flash.t = setTimeout(function () { toast.classList.remove('is-on'); }, 2400);
+  }
+
+  function lookup(silent) {
+    var code = (document.getElementById('code').value || '').trim().toUpperCase();
+    var found = document.getElementById('found');
+    var nf = document.getElementById('notFound');
+    if (!code) { found.hidden = true; nf.hidden = true; shown = false; if (!silent) flash(t('tEmpty')); return; }
+    shown = true;
+    var isJob = code === 'WO-318';
+    var isItem = code === '6221031001234';
+    found.hidden = !(isJob || isItem);
+    nf.hidden = isJob || isItem;
+    if (isJob) {
+      document.getElementById('fTitle').textContent = 'WO-318';
+      document.getElementById('fKind').textContent = t('kJob');
+      document.getElementById('fBody').textContent = t('fJobBody');
+      document.querySelector('#found .sa-btn').textContent = t('openJob');
+      document.querySelector('#found .sa-btn').setAttribute('href', 'staff2-job.html');
+    } else if (isItem) {
+      document.getElementById('fTitle').textContent = '6221031001234';
+      document.getElementById('fKind').textContent = t('kItem');
+      document.getElementById('fBody').textContent = t('fItemBody');
+      document.querySelector('#found .sa-btn').textContent = t('openItem');
+      document.querySelector('#found .sa-btn').setAttribute('href', 'staff2-price.html');
+    }
+  }
+
+  function applyLang(next) {
+    lang = next;
+    document.documentElement.lang = next;
+    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('langLabel').textContent = next === 'ar' ? 'EN' : 'ع';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) {
+      var pair = I18N[el.getAttribute('data-i')];
+      if (pair) el.textContent = pair[next === 'ar' ? 0 : 1];
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function (el) {
+      var pair = I18N[el.getAttribute('data-ph')];
+      if (pair) el.setAttribute('placeholder', pair[next === 'ar' ? 0 : 1]);
+    });
+    if (shown) lookup(true);
+  }
+  function applyTheme(next) { document.documentElement.setAttribute('data-theme', next); }
+
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    if (act === 'lang') applyLang(lang === 'ar' ? 'en' : 'ar');
+    else if (act === 'theme') applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    else if (act === 'back') flash(t('tBack'));
+    else if (act === 'torch') flash(t('tTorch'));
+    else if (act === 'lookup') lookup(false);
+    else if (act === 'tab') {
+      Array.prototype.forEach.call(document.querySelectorAll('.sa-nav button'), function (x) { x.classList.remove('is-on'); });
+      b.classList.add('is-on');
+      flash(t('tTab'));
+    }
+  });
+
+  applyLang('ar');
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+})();
+</script>
+<script>(function(){ if (window.UnoBot) { var s = document.getElementById("tipArt"); if (s) UnoBot.mount(s, { state: "happy" }); } })();</script>
+</body>
+</html>
