@@ -38,3 +38,5 @@ html[data-theme=dark] #main,html[data-theme=dark] .main{background:var(--uno-bg)
 html[data-theme=dark] .dl,html[data-theme=dark] em.dl{background:var(--uno-bad-soft);color:var(--uno-bad-ink)}
 html[data-theme=dark] .dl.up{background:var(--uno-ok-soft);color:var(--uno-ok-ink)}
 html[data-theme=dark] .sup-l,html[data-theme=dark] .sup-c{background:var(--uno-surface)}html[data-theme=dark] .sup-b{background:var(--uno-surface-2)}
+/* dark hero card: the white glow read as a grey smudge on charcoal; use a soft orange bloom instead */
+html[data-theme=dark] .card.hr::before,html[data-theme=dark] .ov .hr::before{background:radial-gradient(circle,rgba(246,90,0,.30),rgba(246,90,0,0) 68%)}
