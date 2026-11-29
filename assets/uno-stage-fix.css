@@ -29,3 +29,6 @@ html[data-theme=dark] .eod-chk-row.is-warn .eod-chk-ic{color:#FBBF24!important}
 @media (max-width:640px){.u-btn,.ua-tool,.ua-eye{min-height:44px;min-width:44px}}
 @media (max-width:900px){.ucrm .u-nav a{flex:0 0 auto;white-space:nowrap}}
 @media(max-width:640px){html body .ucrm tbody tr:not(#x){height:44px}}
+
+/* 12px floor for crumbs and KPI captions on the staged ERP pages */
+html body .u-crumb,html body .u-kpi span,html body .u-kpi i{font-size:12px}
