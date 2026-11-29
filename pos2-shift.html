@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1318">
+<meta name="color-scheme" content="light dark">
+<title>UNO POS — وردية الكاشير</title>
+<link rel="stylesheet" href="assets/pos2-shift.css?v=1">
+<link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/uno-type.css?v=1">
+<link rel="stylesheet" href="assets/uno-type2.css?v=10">
+<link rel="stylesheet" href="assets/uno-stage-fix.css?v=3">
+</head>
+<body>
+
+<div class="sh" id="sh">
+
+  <header class="sh-bar">
+    <div class="sh-brand">
+      <img src="assets/logo-circle.png" alt="" width="36" height="36" decoding="async">
+      <div class="sh-brand-t">
+        <span class="sh-brand-n" data-i="brand">أونو تكنولوجي</span>
+        <span class="sh-brand-s" data-i="branch">فرشوط · FAR-01</span>
+      </div>
+      <span class="sh-demo" data-i="demo">نموذج تجريبي</span>
+    </div>
+
+    <div class="sh-title">
+      <span class="sh-title-ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3 1.8"/></svg>
+      </span>
+      <span data-i="screen">وردية الكاشير</span>
+    </div>
+
+    <div class="sh-tools">
+      <button type="button" class="sh-tool" data-act="lang" aria-label="Language"><span id="langLabel">EN</span></button>
+      <button type="button" class="sh-tool sh-tool-ic" data-act="theme" aria-label="Theme">
+        <svg class="ic-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3.4v2M12 18.6v2M3.4 12h2M18.6 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 019.6 4a8.4 8.4 0 1010.4 10.4z"/></svg>
+      </button>
+      <button type="button" class="sh-tool sh-tool-ic" data-act="back" aria-label="Back to till">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sh-tabs" role="tablist">
+    <button type="button" class="sh-tab is-on" data-tab="open" role="tab" aria-selected="true" data-i="tabOpen">فتح وردية</button>
+    <button type="button" class="sh-tab" data-tab="close" role="tab" aria-selected="false" data-i="tabClose">إغلاق وردية</button>
+  </div>
+
+  <main class="sh-main">
+
+    <!-- ============================================ OPEN -->
+    <section class="sh-pane is-on" data-pane="open">
+      <div class="sh-col">
+
+        <article class="sh-card">
+          <header class="sh-card-h">
+            <h2 data-i="openTitle">العهدة الافتتاحية</h2>
+            <span class="sh-chip" data-i="step1">خطوة 1 من 2</span>
+          </header>
+
+          <div class="sh-ctx">
+            <div class="sh-ctx-row">
+              <span class="sh-ctx-l" data-i="cashier">الكاشير</span>
+              <span class="sh-ctx-v"><b data-i="cashierName">حسام هاني</b><i class="sh-av" data-i="cashierInit">ح</i></span>
+            </div>
+            <div class="sh-ctx-row">
+              <span class="sh-ctx-l" data-i="terminal">الماكينة</span>
+              <span class="sh-ctx-v num">FAR-01</span>
+            </div>
+            <div class="sh-ctx-row">
+              <span class="sh-ctx-l" data-i="started">بدأت</span>
+              <span class="sh-ctx-v num">09:12</span>
+            </div>
+          </div>
+
+          <label class="sh-lab" for="floatIn" data-i="floatLabel">النقدية في الدرج عند الفتح</label>
+          <div class="sh-money">
+            <input id="floatIn" class="sh-money-in num" type="text" inputmode="decimal" value="500.00" autocomplete="off">
+            <span class="sh-money-cur" data-i="cur">ج.م</span>
+          </div>
+          <div class="sh-quick">
+            <button type="button" class="sh-q" data-fill="0">0</button>
+            <button type="button" class="sh-q" data-fill="500">500</button>
+            <button type="button" class="sh-q" data-fill="1000">1,000</button>
+            <button type="button" class="sh-q" data-fill="2000">2,000</button>
+          </div>
+
+          <label class="sh-lab" for="openNote" data-i="noteLabel">ملاحظة (اختياري)</label>
+          <input id="openNote" class="sh-in" type="text" autocomplete="off" data-ph="notePh" placeholder="مثال: وردية صباحية، درج مُعاد تعبئته">
+
+          <div class="sh-total">
+            <span data-i="floatTotal">إجمالي العهدة</span>
+            <b class="num" id="floatOut">500.00 <i>ج.م</i></b>
+          </div>
+
+          <div class="sh-acts">
+            <button type="button" class="sh-btn sh-btn-primary" data-act="proto" data-i="openCta">فتح الوردية</button>
+            <button type="button" class="sh-btn sh-btn-ghost" data-act="proto" data-i="printCta">طباعة إيصال الفتح</button>
+          </div>
+        </article>
+
+        <article class="sh-card sh-card-soft">
+          <div class="sh-bot">
+            <div class="sh-bot-art" id="botOpen" aria-hidden="true"></div>
+            <div class="sh-bot-t">
+              <b data-i="botName">مساعد أونو</b>
+              <p data-i="botOpenTip">آخر وردية أُغلقت أمس الساعة 22:40 بفرق صفر. العهدة المعتادة على هذه الماكينة 500 ج.م — غيّرها لو الدرج فيه أكثر.</p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <aside class="sh-rail">
+        <article class="sh-card sh-status">
+          <span class="sh-status-l" data-i="statusNow">حالة الوردية</span>
+          <b class="sh-status-v" data-i="statusClosed">مغلقة</b>
+          <div class="sh-status-row"><span data-i="lastClose">آخر إغلاق</span><b class="num">28/11 · 22:40</b></div>
+          <div class="sh-status-row"><span data-i="lastVar">الفرق</span><b class="num sh-ok">0.00</b></div>
+          <div class="sh-status-row"><span data-i="lastBy">أغلقت بواسطة</span><b data-i="lastByName">مصطفى</b></div>
+        </article>
+
+        <article class="sh-card">
+          <header class="sh-card-h"><h2 data-i="yesterday">أمس على هذه الماكينة</h2></header>
+          <div class="sh-kv"><span data-i="ySales">المبيعات</span><b class="num">9,840.00</b></div>
+          <div class="sh-kv"><span data-i="yInv">الفواتير</span><b class="num">17</b></div>
+          <div class="sh-kv"><span data-i="yCash">نقدي</span><b class="num">7,120.00</b></div>
+          <div class="sh-kv"><span data-i="yCard">شبكة</span><b class="num">2,720.00</b></div>
+          <div class="sh-kv"><span data-i="yRef">مرتجعات</span><b class="num sh-bad">−180.00</b></div>
+        </article>
+      </aside>
+    </section>
+
+    <!-- ============================================ CLOSE -->
+    <section class="sh-pane" data-pane="close">
+      <div class="sh-col">
+
+        <article class="sh-card">
+          <header class="sh-card-h">
+            <h2 data-i="closeTitle">ملخص الوردية</h2>
+            <span class="sh-chip sh-chip-on" data-i="live">مفتوحة الآن</span>
+          </header>
+
+          <div class="sh-sum">
+            <div class="sh-sum-main">
+              <span data-i="salesTotal">إجمالي المبيعات</span>
+              <b class="num">14,762.06 <i data-i="cur">ج.م</i></b>
+              <em><span class="num">24</span> <span data-i="invWord">فاتورة</span> · <span data-i="dur">7 س 12 د</span></em>
+            </div>
+            <div class="sh-sum-grid">
+              <div><span data-i="mCash">نقدي</span><b class="num">12,940.06</b></div>
+              <div><span data-i="mCard">شبكة</span><b class="num">1,502.00</b></div>
+              <div><span data-i="mWallet">محفظة</span><b class="num">320.00</b></div>
+              <div><span data-i="mRef">مرتجعات</span><b class="num sh-bad">−320.00</b></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="sh-card">
+          <header class="sh-card-h">
+            <h2 data-i="countTitle">النقدية المعدودة</h2>
+            <span class="sh-chip sh-chip-ok" id="varChip">مطابق</span>
+          </header>
+
+          <div class="sh-money sh-money-lg">
+            <input id="countIn" class="sh-money-in num" type="text" inputmode="decimal" value="12940.06" autocomplete="off">
+            <span class="sh-money-cur" data-i="cur">ج.م</span>
+          </div>
+
+          <div class="sh-var">
+            <div><span data-i="expected">المتوقع في الدرج</span><b class="num">12,940.06</b></div>
+            <div><span data-i="counted">المعدود</span><b class="num" id="countedOut">12,940.06</b></div>
+            <div><span data-i="diff">الفرق</span><b class="num sh-ok" id="diffOut">0.00</b></div>
+          </div>
+
+          <table class="sh-den">
+            <thead><tr><th data-i="den">الفئة</th><th data-i="qty">العدد</th><th data-i="amount">المبلغ</th></tr></thead>
+            <tbody>
+              <tr><td class="num">200</td><td class="num">40</td><td class="num">8,000.00</td></tr>
+              <tr><td class="num">100</td><td class="num">30</td><td class="num">3,000.00</td></tr>
+              <tr><td class="num">50</td><td class="num">18</td><td class="num">900.00</td></tr>
+              <tr><td class="num">20</td><td class="num">40</td><td class="num">800.00</td></tr>
+              <tr><td class="num">10</td><td class="num">20</td><td class="num">200.00</td></tr>
+              <tr><td class="num">5</td><td class="num">8</td><td class="num">40.00</td></tr>
+              <tr><td class="num">1</td><td class="num">0</td><td class="num">0.00</td></tr>
+              <tr class="is-total"><td data-i="denTotal">الإجمالي</td><td></td><td class="num">12,940.00</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="sh-card">
+          <header class="sh-card-h"><h2 data-i="handTitle">التسليم</h2></header>
+          <label class="sh-lab" for="nextCashier" data-i="nextLabel">الكاشير التالي</label>
+          <select id="nextCashier" class="sh-in sh-sel">
+            <option data-i="next1">مصطفى عبد الله</option>
+            <option data-i="next2">سارة محمد</option>
+            <option data-i="none" value="">— بدون تسليم —</option>
+          </select>
+          <label class="sh-lab" for="closeNote" data-i="closeNoteLabel">ملاحظة الإغلاق</label>
+          <input id="closeNote" class="sh-in" type="text" autocomplete="off" data-ph="closeNotePh" placeholder="مثال: فرق 0.06 من التقريب، تمت تسويته">
+          <div class="sh-acts">
+            <button type="button" class="sh-btn sh-btn-primary" data-act="proto" data-i="closeCta">إغلاق الوردية</button>
+            <button type="button" class="sh-btn sh-btn-ghost" data-act="proto" data-i="reportCta">طباعة تقرير الوردية</button>
+          </div>
+        </article>
+
+      </div>
+
+      <aside class="sh-rail">
+        <article class="sh-card sh-card-soft">
+          <div class="sh-bot">
+            <div class="sh-bot-art" id="botClose" aria-hidden="true"></div>
+            <div class="sh-bot-t">
+              <b data-i="botName">مساعد أونو</b>
+              <p data-i="botCloseTip">الفرق صفر — الدرج مطابق للمتوقع. لو ظهر فرق أكبر من 5 ج.م، اكتب السبب في ملاحظة الإغلاق قبل التسليم.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="sh-card">
+          <header class="sh-card-h"><h2 data-i="drawerTitle">حركة الدرج</h2></header>
+          <div class="sh-kv"><span data-i="openFloat">عهدة افتتاحية</span><b class="num">500.00</b></div>
+          <div class="sh-kv"><span data-i="cashSales">مبيعات نقدية</span><b class="num sh-ok">+12,760.06</b></div>
+          <div class="sh-kv"><span data-i="cashRef">مرتجعات نقدية</span><b class="num sh-bad">−320.00</b></div>
+          <div class="sh-kv"><span data-i="paidOut">مدفوعات من الدرج</span><b class="num">0.00</b></div>
+          <div class="sh-kv is-strong"><span data-i="expected">المتوقع في الدرج</span><b class="num">12,940.06</b></div>
+        </article>
+      </aside>
+    </section>
+
+  </main>
+
+  <div class="sh-dock">
+    <div class="sh-dock-t">
+      <span id="dockLabel">وردية مفتوحة</span>
+      <b class="num" id="dockAmt">14,762.06 <i>ج.م</i></b>
+    </div>
+    <button type="button" class="sh-btn sh-btn-primary sh-btn-dock" data-act="proto" id="dockCta">إغلاق الوردية</button>
+  </div>
+
+  <div class="sh-toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="assets/uno-bot.js?v=20261128g"></script>
+<script>
+(function () {
+  'use strict';
+  var I18N = {
+    brand: ['أونو تكنولوجي', 'Uno Technology'],
+    branch: ['فرشوط · FAR-01', 'Farshout · FAR-01'],
+    demo: ['نموذج تجريبي', 'Prototype'],
+    screen: ['وردية الكاشير', 'Cashier shift'],
+    tabOpen: ['فتح وردية', 'Open shift'],
+    tabClose: ['إغلاق وردية', 'Close shift'],
+    openTitle: ['العهدة الافتتاحية', 'Opening float'],
+    step1: ['خطوة 1 من 2', 'Step 1 of 2'],
+    cashier: ['الكاشير', 'Cashier'],
+    terminal: ['الماكينة', 'Terminal'],
+    started: ['بدأت', 'Started'],
+    floatLabel: ['النقدية في الدرج عند الفتح', 'Cash in the drawer at open'],
+    cur: ['ج.م', 'EGP'],
+    noteLabel: ['ملاحظة (اختياري)', 'Note (optional)'],
+    notePh: ['مثال: وردية صباحية، درج مُعاد تعبئته', 'e.g. morning shift, drawer refilled'],
+    floatTotal: ['إجمالي العهدة', 'Opening float total'],
+    openCta: ['فتح الوردية', 'Open shift'],
+    printCta: ['طباعة إيصال الفتح', 'Print opening slip'],
+    botName: ['مساعد أونو', 'Uno assistant'],
+    botOpenTip: ['آخر وردية أُغلقت أمس الساعة 22:40 بفرق صفر. العهدة المعتادة على هذه الماكينة 500 ج.م — غيّرها لو الدرج فيه أكثر.', 'The last shift closed yesterday at 22:40 with zero variance. The usual float on this terminal is 500 EGP. Change it if the drawer holds more.'],
+    botCloseTip: ['الفرق صفر — الدرج مطابق للمتوقع. لو ظهر فرق أكبر من 5 ج.م، اكتب السبب في ملاحظة الإغلاق قبل التسليم.', 'Variance is zero: the drawer matches what was expected. If it comes out above 5 EGP, write the reason in the closing note before handover.'],
+    statusNow: ['حالة الوردية', 'Shift status'],
+    statusClosed: ['مغلقة', 'Closed'],
+    lastClose: ['آخر إغلاق', 'Last closed'],
+    lastVar: ['الفرق', 'Variance'],
+    lastBy: ['أغلقت بواسطة', 'Closed by'],
+    yesterday: ['أمس على هذه الماكينة', 'Yesterday on this terminal'],
+    ySales: ['المبيعات', 'Sales'],
+    yInv: ['الفواتير', 'Invoices'],
+    yCash: ['نقدي', 'Cash'],
+    yCard: ['شبكة', 'Card'],
+    yRef: ['مرتجعات', 'Refunds'],
+    closeTitle: ['ملخص الوردية', 'Shift summary'],
+    live: ['مفتوحة الآن', 'Open now'],
+    salesTotal: ['إجمالي المبيعات', 'Total sales'],
+    invWord: ['فاتورة', 'invoices'],
+    mCash: ['نقدي', 'Cash'],
+    mCard: ['شبكة', 'Card'],
+    mWallet: ['محفظة', 'Wallet'],
+    mRef: ['مرتجعات', 'Refunds'],
+    countTitle: ['النقدية المعدودة', 'Counted cash'],
+    expected: ['المتوقع في الدرج', 'Expected in drawer'],
+    counted: ['المعدود', 'Counted'],
+    diff: ['الفرق', 'Difference'],
+    den: ['الفئة', 'Denomination'],
+    qty: ['العدد', 'Count'],
+    amount: ['المبلغ', 'Amount'],
+    denTotal: ['الإجمالي', 'Total'],
+    handTitle: ['التسليم', 'Handover'],
+    nextLabel: ['الكاشير التالي', 'Next cashier'],
+    closeNoteLabel: ['ملاحظة الإغلاق', 'Closing note'],
+    closeNotePh: ['مثال: فرق 0.06 من التقريب، تمت تسويته', 'e.g. 0.06 rounding difference, settled'],
+    closeCta: ['إغلاق الوردية', 'Close shift'],
+    reportCta: ['طباعة تقرير الوردية', 'Print shift report'],
+    drawerTitle: ['حركة الدرج', 'Drawer movement'],
+    openFloat: ['عهدة افتتاحية', 'Opening float'],
+    cashSales: ['مبيعات نقدية', 'Cash sales'],
+    cashRef: ['مرتجعات نقدية', 'Cash refunds'],
+    paidOut: ['مدفوعات من الدرج', 'Paid out of the drawer'],
+    dur: ['7 س 12 د', '7h 12m'],
+    cashierName: ['حسام هاني', 'Hossam Hany'],
+    cashierInit: ['ح', 'H'],
+    lastByName: ['مصطفى', 'Mostafa'],
+    next1: ['مصطفى عبد الله', 'Mostafa Abdallah'],
+    next2: ['سارة محمد', 'Sara Mohamed'],
+    dockOpenLbl: ['العهدة', 'Float'],
+    dockCloseLbl: ['وردية مفتوحة', 'Shift open'],
+    dockLabel: ['وردية مفتوحة', 'Shift open'],
+    dockCta: ['إغلاق الوردية', 'Close shift'],
+    protoToast: ['نموذج تجريبي — لا يتم حفظ أي شيء', 'Prototype — nothing is saved'],
+    none: ['— بدون تسليم —', '— no handover —']
+  };
+  var EXPECTED = 12940.06;
+  var lang = 'ar';
+  var root = document.documentElement;
+  var toast = document.getElementById('toast');
+
+  function num(v) {
+    return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function applyLang(next) {
+    lang = next;
+    root.lang = next;
+    root.dir = next === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('langLabel').textContent = next === 'ar' ? 'EN' : 'ع';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) {
+      var pair = I18N[el.getAttribute('data-i')];
+      if (pair) el.textContent = pair[next === 'ar' ? 0 : 1];
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function (el) {
+      var pair = I18N[el.getAttribute('data-ph')];
+      if (pair) el.setAttribute('placeholder', pair[next === 'ar' ? 0 : 1]);
+    });
+    recount();
+    var on = document.querySelector('.sh-pane.is-on');
+    setTab(on ? on.getAttribute('data-pane') : 'open');
+  }
+
+  function applyTheme(next) {
+    root.setAttribute('data-theme', next);
+    document.querySelectorAll('.sh-tool-ic')[0].classList.toggle('is-dark', next === 'dark');
+  }
+
+  function setTab(name) {
+    Array.prototype.forEach.call(document.querySelectorAll('.sh-tab'), function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.sh-pane'), function (p) {
+      p.classList.toggle('is-on', p.getAttribute('data-pane') === name);
+    });
+    var k = lang === 'ar' ? 0 : 1;
+    var lbl = document.getElementById('dockLabel');
+    var amt = document.getElementById('dockAmt');
+    var cta = document.getElementById('dockCta');
+    if (lbl) lbl.textContent = (name === 'open' ? I18N.dockOpenLbl : I18N.dockCloseLbl)[k];
+    if (amt) amt.innerHTML = (name === 'open' ? num(500) : '14,762.06') + ' <i>' + I18N.cur[k] + '</i>';
+    if (cta) cta.textContent = (name === 'open' ? I18N.openCta : I18N.closeCta)[k];
+  }
+
+  function flash(msg) {
+    toast.textContent = msg;
+    toast.classList.add('is-on');
+    setTimeout(function () { toast.classList.remove('is-on'); }, 2200);
+  }
+
+  function recount() {
+    var raw = document.getElementById('countIn').value.replace(/[^\d.]/g, '');
+    var v = parseFloat(raw) || 0;
+    var d = Math.round((v - EXPECTED) * 100) / 100;
+    var out = document.getElementById('countedOut');
+    var dif = document.getElementById('diffOut');
+    var chip = document.getElementById('varChip');
+    out.textContent = num(v);
+    dif.textContent = (d > 0 ? '+' : '') + num(d);
+    dif.classList.toggle('sh-ok', d === 0);
+    dif.classList.toggle('sh-bad', d !== 0);
+    chip.textContent = d === 0 ? (lang === 'ar' ? 'مطابق' : 'Matches') : (lang === 'ar' ? 'فرق' : 'Variance');
+    chip.classList.toggle('sh-chip-ok', d === 0);
+    chip.classList.toggle('sh-chip-bad', d !== 0);
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-act],[data-tab],[data-fill]');
+    if (!t) return;
+    if (t.hasAttribute('data-fill')) {
+      document.getElementById('floatIn').value = t.getAttribute('data-fill') === '0' ? '0.00' : num(parseFloat(t.getAttribute('data-fill')));
+      document.getElementById('floatOut').innerHTML = num(parseFloat(t.getAttribute('data-fill'))) + ' <i>' + I18N.cur[lang === 'ar' ? 0 : 1] + '</i>';
+      return;
+    }
+    if (t.hasAttribute('data-tab')) { setTab(t.getAttribute('data-tab')); return; }
+    var act = t.getAttribute('data-act');
+    if (act === 'lang') applyLang(lang === 'ar' ? 'en' : 'ar');
+    else if (act === 'theme') applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    else if (act === 'proto') flash(I18N.protoToast[lang === 'ar' ? 0 : 1]);
+    else if (act === 'back') flash(lang === 'ar' ? 'رجوع إلى شاشة البيع (نموذج)' : 'Back to the sale screen (prototype)');
+  });
+
+  document.getElementById('countIn').addEventListener('input', recount);
+  document.getElementById('floatIn').addEventListener('input', function (e) {
+    var v = parseFloat(e.target.value.replace(/[^\d.]/g, '')) || 0;
+    document.getElementById('floatOut').innerHTML = num(v) + ' <i>' + I18N.cur[lang === 'ar' ? 0 : 1] + '</i>';
+  });
+
+  document.getElementById('countIn').value = num(EXPECTED);
+  applyLang('ar');
+  applyTheme(root.getAttribute('data-theme') || 'light');
+  recount();
+
+  if (window.UnoBot) {
+    ['botOpen', 'botClose'].forEach(function (id) {
+      var slot = document.getElementById(id);
+      if (slot) UnoBot.mount(slot, { state: 'happy' });
+    });
+  }
+})();
+</script>
+</body>
+</html>
