@@ -2496,6 +2496,159 @@
     return true;
   }
 
+  /* ===== chart of accounts ===== */
+  var CH = { d: null, st: { q: '', type: 'all', postable: false } };
+
+  function chName(r) { return ar() ? (r.ar || r.en || r.code) : (r.en || r.ar || r.code); }
+  function chRows() {
+    var rows = ((CH.d && CH.d.rows) || []).slice();
+    if (CH.st.type !== 'all') rows = rows.filter(function (r) { return r.type === CH.st.type; });
+    if (CH.st.postable) rows = rows.filter(function (r) { return !!r.postable; });
+    var q = String(CH.st.q || '').trim().toLowerCase();
+    if (q) rows = rows.filter(function (r) { return (r.code + ' ' + (r.ar || '') + ' ' + (r.en || '')).toLowerCase().indexOf(q) >= 0; });
+    return rows;
+  }
+
+  function loadChart2(ctx) {
+    return U.api.call('erp_chart_list', {}).then(function (d) { CH.d = d || {}; CH.st.q = ''; CH.st.type = 'all'; CH.st.postable = false; return CH.d; });
+  }
+
+  function chHead(d) {
+    return '<header class="u2d-head">' +
+      '<div class="u2d-head-txt">' +
+        '<div class="u2d-crumb">' + esc(T('المالية', 'Accounting')) + '</div>' +
+        '<h1 class="u2d-h1">' + esc(T('دليل الحسابات', 'Chart of accounts')) + '</h1>' +
+        '<p class="u2d-sub">' + esc(T('كل الحسابات اللي الدفاتر بتترحّل عليها. الحساب التجميعي بيتجمّع منه أبناؤه ومينفعش ياخد قيد بنفسه. الشاشة عرض فقط، مفيش تعديل ولا ترحيل من هنا.',
+          'Every account the books post to. A group account only gathers its children and cannot take an entry itself. This screen is view only: no editing and no posting from here.')) + '</p>' +
+      '</div>' +
+      '<div class="u2d-head-act">' +
+        '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2ch-export">' + U.icon('download', 16) +
+          '<span>' + esc(T('تصدير', 'Export')) + '</span></button>' +
+      '</div>' +
+    '</header>';
+  }
+
+  function chTip(d) {
+    var rows = (d && d.rows) || [];
+    var post = rows.filter(function (r) { return r.postable; }).length;
+    var grp = rows.length - post;
+    var off = rows.filter(function (r) { return r.active === false; }).length;
+    return '<section class="u2d-tip">' +
+      '<span class="u2d-tip-bot" data-bot aria-hidden="true"></span>' +
+      '<div class="u2d-tip-txt"><b>' + esc(T('مساعد أونو', 'Uno assistant')) + '</b><p>' + esc(
+        T('الدليل فيه ' + n(rows.length) + ' حساب: ' + n(post) + ' بياخدوا قيود و' + n(grp) + ' تجميعيين' + (off ? '، و' + (off === 1 ? 'واحد موقوف' : n(off) + ' موقوف') : '') + '. مفيش حساب موقوف شغال عليه قيد.',
+          'The chart has ' + n(rows.length) + ' accounts: ' + n(post) + ' can take entries and ' + n(grp) + ' are groups' + (off ? ', with ' + n(off) + ' inactive' : '') + '. No inactive account is taking entries.')) + '</p></div>' +
+      '<button type="button" class="u2d-tip-act" data-act="u2ch-export">' + esc(T('صدّر الدليل', 'Export the chart')) + '</button>' +
+    '</section>';
+  }
+
+  function chStrip(d) {
+    var rows = (d && d.rows) || [];
+    var post = rows.filter(function (r) { return r.postable; }).length;
+    var off = rows.filter(function (r) { return r.active === false; }).length;
+    return '<section class="u2ch-strip">' +
+      '<div class="u2ch-cell u2ch-main"><span>' + esc(T('الحسابات', 'Accounts')) + '</span>' +
+        '<b class="num">' + esc(n(rows.length)) + '</b><em>' + esc(T('في الدليل', 'in the chart')) + '</em></div>' +
+      '<div class="u2ch-cell"><span>' + esc(T('يقبل قيود', 'Postable')) + '</span>' +
+        '<b class="num">' + esc(n(post)) + '</b><em>' + esc(T('حساب حركة', 'movement accounts')) + '</em></div>' +
+      '<div class="u2ch-cell"><span>' + esc(T('تجميعي', 'Groups')) + '</span>' +
+        '<b class="num">' + esc(n(rows.length - post)) + '</b><em>' + esc(T('بيجمّع أبناءه', 'gathers children')) + '</em></div>' +
+      '<div class="u2ch-cell' + (off ? ' is-bad' : '') + '"><span>' + esc(T('موقوف', 'Inactive')) + '</span>' +
+        '<b class="num">' + esc(n(off)) + '</b><em>' + esc(off ? T('مينفعش ياخد قيد', 'cannot take entries') : T('مفيش ولا واحد', 'none')) + '</em></div>' +
+    '</section>';
+  }
+
+  function chBar() {
+    var types = ['all', 'asset', 'liability', 'equity', 'income', 'cogs', 'expense'];
+    return '<section class="u2ch-bar">' +
+      '<div class="u2ch-search">' + U.icon('search', 16) +
+        '<input type="search" inputmode="search" data-u2ch-search value="' + esc(CH.st.q || '') + '" placeholder="' +
+          esc(T('اسم الحساب أو الكود...', 'Account name or code...')) + '" aria-label="' + esc(T('بحث', 'Search')) + '"></div>' +
+      '<div class="u2ch-chips">' + types.map(function (k) {
+        return '<button type="button" class="u2ch-chip' + (CH.st.type === k ? ' is-on' : '') + '" data-act="u2ch-type" data-id="' + esc(k) + '">' +
+          esc(k === 'all' ? T('الكل', 'All') : tbTypeLabel(k)) + '</button>';
+      }).join('') +
+        '<button type="button" class="u2ch-chip is-flag' + (CH.st.postable ? ' is-on' : '') + '" data-act="u2ch-postable">' +
+          esc(T('اللي بياخد قيود', 'Postable only')) + '</button>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function chList() {
+    var rows = chRows();
+    if (!rows.length) {
+      return '<li class="u2ch-empty">' + U.icon('doc', 22) + '<p>' + esc(T('مفيش حسابات مطابقة للفلتر ده.', 'No accounts match this filter.')) + '</p></li>';
+    }
+    return rows.map(function (r) {
+      var lvl = Math.max(0, Number(r.level || 1) - 1);
+      return '<li class="u2ch-r' + (r.postable ? '' : ' is-grp') + (r.active === false ? ' is-off' : '') + '" data-code="' + esc(r.code) + '">' +
+        '<span class="u2ch-acct" style="padding-inline-start:' + (lvl * 16) + 'px">' +
+          '<b class="num">' + esc(r.code) + '</b><span>' + esc(chName(r)) + '</span></span>' +
+        '<span class="u2ch-type">' + esc(tbTypeLabel(r.type)) + '</span>' +
+        '<span class="u2ch-po">' + (r.postable
+          ? '<span class="u2ch-pill is-ok">' + esc(T('نعم', 'Yes')) + '</span>'
+          : '<span class="u2ch-pill">' + esc(T('تجميعي', 'Group')) + '</span>') + '</span>' +
+        '<span class="u2ch-st">' + (r.active === false
+          ? '<span class="u2ch-pill is-warn">' + esc(T('موقوف', 'Inactive')) + '</span>'
+          : '<span class="u2ch-pill is-ok">' + esc(T('نشط', 'Active')) + '</span>') + '</span>' +
+      '</li>';
+    }).join('');
+  }
+
+  function viewChart2(ctx, d) {
+    CH.d = d || CH.d || {};
+    return '<div class="u2d u2ch">' + chHead(CH.d) + chTip(CH.d) + chStrip(CH.d) + chBar() +
+      '<section class="u2ch-wrap">' +
+        '<div class="u2ch-head"><span>' + esc(T('الحساب', 'Account')) + '</span>' +
+          '<span>' + esc(T('النوع', 'Type')) + '</span>' +
+          '<span class="u2ch-r2">' + esc(T('يقبل قيود', 'Postable')) + '</span>' +
+          '<span class="u2ch-r2">' + esc(T('الحالة', 'Status')) + '</span></div>' +
+        '<ul class="u2ch-list" data-u2ch-list>' + chList() + '</ul>' +
+        '<div class="u2ch-foot" data-u2ch-foot><b>' + esc(T('ظاهر', 'Showing')) + '</b><span class="u2ch-type">' +
+          esc(n(chRows().length) + ' ' + T('حساب', 'accounts')) + '</span><span></span><span></span></div>' +
+      '</section>' +
+    '</div>';
+  }
+
+  function chPaint(page) {
+    var list = page.querySelector('[data-u2ch-list]');
+    if (list) list.innerHTML = chList();
+    var foot = page.querySelector('[data-u2ch-foot]');
+    if (foot) foot.innerHTML = '<b>' + esc(T('ظاهر', 'Showing')) + '</b><span class="u2ch-type">' +
+      esc(n(chRows().length) + ' ' + T('حساب', 'accounts')) + '</span><span></span><span></span>';
+  }
+
+  function afterChart(ctx, page) {
+    var slot = page.querySelector('.u2d-tip-bot');
+    if (slot && window.UnoBot && window.UnoBot.mount) { try { window.UnoBot.mount(slot, { state: 'happy' }); } catch (e) {} }
+    var search = page.querySelector('[data-u2ch-search]');
+    if (search) search.addEventListener('input', function () { CH.st.q = search.value || ''; chPaint(page); });
+  }
+
+  var chartActions = {
+    'u2ch-type': function (ctx, el) {
+      CH.st.type = el.getAttribute('data-id') || 'all';
+      var page = ctx.page || document.querySelector('#erp-host');
+      var chips = page.querySelectorAll('[data-act="u2ch-type"]');
+      for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('is-on', chips[i].getAttribute('data-id') === CH.st.type);
+      chPaint(page);
+    },
+    'u2ch-postable': function (ctx, el) {
+      CH.st.postable = !CH.st.postable;
+      if (el) el.classList.toggle('is-on', CH.st.postable);
+      chPaint(ctx.page || document.querySelector('#erp-host'));
+    },
+    'u2ch-export': function (ctx) {
+      var rows = chRows();
+      var out = [[T('الكود', 'Code'), T('الحساب', 'Account'), T('النوع', 'Type'), T('يقبل قيود', 'Postable'), T('الحالة', 'Status')]];
+      rows.forEach(function (r) {
+        out.push([r.code, chName(r), tbTypeLabel(r.type), r.postable ? T('نعم', 'Yes') : T('تجميعي', 'Group'), r.active === false ? T('موقوف', 'Inactive') : T('نشط', 'Active')]);
+      });
+      U.util.download('uno-chart-of-accounts-' + U.util.todayISO() + '.csv', U.util.csv(out));
+      U.toast(T('اتصدّر الدليل', 'Chart exported'));
+    }
+  };
+
   function installPnl() {
     var entry = U.screens && U.screens['accounting.pnl'];
     if (!entry) return false;
@@ -2511,7 +2664,22 @@
     return true;
   }
 
-  function installAll() { var a = install(); var b = installTreasuries(); var c = installExpenses(); var d = installJournal(); var e = installVat(); var f = installSuppliers(); var g = installLedger(); var h = installBalances(); var i = installCount(); var j = installTrial(); var k = installPnl(); return a && b && c && d && e && f && g && h && i && j && k; }
+  function installChart() {
+    var entry = U.screens && U.screens['accounting.chart'];
+    if (!entry) return false;
+    var oa = origActions('accounting.chart');
+    entry.def = {
+      id: 'accounting.chart',
+      title: { ar: 'دليل الحسابات', en: 'Chart of accounts' },
+      load: loadChart2,
+      view: viewChart2,
+      after: afterChart,
+      actions: Object.assign({}, oa, chartActions)
+    };
+    return true;
+  }
+
+  function installAll() { var a = install(); var b = installTreasuries(); var c = installExpenses(); var d = installJournal(); var e = installVat(); var f = installSuppliers(); var g = installLedger(); var h = installBalances(); var i = installCount(); var j = installTrial(); var k = installPnl(); var l = installChart(); return a && b && c && d && e && f && g && h && i && j && k && l; }
   if (!installAll()) {
     var tries = 0;
     var t = setInterval(function () {

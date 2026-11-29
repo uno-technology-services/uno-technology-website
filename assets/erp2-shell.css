@@ -1870,3 +1870,78 @@ html .uerp .u2pl-empty{ padding:18px 16px; font-size:12.5px; font-weight:700; co
   html .uerp .u2pl-r.is-total, html .uerp .u2pl-r.is-final{ grid-template-areas:"name name" "amt pct" }
   html .uerp .u2pl-amt b, html .uerp .u2pl-pct b{ display:inline-block; direction:ltr; unicode-bidi:isolate; font-weight:inherit }
 }
+
+/* ===== chart of accounts ===== */
+html .uerp .u2ch{ display:flex; flex-direction:column; gap:14px }
+html .uerp .u2ch .u2d-head-txt{ flex:1 1 360px }
+html .uerp .u2ch-strip{ display:grid; grid-template-columns:1.15fr 1fr 1fr 1fr; background:var(--surface);
+  border:1px solid var(--line); border-radius:var(--u2-r-card); box-shadow:var(--u2-s1); overflow:hidden }
+html .uerp .u2ch-cell{ padding:12px 16px; display:flex; flex-direction:column; gap:2px; border-inline-end:1px solid var(--line) }
+html .uerp .u2ch-cell:last-child{ border-inline-end:0 }
+html .uerp .u2ch-cell > span{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2ch-cell > b{ font-size:17px; font-weight:800; color:var(--ink) }
+html .uerp .u2ch-cell > em{ font-style:normal; font-size:11px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2ch-main > b{ font-size:26px; letter-spacing:-.02em }
+html .uerp .u2ch-cell.is-bad{ background:var(--bad-soft) }
+html .uerp .u2ch-cell.is-bad > b{ color:var(--bad-ink) }
+html .uerp .u2ch-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+html .uerp .u2ch-search{ display:flex; align-items:center; gap:8px; height:44px; padding:0 14px; background:var(--surface);
+  border:1px solid var(--line); border-radius:12px; flex:1 1 240px; min-width:0; color:var(--ink-3) }
+html .uerp .u2ch-search input{ border:0; background:transparent; font:inherit; font-size:13px; color:var(--ink); width:100%; outline:none }
+html .uerp .u2ch-chips{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; max-width:100%; min-width:0 }
+html .uerp .u2ch-chips::-webkit-scrollbar{ display:none }
+html .uerp .u2ch-chip{ height:34px; padding:0 12px; border-radius:99px; border:1px solid var(--line); background:var(--surface);
+  color:var(--ink-2); font-size:11.5px; font-weight:800; white-space:nowrap; cursor:pointer }
+html .uerp .u2ch-chip.is-on{ background:var(--ink); color:var(--surface); border-color:transparent }
+html .uerp .u2ch-chip.is-flag.is-on{ background:var(--brand); color:#fff; border-color:transparent }
+html .uerp .u2ch-wrap{ background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card);
+  box-shadow:var(--u2-s1); overflow:hidden }
+html .uerp .u2ch-head, html .uerp .u2ch-r, html .uerp .u2ch-foot{ display:grid;
+  grid-template-columns:minmax(0,1.7fr) 120px 110px 100px; gap:12px; align-items:center }
+html .uerp .u2ch-head{ padding:0 16px; height:38px; background:var(--surface-2); border-bottom:1px solid var(--line);
+  font-size:11px; font-weight:800; color:var(--ink-3) }
+html .uerp .u2ch-head .u2ch-r2{ text-align:end }
+html .uerp .u2ch-list{ list-style:none; margin:0; padding:0 }
+html .uerp .u2ch-r{ padding:0 16px; min-height:50px; border-bottom:1px solid var(--line) }
+html .uerp .u2ch-r:last-child{ border-bottom:0 }
+html .uerp .u2ch-r.is-grp{ background:var(--surface-2) }
+html .uerp .u2ch-r.is-off{ opacity:.62 }
+html .uerp .u2ch-acct{ display:flex; align-items:baseline; gap:10px; min-width:0 }
+html .uerp .u2ch-acct b{ font-size:11.5px; font-weight:800; color:var(--ink-3); letter-spacing:.02em }
+html .uerp .u2ch-acct span{ font-size:13px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+html .uerp .u2ch-type{ font-size:11.5px; font-weight:700; color:var(--ink-3) }
+html .uerp .u2ch-po, html .uerp .u2ch-st{ text-align:end }
+html .uerp .u2ch-pill{ display:inline-flex; align-items:center; height:22px; padding:0 9px; border-radius:99px;
+  font-size:10.5px; font-weight:800; background:var(--surface-2); color:var(--ink-3); border:1px solid var(--line) }
+html .uerp .u2ch-pill.is-ok{ background:var(--ok-soft); color:var(--ok-ink); border-color:transparent }
+html .uerp .u2ch-pill.is-warn{ background:var(--warn-soft); color:var(--warn-ink); border-color:transparent }
+html .uerp .u2ch-foot{ padding:0 16px; height:48px; background:var(--surface-2); border-top:1px solid var(--line) }
+html .uerp .u2ch-foot > b{ font-size:12px; font-weight:800; color:var(--ink-2) }
+html .uerp .u2ch-empty{ display:flex; flex-direction:column; align-items:center; gap:8px; padding:38px 16px; color:var(--ink-3) }
+html .uerp .u2ch-empty p{ margin:0; font-size:13px; font-weight:700 }
+@media (max-width:1023px){
+  html .uerp .u2ch-strip{ grid-template-columns:1fr 1fr }
+  html .uerp .u2ch-cell:nth-child(2){ border-inline-end:0 }
+  html .uerp .u2ch-cell:nth-child(3), html .uerp .u2ch-cell:nth-child(4){ border-top:1px solid var(--line) }
+  html .uerp .u2ch-head, html .uerp .u2ch-r, html .uerp .u2ch-foot{ grid-template-columns:minmax(0,1.4fr) 100px 96px 88px; gap:10px }
+}
+@media (max-width:600px){
+  html .uerp .u2ch-head{ display:none }
+  html .uerp .u2ch-cell{ padding:10px 12px }
+  html .uerp .u2ch-main > b{ font-size:21px }
+  html .uerp .u2ch-cell > b{ font-size:15px }
+  html .uerp .u2ch-cell > em{ font-size:10px }
+  html .uerp .u2ch-search{ flex:1 1 100% }
+  html .uerp .u2ch-chips{ flex:1 1 100%; flex-wrap:wrap; overflow:visible }
+  html .uerp .u2ch-chip{ height:36px }
+  html .uerp .u2ch-r{ grid-template-columns:minmax(0,1fr) 1fr; grid-template-areas:"acct acct" "type type" "po st";
+    row-gap:6px; padding:12px 14px; min-height:0 }
+  html .uerp .u2ch-acct{ grid-area:acct }
+  html .uerp .u2ch-type{ grid-area:type; font-size:10.5px }
+  html .uerp .u2ch-st{ grid-area:st; text-align:end }
+  html .uerp .u2ch-po{ grid-area:po; text-align:start; align-self:center }
+  html .uerp .u2ch-foot{ grid-template-columns:1fr 1fr; grid-template-areas:"f1 f2"; height:auto; padding:12px 14px }
+  html .uerp .u2ch-foot > b{ grid-area:f1 }
+  html .uerp .u2ch-foot .u2ch-type{ grid-area:f2; text-align:end }
+  html .uerp .u2ch-foot > span:not(.u2ch-type){ display:none }
+}
