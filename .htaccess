@@ -33,3 +33,41 @@ Header always unset Expires
 
 # 5) branded 404 (keeps the 404 status, serves our Arabic/English page)
 ErrorDocument 404 /404.html
+
+# 6) clean store URLs: internal rewrites to the real store2 files (files keep their names; fully reversible)
+<IfModule mod_rewrite.c>
+RewriteRule ^store/$ /store [R=301,L]
+RewriteRule ^store/(listing|product|cart|checkout|confirm|favorites)/$ /store/$1 [R=301,L]
+RewriteRule ^store$ store2-home.html [L]
+RewriteRule ^store/listing$ store2-listing.html [L]
+RewriteRule ^store/product$ store2-product.html [L]
+RewriteRule ^store/cart$ store2-cart.html [L]
+RewriteRule ^store/checkout$ store2-checkout.html [L]
+RewriteRule ^store/confirm$ store2-confirm.html [L]
+RewriteRule ^store/favorites$ store2-favorites.html [L]
+</IfModule>
+
+# 7) one name for the store: store2 filenames and old generations 301 to the clean URLs (QSA keeps ?order= etc.)
+<IfModule mod_rewrite.c>
+RewriteCond %{THE_REQUEST} \s/store2-home\.html[\s?]
+RewriteRule ^store2-home\.html$ /store [R=301,L,QSA]
+RewriteCond %{THE_REQUEST} \s/store2-listing\.html[\s?]
+RewriteRule ^store2-listing\.html$ /store/listing [R=301,L,QSA]
+RewriteCond %{THE_REQUEST} \s/store2-product\.html[\s?]
+RewriteRule ^store2-product\.html$ /store/product [R=301,L,QSA]
+RewriteCond %{THE_REQUEST} \s/store2-cart\.html[\s?]
+RewriteRule ^store2-cart\.html$ /store/cart [R=301,L,QSA]
+RewriteCond %{THE_REQUEST} \s/store2-checkout\.html[\s?]
+RewriteRule ^store2-checkout\.html$ /store/checkout [R=301,L,QSA]
+RewriteCond %{THE_REQUEST} \s/store2-confirm\.html[\s?]
+RewriteRule ^store2-confirm\.html$ /store/confirm [R=301,L,QSA]
+RewriteCond %{THE_REQUEST} \s/store2-favorites\.html[\s?]
+RewriteRule ^store2-favorites\.html$ /store/favorites [R=301,L,QSA]
+RewriteRule ^store-old\.html$ /store [R=301,L]
+RewriteRule ^store-next\.html$ /store [R=301,L]
+RewriteRule ^store-preview\.html$ /store [R=301,L]
+RewriteRule ^store\.html$ /store [R=301,L,QSA]
+RewriteRule ^checkout\.html$ /store/checkout [R=301,L,QSA]
+RewriteRule ^order-confirmation\.html$ /store/confirm [R=301,L,QSA]
+RewriteRule ^order-tracking\.html$ /store/confirm [R=301,L,QSA]
+</IfModule>
