@@ -20,8 +20,17 @@
 
   var H = {};
 
+  /* the live backend marks an approved invoice 'approved' where the UI contract
+     (labels, steps, actions) calls it 'financially_approved'. Normalize at the boundary. */
+  /* The kernel hands actions a fresh ctx (ctx.data is only set on the load ctx),
+     so cache the last viewed data per screen for actions that need it. Shared on
+     U because this file is two IIFEs (list screens vs detail screens). */
+  var lastData = U.__viewData || (U.__viewData = {});
+
+  H.normStatus = function (st) { return st === 'approved' ? 'financially_approved' : st; };
+
   H.status = function (st) {
-    var lab = (U.demo.labels.invoiceStatus[st]) || { ar: st, en: st, tone: 'neutral' };
+    var lab = (U.demo.labels.invoiceStatus[H.normStatus(st)]) || { ar: st, en: st, tone: 'neutral' };
     return ui.pill(L(lab), lab.tone);
   };
 
@@ -66,10 +75,14 @@
     return Promise.all([
       U.api.call('erp_purchase_list', { status: f.status, supplier_id: f.supplier || null, from: r.from, to: r.to, q: f.q || '' }),
       U.api.call('erp_purchase_summary', {})
-    ]).then(function (res) { return { list: res[0], summary: res[1] }; });
+    ]).then(function (res) {
+      ((res[0] && res[0].rows) || []).forEach(function (r) { r.status = H.normStatus(r.status); });
+      return { list: res[0], summary: res[1] };
+    });
   }
 
   function viewInvoices(ctx, data) {
+    lastData['purchasing.invoices'] = data;
     var f = ctx.filters, list = data.list, s = data.summary;
     var rows = list.rows || [];
     var pageRows = rows.slice((f.page - 1) * f.size, f.page * f.size);
@@ -181,6 +194,7 @@
     return U.api.call('erp_supplier_list', { q: ctx.filters.q || '' });
   }
   function viewSuppliers(ctx, data) {
+    lastData['purchasing.suppliers'] = data;
     var f = ctx.filters;
     var cols = [
       { key: 'name', label: t('app.supplier'), cls: 'id-col', cell: function (r) {
@@ -251,12 +265,19 @@
       { key: 'no', label: AR('رقم الفاتورة', 'Invoice'), cell: function (r) { return '<span class="doc-no">' + esc(r.no) + '</span>'; } },
       { key: 'date', label: t('app.date'), cell: function (r) { return '<span class="num">' + esc(fmt.date(r.date)) + '</span>'; } },
       { key: 'paper', label: AR('فاتورة المورد', 'Supplier ref.'), cell: function (r) { return '<span class="num faint">' + esc(r.paper_no || '—') + '</span>'; } },
-      { key: 'total', label: AR('الإجمالي', 'Total'), align: 'end', cell: function (r) { return ui.money(U.demo.invoiceTotal(r) + U.demo.invoiceVat(r)); } },
-      { key: 'paid', label: AR('المدفوع', 'Paid'), align: 'end', cell: function (r) { return '<span class="num faint">' + esc(fmt.money(U.demo.invoicePaid(r))) + '</span>'; } },
+      { key: 'total', label: AR('الإجمالي', 'Total'), align: 'end', cell: function (r) {
+        /* live rows carry total/vat; demo rows carry lines the demo helpers sum */
+        var tot = r.total != null ? r.total : U.demo.invoiceTotal(r);
+        var vat = r.vat != null ? r.vat : U.demo.invoiceVat(r);
+        return ui.money(tot + vat);
+      } },
+      { key: 'paid', label: AR('المدفوع', 'Paid'), align: 'end', cell: function (r) {
+        return '<span class="num faint">' + esc(fmt.money(r.paid != null ? r.paid : U.demo.invoicePaid(r))) + '</span>';
+      } },
       { key: 'status', label: t('app.status'), cell: function (r) { return H.status(r.status); } }
     ];
     var payCols = [
-      { key: 'no', label: AR('رقم الدفعة', 'Payment'), cell: function (r) { return '<span class="doc-no">' + esc(r.no) + '</span>'; } },
+      { key: 'no', label: AR('رقم الدفعة', 'Payment'), cell: function (r) { return '<span class="doc-no">' + esc(r.no || r.invoice || '—') + '</span>'; } },
       { key: 'date', label: t('app.date'), cell: function (r) { return '<span class="num">' + esc(fmt.date(r.date)) + '</span>'; } },
       { key: 'method', label: AR('الطريقة', 'Method'), cell: function (r) { return '<span class="faint">' + esc(r.method === 'cash' ? AR('نقدي', 'Cash') : AR('تحويل', 'Transfer')) + '</span>'; } },
       { key: 'amount', label: AR('المبلغ', 'Amount'), align: 'end', cell: function (r) { return ui.money(r.amount); } }
@@ -330,6 +351,7 @@
   if (!U || !U.__kernel) return;
   var ui = U.ui, t = U.t, L = U.L, esc = U.esc, fmt = U.fmt, icon = U.icon;
   var AR = function (ar, en) { return U.state.lang === 'ar' ? ar : en; };
+  var lastData = U.__viewData || (U.__viewData = {});
   var cur = function () { return t('app.currency'); };
   var P = U.purch || {};
   var H = P.H || {};
@@ -345,10 +367,14 @@
 
   /* ================= invoice detail ================= */
   function loadInvoice(ctx) {
-    return U.api.call('erp_purchase_get', { id: ctx.params.id || ctx.filters.id });
+    return U.api.call('erp_purchase_get', { id: ctx.params.id || ctx.filters.id }).then(function (d) {
+      if (d && d.invoice) d.invoice.status = H.normStatus(d.invoice.status);
+      return d;
+    });
   }
 
   function viewInvoice(ctx, data) {
+    lastData['purchasing.invoice'] = data;
     var f = ctx.filters;
     if (ctx.params.mode) f.mode = ctx.params.mode;
     if (!f.mode) f.mode = 'view';
@@ -409,8 +435,8 @@
 
     var supplierCard = ui.card({ title: AR('المورد', 'Supplier'), body:
       '<div class="id-cell id-cell--row">' + ui.avatar(L(s)) +
-      '<div><div class="id-t">' + esc(L(s)) + '</div><div class="id-s num">' + esc(s.code) + ' · ' + esc(s.phone) + '</div></div></div>' +
-      '<div class="kv"><span class="k">' + esc(AR('الرقم الضريبي', 'Tax number')) + '</span><span class="v num">' + esc(s.tax) + '</span></div>' +
+      '<div><div class="id-t">' + esc(L(s)) + '</div><div class="id-s num">' + esc([s.code, s.phone].filter(Boolean).join(' · ')) + '</div></div></div>' +
+      (s.tax ? '<div class="kv"><span class="k">' + esc(AR('الرقم الضريبي', 'Tax number')) + '</span><span class="v num">' + esc(s.tax) + '</span></div>' : '') +
       '<div class="kv"><span class="k">' + esc(AR('شروط السداد', 'Terms')) + '</span><span class="v">' + esc(s.terms + ' ' + AR('يوم', 'days')) + '</span></div>' +
       ui.btn(AR('ملف المورد', 'Supplier file'), { act: 'p-supplier', kind: 'ghost', size: 'sm', data: { id: s.id } }) });
 
@@ -421,7 +447,7 @@
         : '<div class="check-line">' + icon('check', 14) + esc(AR('مدفوعة بالكامل', 'Fully paid')) + '</div>') +
       (data.payments && data.payments.length
         ? '<div style="margin-top:10px">' + data.payments.map(function (p) {
-          return '<div class="mini-row"><span class="mr-t">' + esc(p.no) + '<span class="mr-s" style="display:block">' + esc(fmt.date(p.date)) + '</span></span>' +
+          return '<div class="mini-row"><span class="mr-t">' + esc(p.no || '—') + '<span class="mr-s" style="display:block">' + esc(fmt.date(p.date)) + '</span></span>' +
             '<span class="num">' + esc(fmt.money(p.amount)) + '</span></div>';
         }).join('') + '</div>' : '') });
 
@@ -429,7 +455,7 @@
       '<div class="mini-list">' +
       (data.movements && data.movements.length
         ? data.movements.map(function (m) {
-          return '<div class="mini-row"><span class="mr-t">' + esc(m.doc) + '<span class="mr-s" style="display:block">' + esc(H.product(m.product_id) ? L(H.product(m.product_id)) : '') + '</span></span>' +
+          return '<div class="mini-row"><span class="mr-t">' + esc(m.doc || (m.date ? fmt.date(m.date) : '—')) + '<span class="mr-s" style="display:block">' + esc(H.product(m.product_id) ? L(H.product(m.product_id)) : '') + '</span></span>' +
             '<span class="num">' + esc(fmt.qty(m.qty)) + '</span></div>';
         }).join('')
         : '<p class="faint" style="font-size:12px">' + esc(AR('لا حركات مخزون بعد — لم تُستلم البضاعة.', 'No stock movements yet — goods not received.')) + '</p>') +
@@ -484,7 +510,9 @@
 
   /* ================= new invoice ================= */
   function blankDraft() {
-    return { supplier_id: '', warehouse_id: 'w1', date: U.util.todayISO(), paper_no: '', discount: 0, notes: '', lines: [] };
+    /* default the warehouse to a real one from meta; a stale demo id makes the server refuse the save */
+    var wh0 = (U.state.meta && U.state.meta.warehouses && U.state.meta.warehouses[0]) || {};
+    return { supplier_id: '', warehouse_id: wh0.id || '', date: U.util.todayISO(), paper_no: '', discount: 0, notes: '', lines: [] };
   }
   function loadNew(ctx) {
     if (!ctx.filters.draft) ctx.filters.draft = blankDraft();
@@ -575,7 +603,8 @@
   function paySheet(ctx) {
     var root = document.querySelector('.uerp');
     if (root.querySelector('[data-ovl="pay"]')) return;
-    var d = ctx.data;
+    var d = ctx.data || lastData['purchasing.invoice'];
+    if (!d) return;
     var treasuries = d.treasuries || [];
     var body = '<div class="form-grid">' +
       '<div class="span2">' + ui.field({ label: AR('من خزينة', 'From treasury'), type: 'select', id: 'pay-treasury',
@@ -688,7 +717,7 @@
     'n-save-post': function (ctx) { saveNew(ctx, true); },
     'p-export': function (ctx) {
       var rows = [[AR('رقم الفاتورة', 'Invoice'), AR('المورد', 'Supplier'), t('app.date'), AR('الإجمالي', 'Total'), AR('المدفوع', 'Paid'), AR('الحالة', 'Status')]];
-      (ctx.data.list.rows || []).forEach(function (r) {
+      (((ctx.data || lastData['purchasing.invoices'] || {}).list || {}).rows || []).forEach(function (r) {
         rows.push([r.no, L(H.supplier(r.supplier_id)), r.date, (r.total + r.vat).toFixed(2), r.paid.toFixed(2), r.status]);
       });
       U.util.download('uno-purchase-invoices-' + U.util.todayISO() + '.csv', U.util.csv(rows));
@@ -696,7 +725,7 @@
     },
     'p-export-suppliers': function (ctx) {
       var rows = [[AR('الكود', 'Code'), AR('المورد', 'Supplier'), AR('الهاتف', 'Phone'), AR('الرصيد', 'Balance')]];
-      (ctx.data.rows || []).forEach(function (r) { rows.push([r.code, L(r), r.phone, r.balance]); });
+      ((ctx.data || lastData['purchasing.suppliers'] || {}).rows || []).forEach(function (r) { rows.push([r.code, L(r), r.phone, r.balance]); });
       U.util.download('uno-suppliers-' + U.util.todayISO() + '.csv', U.util.csv(rows));
       ui.toast(AR('تم التصدير', 'Exported'), 'ok');
     },
