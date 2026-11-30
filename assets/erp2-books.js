@@ -2680,10 +2680,16 @@
   }
 
   function installAll() { var a = install(); var b = installTreasuries(); var c = installExpenses(); var d = installJournal(); var e = installVat(); var f = installSuppliers(); var g = installLedger(); var h = installBalances(); var i = installCount(); var j = installTrial(); var k = installPnl(); var l = installChart(); return a && b && c && d && e && f && g && h && i && j && k && l; }
+  /* Install as soon as the kernel has registered these screens. When that only happens on a retry the
+     app has already painted the old views, so re-render once afterwards: otherwise the module's own
+     screens (M7's) would never be what the user sees on a first load. */
   if (!installAll()) {
     var tries = 0;
     var t = setInterval(function () {
-      if (installAll() || ++tries > 40) clearInterval(t);
+      if (installAll()) {
+        clearInterval(t);
+        if (U.__render) { try { U.__render(); } catch (e) { console.warn(e); } }
+      } else if (++tries > 40) clearInterval(t);
     }, 50);
   }
 })();

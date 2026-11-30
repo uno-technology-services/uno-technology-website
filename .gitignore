@@ -6,3 +6,7 @@
 node_modules/
 *.sql.bak
 backup*/
+tests/shots/
+*.db
+*.db-wal
+*.db-shm

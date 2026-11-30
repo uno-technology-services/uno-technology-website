@@ -21,7 +21,8 @@ module.exports = function install(a, acc, purch) {
       const mv = all('select * from core_treasury_moves where treasury_id=? order by seq', t.id);
       const last = mv.length ? mv[mv.length - 1] : null;
       const bal = treBalance(t.id);
-      return { id: t.id, name: t.name, kind: t.kind, balance: bal, opening: r2(t.opening),
+      /* ar/en are the aliases the ERP screens read; name stays for older callers */
+      return { id: t.id, name: t.name, ar: t.name, en: t.name, kind: t.kind, balance: bal, opening: r2(t.opening),
         in_total: r2(mv.filter((m) => m.amount > 0).reduce((s, m) => s + m.amount, 0)),
         out_total: r2(-mv.filter((m) => m.amount < 0).reduce((s, m) => s + m.amount, 0)),
         last_date: mv.length ? mv.map((m) => m.move_date).sort().pop() : null,
