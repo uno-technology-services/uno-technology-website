@@ -266,5 +266,89 @@ module.exports = function install(a, acc, purch) {
     return { ok: true };
   });
 
+  /* ---- reports depth (local additions; upstream has no sales_daily or item profitability) ---- */
+  const dayBack = (to, n) => new Date(new Date(to).getTime() - (n - 1) * 86400000).toISOString().slice(0, 10);
+
+  /* Per-day sales for the manager's end-of-day review: invoices, net of VAT, discounts, returns,
+     the payment split and the average basket. Returns are counted on the day they were made. */
+  R.erp_sales_daily = (ctx, p) => {
+    if (!okAcc(ctx) && !hasPerm(ctx, 'pos_report')) raise('ليس لديك صلاحية عرض تقارير البيع');
+    const to = nn(p && p.to) || today();
+    const days = Math.min(Math.max(Number(p && p.days) || 14, 1), 92);
+    const from = nn(p && p.from) || dayBack(to, days);
+    const map = new Map();
+    const cell = (d) => { if (!map.has(d)) map.set(d, { day: d, invoices: 0, subtotal: 0, discount: 0, vat: 0, total: 0,
+      returns: 0, returns_count: 0, cash: 0, card: 0, other: 0, net_sales: 0, basket: 0 }); return map.get(d); };
+    for (const d of all(`select doc_date d, count(*) n, coalesce(sum(subtotal),0) sub, coalesce(sum(discount),0) disc,
+        coalesce(sum(tax),0) vat, coalesce(sum(total),0) tot from core_sales_docs
+        where kind='invoice' and status in ('issued','paid') and doc_date between ? and ? group by doc_date`, from, to)) {
+      const c = cell(d.d); c.invoices = d.n; c.subtotal = r2(d.sub); c.discount = r2(d.disc); c.vat = r2(d.vat); c.total = r2(d.tot);
+    }
+    for (const d of all(`select substr(created_at,1,10) d, count(*) n, coalesce(sum(total),0) tot from core_returns
+        where substr(created_at,1,10) between ? and ? group by 1`, from, to)) {
+      const c = cell(d.d); c.returns = r2(d.tot); c.returns_count = d.n;
+    }
+    for (const d of all(`select paid_at d, method, coalesce(sum(amount),0) amt from core_payments
+        where paid_at between ? and ? group by paid_at, method`, from, to)) {
+      const c = cell(d.d);
+      if (d.method === 'cash') c.cash = r2(c.cash + d.amt);
+      else if (d.method === 'card') c.card = r2(c.card + d.amt);
+      else c.other = r2(c.other + d.amt);
+    }
+    const rows = [...map.values()].sort((a, b) => b.day.localeCompare(a.day)).map((c) => Object.assign(c, {
+      net_sales: r2(c.total - c.returns), basket: c.invoices ? r2(c.total / c.invoices) : 0 }));
+    const sum = (k) => r2(rows.reduce((s, x) => s + x[k], 0));
+    return { from, to, days: rows.length, rows,
+      totals: { invoices: sum('invoices'), total: sum('total'), vat: sum('vat'), discount: sum('discount'),
+        returns: sum('returns'), net_sales: sum('net_sales'), cash: sum('cash'), card: sum('card'), other: sum('other'),
+        basket: sum('invoices') ? r2(sum('total') / sum('invoices')) : 0 } };
+  };
+
+  /* Per-item profitability: net revenue (VAT and the document discount allocated by line value),
+     cost of goods from the sale stock moves, returns taken off at the same cost, and the margin. */
+  R.erp_item_profit = (ctx, p) => {
+    if (!okAcc(ctx)) raise('ليس لديك صلاحية عرض الحسابات');
+    const to = nn(p && p.to) || today();
+    const days = Math.min(Math.max(Number(p && p.days) || 30, 1), 366);
+    const from = nn(p && p.from) || dayBack(to, days);
+    const rows = new Map();
+    const row = (pid, name) => {
+      if (!rows.has(pid)) rows.set(pid, { product_id: pid, name: name || pid, qty: 0, revenue: 0, cogs: 0,
+        returned_qty: 0, returned_value: 0, margin: 0, margin_pct: 0 });
+      return rows.get(pid);
+    };
+    for (const l of all(`select l.product_id, coalesce(pr.name_ar,l.description) nm, sum(l.qty) q,
+        sum(l.qty*l.unit_price*(case when d.total>0 then (d.total-d.tax)/d.total else 1 end)) rev
+        from core_sales_lines l join core_sales_docs d on d.id=l.doc_id
+        left join products pr on pr.id=l.product_id
+        where d.kind='invoice' and d.status in ('issued','paid') and d.doc_date between ? and ? and l.product_id is not null
+        group by l.product_id`, from, to)) {
+      const x = row(l.product_id, l.nm); x.qty = r4(l.q); x.revenue = r2(l.rev);
+    }
+    for (const m of all(`select product_id, sum(-qty) q, sum(-qty*coalesce(unit_cost,0)) c from core_stock_moves
+        where source_type='sale' and move_date between ? and ? group by product_id`, from, to)) {
+      const x = row(m.product_id); x.cogs = r2(m.c);
+    }
+    /* returns come off revenue net of VAT (same document ratio) and off cost at the sale's unit cost */
+    for (const rl of all(`select rl.product_id, sum(rl.qty) q,
+        sum(rl.amount * (case when d.total>0 then (d.total-d.tax)/d.total else 1 end)) amt
+        from core_return_lines rl join core_returns r on r.id=rl.return_id
+        join core_sales_docs d on d.id=r.doc_id
+        where substr(r.created_at,1,10) between ? and ? and rl.product_id is not null group by rl.product_id`, from, to)) {
+      const x = row(rl.product_id);
+      const unitCost = x.qty > 0 ? x.cogs / x.qty : 0;
+      x.returned_qty = r4(rl.q); x.returned_value = r2(rl.amt);
+      x.revenue = r2(x.revenue - rl.amt);
+      x.cogs = r2(x.cogs - rl.q * unitCost);
+    }
+    const out = [...rows.values()].map((x) => Object.assign(x, {
+      margin: r2(x.revenue - x.cogs), margin_pct: x.revenue > 0 ? r2((x.revenue - x.cogs) / x.revenue * 100) : 0 }));
+    out.sort((a, b) => b.margin - a.margin || b.revenue - a.revenue);
+    const t = (k) => r2(out.reduce((s, x) => s + x[k], 0));
+    return { from, to, items: out,
+      totals: { qty: r2(t('qty')), revenue: t('revenue'), cogs: t('cogs'), margin: t('margin'),
+        margin_pct: t('revenue') ? r2(t('margin') / t('revenue') * 100) : 0, returned_qty: r2(t('returned_qty')) } };
+  };
+
   return { R };
 };

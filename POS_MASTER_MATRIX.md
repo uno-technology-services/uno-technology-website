@@ -172,3 +172,19 @@ report now also returns cash_ties, cash_gl, treasury_cash and drawer_cash, where
 drawers hold from operations (open shifts at expected, closed at counted, opening float excluded because
 it is never posted). ties_treasuries keeps its upstream meaning. The ERP screen still shows the old flag;
 wiring the breakdown into the screen is M7's file, so it waits for their bundle.
+
+## Reports depth: daily sales + item profitability — 22:36
+Two new local RPCs (no upstream counterpart, added because the manager needs them daily):
+- erp_sales_daily (from/to or days, default last 14): per day invoices, subtotal, discount, VAT, gross,
+  returns and their count, the cash / card / other split from core_payments, net sales and average basket,
+  newest day first, plus totals. Returns count on the day they were made.
+- erp_item_profit (from/to or days, default last 30): per item quantity sold, revenue net of VAT and of
+  the document discount (allocated by line value), cost of goods from the sale stock moves, returned
+  quantity and value with cost reversed at the sale's unit cost, margin and margin percent, sorted by
+  margin, plus totals.
+Both refuse a cashier (accounting.view or pos_report). tests/reports-depth.test.js 22/22: two sales cash
+and card, one cash return through a manager drawer, daily counts/gross/split/basket/returns/net, rice
+3 sold then 2 after the return, cost 57.00, revenue 66.68 net, margin consistent, water present, totals
+equal the rows, sort order, cashier refused on both, empty range returns zeros.
+Note for the till: a manager refund needs the manager's own open drawer with cash in it (recorded policy
+from 0121, not a bug).
