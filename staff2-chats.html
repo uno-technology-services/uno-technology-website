@@ -77,14 +77,17 @@ html[data-theme=dark] .sc-chip.is-done{ background:rgba(22,163,74,.18); color:#8
     </div>
 
     <div class="sa-body" style="padding-bottom:96px">
-      <div class="sc-stats" id="stats"></div>
-      <div id="list" style="display:grid;gap:9px"></div>
-      <div class="sa-card sa-empty" id="empty" hidden>
-        <div class="sa-empty-art" id="emptyArt" aria-hidden="true"></div>
-        <b data-i="emptyT">لا توجد محادثات هنا</b>
-        <span data-i="emptyS">هتظهر المحادثات هنا لما العملاء يبعتوا رسائل.</span>
+      <div id="listView">
+        <div class="sc-stats" id="stats"></div>
+        <div id="list" style="display:grid;gap:9px;margin-top:12px"></div>
+        <div class="sa-card sa-empty" id="empty" hidden>
+          <div class="sa-empty-art" id="emptyArt" aria-hidden="true"></div>
+          <b data-i="emptyT"></b>
+          <span data-i="emptyS"></span>
+        </div>
+        <p class="sc-note" data-i="note"></p>
       </div>
-      <p class="sc-note" data-i="note">نموذج تصميم: الأسماء والرسائل تجريبية، ولا يوجد إرسال حقيقي.</p>
+      <div id="threadView" hidden style="display:grid;gap:10px"></div>
       <div class="sa-tip">
         <div class="sa-tip-art" id="tipArt" aria-hidden="true"></div>
         <p><b data-i="botName">مساعد أونو</b><span data-i="tip"></span></p>
@@ -118,110 +121,167 @@ html[data-theme=dark] .sc-chip.is-done{ background:rgba(22,163,74,.18); color:#8
   </div>
 </div>
 
-    <div class="sa-toast" id="toast" role="status" aria-live="polite"></div>
-  </div>
-</div>
-
 <script src="assets/uno-bot.js?v=20261128g"></script>
+<script src="assets/config.js?v=1"></script>
+<script src="assets/pos2-api.js?v=2"></script>
 <script>
+/* staff2 shared client: session gate, Arabic/English, theme, nav, toast, error text. Server is the authority; nothing here invents data. */
 (function () {
   'use strict';
-  var root = document.getElementById('sa');
-  var toast = document.getElementById('toast');
-  var lang = 'ar';
-  var filter = 'all';
-  var CH = [
-    { n:1, t:'10:42', u:3, st:'new' },
-    { n:2, t:'10:15', u:1, st:'new' },
-    { n:3, t:'09:50', u:0, st:'open' },
-    { n:4, t:'09:05', u:0, st:'wait' },
-    { n:5, t:'أمس', ar_t:'أمس', en_t:'Yesterday', u:0, st:'done' }
-  ];
-  var I18N = {
+  var P = window.Pos2, SA = window.SA = {}, lang = 'ar', hooks = {}, I18N = {}, toast = document.getElementById('toast');
+  try { if (localStorage.getItem('uno-lang') === 'en') lang = 'en'; } catch (e) {}
+  var COMMON = {
     botName: ['مساعد أونو', 'Uno assistant'],
-    tip: ['ردّ على الرسائل الجديدة الأول. لو محتاج بيانات من العميل، غيّر الحالة لـ بانتظار العميل.', 'Reply to new messages first. If you need something from the customer, set the status to Waiting.'],
-    title: ['المحادثات', 'Conversations'],
-    fAll: ['الكل', 'All'], fUnread: ['غير مقروءة', 'Unread'], fOpen: ['مفتوحة', 'Open'], fWait: ['بانتظار العميل', 'Waiting'], fDone: ['تم الحل', 'Resolved'],
-    sUnread: ['رسائل غير مقروءة', 'Unread messages'], sOpen: ['محادثات مفتوحة', 'Open chats'], sWait: ['بانتظار العميل', 'Waiting'],
-    stNew: ['جديدة', 'New'], stOpen: ['مفتوحة', 'Open'], stWait: ['بانتظار العميل', 'Waiting'], stDone: ['تم الحل', 'Resolved'],
-    cust: ['عميل تجريبي', 'Demo customer'], msg: ['رسالة تجريبية', 'Demo message'],
-    emptyT: ['لا توجد محادثات هنا', 'No conversations here'], emptyS: ['هتظهر المحادثات هنا لما العملاء يبعتوا رسائل.', 'Conversations appear here once customers send messages.'],
-    note: ['نموذج تصميم: الأسماء والرسائل تجريبية، ولا يوجد إرسال حقيقي.', 'Design prototype: names and messages are demo, and nothing is really sent.'],
     navHome: ['الرئيسية', 'Home'], navJobs: ['المهام', 'Jobs'], navScan: ['المسح', 'Scan'], navChats: ['المحادثات', 'Chats'], navMe: ['حسابي', 'Me'],
-    tTab: ['نموذج — الشاشة دي لسه ما اتبنتش', 'Prototype — that screen is not built yet'],
-    tOpen: ['نموذج — فتح المحادثة غير متاح', 'Prototype — opening a chat is not available']
+    stNow: ['جارية', 'Now'], stNext: ['قادمة', 'Next'], stDone: ['تمّت', 'Done']
   };
-  function t(k) { var p = I18N[k]; return p ? p[lang === 'ar' ? 0 : 1] : k; }
-  function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
-  function rowsFor(f) {
-    return CH.filter(function (c) {
-      if (f === 'unread') return c.u > 0;
-      if (f === 'open') return c.st === 'open' || c.st === 'new';
-      if (f === 'wait') return c.st === 'wait';
-      if (f === 'done') return c.st === 'done';
-      return true;
-    });
+  var EN = { FORBIDDEN: 'You do not have permission for that', NOT_FOUND: 'Not found', STATE: 'That change is not allowed in the current state', CHECKLIST: 'Finish the checklist first',
+    STOCK: 'Not enough stock for one of the parts', ALREADY: 'Already recorded today', NO_CHECKIN: 'No check-in recorded today', TITLE: 'A title is required', QTY: 'Quantity must be above zero',
+    NAME: 'A part name is required', ITEM: 'Item not found', IMAGE: 'The image is invalid or too large', BODY: 'The message is empty', CODE: 'Type a code first',
+    NETWORK: 'Cannot reach the server', USER: 'Staff member not found', PRIORITY: 'Invalid priority', DATE: 'Invalid date', STATUS: 'Invalid status', PATH: 'Missing photo path', WAREHOUSE: 'No warehouse set up', LOGIN: 'Wrong email or password', NO_SESSION: 'Please sign in' };
+  var ST = { new: ['جديدة', 'New'], assigned: ['معيّنة', 'Assigned'], on_the_way: ['في الطريق', 'On the way'], in_progress: ['جارية', 'In progress'], waiting_parts: ['بانتظار قطع', 'Waiting parts'],
+    pending_approval: ['بانتظار الاعتماد', 'Awaiting approval'], approved: ['معتمدة', 'Approved'], closed: ['مغلقة', 'Closed'], cancelled: ['ملغاة', 'Cancelled'] };
+  var PR = { low: ['منخفضة', 'Low'], normal: ['عادية', 'Normal'], high: ['عالية', 'High'], urgent: ['عاجلة', 'Urgent'] };
+  var ROLE = { admin: ['مدير النظام', 'Administrator'], manager: ['مدير الفرع', 'Branch manager'], cashier: ['كاشير', 'Cashier'], technician: ['فني', 'Technician'] };
+  SA.ST = ST; SA.PR = PR;
+  SA.lang = function () { return lang; };
+  SA.t = function (p) { return p ? p[lang === 'ar' ? 0 : 1] : ''; };
+  SA.role = function (r) { return ROLE[r] ? SA.t(ROLE[r]) : r; };
+  SA.stLabel = function (s) { return ST[s] ? SA.t(ST[s]) : s; };
+  SA.stClass = function (s) { return s === 'on_the_way' || s === 'in_progress' ? 'is-now' : ['approved', 'closed', 'pending_approval'].indexOf(s) >= 0 ? 'is-done' : 'is-next'; };
+  SA.on = function (act, fn) { hooks[act] = fn; };
+  SA.el = function (tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  SA.loc = function () { return lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB'; };
+  var TZ = 'Africa/Cairo';
+  SA.hm = function (iso) { return iso ? new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: TZ }) : '—'; };
+  SA.dm = function (iso) { return iso ? new Date(iso).toLocaleDateString(SA.loc(), { day: 'numeric', month: 'short', timeZone: TZ }) : '—'; };
+  SA.dayOf = function (iso) { return new Date(iso).toLocaleDateString('en-CA', { timeZone: TZ }); };
+  SA.today = function () { return SA.dayOf(Date.now()); };
+  SA.num = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  SA.dur = function (min) { min = Math.max(0, Math.round(min || 0)); var h = Math.floor(min / 60), m = min % 60; return lang === 'ar' ? (h ? h + ' س ' : '') + m + ' د' : (h ? h + 'h ' : '') + m + 'm'; };
+  SA.flash = function (msg) { toast.textContent = msg; toast.classList.add('is-on'); clearTimeout(SA.flash.t); SA.flash.t = setTimeout(function () { toast.classList.remove('is-on'); }, 2800); };
+  SA.err = function (e) { var c = e && e.code; if (lang === 'en' && EN[c]) return EN[c]; return (e && (e.ar || e.message)) || 'error'; };
+  SA.demo = function () { return SA.el('span', 'sa-demo', SA.t(['بيانات تجريبية', 'Demo data'])); };
+  SA.rpc = function (n, a) {
+    return P.rpc(n, a).catch(function (e) { if (e && (e.code === 'NO_SESSION' || e.status === 401)) SA.login(); throw e; });
+  };
+  SA.cfgLine = function () { var c = P.cfg(); return c.url.replace(/^https?:\/\//, '') + (c.local ? '' : ' ⚠'); };
+
+  SA.login = function () {
+    if (document.getElementById('saLogin')) return;
+    var root = document.getElementById('sa'), box = SA.el('form', 'sa-login'); box.id = 'saLogin';
+    box.appendChild(SA.el('img', 'sa-mark')).src = 'assets/logo-circle.png';
+    var h = SA.el('h2', '', ''), em = SA.el('input'), pw = SA.el('input'), btn = SA.el('button', 'sa-btn'), er = SA.el('p', 'sa-login-e'), cf = SA.el('p', 'sa-login-c num');
+    em.type = 'email'; em.autocomplete = 'username'; em.required = true; em.dir = 'ltr'; pw.type = 'password'; pw.autocomplete = 'current-password'; pw.required = true; pw.dir = 'ltr'; btn.type = 'submit';
+    var paint = function () { h.textContent = SA.t(['تسجيل الدخول', 'Sign in']); em.placeholder = SA.t(['البريد الإلكتروني', 'Email']); pw.placeholder = SA.t(['كلمة المرور', 'Password']); btn.textContent = SA.t(['دخول', 'Sign in']); cf.textContent = SA.cfgLine(); };
+    paint(); SA.onLoginLang = paint;
+    [h, em, pw, er, btn, cf].forEach(function (n) { box.appendChild(n); });
+    box.onsubmit = function (ev) {
+      ev.preventDefault(); btn.disabled = true; er.textContent = '';
+      P.auth.login(em.value.trim(), pw.value).then(function () { location.reload(); }, function (e) { btn.disabled = false; er.textContent = SA.err(e); });
+    };
+    root.appendChild(box); em.focus();
+  };
+
+  function applyLang(next, keep) {
+    lang = next; document.documentElement.lang = next; document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+    if (!keep) { try { localStorage.setItem('uno-lang', next); } catch (e) {} }
+    var ll = document.getElementById('langLabel'); if (ll) ll.textContent = next === 'ar' ? 'EN' : 'ع';
+    [].forEach.call(document.querySelectorAll('[data-i]'), function (n) { var p = I18N[n.getAttribute('data-i')]; if (p) n.textContent = p[next === 'ar' ? 0 : 1]; });
+    [].forEach.call(document.querySelectorAll('[data-ph]'), function (n) { var p = I18N[n.getAttribute('data-ph')]; if (p) n.setAttribute('placeholder', p[next === 'ar' ? 0 : 1]); });
+    if (SA.onLoginLang) SA.onLoginLang();
+    if (SA.onLang) SA.onLang();
   }
-  function paint() {
-    var unread = CH.reduce(function (s, c) { return s + c.u; }, 0);
-    var open = CH.filter(function (c) { return c.st === 'open' || c.st === 'new'; }).length;
-    var wait = CH.filter(function (c) { return c.st === 'wait'; }).length;
-    var stats = document.getElementById('stats'); stats.textContent = '';
-    [['sUnread', unread, 'is-unread'], ['sOpen', open, ''], ['sWait', wait, '']].forEach(function (x) {
-      var d = el('div', 'sc-stat ' + x[2]); d.appendChild(el('b', 'num', String(x[1]))); d.appendChild(el('span', '', t(x[0]))); stats.appendChild(d);
-    });
-    var list = document.getElementById('list'); list.textContent = '';
-    var rows = rowsFor(filter);
-    document.getElementById('empty').hidden = rows.length > 0;
-    rows.forEach(function (c) {
-      var a = el('a', 'sc-row'); a.href = '#'; a.setAttribute('data-open', '1');
-      a.appendChild(el('span', 'sc-av num', String(c.n)));
-      var m = el('span', 'sc-m'); m.appendChild(el('b', '', t('cust') + ' ' + c.n)); m.appendChild(el('span', '', t('msg'))); a.appendChild(m);
-      var s = el('span', 'sc-side');
-      s.appendChild(el('span', 'sc-time num', c.en_t ? (lang === 'ar' ? c.ar_t : c.en_t) : c.t));
-      var cls = c.st === 'new' ? 'is-new' : c.st === 'open' ? 'is-open' : c.st === 'wait' ? 'is-wait' : 'is-done';
-      s.appendChild(el('span', 'sc-chip ' + cls, t(c.st === 'new' ? 'stNew' : c.st === 'open' ? 'stOpen' : c.st === 'wait' ? 'stWait' : 'stDone')));
-      if (c.u) s.appendChild(el('span', 'sc-badge num', String(c.u)));
-      a.appendChild(s); list.appendChild(a);
-    });
+  function applyTheme(next, keep) {
+    document.documentElement.setAttribute('data-theme', next);
+    if (!keep) { try { localStorage.setItem('uno-theme', next); } catch (e) {} }
   }
-  function applyLang(next) {
-    lang = next;
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
-    document.getElementById('langLabel').textContent = next === 'ar' ? 'EN' : 'ع';
-    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (e) {
-      var pair = I18N[e.getAttribute('data-i')];
-      if (pair) e.textContent = pair[next === 'ar' ? 0 : 1];
-    });
-    paint();
-  }
-  function applyTheme(next) { document.documentElement.setAttribute('data-theme', next); }
-  function flash(msg) { toast.textContent = msg; toast.classList.add('is-on'); clearTimeout(flash.t); flash.t = setTimeout(function () { toast.classList.remove('is-on'); }, 2400); }
-  root.addEventListener('click', function (e) {
-    var chip = e.target.closest('[data-f]');
-    if (chip) {
-      filter = chip.getAttribute('data-f');
-      Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), function (c) { c.classList.toggle('is-on', c === chip); });
-      paint(); return;
-    }
-    if (e.target.closest('[data-open]')) { e.preventDefault(); flash(t('tOpen')); return; }
-    var b = e.target.closest('[data-act]');
-    if (!b) return;
+  SA.nav = function () {
+    var bs = document.querySelectorAll('.sa-nav button'), map = bs.length === 5 ? ['staff2-home.html', 'staff2-jobs.html', 'staff2-scan.html', 'staff2-chats.html', 'staff2-me.html'] : ['staff2-home.html', 'staff2-jobs.html', 'staff2-scan.html', 'staff2-me.html'];
+    [].forEach.call(bs, function (b, i) { b.setAttribute('data-href', map[i]); });
+  };
+  document.getElementById('sa').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.getAttribute('data-act');
     if (act === 'lang') applyLang(lang === 'ar' ? 'en' : 'ar');
     else if (act === 'theme') applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    else if (act === 'tab') {
-      Array.prototype.forEach.call(document.querySelectorAll('.sa-nav button'), function (x) { x.classList.remove('is-on'); });
-      b.classList.add('is-on'); flash(t('tTab'));
-    }
+    else if (act === 'tab') { var h = b.getAttribute('data-href'); if (h && h !== location.pathname.split('/').pop()) location.href = h; }
+    else if (hooks[act]) hooks[act](b, e);
   });
-  applyLang('ar');
-  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
-  if (window.UnoBot) {
-    var slot = document.getElementById('emptyArt'); if (slot) UnoBot.mount(slot, { state: 'happy' });
-    var tip = document.getElementById('tipArt'); if (tip) UnoBot.mount(tip, { state: 'happy' });
+  /* page entry: SA.start({ i18n, render(me) }) ; render must be safe to call again (language switch) */
+  SA.start = function (cfg) {
+    for (var k in COMMON) I18N[k] = COMMON[k];
+    for (var k2 in (cfg.i18n || {})) I18N[k2] = cfg.i18n[k2];
+    SA.I18N = I18N; SA.nav();
+    var again = function () { if (SA.me && cfg.render) cfg.render(SA.me, true); };
+    SA.onLang = again;
+    applyLang(lang, true); applyTheme(document.documentElement.getAttribute('data-theme') || 'light', true);
+    if (window.UnoBot) { var slot = document.getElementById('tipArt'); if (slot) UnoBot.mount(slot, { state: 'happy' }); }
+    if (!P) { SA.flash('pos2-api.js missing'); return; }
+    /* a ?local=1 or ?api=<local url> run is remembered so the page-to-page links keep pointing at the local server (local URLs only) */
+    if (/[?&](local|api)=/.test(location.search) && P.isLocal()) { try { localStorage.setItem('uno_cfg_override', JSON.stringify({ url: P.cfg().url, key: P.cfg().key })); } catch (e) {} }
+    if (!P.auth.loggedIn()) { SA.login(); return; }
+    SA.rpc('staff_me').then(function (me) { SA.me = me; cfg.render(me, false); }, function (e) { if (!document.getElementById('saLogin')) SA.flash(SA.err(e)); });
+  };
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var filter = 'all', rows = [], openId = null, thread = null;
+  var I = {
+    title: ['المحادثات', 'Conversations'], fAll: ['الكل', 'All'], fUnread: ['غير مقروءة', 'Unread'], fOpen: ['مفتوحة', 'Open'], fWait: ['بانتظار العميل', 'Waiting'], fDone: ['تم الحل', 'Resolved'],
+    sUnread: ['رسائل غير مقروءة', 'Unread messages'], sOpen: ['محادثات مفتوحة', 'Open chats'], sWait: ['بانتظار العميل', 'Waiting'],
+    stNew: ['جديدة', 'New'], stOpen: ['مفتوحة', 'Open'], stWait: ['بانتظار العميل', 'Waiting'], stDone: ['تم الحل', 'Resolved'],
+    emptyT: ['لا توجد محادثات هنا', 'No conversations here'], emptyS: ['هتظهر المحادثات هنا لما العملاء يبعتوا رسائل.', 'Conversations appear here once customers send messages.'],
+    note: ['الرسائل الظاهرة هنا مخزّنة محليًا، ولا توجد قناة عملاء متصلة بالإرسال.', 'Messages here are stored locally. No customer channel is connected for delivery.'],
+    tip: ['ردّ على الرسائل الجديدة الأول. لو محتاج بيانات من العميل، غيّر الحالة لـ بانتظار العميل.', 'Reply to new messages first. If you need something from the customer, set the status to Waiting.'],
+    send: ['إرسال', 'Send'], replyPh: ['اكتب ردك…', 'Type your reply…'], back: ['رجوع للقائمة', 'Back to the list'], mkOpen: ['فتح', 'Open'], mkWait: ['بانتظار العميل', 'Waiting'], mkDone: ['تم الحل', 'Resolved'],
+    you: ['أنت', 'You']
+  };
+  function elapsed(iso) { return SA.dayOf(iso) === SA.today() ? SA.hm(iso) : SA.dm(iso); }
+  function stKey(s) { return s === 'new' ? 'stNew' : s === 'open' ? 'stOpen' : s === 'wait' ? 'stWait' : 'stDone'; }
+  function pass(c) { return filter === 'unread' ? c.unread > 0 : filter === 'open' ? (c.status === 'open' || c.status === 'new') : filter === 'wait' ? c.status === 'wait' : filter === 'done' ? c.status === 'done' : true; }
+  function paintList() {
+    document.getElementById('listView').hidden = !!openId; document.getElementById('threadView').hidden = !openId; if (openId) return;
+    document.querySelectorAll('#chips .sa-chip').forEach(function (c) { c.classList.toggle('is-on', c.getAttribute('data-f') === filter); });
+    var unread = rows.reduce(function (s, c) { return s + c.unread; }, 0), open = rows.filter(function (c) { return c.status === 'open' || c.status === 'new'; }).length, wait = rows.filter(function (c) { return c.status === 'wait'; }).length;
+    var stats = document.getElementById('stats'); stats.textContent = '';
+    [['sUnread', unread, 'is-unread'], ['sOpen', open, ''], ['sWait', wait, '']].forEach(function (x) { var d = SA.el('div', 'sc-stat ' + x[2]); d.appendChild(SA.el('b', 'num', String(x[1]))); d.appendChild(SA.el('span', '', SA.t(I[x[0]]))); stats.appendChild(d); });
+    var list = document.getElementById('list'), rs = rows.filter(pass); list.textContent = ''; document.getElementById('empty').hidden = rs.length > 0;
+    rs.forEach(function (c) {
+      var a = SA.el('a', 'sc-row'); a.href = '#'; a.setAttribute('data-act', 'open'); a.setAttribute('data-id', c.id);
+      a.appendChild(SA.el('span', 'sc-av', (c.customer_name || '?').charAt(0)));
+      var m = SA.el('span', 'sc-m'); m.appendChild(SA.el('b', '', c.customer_name)); m.appendChild(SA.el('span', '', c.last_body || '')); if (c.is_demo) m.appendChild(SA.demo()); a.appendChild(m);
+      var s = SA.el('span', 'sc-side'); s.appendChild(SA.el('span', 'sc-time num', elapsed(c.updated_at)));
+      s.appendChild(SA.el('span', 'sc-chip ' + (c.status === 'new' ? 'is-new' : c.status === 'open' ? 'is-open' : c.status === 'wait' ? 'is-wait' : 'is-done'), SA.t(I[stKey(c.status)])));
+      if (c.unread) s.appendChild(SA.el('span', 'sc-badge num', String(c.unread))); a.appendChild(s); list.appendChild(a);
+    });
   }
+  function paintThread() {
+    if (!openId || !thread) return;
+    var v = document.getElementById('threadView'); v.textContent = '';
+    var back = SA.el('button', 'sa-chip', SA.t(I.back)); back.type = 'button'; back.setAttribute('data-act', 'closeThread'); v.appendChild(back);
+    var h = SA.el('div', 'sa-sec'); var t = SA.el('h2', '', thread.customer_name); if (thread.is_demo) t.appendChild(SA.demo()); h.appendChild(t); v.appendChild(h);
+    var box = SA.el('div', 'sc-thread');
+    thread.messages.forEach(function (m) { var b = SA.el('div', 'sc-msg ' + (m.side === 'staff' ? 'is-me' : 'is-cu')); b.appendChild(SA.el('p', '', m.body)); b.appendChild(SA.el('small', 'num', SA.dm(m.at) + ' ' + SA.hm(m.at))); box.appendChild(b); });
+    v.appendChild(box);
+    var f = SA.el('form', 'sc-reply'), inp = SA.el('input'); inp.placeholder = SA.t(I.replyPh); inp.maxLength = 2000; var sb = SA.el('button', 'sa-btn', SA.t(I.send)); sb.type = 'submit'; f.appendChild(inp); f.appendChild(sb);
+    f.onsubmit = function (e) { e.preventDefault(); if (!inp.value.trim()) return; sb.disabled = true; SA.rpc('chat_send', { p_chat: openId, p_body: inp.value.trim() }).then(function () { return openChat(openId); }, function (x) { sb.disabled = false; SA.flash(SA.err(x)); }); };
+    v.appendChild(f);
+    var row = SA.el('div', 'sa-chips'); [['open', 'mkOpen'], ['wait', 'mkWait'], ['done', 'mkDone']].forEach(function (x) {
+      var b = SA.el('button', 'sa-chip' + (thread.status === x[0] ? ' is-on' : ''), SA.t(I[x[1]])); b.type = 'button';
+      b.onclick = function () { SA.rpc('chat_set_status', { p_chat: openId, p_status: x[0] }).then(function () { return openChat(openId); }, function (e) { SA.flash(SA.err(e)); }); }; row.appendChild(b);
+    }); v.appendChild(row);
+  }
+  function openChat(id) { return SA.rpc('chat_get', { p_chat: id }).then(function (c) { openId = id; thread = c; paintList(); paintThread(); box_scroll(); }, function (e) { SA.flash(SA.err(e)); }); }
+  function box_scroll() { var b = document.querySelector('.sc-thread'); if (b) b.scrollTop = b.scrollHeight; }
+  function reload() { return SA.rpc('chats_list').then(function (r) { rows = r; paintList(); }, function (e) { SA.flash(SA.err(e)); }); }
+  SA.on('open', function (b, e) { e.preventDefault(); openChat(b.getAttribute('data-id')); });
+  SA.on('closeThread', function () { openId = null; thread = null; reload(); });
+  SA.on('back', function () { location.href = 'staff2-home.html'; });
+  document.getElementById('chips').addEventListener('click', function (e) { var c = e.target.closest('[data-f]'); if (c) { filter = c.getAttribute('data-f'); paintList(); } });
+  SA.start({ i18n: I, render: function (m, again) { if (again) { paintList(); paintThread(); } else reload(); } });
 })();
 </script>
 <script src="assets/uno2-a11y.js?v=1" defer></script>

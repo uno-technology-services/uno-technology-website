@@ -78,7 +78,7 @@ html[data-theme="dark"] .sa-stage{
 }
 
 /* ---------- scroll body -------------------------------------------------- */
-.sa-body{ flex:1 1 auto; padding:2px 16px 104px; display:grid; gap:12px; align-content:start }
+.sa-body{ flex:1 1 auto; padding:2px 16px 104px; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-content:start; min-width:0 }
 
 /* ---------- shift card --------------------------------------------------- */
 .sa-shift{
@@ -103,7 +103,7 @@ html[data-theme="dark"] .sa-stage{
 }
 .sa-clock small{ font-size:12.5px; font-weight:700; opacity:.85; margin-inline-start:6px }
 .sa-shift-sub{ font-size:12px; opacity:.9; position:relative; z-index:1 }
-.sa-shift-act{ display:flex; gap:8px; margin-top:14px; position:relative; z-index:1 }
+.sa-shift-act{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; position:relative; z-index:1 }
 .sa-btn{
   border:0; border-radius:12px; font:inherit; font-size:12.5px; font-weight:800;
   padding:10px 14px; cursor:pointer; background:#fff; color:#B23F00;
@@ -117,7 +117,7 @@ html[data-theme="dark"] .sa-stage{
 .sa-sec a{ font-size:12px; font-weight:800; color:var(--uno-orange,#F65A00); text-decoration:none }
 
 /* ---------- job list ----------------------------------------------------- */
-.sa-jobs{ display:grid; gap:9px }
+.sa-jobs{ display:grid; grid-template-columns:minmax(0,1fr); gap:9px }
 .sa-job{
   display:flex; align-items:center; gap:11px;
   background:var(--uno-surface,#fff); border:1px solid var(--uno-line,rgba(0,0,0,.08));
@@ -269,9 +269,9 @@ a.sa-job{ text-decoration:none; color:inherit }
 .sa-scan-hint{ position:absolute; inset-block-end:14px; inset-inline:0; text-align:center; color:#fff; font-size:12px; font-weight:700; opacity:.9 }
 .sa-scan-tools{ position:absolute; inset-block-start:12px; inset-inline-end:12px; display:flex; gap:8px }
 .sa-scan-tools button{ background:rgba(255,255,255,.16); border:0; color:#fff; width:34px; height:34px; border-radius:11px; display:grid; place-items:center; cursor:pointer }
-.sa-manual{ display:flex; gap:8px; margin-top:2px }
-.sa-manual input{ flex:1 1 auto; min-width:0; font:inherit; font-size:13px; padding:11px 13px; border-radius:12px; border:1px solid var(--uno-line,rgba(0,0,0,.08)); background:var(--uno-surface,#fff); color:inherit }
-.sa-manual button{ border:0; border-radius:12px; padding:0 16px; font:inherit; font-size:12.5px; font-weight:800; background:var(--uno-orange,#F65A00); color:#fff; cursor:pointer }
+.sa-manual{ display:flex; flex-wrap:wrap; gap:8px; margin-top:2px }
+.sa-manual input{ flex:1 1 110px; width:auto; min-width:0; font:inherit; font-size:13px; padding:11px 13px; border-radius:12px; border:1px solid var(--uno-line,rgba(0,0,0,.08)); background:var(--uno-surface,#fff); color:inherit }
+.sa-manual button{ border:0; border-radius:12px; padding:11px 14px; flex:0 0 auto; font:inherit; font-size:12.5px; font-weight:800; background:var(--uno-orange,#F65A00); color:#fff; cursor:pointer }
 .sa-found{ border-radius:18px; border:1px solid var(--uno-line,rgba(0,0,0,.08)); background:var(--uno-surface,#fff); padding:14px; display:grid; gap:10px }
 .sa-found-h{ display:flex; align-items:center; justify-content:space-between; gap:10px }
 .sa-found-h b{ font-size:14px; font-weight:800 }
@@ -280,3 +280,45 @@ a.sa-job{ text-decoration:none; color:inherit }
 
 /* Uno icon in the app header */
 .sa-mark{ width:30px; height:30px; border-radius:50%; flex:0 0 auto; display:block; object-fit:cover }
+
+/* ---------- local backend wiring (jobs, sign-in, chat thread) ---------------- */
+@font-face{font-family:Alexandria;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/alexandria-var-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:Alexandria;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/alexandria-var-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Alexandria;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/alexandria-var-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+html body, html body *, html body input, html body button, html body textarea, html body select{ font-family:Alexandria,sans-serif !important }
+.sa-demo{ display:inline-block !important; width:auto !important; height:auto !important; overflow:visible !important; text-overflow:clip !important; margin-inline-start:6px; font-size:10.5px; font-weight:700; line-height:1; padding:2px 7px; border-radius:99px; border:1px solid var(--uno-line,rgba(0,0,0,.18)); color:var(--uno-text-2,#4A5360); vertical-align:middle; white-space:nowrap }
+.sa-manual input[type=number],.sa-form input[type=number]{ -webkit-appearance:textfield; appearance:textfield; text-align:center }
+.sa-manual input::-webkit-inner-spin-button,.sa-manual input::-webkit-outer-spin-button,.sa-form input::-webkit-inner-spin-button,.sa-form input::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0 }
+.sa-note-s{ margin:0; padding:6px 0; font-size:12.5px; color:var(--uno-text-2,#4A5360); line-height:1.6; border-top:1px dashed var(--uno-line,rgba(0,0,0,.08)) }
+.sa-note-s:first-child{ border-top:0 }
+.sa-pgrid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+.sa-pgrid:empty{ display:none }
+.sa-pgrid .sa-note-s{ grid-column:1/-1 }
+.sa-pth{ width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:12px; display:block }
+.sa-add{ display:flex; justify-content:center; align-items:center; margin-top:10px; cursor:pointer; padding:10px }
+.sa-sel,.sa-form input,.sa-form select,.sa-form textarea{ width:100%; min-width:0; font:inherit; font-size:13px; padding:10px 12px; border-radius:12px; border:1px solid var(--uno-line,rgba(0,0,0,.12)); background:var(--uno-surface,#fff); color:inherit }
+.sa-form{ display:grid; gap:8px }
+.sa-fl{ display:grid; gap:4px; font-size:12px; font-weight:700 }
+.sa-login{ position:absolute; inset:0; z-index:60; background:var(--uno-bg,#F6F7F9); display:grid; align-content:center; justify-items:stretch; gap:12px; padding:28px 24px }
+.sa-login .sa-mark{ width:52px; height:52px; justify-self:center }
+.sa-login h2{ margin:0; text-align:center; font-size:17px; font-weight:800 }
+.sa-login input{ font:inherit; font-size:14px; padding:12px 14px; border-radius:12px; border:1px solid var(--uno-line,rgba(0,0,0,.12)); background:var(--uno-surface,#fff); color:inherit; min-width:0 }
+.sa-login .sa-btn{ background:var(--uno-orange,#F65A00); color:#fff; padding:13px; font-size:14px }
+.sa-login-e{ margin:0; min-height:1em; font-size:12.5px; color:#A8281F; text-align:center }
+.sa-login-c{ margin:0; font-size:11px; color:var(--uno-text-3,#8A929C); text-align:center; direction:ltr }
+.sa-vid{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+.sc-thread{ display:grid; gap:8px; max-height:48dvh; overflow-y:auto; padding:2px }
+.sc-msg{ max-width:84%; padding:9px 12px; border-radius:16px; font-size:13px; line-height:1.55; overflow-wrap:anywhere }
+.sc-msg p{ margin:0 }
+.sc-msg small{ display:block; margin-top:3px; font-size:11px; opacity:.8 }
+.sc-msg.is-cu{ background:var(--uno-surface,#fff); border:1px solid var(--uno-line,rgba(0,0,0,.08)); justify-self:start }
+.sc-msg.is-me{ background:#C24100; color:#fff; justify-self:end }
+.sc-reply{ display:flex; gap:8px }
+.sc-reply input{ flex:1 1 auto; min-width:0; font:inherit; font-size:13px; padding:11px 13px; border-radius:12px; border:1px solid var(--uno-line,rgba(0,0,0,.12)); background:var(--uno-surface,#fff); color:inherit }
+.sc-reply .sa-btn{ flex:0 0 auto; background:var(--uno-orange,#F65A00); color:#fff }
+.sa-cta button:disabled{ cursor:default }
+.sc-m .sa-demo{ justify-self:start; margin-inline-start:0; font-size:10px; padding:2px 6px }
+.sa-job{ min-width:0 }
+.sa-job-m b,.sa-job-m span{ min-width:0; max-width:100% }
+.sa-shift-act .sa-btn{ min-width:0 }
+.sa-toast:empty{ display:none !important }
