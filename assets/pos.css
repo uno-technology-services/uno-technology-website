@@ -51,7 +51,7 @@
   --uno-tap-min: 48px;
   --uno-tap: 56px;
 
-  --uno-font: 'Alexandria', 'IBM Plex Sans Arabic', 'Noto Kufi Arabic', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --uno-font: 'Uno Inter', 'Uno Alexandria', 'Alexandria', 'Segoe UI', system-ui, -apple-system, sans-serif;
 
   /* density — comfortable by default, swapped by [data-density] */
   --row-h: 56px;
