@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS core_sales_docs(
   subtotal REAL, tax REAL, total REAL, is_official INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   paid_total REAL NOT NULL DEFAULT 0, change_due REAL NOT NULL DEFAULT 0,
-  returned_total REAL NOT NULL DEFAULT 0, shift_id TEXT REFERENCES core_shifts(id),
+  returned_total REAL NOT NULL DEFAULT 0, reprint_count INTEGER NOT NULL DEFAULT 0, shift_id TEXT REFERENCES core_shifts(id),
   device_id TEXT, idem_key TEXT, company_id TEXT);
 CREATE INDEX IF NOT EXISTS core_sales_docs_shift ON core_sales_docs(shift_id);
 CREATE INDEX IF NOT EXISTS core_sales_docs_idem ON core_sales_docs(idem_key);
@@ -144,6 +144,9 @@ CREATE TABLE IF NOT EXISTS audit_log(
   id INTEGER PRIMARY KEY AUTOINCREMENT, actor TEXT, actor_role TEXT, action TEXT,
   target_type TEXT, target_ref TEXT, details TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
+
+CREATE TABLE IF NOT EXISTS rate_limits(
+  key TEXT PRIMARY KEY, attempts TEXT NOT NULL DEFAULT '[]');
 
 -- replaces Postgres sequences core_inv_seq / core_quo_seq / core_ret_seq
 CREATE TABLE IF NOT EXISTS seq(name TEXT PRIMARY KEY, value INTEGER NOT NULL DEFAULT 0);

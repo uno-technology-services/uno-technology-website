@@ -1,7 +1,7 @@
 -- UNO POS local seed: demo company data for the local build. All products are
 -- flagged is_demo=1. Users/roles/PIN are seeded by server.js (hashed at runtime).
 INSERT OR IGNORE INTO core_company(id,name_ar,name_en,phone,address,tax_id,commercial_reg,is_placeholder)
- VALUES(1,'أونو للخدمات التكنولوجية','Uno Technology Services','01505946321',NULL,'',NULL,1);
+ VALUES(1,'أونو للخدمات التكنولوجية','Uno Technology Services','01505946321','فرشوط، قنا (بيانات تجريبية)','',NULL,1);
 INSERT OR IGNORE INTO core_tax_settings(id,vat_rate,vat_enabled,prices_include_vat) VALUES(1,14,1,1);
 
 INSERT OR IGNORE INTO core_branches(id,kind,name_ar,active) VALUES
@@ -47,7 +47,8 @@ INSERT OR IGNORE INTO core_pos_settings(company_id,return_window_days,max_disc_p
 
 INSERT OR IGNORE INTO core_doc_settings(company_id,cfg)
  VALUES('local-company','{"text":{"phone":"01505946321"},"tax_fallback_phone":true}');
-INSERT OR IGNORE INTO core_print_defaults(company_id,cfg) VALUES('local-company','{}');
+INSERT OR IGNORE INTO core_print_defaults(company_id,cfg)
+ VALUES('local-company','{"receipt":{"tpl":"th80","copies":1,"arabic":"raster","codepage":50,"cut":true,"drawer":false}}');
 INSERT OR IGNORE INTO receipt_footer(id,data) VALUES(1,'{}');
 INSERT OR IGNORE INTO currency_settings(id,second_currency,show_second) VALUES(1,NULL,0);
 

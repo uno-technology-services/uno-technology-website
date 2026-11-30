@@ -437,16 +437,29 @@ RPC.pos_item_units = (ctx) => {
   if (!(hasPerm(ctx, 'pos_sell') || hasPerm(ctx, 'inventory.view'))) raise('ليس لديك صلاحية');
   return db.prepare("select product_id, sold_by, coalesce(unit_code,'') unit, qty_step step from core_item_settings where sold_by<>'unit' or unit_code is not null").all();
 };
-const pinAttempts = new Map();
-RPC.verify_manager_pin = (ctx, body) => tx(() => {
+function rateHit(key, max, windowMs) {
+  const row = db.prepare('select attempts from rate_limits where key=?').get(key);
+  let arr = [];
+  try { arr = row ? JSON.parse(row.attempts) : []; } catch (e) {}
+  const cutoff = Date.now() - windowMs;
+  arr = arr.filter((t) => t > cutoff);
+  const blocked = arr.length >= max;
+  if (!blocked) arr.push(Date.now());
+  db.prepare('insert into rate_limits(key,attempts) values(?,?) on conflict(key) do update set attempts=excluded.attempts')
+    .run(key, JSON.stringify(arr));
+  return !blocked;
+}
+const loginAttempts = new Map();
+RPC.verify_manager_pin = (ctx, body) => {
   if (!hasPerm(ctx, 'pos')) raise('ليس لديك صلاحية');
-  const key = 'pin:' + ctx.uid, nowMs = Date.now();
-  const rec = (pinAttempts.get(key) || []).filter((t) => nowMs - t < 300000);
-  if (rec.length >= 5) { pinAttempts.set(key, rec); raise('محاولات كثيرة، انتظر 5 دقائق'); }
+  /* rate limit OUTSIDE the transaction (a raise would roll the attempt record back);
+     counts every call, matching the upstream rate_hit('pin:'||uid,5,300) placement. */
+  if (!rateHit('pin:' + ctx.uid, 5, 300000)) raise('محاولات كثيرة، انتظر 5 دقائق', 'PIN_LOCKED');
+  return tx(() => {
+  const nowMs = Date.now();
   const row = db.prepare('select pin_hash from core_pos_settings where company_id=?').get(COMPANY);
   if (!row || !row.pin_hash) raise('لم يتم تعيين رمز المدير بعد');
   if (!body.p_pin || !scryptVerify(body.p_pin, row.pin_hash)) {
-    rec.push(nowMs); pinAttempts.set(key, rec);
     audit(ctx, 'pos_pin_fail', 'settings', 'pos', {});
     raise('رمز المدير غير صحيح');
   }
@@ -455,7 +468,8 @@ RPC.verify_manager_pin = (ctx, body) => tx(() => {
     .run(tok, COMPANY, ctx.uid, new Date(nowMs + 300000).toISOString());
   audit(ctx, 'pos_pin_ok', 'settings', 'pos', {});
   return { token: tok, expires_in: 300 };
-});
+  });
+};
 RPC.doc_settings_get = (ctx) => {
   if (!(hasPerm(ctx, 'pos') || hasPerm(ctx, 'pos.manager'))) raise('غير مصرح');
   const row = db.prepare('select cfg from core_doc_settings where company_id=?').get(COMPANY);
@@ -468,13 +482,37 @@ RPC.print_defaults_get = (ctx) => {
   return row && row.cfg ? JSON.parse(row.cfg) : {};
 };
 RPC.loyalty_earn_for_sale = () => ({ points: 0 });
+/* M3 request: manager-only PIN change, requires the old PIN (0103 perm rule: pos_void or core). */
+RPC.set_manager_pin = (ctx, body) => tx(() => {
+  if (!(hasPerm(ctx, 'pos_void'))) raise('ليس لديك صلاحية تعيين رمز المدير');
+  const pin = String(body.p_pin || ''), oldPin = String(body.p_old || '');
+  if (!/^[0-9]{4,8}$/.test(pin)) raise('الرمز يجب أن يكون من 4 إلى 8 أرقام');
+  const row = db.prepare('select pin_hash from core_pos_settings where company_id=?').get(COMPANY);
+  if (row && row.pin_hash && !scryptVerify(oldPin, row.pin_hash)) raise('رمز المدير الحالي غير صحيح');
+  db.prepare('update core_pos_settings set pin_hash=?, updated_at=? where company_id=?').run(scryptHash(pin), now(), COMPANY);
+  audit(ctx, 'pos_set_manager_pin', 'settings', 'pos', {});
+  return { ok: true };
+});
+/* M3 request 3: the caller's own permission keys. */
+RPC.my_perms = (ctx) => Array.from(ctx.perms);
+/* M4 request: reprint counter. Any POS user may reprint; every reprint is counted + audited. */
+RPC.doc_reprint = (ctx, body) => tx(() => {
+  if (!hasPerm(ctx, 'pos')) raise('ليس لديك صلاحية');
+  const d = db.prepare('update core_sales_docs set reprint_count=reprint_count+1 where id=? returning id,number,reprint_count').get(nn(body.id) || nn(body.p_id));
+  if (!d) raise('الفاتورة غير موجودة');
+  audit(ctx, 'doc_reprint', 'sales_doc', d.number, { reprint_count: d.reprint_count });
+  return d;
+});
 /* ---------- PostgREST subset ---------- */
 const REST_TABLES = new Set(['categories', 'products', 'core_branches', 'core_partners', 'core_shifts',
   'core_sales_docs', 'core_sales_lines', 'core_payments', 'core_cash_moves', 'core_hold_carts',
   'core_returns', 'core_return_lines', 'core_stock_levels', 'admin_roles', 'currency_rates',
   'currency_settings', 'receipt_footer', 'core_item_settings']);
-function restGet(table, query) {
+function restGet(table, query, ctx) {
   if (!REST_TABLES.has(table)) raise('table not allowed', 'NO_TABLE');
+  if (table === 'admin_roles' && !hasPerm(ctx, 'core')) {
+    if (query.get('user_id') !== 'eq.' + ctx.uid) raise('غير مصرح', 'FORBIDDEN');
+  }
   const cols = new Set(db.prepare('select name from pragma_table_info(?)').all(table).map((r) => r.name));
   let select = '*', order = '', limit = 1000;
   const where = [], args = [];
@@ -522,10 +560,21 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const grant = u.searchParams.get('grant_type');
       if (grant === 'password') {
-        const usr = db.prepare('select * from users where email=?').get(String(body.email || '').toLowerCase());
-        if (!usr || !scryptVerify(body.password, usr.pw_hash))
+        const email = String(body.email || '').toLowerCase();
+        const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'local';
+        const lk = 'login:' + email + '|' + ip;
+        /* coarse brute-force backstop only: the UX lockout (5 tries, escalation) lives client-side in cloud.js (M3).
+           Threshold deliberately high so it never interferes with the client contract. */
+        const rec = (loginAttempts.get(lk) || []).filter((t) => Date.now() - t < 300000);
+        if (rec.length >= 25) { loginAttempts.set(lk, rec); return send(res, 429, { error: 'too_many_requests', error_description: 'محاولات كثيرة، انتظر 5 دقائق' }); }
+        const usr = db.prepare('select * from users where email=?').get(email);
+        if (!usr || !scryptVerify(body.password, usr.pw_hash)) {
+          rec.push(Date.now()); loginAttempts.set(lk, rec);
           return send(res, 400, { error: 'invalid_grant', error_description: 'Invalid login credentials' });
+        }
+        loginAttempts.delete(lk);
         const rt = uuid();
+        db.prepare('delete from sessions where user_id=? and refresh_token not in (select refresh_token from sessions where user_id=? order by expires_at desc limit 9)').run(usr.id, usr.id);
         db.prepare('insert into sessions(refresh_token,user_id,expires_at) values(?,?,?)')
           .run(rt, usr.id, new Date(Date.now() + 30 * 86400000).toISOString());
         return send(res, 200, { access_token: signTok(usr), token_type: 'bearer', expires_in: 3600,
@@ -535,10 +584,20 @@ const server = http.createServer(async (req, res) => {
         const s = db.prepare('select * from sessions where refresh_token=? and expires_at>?').get(nn(body.refresh_token), now());
         const usr = s && db.prepare('select * from users where id=?').get(s.user_id);
         if (!usr) return send(res, 400, { error: 'invalid_grant', error_description: 'Invalid refresh token' });
+        /* rotation: the old refresh token dies with this exchange */
+        const rt = uuid();
+        db.prepare('delete from sessions where refresh_token=?').run(s.refresh_token);
+        db.prepare('insert into sessions(refresh_token,user_id,expires_at) values(?,?,?)')
+          .run(rt, usr.id, new Date(Date.now() + 30 * 86400000).toISOString());
         return send(res, 200, { access_token: signTok(usr), token_type: 'bearer', expires_in: 3600,
-          refresh_token: s.refresh_token, user: { id: usr.id, email: usr.email, role: 'authenticated', aud: 'authenticated' } });
+          refresh_token: rt, user: { id: usr.id, email: usr.email, role: 'authenticated', aud: 'authenticated' } });
       }
       return send(res, 400, { error: 'invalid_request', error_description: 'unknown grant_type' });
+    }
+    if (u.pathname === '/auth/v1/logout' && req.method === 'POST') {
+      const body = await readBody(req);
+      if (nn(body.refresh_token)) db.prepare('delete from sessions where refresh_token=?').run(nn(body.refresh_token));
+      return send(res, 200, {});
     }
     if (u.pathname === '/auth/v1/user' && req.method === 'GET') {
       const ctx = ctxOf(req);
@@ -560,7 +619,7 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname.startsWith('/rest/v1/') && req.method === 'GET') {
       const ctx = ctxOf(req);
       if (!ctx) return send(res, 401, { message: 'invalid token' });
-      return send(res, 200, restGet(u.pathname.slice('/rest/v1/'.length), u.searchParams));
+      return send(res, 200, restGet(u.pathname.slice('/rest/v1/'.length), u.searchParams, ctx));
     }
     return send(res, 404, { message: 'not found' });
   } catch (e) {
