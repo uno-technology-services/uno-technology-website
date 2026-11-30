@@ -34,3 +34,20 @@ Validation baseline: offline render 8/8, functional 12/12 (prototype-level; beco
 ## Fixes 9:40
 - Sale stock moves now carry doc/source_type/source_id/cashier (6440abb).
 - Weighted items (cheese, tomato) got demo cost 180 / 18.75 and cost-bearing opening moves (was 0). All 7 suites green: 27, 22, 10, 113, 35, 31, 61+23.
+
+## Accounting / purchasing / treasury (offline) — DONE 9:50
+| Item | State |
+|---|---|
+| Chart of accounts 145 + 107 role links, FY2026 + 12 periods | done (seeded from 0112) |
+| Posting engine (periods, roles, balance check, JV numbering, source dedupe) | done (0114) |
+| Sale + COGS hook, customer receipt, sale return | done (0116/0117/0121) |
+| Purchases: create -> receive -> approve -> pay, supplier ledger/aging | done (0105/0118/0119) |
+| Treasury: list, moves, voucher, transfer, create; supplier payments post | done (0106) |
+| Reports: trial balance, journal list, P&L, VAT, expenses | done (0123) |
+| Manual journal (draft -> approve/discard) | done (0114 API) |
+| ERP dashboard cards | no "غير متاح الآن" left; real numbers verified in the browser |
+
+Notes: auto_post_enabled is ON for the local demo build (prod default is off); an opening
+journal for the seeded stock keeps the trial balance tied to the stock ledger.
+Gap: POS cash sits in the shift drawer, not a treasury, so the cash GL only ties the
+treasuries after shift cash is moved to one (pos_cash_move/shift_close hooks not ported yet).
