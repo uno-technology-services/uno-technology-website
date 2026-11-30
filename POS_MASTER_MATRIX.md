@@ -4,7 +4,7 @@ Stages: Audit → Implementation → Test → Independent Review → Closure.
 
 | # | Module | Audit | Implementation | Test | Review | Closure | Notes |
 |---|--------|-------|----------------|------|--------|---------|-------|
-| M1 | Local DB backend (SQLite + PostgREST/RPC-compatible local server, auth endpoints, seed) | DONE 21:05 | IN PROGRESS | – | – | – | RPC surface: 14 fns (pos_sale, pos_return, pos_shift_open/close/expected, pos_cash_move, pos_hold_save/take, pos_void, pos_item_units, verify_manager_pin, doc_settings_get, print_defaults_get, loyalty_earn_for_sale) + REST subset + auth token/user |
+| M1 | Local DB backend (SQLite + PostgREST/RPC-compatible local server, auth endpoints, seed) | DONE 21:05 | DONE 21:14 | DONE 21:14 (27/27 smoke) | pending | – | RPC surface: 14 fns (pos_sale, pos_return, pos_shift_open/close/expected, pos_cash_move, pos_hold_save/take, pos_void, pos_item_units, verify_manager_pin, doc_settings_get, print_defaults_get, loyalty_earn_for_sale) + REST subset + auth token/user |
 | M2 | Main cashier screen real logic (pos.html + pos.js) | DONE 21:05 | – | – | – | – | Real cart math exists; demo server in-page; target: run against M1, turn UI-only actions real (discount perms, customer attach, hold, barcode/scale, weight sales) |
 | M3 | Login/auth/roles/permissions (local users, roles, manager PIN) | PARTIAL | – | – | – | – | Live login overlay exists; needs local auth + admin_roles mapping |
 | M4 | Sale cycle + printing (invoice save, payment, change, receipt, printer fallbacks) | – | – | – | – | – | receipt-templates.js, print_defaults, receipt_footer; assorted printers incl. ESC/POS |

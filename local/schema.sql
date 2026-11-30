@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS admin_roles(user_id TEXT PRIMARY KEY REFERENCES users
 CREATE TABLE IF NOT EXISTS perm_registry(role TEXT NOT NULL, perm TEXT NOT NULL, PRIMARY KEY(role,perm));
 
 CREATE TABLE IF NOT EXISTS core_company(
-  id INTEGER PRIMARY KEY CHECK(id=1), name TEXT, tax_id TEXT, is_placeholder INTEGER NOT NULL DEFAULT 1);
+  id INTEGER PRIMARY KEY CHECK(id=1), name_ar TEXT, name_en TEXT, phone TEXT, address TEXT,
+  tax_id TEXT, commercial_reg TEXT, is_placeholder INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS core_tax_settings(
   id INTEGER PRIMARY KEY CHECK(id=1), vat_rate REAL NOT NULL DEFAULT 14,
   vat_enabled INTEGER NOT NULL DEFAULT 1, prices_include_vat INTEGER NOT NULL DEFAULT 1);
@@ -33,6 +34,7 @@ CREATE TABLE IF NOT EXISTS products(
 CREATE TABLE IF NOT EXISTS core_item_settings(
   product_id TEXT PRIMARY KEY REFERENCES products(id),
   sold_by TEXT NOT NULL DEFAULT 'unit' CHECK(sold_by IN ('unit','weight','length','volume')),
+  unit_code TEXT,
   qty_step REAL NOT NULL DEFAULT 1 CHECK(qty_step>0 AND qty_step<=1000));
 
 CREATE TABLE IF NOT EXISTS core_partners(
@@ -82,9 +84,17 @@ CREATE INDEX IF NOT EXISTS core_payments_doc ON core_payments(doc_id);
 CREATE INDEX IF NOT EXISTS core_payments_shift ON core_payments(shift_id);
 
 CREATE TABLE IF NOT EXISTS core_cash_moves(
-  id TEXT PRIMARY KEY, shift_id TEXT NOT NULL REFERENCES core_shifts(id),
+  id TEXT PRIMARY KEY, company_id TEXT, branch_id TEXT,
+  shift_id TEXT NOT NULL REFERENCES core_shifts(id),
   type TEXT NOT NULL CHECK(type IN ('pay_in','pay_out','expense','safe_drop')),
-  amount REAL NOT NULL CHECK(amount>0), note TEXT, created_by TEXT,
+  amount REAL NOT NULL CHECK(amount>0), reason TEXT NOT NULL, voucher_no TEXT NOT NULL,
+  user_id TEXT NOT NULL, idem_key TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
+CREATE UNIQUE INDEX IF NOT EXISTS core_cash_moves_idem ON core_cash_moves(company_id, idem_key) WHERE idem_key IS NOT NULL;
+CREATE TABLE IF NOT EXISTS core_expenses(
+  id TEXT PRIMARY KEY, category TEXT NOT NULL DEFAULT 'other', description TEXT NOT NULL,
+  amount REAL NOT NULL CHECK(amount>0), spent_at TEXT NOT NULL DEFAULT (date('now')),
+  method TEXT NOT NULL DEFAULT 'cash',
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
 CREATE INDEX IF NOT EXISTS core_cash_moves_shift ON core_cash_moves(shift_id);
 
@@ -123,8 +133,8 @@ CREATE TABLE IF NOT EXISTS core_manager_tokens(
   token TEXT PRIMARY KEY, company_id TEXT, issued_to TEXT NOT NULL,
   expires_at TEXT NOT NULL, used_at TEXT, used_xid INTEGER);
 
-CREATE TABLE IF NOT EXISTS doc_settings(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT);
-CREATE TABLE IF NOT EXISTS print_defaults(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT);
+CREATE TABLE IF NOT EXISTS core_doc_settings(company_id TEXT PRIMARY KEY, cfg TEXT NOT NULL DEFAULT '{}');
+CREATE TABLE IF NOT EXISTS core_print_defaults(company_id TEXT PRIMARY KEY, cfg TEXT NOT NULL DEFAULT '{}');
 CREATE TABLE IF NOT EXISTS receipt_footer(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT);
 CREATE TABLE IF NOT EXISTS currency_settings(
   id INTEGER PRIMARY KEY CHECK(id=1), second_currency TEXT, show_second INTEGER NOT NULL DEFAULT 0);
@@ -137,4 +147,4 @@ CREATE TABLE IF NOT EXISTS audit_log(
 
 -- replaces Postgres sequences core_inv_seq / core_quo_seq / core_ret_seq
 CREATE TABLE IF NOT EXISTS seq(name TEXT PRIMARY KEY, value INTEGER NOT NULL DEFAULT 0);
-INSERT OR IGNORE INTO seq(name,value) VALUES ('core_inv_seq',0),('core_quo_seq',0),('core_ret_seq',0);
+INSERT OR IGNORE INTO seq(name,value) VALUES ('core_inv_seq',0),('core_quo_seq',0),('core_ret_seq',0),('core_voucher_seq',0);

@@ -1,0 +1,570 @@
+#!/usr/bin/env node
+'use strict';
+/* UNO POS local backend: Supabase-compatible wire surface over SQLite (node:sqlite).
+   Business logic is a faithful port of the reviewed Postgres functions
+   (migrations 0102/0103/0128/0130/0149/0174 + sales.sql core_issue_doc).
+   LOCAL DEV ONLY: no TLS, static HMAC secret. */
+const http = require('http'), crypto = require('crypto'), fs = require('fs'), path = require('path');
+const { DatabaseSync } = require('node:sqlite');
+const ROOT = __dirname, PORT = Number(process.env.UNO_PORT || 8787);
+const DB_PATH = process.env.UNO_DB || path.join(ROOT, 'uno.db');
+const COMPANY = 'local-company';
+const SECRET = 'uno-local-dev-secret';
+
+const db = new DatabaseSync(DB_PATH);
+db.exec(fs.readFileSync(path.join(ROOT, 'schema.sql'), 'utf8'));
+if (!db.prepare('select 1 from users limit 1').get())
+  db.exec(fs.readFileSync(path.join(ROOT, 'seed.sql'), 'utf8'));
+
+const r2 = (v) => Math.round((Number(v) + Number.EPSILON) * 100) / 100;
+const uuid = () => crypto.randomUUID();
+const now = () => new Date().toISOString();
+const nn = (v) => (v === undefined || v === null || v === '' ? null : String(v));
+const b64u = (s) => Buffer.from(s).toString('base64url');
+
+function scryptHash(pw, salt) {
+  salt = salt || crypto.randomBytes(16).toString('hex');
+  return 'scrypt:' + salt + ':' + crypto.scryptSync(String(pw), salt, 32).toString('hex');
+}
+function scryptVerify(pw, stored) {
+  try {
+    const parts = String(stored).split(':');
+    const h = crypto.scryptSync(String(pw), parts[1], 32);
+    return crypto.timingSafeEqual(Buffer.from(parts[2], 'hex'), h);
+  } catch (e) { return false; }
+}
+function signTok(u) {
+  const h = b64u(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const p = b64u(JSON.stringify({ sub: u.id, email: u.email, role: 'authenticated', aud: 'authenticated',
+    iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 3600 }));
+  return h + '.' + p + '.' + crypto.createHmac('sha256', SECRET).update(h + '.' + p).digest('base64url');
+}
+function verifyTok(t) {
+  try {
+    const [a, b, c] = String(t).split('.');
+    if (crypto.createHmac('sha256', SECRET).update(a + '.' + b).digest('base64url') !== c) return null;
+    const p = JSON.parse(Buffer.from(b, 'base64url').toString());
+    return p.exp * 1000 < Date.now() ? null : p;
+  } catch (e) { return null; }
+}
+
+(function seedUsers() {
+  const mk = (id, email, pw, name, role) => {
+    db.prepare('insert or ignore into users(id,email,pw_hash,name) values(?,?,?,?)').run(id, email, scryptHash(pw), name);
+    db.prepare('insert or ignore into admin_roles(user_id,role) values(?,?)').run(id, role);
+  };
+  mk('u-admin', 'admin@uno.local', 'Admin123!', 'المدير العام', 'admin');
+  mk('u-manager', 'manager@uno.local', 'Manager123!', 'مدير الفرع', 'manager');
+  mk('u-cashier', 'cashier@uno.local', 'Cashier123!', 'كاشير ١', 'cashier');
+  const s = db.prepare('select pin_hash from core_pos_settings where company_id=?').get(COMPANY);
+  if (s && !s.pin_hash) db.prepare('update core_pos_settings set pin_hash=? where company_id=?').run(scryptHash('1234'), COMPANY);
+})();
+
+function ctxOf(req) {
+  const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
+  const p = m && verifyTok(m[1]);
+  if (!p) return null;
+  const u = db.prepare('select * from users where id=?').get(p.sub);
+  if (!u) return null;
+  const role = (db.prepare('select role from admin_roles where user_id=?').get(u.id) || {}).role || 'cashier';
+  const perms = new Set(db.prepare('select perm from perm_registry where role=?').all(role).map((r) => r.perm));
+  return { uid: u.id, email: u.email, role, perms };
+}
+const hasPerm = (c, p) => c.perms.has(p) || c.perms.has('core');
+class RE extends Error { constructor(msg, code) { super(msg); this.code = code || null; } }
+const raise = (msg, code) => { throw new RE(msg, code); };
+
+let XID = 0, IN_TX = false, CUR_XID = 0;
+function tx(fn) {
+  if (IN_TX) return fn(CUR_XID);
+  db.exec('BEGIN IMMEDIATE'); IN_TX = true; CUR_XID = ++XID;
+  try { const r = fn(CUR_XID); db.exec('COMMIT'); IN_TX = false; return r; }
+  catch (e) { try { db.exec('ROLLBACK'); } catch (_) {} IN_TX = false; throw e; }
+}
+function audit(ctx, action, tType, tRef, details) {
+  db.prepare('insert into audit_log(actor,actor_role,action,target_type,target_ref,details) values(?,?,?,?,?,?)')
+    .run(ctx ? ctx.uid : null, ctx ? ctx.role : null, action, tType, String(tRef == null ? '' : tRef), JSON.stringify(details || {}));
+}
+function nextSeq(name) { return db.prepare('update seq set value=value+1 where name=? returning value').get(name).value; }
+const pad5 = (n) => String(n).padStart(5, '0');
+
+function posShift(ctx) {
+  return db.prepare('select * from core_shifts where opened_by=? and closed_at is null limit 1').get(ctx.uid);
+}
+function posExpected(sid) {
+  const s = db.prepare('select * from core_shifts where id=?').get(sid);
+  if (!s) return 0;
+  const g = (q) => db.prepare(q).get(sid).v || 0;
+  return r2(s.opening_cash
+    + g("select coalesce(sum(amount),0) v from core_payments where shift_id=? and method='cash'")
+    + g("select coalesce(sum(amount),0) v from core_cash_moves where shift_id=? and type='pay_in'")
+    - g("select coalesce(sum(amount),0) v from core_cash_moves where shift_id=? and type in ('pay_out','expense','safe_drop')")
+    - g("select coalesce(sum(refund_cash),0) v from core_returns where shift_id=?"));
+}
+function posToken(ctx, tok, xid) {
+  if (!tok) return false;
+  const t = db.prepare('select * from core_manager_tokens where token=? and company_id=? and issued_to=? and expires_at>?')
+    .get(tok, COMPANY, ctx.uid, now());
+  if (!t) return false;
+  if (!t.used_at) { db.prepare('update core_manager_tokens set used_at=?, used_xid=? where token=?').run(now(), xid, t.token); return true; }
+  return t.used_xid === xid;
+}
+function stockMove(pid, wh, kind, qty, ref, note, uid) {
+  db.prepare('insert into core_stock_moves(id,product_id,warehouse_id,kind,qty,ref,note,created_by) values(?,?,?,?,?,?,?,?)')
+    .run(uuid(), pid, wh, kind, qty, ref || null, note || null, uid || null);
+  db.prepare('insert into core_stock_levels(product_id,warehouse_id,qty) values(?,?,0) on conflict(product_id,warehouse_id) do nothing').run(pid, wh);
+  db.prepare('update core_stock_levels set qty=qty+? where product_id=? and warehouse_id=?').run(qty, pid, wh);
+}
+/* port of core_issue_doc (sales.sql): totals, VAT, numbering, stock moves */
+function issueDoc(docId) {
+  const d = db.prepare('select * from core_sales_docs where id=?').get(docId);
+  if (!d) raise('not_found');
+  if (d.status !== 'draft') raise('not_draft');
+  const lines = db.prepare('select * from core_sales_lines where doc_id=? order by sort').all(docId);
+  if (!lines.length) raise('no_lines');
+  const t = db.prepare('select * from core_tax_settings where id=1').get();
+  const c = db.prepare('select * from core_company where id=1').get();
+  const rate = t && t.vat_rate != null ? t.vat_rate : 14;
+  const sub = r2(lines.reduce((s, l) => s + l.qty * l.unit_price, 0));
+  if (d.discount > sub) raise('discount_too_high');
+  let tax = 0;
+  for (const l of lines) {
+    const mode = (l.vat_mode && l.vat_mode !== 'inherit') ? l.vat_mode
+      : (d.vat_mode && d.vat_mode !== 'inherit') ? d.vat_mode : (t.vat_enabled ? 'on' : 'off');
+    const lr = mode === 'on' ? rate : 0;
+    const share = sub === 0 ? 0 : d.discount * (l.qty * l.unit_price) / sub;
+    const base = l.qty * l.unit_price - share;
+    tax += t.prices_include_vat ? base - base / (1 + lr / 100) : base * lr / 100;
+  }
+  const num = (d.kind === 'quote' ? 'QUO-' : 'INV-') + pad5(nextSeq(d.kind === 'quote' ? 'core_quo_seq' : 'core_inv_seq'));
+  const total = r2(t.prices_include_vat ? sub - d.discount : sub - d.discount + tax);
+  const official = d.kind === 'invoice' && !c.is_placeholder && !['', '000-000-000'].includes((c.tax_id || ''));
+  db.prepare('update core_sales_docs set number=?, status=?, subtotal=?, tax=?, total=?, is_official=? where id=?')
+    .run(num, 'issued', sub, r2(tax), total, official ? 1 : 0, docId);
+  if (d.kind === 'invoice')
+    for (const l of lines)
+      if (l.product_id && l.warehouse_id) stockMove(l.product_id, l.warehouse_id, 'sale', -l.qty, num, null, null);
+  return { num, total };
+}
+
+const RPC = {};
+RPC.pos_shift_open = (ctx, p) => tx(() => {
+  if (!hasPerm(ctx, 'pos')) raise('ليس لديك صلاحية فتح وردية');
+  const cash = p.cash != null ? Number(p.cash) : 0;
+  if (cash < 0) raise('مبلغ الافتتاح لا يمكن أن يكون سالبًا');
+  const idem = nn(p.idem);
+  if (idem) {
+    const ex = db.prepare('select id from core_shifts where idem_key=? and opened_by=?').get(idem, ctx.uid);
+    if (ex) return { shift_id: ex.id, replay: true };
+  }
+  if (posShift(ctx)) raise('لديك وردية مفتوحة بالفعل');
+  const id = uuid();
+  db.prepare('insert into core_shifts(id,opened_by,opening_cash,idem_key,status,company_id) values(?,?,?,?,?,?)')
+    .run(id, ctx.uid, cash, idem, 'open', COMPANY);
+  audit(ctx, 'pos_shift_open', 'shift', id, { opening: cash });
+  return { shift_id: id, opening: cash };
+});
+RPC.pos_shift_expected = (ctx, body) => {
+  if (!hasPerm(ctx, 'pos')) raise('ليس لديك صلاحية');
+  const sid = nn(body.p_shift) || (posShift(ctx) || {}).id;
+  const r = sid && db.prepare('select * from core_shifts where id=?').get(sid);
+  if (!r) raise('لا توجد وردية');
+  if (r.opened_by !== ctx.uid && !hasPerm(ctx, 'pos_report')) raise('ليس لديك صلاحية عرض وردية غيرك');
+  const g = (q) => db.prepare(q).get(r.id).v || 0;
+  return { shift_id: r.id, opening: r.opening_cash, expected: posExpected(r.id),
+    cash_sales: g("select coalesce(sum(amount),0) v from core_payments where shift_id=? and method='cash'"),
+    other_sales: g("select coalesce(sum(amount),0) v from core_payments where shift_id=? and method<>'cash'"),
+    sales_count: g("select count(*) v from core_sales_docs where shift_id=? and status in ('issued','paid')"),
+    pay_in: g("select coalesce(sum(amount),0) v from core_cash_moves where shift_id=? and type='pay_in'"),
+    pay_out: g("select coalesce(sum(amount),0) v from core_cash_moves where shift_id=? and type<>'pay_in'"),
+    cash_refunds: g("select coalesce(sum(refund_cash),0) v from core_returns where shift_id=?") };
+};
+RPC.pos_shift_close = (ctx, p) => tx(() => {
+  if (!hasPerm(ctx, 'pos_close_shift')) raise('ليس لديك صلاحية إغلاق الوردية');
+  const s = posShift(ctx);
+  if (!s) raise('لا توجد وردية مفتوحة');
+  if (p.counted == null) raise('أدخل المبلغ المعدود');
+  const counted = Number(p.counted);
+  if (!(counted >= 0)) raise('المبلغ المعدود غير صحيح');
+  const note = String(p.note || '').trim().slice(0, 300);
+  const expected = posExpected(s.id), diff = r2(counted - expected);
+  if (Math.abs(diff) > Math.max(200, 0.2 * expected) && !note)
+    raise('الفرق كبير (' + diff + '): اكتب ملاحظة قبل الإغلاق');
+  const st = db.prepare('select coalesce(sum(amount),0) v from core_payments where shift_id=?').get(s.id).v || 0;
+  const sc = db.prepare("select count(*) v from core_sales_docs where shift_id=? and status in ('issued','paid')").get(s.id).v;
+  db.prepare("update core_shifts set closed_at=?,status='closed',expected_cash=?,counted_cash=?,diff=?,sales_total=?,sales_count=?,note=? where id=?")
+    .run(now(), expected, counted, diff, st, sc, note || null, s.id);
+  audit(ctx, 'pos_shift_close', 'shift', s.id, { expected, counted, diff });
+  return { shift_id: s.id, expected, counted, diff, sales: st, count: sc };
+});
+RPC.pos_cash_move = (ctx, p) => tx(() => {
+  if (!hasPerm(ctx, 'pos_cash_move')) raise('ليس لديك صلاحية حركات الدرج');
+  const s = posShift(ctx);
+  if (!s) raise('افتح وردية أولًا');
+  const type = String(p.type || '');
+  if (!['pay_in', 'pay_out', 'expense', 'safe_drop'].includes(type)) raise('نوع الحركة غير صحيح');
+  const amount = Number(p.amount);
+  if (!(amount > 0)) raise('المبلغ يجب أن يكون أكبر من صفر');
+  const reason = String(p.reason || '').trim().slice(0, 200);
+  if (!reason) raise('اختر سبب الحركة');
+  const idem = nn(p.idem);
+  if (idem) {
+    const ex = db.prepare('select id,voucher_no from core_cash_moves where idem_key=?').get(idem);
+    if (ex) return { id: ex.id, voucher: ex.voucher_no, replay: true };
+  }
+  if (type !== 'pay_in' && amount > posExpected(s.id)) raise('المبلغ أكبر من النقدية الموجودة بالدرج');
+  const voucher = 'V-' + pad5(nextSeq('core_voucher_seq'));
+  const id = uuid();
+  db.prepare('insert into core_cash_moves(id,company_id,shift_id,type,amount,reason,voucher_no,user_id,idem_key) values(?,?,?,?,?,?,?,?,?)')
+    .run(id, COMPANY, s.id, type, amount, reason, voucher, ctx.uid, idem);
+  if (type === 'expense')
+    db.prepare("insert into core_expenses(id,category,description,amount,method) values(?,?,?,?,'cash')")
+      .run(uuid(), 'POS', reason + ' (' + voucher + ')', amount);
+  audit(ctx, 'pos_cash_move', 'cash_move', voucher, { type, amount, reason });
+  return { id, voucher, expected: posExpected(s.id) };
+});
+RPC.pos_sale = (ctx, p) => tx((xid) => {
+  if (!hasPerm(ctx, 'pos_sell')) raise('ليس لديك صلاحية البيع');
+  const idem = nn(p.idem);
+  if (idem) {
+    const d = db.prepare('select * from core_sales_docs where idem_key=? and company_id=?').get(idem, COMPANY);
+    if (d) return { id: d.id, number: d.number, total: d.total, paid: d.paid_total,
+      due: r2(d.total - d.paid_total), change: d.change_due, replay: true };
+  }
+  const s = posShift(ctx);
+  if (!s) raise('افتح وردية أولًا');
+  const items = Array.isArray(p.items) ? p.items : null;
+  if (!items || items.length < 1 || items.length > 60) raise('السلة فارغة أو أكبر من الحد');
+  let sub = 0, lineDisc = 0;
+  for (const it of items) {
+    const q = Number(it.qty), pr = Number(it.unit_price);
+    if (!(q > 0)) raise('كمية غير صحيحة');
+    if (!(pr >= 0)) raise('سعر غير صحيح');
+    if (nn(it.product_id)) {
+      const prod = db.prepare('select price from products where id=?').get(it.product_id);
+      if (prod && Math.abs(pr - prod.price) > 0.005 && !hasPerm(ctx, 'pos_price_override'))
+        raise('السعر لا يطابق السعر المسجل: ' + (it.description || 'صنف'));
+    } else if (!hasPerm(ctx, 'pos_price_override')) {
+      raise('صنف بسعر مفتوح يلزمه صلاحية تعديل السعر');
+    }
+    lineDisc += Number(it.discount) || 0;
+    sub += q * pr;
+    if (nn(it.product_id) && nn(it.warehouse_id)) {
+      const av = (db.prepare('select qty from core_stock_levels where product_id=? and warehouse_id=?')
+        .get(it.product_id, it.warehouse_id) || {}).qty || 0;
+      if (av < q) raise('الكمية المتاحة غير كافية: ' + (it.description || 'صنف'));
+    }
+  }
+  const disc = (Number(p.discount) || 0) + lineDisc;
+  if (disc < 0) raise('الخصم غير صحيح');
+  const maxDiscRow = db.prepare('select max_disc_pct from core_pos_settings where company_id=?').get(COMPANY);
+  const maxDisc = maxDiscRow && maxDiscRow.max_disc_pct != null ? maxDiscRow.max_disc_pct : 10;
+  const tok = nn(p.manager_token);
+  if (disc > 0 && sub > 0 && disc / sub * 100 > maxDisc && !(hasPerm(ctx, 'core') || posToken(ctx, tok, xid)))
+    raise('الخصم أكبر من الحد المسموح (' + maxDisc + ' %)، يلزم إذن المدير', 'DISC_CAP');
+  if (disc > 0 && !(hasPerm(ctx, 'pos_discount') || posToken(ctx, tok, xid))) raise('ليس لديك صلاحية الخصم');
+  if (disc > sub) raise('الخصم أكبر من قيمة الفاتورة');
+  const partner = nn(p.customer_id);
+  const docId = uuid();
+  db.prepare(`insert into core_sales_docs(id,kind,partner_id,customer_name,customer_phone,status,doc_date,vat_mode,discount,idem_key,shift_id,device_id,company_id)
+    values(?,'invoice',?,?,?,'draft',date('now'),'inherit',?,?,?,?,?)`)
+    .run(docId, partner, (String(p.customer_name || '').trim().slice(0, 120)) || 'عميل نقدي',
+      String(p.customer_phone || '').slice(0, 30) || null, disc, idem, s.id, String(p.device_id || '').slice(0, 60) || null, COMPANY);
+  items.forEach((it, i) => {
+    db.prepare('insert into core_sales_lines(id,doc_id,product_id,warehouse_id,description,qty,unit_price,vat_mode,sort) values(?,?,?,?,?,?,?,?,?)')
+      .run(uuid(), docId, nn(it.product_id), nn(it.warehouse_id),
+        String(it.description || 'صنف').slice(0, 200), Number(it.qty), Number(it.unit_price), 'inherit', i + 1);
+  });
+  const issued = issueDoc(docId);
+  const total = issued.total;
+  if (!(total > 0)) raise('إجمالي الفاتورة صفر');
+  const pays = Array.isArray(p.payments) ? p.payments : [];
+  let cash = 0, non = 0;
+  for (const e of pays) {
+    const m = String(e.method || '').toLowerCase(), a = Number(e.amount);
+    if (!['cash', 'card', 'transfer', 'wallet', 'other', 'credit'].includes(m)) raise('طريقة دفع غير معروفة');
+    if (!(a > 0)) raise('مبلغ دفع غير صحيح');
+    if (m === 'cash') cash += a; else if (m !== 'credit') non += a;
+  }
+  if (non > total + 0.001) raise('المبلغ أكبر من المستحق');
+  let change = 0;
+  if (cash + non > total + 0.001) {
+    change = r2(cash + non - total);
+    if (change > cash + 0.001) raise('المبلغ أكبر من المستحق');
+    cash = r2(cash - change);
+  }
+  if (cash > 0)
+    db.prepare("insert into core_payments(id,doc_id,amount,method,created_by,shift_id) values(?,?,?,'cash',?,?)")
+      .run(uuid(), docId, r2(cash), ctx.uid, s.id);
+  const groups = {};
+  for (const e of pays) {
+    const m = String(e.method || '').toLowerCase();
+    if (m === 'cash' || m === 'credit') continue;
+    if (!groups[m]) groups[m] = { a: 0, refs: [] };
+    groups[m].a += Number(e.amount);
+    if (nn(e.ref)) groups[m].refs.push(String(e.ref));
+  }
+  for (const m of Object.keys(groups))
+    db.prepare('insert into core_payments(id,doc_id,amount,method,ref,created_by,shift_id) values(?,?,?,?,?,?,?)')
+      .run(uuid(), docId, r2(groups[m].a), m, groups[m].refs.join(',') || null, ctx.uid, s.id);
+  const paid = r2(cash + non), due = r2(total - paid);
+  if (due > 0.009) {
+    if (!partner) raise('البيع الآجل يلزمه عميل مسجل');
+    if (!hasPerm(ctx, 'pos_credit')) raise('ليس لديك صلاحية البيع الآجل');
+    const pp = db.prepare('select * from core_partners where id=?').get(partner);
+    if (!pp) raise('العميل غير موجود');
+    if (!(pp.credit_limit > 0) || pp.balance + due > pp.credit_limit) raise('يتجاوز حد الائتمان للعميل');
+    db.prepare('update core_partners set balance=balance+? where id=?').run(due, partner);
+  }
+  db.prepare("update core_sales_docs set paid_total=?, change_due=?, status=case when ?<=0.009 then 'paid' else status end where id=?")
+    .run(paid, change, due, docId);
+  audit(ctx, 'pos_sale', 'sales_doc', issued.num, { total, paid, due, discount: disc });
+  return { id: docId, number: issued.num, total, paid, due: Math.max(due, 0), change };
+});
+RPC.pos_return = (ctx, p) => tx((xid) => {
+  if (!hasPerm(ctx, 'pos_return')) raise('ليس لديك صلاحية المرتجعات');
+  const idem = nn(p.idem);
+  if (idem) {
+    const r = db.prepare('select * from core_returns where idem_key=? and company_id=?').get(idem, COMPANY);
+    if (r) return { id: r.id, number: r.number, total: r.total, refund_cash: r.refund_cash, replay: true };
+  }
+  const s = posShift(ctx);
+  if (!s) raise('افتح وردية أولًا');
+  const reason = String(p.reason || '');
+  if (!['defect', 'wrong_item', 'change_mind', 'expired', 'wrong_price', 'void'].includes(reason)) raise('اختر سبب المرتجع');
+  const method = String(p.refund_method || 'original').toLowerCase();
+  if (!['cash', 'original', 'credit'].includes(method)) raise('طريقة الرد غير صحيحة');
+  const d = db.prepare('select * from core_sales_docs where id=?').get(nn(p.doc_id));
+  if (!d || d.kind !== 'invoice' || !['issued', 'paid'].includes(d.status)) raise('الفاتورة غير قابلة للإرجاع');
+  if (!(d.subtotal > 0)) raise('فاتورة بلا قيمة');
+  const winRow = db.prepare('select return_window_days from core_pos_settings where company_id=?').get(COMPANY);
+  const win = winRow && winRow.return_window_days != null ? winRow.return_window_days : 14;
+  const tok = nn(p.manager_token);
+  if (new Date(d.created_at).getTime() < Date.now() - win * 86400000 && !(hasPerm(ctx, 'core') || posToken(ctx, tok, xid)))
+    raise('انتهت مدة الإرجاع (' + win + ' يوم)، يلزم إذن المدير', 'WINDOW');
+  const lines = Array.isArray(p.lines) ? p.lines : null;
+  if (!lines || !lines.length) raise('اختر الأصناف المرتجعة');
+  const num = 'RET-' + pad5(nextSeq('core_ret_seq'));
+  const retId = uuid();
+  db.prepare('insert into core_returns(id,number,doc_id,shift_id,partner_id,reason,refund_method,total,user_id,idem_key,company_id) values(?,?,?,?,?,?,?,0,?,?,?)')
+    .run(retId, num, d.id, s.id, d.partner_id, reason, 'pending', ctx.uid, idem, COMPANY);
+  let tot = 0;
+  for (const it of lines) {
+    const l = db.prepare('select * from core_sales_lines where id=? and doc_id=?').get(nn(it.line_id), d.id);
+    if (!l) raise('سطر غير تابع للفاتورة');
+    const q = Number(it.qty);
+    if (!(q > 0)) raise('كمية المرتجع غير صحيحة');
+    const prev = db.prepare('select coalesce(sum(qty),0) v from core_return_lines where line_id=?').get(l.id).v || 0;
+    if (q > l.qty - prev) raise('الكمية أكبر من المتاح للإرجاع (' + (l.qty - prev) + ')');
+    const rs = it.restock != null ? String(it.restock) : 'stock';
+    if (!['stock', 'damaged'].includes(rs)) raise('حالة الصنف غير صحيحة');
+    const amt = r2(q * l.unit_price * d.total / d.subtotal);
+    tot = r2(tot + amt);
+    db.prepare('insert into core_return_lines(id,return_id,line_id,product_id,warehouse_id,qty,amount,restock) values(?,?,?,?,?,?,?,?)')
+      .run(uuid(), retId, l.id, l.product_id, l.warehouse_id, q, amt, rs);
+    if (rs === 'stock' && l.product_id && l.warehouse_id)
+      stockMove(l.product_id, l.warehouse_id, 'return', q, num, 'return of ' + d.number, ctx.uid);
+  }
+  if (d.returned_total + tot > d.total + 0.01) raise('إجمالي المرتجع أكبر من الفاتورة');
+  if (d.returned_total + tot >= d.total - 0.01 && !(hasPerm(ctx, 'pos_void') || posToken(ctx, tok, xid)))
+    raise('المرتجع الكامل يلزمه إذن المدير', 'FULL_RETURN');
+  tot = Math.min(tot, r2(d.total - d.returned_total));
+  const priorDue = db.prepare('select coalesce(sum(due_reduced),0) v from core_returns where doc_id=? and id<>?').get(d.id, retId).v || 0;
+  const unpaid = Math.max(0, r2(d.total - d.paid_total - priorDue));
+  const dueRed = Math.min(tot, unpaid), rest = r2(tot - dueRed);
+  let cn = 0, refundPaid = 0;
+  if (method === 'credit') cn = rest; else refundPaid = rest;
+  let pm = method;
+  if (method === 'original') {
+    const row = db.prepare('select method from core_payments where doc_id=? order by amount desc limit 1').get(d.id);
+    pm = (row && row.method) || 'cash';
+  }
+  let cashRefund = 0;
+  if (method === 'cash' || pm === 'cash') cashRefund = refundPaid;
+  if (dueRed + cn > 0) {
+    if (!d.partner_id) raise('الرد كرصيد أو على الآجل يلزمه عميل مسجل');
+    db.prepare('update core_partners set balance=balance-? where id=?').run(dueRed + cn, d.partner_id);
+  }
+  if (cashRefund > 0 && cashRefund > posExpected(s.id)) raise('النقدية بالدرج لا تكفي للرد');
+  db.prepare('update core_returns set total=?,refund_method=?,due_reduced=?,credit_note=?,refund_paid=?,refund_cash=? where id=?')
+    .run(tot, pm, dueRed, cn, refundPaid, cashRefund, retId);
+  db.prepare('update core_sales_docs set returned_total=returned_total+? where id=?').run(tot, d.id);
+  audit(ctx, 'pos_return', 'return', num, { invoice: d.number, total: tot, refund_cash: cashRefund, reason });
+  return { id: retId, number: num, total: tot, refund_cash: cashRefund, credit_note: cn, due_reduced: dueRed, method: pm };
+});
+RPC.pos_void = (ctx, p) => tx((xid) => {
+  if (!hasPerm(ctx, 'pos_void')) raise('ليس لديك صلاحية إلغاء الفاتورة');
+  const reason = String(p.reason || '').trim().slice(0, 200);
+  if (!reason) raise('اكتب سبب الإلغاء');
+  const mode = String(p.refund_mode || 'cash').toLowerCase();
+  if (!['cash', 'credit', 'original'].includes(mode)) raise('طريقة رد المبلغ غير صحيحة');
+  const d = db.prepare('select * from core_sales_docs where id=?').get(nn(p.doc_id));
+  if (!d || d.kind !== 'invoice' || !['issued', 'paid'].includes(d.status)) raise('الفاتورة غير قابلة للإلغاء');
+  if (db.prepare('select 1 from core_returns where doc_id=? limit 1').get(d.id))
+    raise('عليها مرتجعات، استخدم مرتجعًا للباقي', 'HAS_RETURNS');
+  const lines = db.prepare('select id, qty from core_sales_lines where doc_id=?').all(d.id)
+    .map((l) => ({ line_id: l.id, qty: l.qty, restock: 'stock' }));
+  const r = RPC.pos_return(ctx, { idem: nn(p.idem) || undefined, doc_id: d.id, reason: 'void',
+    refund_method: mode, lines, manager_token: nn(p.manager_token) || undefined });
+  db.prepare("update core_sales_docs set status='cancelled', notes=substr(coalesce(notes,'') || ? ,1,500) where id=?")
+    .run(' | void: ' + reason, d.id);
+  audit(ctx, 'pos_void', 'sales_doc', d.number, { reason, mode, return: r.number });
+  return Object.assign({}, r, { voided: d.number });
+});
+RPC.pos_hold_save = (ctx, p) => tx(() => {
+  if (!hasPerm(ctx, 'pos_sell')) raise('ليس لديك صلاحية');
+  if (!p.payload || typeof p.payload !== 'object' || Array.isArray(p.payload)) raise('سلة غير صحيحة');
+  const c = db.prepare('select count(*) v from core_hold_carts where company_id=?').get(COMPANY).v;
+  if (c >= 50) raise('عدد الفواتير المعلّقة وصل الحد (50)');
+  const id = uuid();
+  db.prepare('insert into core_hold_carts(id,company_id,name,customer_id,payload,total,user_id) values(?,?,?,?,?,?,?)')
+    .run(id, COMPANY, String(p.name || '').slice(0, 80) || null, nn(p.customer_id), JSON.stringify(p.payload), Number(p.total) || 0, ctx.uid);
+  return { id };
+});
+RPC.pos_hold_delete = (ctx, body) => tx(() => {
+  if (!hasPerm(ctx, 'pos_sell')) raise('ليس لديك صلاحية');
+  db.prepare('delete from core_hold_carts where id=? and company_id=?').run(nn(body.p_id), COMPANY);
+  return { ok: true };
+});
+RPC.pos_hold_take = (ctx, body) => tx(() => {
+  if (!hasPerm(ctx, 'pos_sell')) raise('ليس لديك صلاحية');
+  const r = db.prepare('delete from core_hold_carts where id=? and company_id=? returning *').get(nn(body.p_id), COMPANY);
+  if (!r) return { ok: false };
+  audit(ctx, 'pos_hold_resume', 'hold', body.p_id, { total: r.total, held_by: r.user_id });
+  return { ok: true, payload: JSON.parse(r.payload), customer_id: r.customer_id, total: r.total };
+});
+RPC.pos_item_units = (ctx) => {
+  if (!(hasPerm(ctx, 'pos_sell') || hasPerm(ctx, 'inventory.view'))) raise('ليس لديك صلاحية');
+  return db.prepare("select product_id, sold_by, coalesce(unit_code,'') unit, qty_step step from core_item_settings where sold_by<>'unit' or unit_code is not null").all();
+};
+const pinAttempts = new Map();
+RPC.verify_manager_pin = (ctx, body) => tx(() => {
+  if (!hasPerm(ctx, 'pos')) raise('ليس لديك صلاحية');
+  const key = 'pin:' + ctx.uid, nowMs = Date.now();
+  const rec = (pinAttempts.get(key) || []).filter((t) => nowMs - t < 300000);
+  if (rec.length >= 5) { pinAttempts.set(key, rec); raise('محاولات كثيرة، انتظر 5 دقائق'); }
+  const row = db.prepare('select pin_hash from core_pos_settings where company_id=?').get(COMPANY);
+  if (!row || !row.pin_hash) raise('لم يتم تعيين رمز المدير بعد');
+  if (!body.p_pin || !scryptVerify(body.p_pin, row.pin_hash)) {
+    rec.push(nowMs); pinAttempts.set(key, rec);
+    audit(ctx, 'pos_pin_fail', 'settings', 'pos', {});
+    raise('رمز المدير غير صحيح');
+  }
+  const tok = uuid();
+  db.prepare('insert into core_manager_tokens(token,company_id,issued_to,expires_at) values(?,?,?,?)')
+    .run(tok, COMPANY, ctx.uid, new Date(nowMs + 300000).toISOString());
+  audit(ctx, 'pos_pin_ok', 'settings', 'pos', {});
+  return { token: tok, expires_in: 300 };
+});
+RPC.doc_settings_get = (ctx) => {
+  if (!(hasPerm(ctx, 'pos') || hasPerm(ctx, 'pos.manager'))) raise('غير مصرح');
+  const row = db.prepare('select cfg from core_doc_settings where company_id=?').get(COMPANY);
+  const co = db.prepare('select name_ar,name_en,phone,address,tax_id,commercial_reg,coalesce(is_placeholder,0) is_placeholder from core_company where id=1').get();
+  return { cfg: row && row.cfg ? JSON.parse(row.cfg) : {}, company: co || {} };
+};
+RPC.print_defaults_get = (ctx) => {
+  if (!(hasPerm(ctx, 'pos') || hasPerm(ctx, 'pos.manager') || hasPerm(ctx, 'inventory.view') || hasPerm(ctx, 'sales'))) raise('غير مصرح');
+  const row = db.prepare('select cfg from core_print_defaults where company_id=?').get(COMPANY);
+  return row && row.cfg ? JSON.parse(row.cfg) : {};
+};
+RPC.loyalty_earn_for_sale = () => ({ points: 0 });
+/* ---------- PostgREST subset ---------- */
+const REST_TABLES = new Set(['categories', 'products', 'core_branches', 'core_partners', 'core_shifts',
+  'core_sales_docs', 'core_sales_lines', 'core_payments', 'core_cash_moves', 'core_hold_carts',
+  'core_returns', 'core_return_lines', 'core_stock_levels', 'admin_roles', 'currency_rates',
+  'currency_settings', 'receipt_footer', 'core_item_settings']);
+function restGet(table, query) {
+  if (!REST_TABLES.has(table)) raise('table not allowed', 'NO_TABLE');
+  const cols = new Set(db.prepare('select name from pragma_table_info(?)').all(table).map((r) => r.name));
+  let select = '*', order = '', limit = 1000;
+  const where = [], args = [];
+  for (const [k, raw] of query.entries()) {
+    const v = decodeURIComponent(raw);
+    if (k === 'select') { if (v !== '*') v.split(',').forEach((c) => { if (!cols.has(c)) raise('bad column', 'NO_COL'); }); select = v; continue; }
+    if (k === 'order') { order = v.split(',').map((o) => { const [c, dir] = o.split('.'); if (!cols.has(c)) raise('bad order col', 'NO_COL'); return c + (dir === 'desc' ? ' DESC' : ' ASC'); }).join(','); continue; }
+    if (k === 'limit') { limit = Math.min(parseInt(v, 10) || 1000, 1000); continue; }
+    if (!cols.has(k)) raise('bad filter col', 'NO_COL');
+    const dot = v.indexOf('.');
+    const op = v.slice(0, dot), val = v.slice(dot + 1);
+    if (op === 'eq') { where.push(k + '=?'); args.push(val === 'true' ? 1 : val === 'false' ? 0 : isNaN(Number(val)) || val === '' ? val : Number(val)); }
+    else if (op === 'is' && val === 'null') where.push(k + ' is null');
+    else if (op === 'in') {
+      const list = val.replace(/^\(|\)$/g, '').split(',').filter((x) => x !== '');
+      where.push(k + ' in (' + list.map(() => '?').join(',') + ')');
+      list.forEach((x) => args.push(isNaN(Number(x)) ? x : Number(x)));
+    }
+    else if (['gte', 'lte', 'gt', 'lt', 'neq'].includes(op)) {
+      const sym = { gte: '>=', lte: '<=', gt: '>', lt: '<', neq: '<>' }[op];
+      where.push(k + sym + '?'); args.push(isNaN(Number(val)) ? val : Number(val));
+    } else raise('bad operator', 'NO_OP');
+  }
+  const sql = 'select ' + select + ' from ' + table
+    + (where.length ? ' where ' + where.join(' and ') : '')
+    + (order ? ' order by ' + order : '') + ' limit ' + limit;
+  return db.prepare(sql).all(...args);
+}
+
+/* ---------- HTTP ---------- */
+function send(res, status, obj) {
+  const b = JSON.stringify(obj);
+  res.writeHead(status, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'apikey,authorization,content-type,prefer', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' });
+  res.end(b);
+}
+function readBody(req) {
+  return new Promise((res) => { let d = ''; req.on('data', (c) => (d += c)); req.on('end', () => { try { res(d ? JSON.parse(d) : {}); } catch (e) { res({}); } }); });
+}
+const server = http.createServer(async (req, res) => {
+  try {
+    if (req.method === 'OPTIONS') return send(res, 200, {});
+    const u = new URL(req.url, 'http://x');
+    if (u.pathname === '/auth/v1/token' && req.method === 'POST') {
+      const body = await readBody(req);
+      const grant = u.searchParams.get('grant_type');
+      if (grant === 'password') {
+        const usr = db.prepare('select * from users where email=?').get(String(body.email || '').toLowerCase());
+        if (!usr || !scryptVerify(body.password, usr.pw_hash))
+          return send(res, 400, { error: 'invalid_grant', error_description: 'Invalid login credentials' });
+        const rt = uuid();
+        db.prepare('insert into sessions(refresh_token,user_id,expires_at) values(?,?,?)')
+          .run(rt, usr.id, new Date(Date.now() + 30 * 86400000).toISOString());
+        return send(res, 200, { access_token: signTok(usr), token_type: 'bearer', expires_in: 3600,
+          refresh_token: rt, user: { id: usr.id, email: usr.email, role: 'authenticated', aud: 'authenticated' } });
+      }
+      if (grant === 'refresh_token') {
+        const s = db.prepare('select * from sessions where refresh_token=? and expires_at>?').get(nn(body.refresh_token), now());
+        const usr = s && db.prepare('select * from users where id=?').get(s.user_id);
+        if (!usr) return send(res, 400, { error: 'invalid_grant', error_description: 'Invalid refresh token' });
+        return send(res, 200, { access_token: signTok(usr), token_type: 'bearer', expires_in: 3600,
+          refresh_token: s.refresh_token, user: { id: usr.id, email: usr.email, role: 'authenticated', aud: 'authenticated' } });
+      }
+      return send(res, 400, { error: 'invalid_request', error_description: 'unknown grant_type' });
+    }
+    if (u.pathname === '/auth/v1/user' && req.method === 'GET') {
+      const ctx = ctxOf(req);
+      if (!ctx) return send(res, 401, { message: 'invalid token' });
+      return send(res, 200, { id: ctx.uid, email: ctx.email, role: 'authenticated', aud: 'authenticated' });
+    }
+    if (u.pathname.startsWith('/rest/v1/rpc/') && req.method === 'POST') {
+      const ctx = ctxOf(req);
+      if (!ctx) return send(res, 401, { message: 'invalid token' });
+      const name = u.pathname.slice('/rest/v1/rpc/'.length);
+      const fn = RPC[name];
+      if (!fn) return send(res, 404, { message: 'unknown function' });
+      const body = await readBody(req);
+      const arg = (body && typeof body.p === 'object' && body.p !== null) ? body.p : body;
+      return send(res, 200, fn(ctx, arg || {}));
+    }
+    if (u.pathname.startsWith('/rest/v1/') && req.method === 'GET') {
+      const ctx = ctxOf(req);
+      if (!ctx) return send(res, 401, { message: 'invalid token' });
+      return send(res, 200, restGet(u.pathname.slice('/rest/v1/'.length), u.searchParams));
+    }
+    return send(res, 404, { message: 'not found' });
+  } catch (e) {
+    if (e instanceof RE) return send(res, 400, { code: 'P0001', message: (e.code ? e.code + ': ' : '') + e.message, details: null, hint: null });
+    console.error(e);
+    return send(res, 500, { message: 'internal error' });
+  }
+});
+server.listen(PORT, '127.0.0.1', () => console.log('uno-pos-local listening on 127.0.0.1:' + PORT + ' db=' + DB_PATH));
