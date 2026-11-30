@@ -125,8 +125,10 @@ module.exports = function install(a, acc, purch) {
        reads false as soon as a cash sale is paid. cash_ties is the honest version: GL cash against
        treasury cash plus what the drawers hold (open = expected, closed = counted). */
     const cashTies = Math.abs(r2(cashGl - r2(treasuryCash + drawers))) < 0.01;
-    const stock = r2(all(`select balance_after, avg_after from core_stock_moves where seq in
-      (select max(seq) from core_stock_moves group by product_id,warehouse_id)`).reduce((s, m) => s + m.balance_after * m.avg_after, 0));
+    /* the stock side of the tie has to be measured on the same date as the ledger side. Reading the latest
+       move per product ignored as_of, so asking for any date before the last movement compared today's stock
+       against that day's books and reported a mismatch that never existed. */
+    const stock = r2(one(`select coalesce(sum(qty*unit_cost),0) v from core_stock_moves where move_date<=?`, up).v);
     const invGl = r2(one(`select coalesce(sum(l.debit-l.credit),0) v from journal_lines l join journal_entries e on e.id=l.entry_id and e.status='posted'
       join account_roles r on r.account_id=l.account_id where r.role_key='ar_inventory_goods' and e.entry_date<=?`, up).v);
     const st = one('select * from accounting_settings where id=1') || {};

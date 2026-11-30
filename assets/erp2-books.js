@@ -2176,6 +2176,14 @@
   function tbName(r) { return ar() ? (r.ar || r.en || r.code) : (r.en || r.ar || r.code); }
   function tbTypeLabel(t) { var x = TB_TYPE[t]; return x ? T(x[0], x[1]) : String(t || ''); }
   function tbDate(v) { var s = String(v || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '—'; }
+  function tbEcho(v) {
+    var s = tbDate(v);
+    if (s === '—') return '—';
+    try {
+      return new Intl.DateTimeFormat(T('ar', 'en') === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB',
+        { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(s + 'T12:00:00'));
+    } catch (e) { return s; }
+  }
 
   function loadTrial(ctx) {
     return U.api.call('erp_trial_balance', { as_of: ctx.filters.as_of || '' }).then(function (d) {
@@ -2201,8 +2209,12 @@
           'Every account balance from the start of the books to the date you pick. A debit balance sits in the debit column, a credit balance in the credit column, and the two columns must agree.')) + '</p>' +
       '</div>' +
       '<div class="u2d-head-act">' +
+        /* the picker shows the date in whatever order the device's locale uses (12/01/2026 on an en-US
+           phone), which reads as either 12 January or 1 December. The date the report is actually built on is
+           printed beside it with its month named, so there is nothing left to guess. */
         '<label class="u2tb-date"><span>' + esc(T('حتى تاريخ', 'As of')) + '</span>' +
-          '<input type="date" class="num" data-u2tb-date value="' + esc(tbDate(d.as_of)) + '"></label>' +
+          '<input type="date" class="num" data-u2tb-date value="' + esc(tbDate(d.as_of)) + '">' +
+          '<b class="u2tb-echo num" data-u2tb-echo>' + esc(tbEcho(d.as_of)) + '</b></label>' +
         '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2tb-export">' + U.icon('download', 16) +
           '<span>' + esc(T('تصدير', 'Export')) + '</span></button>' +
       '</div>' +

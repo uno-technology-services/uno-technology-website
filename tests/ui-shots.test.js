@@ -29,7 +29,9 @@ const VIEWS = [
   ['erp.html#erp/inventory/inventory.ledger', 'ERP stock ledger', 'inventory.ledger', 'حركات المخزون'],
   ['erp.html#erp/accounting/accounting.trial', 'ERP trial balance', 'accounting.trial', 'ميزان المراجعة'],
   ['erp2-stock.html', 'ERP stock screen'],
-  ['store2-home.html', 'storefront']
+  /* the storefront reads its catalogue from the live site, which this harness blocks on purpose: what is
+     photographed here is its offline state, and the label says so rather than claiming a verified storefront */
+  ['store2-home.html', 'storefront (offline state)', null, 'المتجر غير متصل']
 ];
 const SIZES = [[390, 844, 'mobile'], [1440, 900, 'desktop']];
 
@@ -81,6 +83,10 @@ const SIZES = [[390, 844, 'mobile'], [1440, 900, 'desktop']];
           }
           return { vw, docW, wide, widest, len: txt.length, tiny, sample: txt.slice(0, 60) };
         });
+        if (heading && !screenId) {
+          const body = await page.evaluate(() => document.body.innerText || '');
+          ok(mode + ' ' + label + ': shows what its label claims', body.indexOf(heading) >= 0, { want: heading });
+        }
         if (screenId) {
           const shown = await page.evaluate(() => ({ hash: location.hash, head: (document.querySelector('.uerp h1') || {}).textContent || '', body: document.body.innerText || '' }));
           ok(mode + ' ' + label + ': the shell stayed on the screen that was asked for', shown.hash.indexOf(screenId) >= 0, { want: screenId, hash: shown.hash });

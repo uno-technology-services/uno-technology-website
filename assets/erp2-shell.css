@@ -1758,6 +1758,9 @@ html .uerp .u2tb-date{ display:flex; align-items:center; gap:8px; height:44px; p
 html .uerp .u2tb-date > span{ font-size:12px; font-weight:800; color:var(--ink-3); white-space:nowrap }
 html .uerp .u2tb-date input{ border:0; background:transparent; font:inherit; font-size:13px; font-weight:700; color:var(--ink);
   outline:none; direction:ltr; min-width:118px }
+html .uerp .u2tb-echo{ font-size:12px; font-weight:800; color:var(--ink-2); white-space:nowrap }
+@media (max-width:560px){ html .uerp .u2tb-date{ height:auto; min-height:44px; flex-wrap:wrap; padding:6px 10px; gap:4px 8px }
+  html .uerp .u2tb-date input{ min-width:104px } }
 html .uerp .u2tb-checks{ display:flex; flex-wrap:wrap; gap:8px }
 html .uerp .u2tb-check{ display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 12px; border-radius:99px;
   font-size:12px; font-weight:800; border:1px solid var(--line); background:var(--surface); color:var(--ink-2) }
