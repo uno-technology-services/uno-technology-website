@@ -338,3 +338,14 @@ New suite `tests/erp-double-submit.test.js`, 8/8 (real browser, real backend).
 
 ### Defect found and fixed: every tap minted a new idempotency key
 `erp-accounting.js` and `erp-purchasing.js` called `U.util.uid('ref')` inside the submit handler, so each tap produced a different key and the server had no way to see the second as a repeat. Each sheet now keeps one key for as long as it is open (cleared on success, kept on failure so a retry after a dropped connection is recognised), and the submit button is disabled while the request is in flight. erp screens 114/114 after the change.
+
+## Reports under a live shop and across a restart — 23:27
+New suite `tests/erp-reports-live.test.js`, 11/11.
+- The daily sales report renders with its period stated and numbers in it.
+- A cash sale rung up on the till shows on the next look at the screen.
+- The backend SIGKILLed and restarted under the open screen: a range chip reloads instead of leaving a stale period, the numbers still include the sale, and the server agrees with what is on screen.
+- The item profitability report renders and lists what sold.
+- No page errors.
+No defect here: the reports reload from the server on every range change and survive the restart.
+
+Also confirmed with `UNO_HARDEN=1`: full cycle 43, concurrency 38, staff dupes 22 all green in the hardened configuration too.
