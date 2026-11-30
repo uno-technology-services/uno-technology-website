@@ -42,17 +42,17 @@
 
       <section class="sa-shift">
         <div class="sa-shift-h">
-          <span id="sumLbl" data-i="sumLbl">ملخص اليوم</span>
-          <span class="sa-pill" data-i="demoPill">نموذج</span>
+          <span id="sumLbl"></span>
+          <span class="sa-pill" id="demoPill" hidden></span>
         </div>
-        <div class="sa-clock num"><span id="jobsN">3</span><small data-i="jobsUnit">مهام</small></div>
-        <div class="sa-shift-sub" id="sumSub" data-i="sumSub">مهمة واحدة تمّت · ٤ ساعات و١٨ دقيقة في الموقع</div>
+        <div class="sa-clock num"><span id="jobsN">0</span><small data-i="jobsUnit"></small></div>
+        <div class="sa-shift-sub" id="sumSub"></div>
       </section>
 
       <div class="sa-quick" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-        <div class="sa-q" style="cursor:default"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></i><b class="num" id="kDone">1</b><span data-i="kDone">تمّت</span></div>
-        <div class="sa-q" style="cursor:default"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8V12l3 1.8"/></svg></i><b class="num" id="kOpen">2</b><span data-i="kOpen">مفتوحة</span></div>
-        <div class="sa-q" style="cursor:default"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 12h16M4 6h10M4 18h7"/></svg></i><b class="num" id="kKm">18</b><span data-i="kKm">كم</span></div>
+        <div class="sa-q" style="cursor:default"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></i><b class="num" id="kDone">0</b><span data-i="kDone">تمّت</span></div>
+        <div class="sa-q" style="cursor:default"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8V12l3 1.8"/></svg></i><b class="num" id="kOpen">0</b><span data-i="kOpen">مفتوحة</span></div>
+        <div class="sa-q" style="cursor:default"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 12h16M4 6h10M4 18h7"/></svg></i><b class="num" id="kAtt">0</b><span data-i="kAtt"></span></div>
       </div>
 
       <div class="sa-sec"><h2 data-i="logT">سجل المهام</h2></div>
@@ -60,7 +60,7 @@
 
       <div class="sa-tip">
         <div class="sa-tip-art" id="tipArt" aria-hidden="true"></div>
-        <p><b data-i="botName">مساعد أونو</b><span data-i="tip">التقرير ده بيتجمع من تسجيل الوصول والإنجاز. في النموذج الأرقام ثابتة، مش محسوبة من مهام حقيقية.</span></p>
+        <p><b data-i="botName">مساعد أونو</b><span data-i="tip"></span></p>
       </div>
 
     </div>
@@ -89,135 +89,141 @@
 </div>
 
 <script src="assets/uno-bot.js?v=20261128g"></script>
+<script src="assets/config.js?v=1"></script>
+<script src="assets/pos2-api.js?v=2"></script>
 <script>
+/* staff2 shared client: session gate, Arabic/English, theme, nav, toast, error text. Server is the authority; nothing here invents data. */
 (function () {
   'use strict';
-  var root = document.getElementById('sa');
-  var toast = document.getElementById('toast');
-  var lang = 'ar';
-  var range = 'today';
-
-  var DATA = {
-    today: { jobs: 3, done: 1, open: 2, km: 18, ar: 'مهمة واحدة تمّت · 4 ساعات و18 دقيقة في الموقع', en: '1 job done · 4h 18m on site' },
-    week:  { jobs: 14, done: 11, open: 3, km: 96, ar: '11 مهمة تمّت · 22 ساعة في الموقع', en: '11 jobs done · 22h on site' },
-    month: { jobs: 47, done: 41, open: 6, km: 320, ar: '41 مهمة تمّت · 84 ساعة في الموقع', en: '41 jobs done · 84h on site' }
-  };
-
-  var LOG = [
-    { t:'09:00', ar:'عميل تجريبي 3', en:'Demo customer 3', sar:'مراجعة شبكة', sen:'Network check', st:'done' },
-    { t:'10:30', ar:'عميل تجريبي 1', en:'Demo customer 1', sar:'تركيب راك', sen:'Rack install', st:'now' },
-    { t:'12:00', ar:'عميل تجريبي 5', en:'Demo customer 5', sar:'صيانة طابعة', sen:'Printer service', st:'next' }
-  ];
-
-  var I18N = {
-    title: ['تقريري', 'My report'],
-    rToday: ['اليوم', 'Today'],
-    rWeek: ['هذا الأسبوع', 'This week'],
-    rMonth: ['هذا الشهر', 'This month'],
-    sumLbl: ['ملخص اليوم', 'Summary'],
-    sumToday: ['ملخص اليوم', 'Today'],
-    sumWeek: ['ملخص الأسبوع', 'This week'],
-    sumMonth: ['ملخص الشهر', 'This month'],
-    demoPill: ['نموذج', 'Prototype'],
-    jobsUnit: ['مهام', 'jobs'],
-    kDone: ['تمّت', 'Done'],
-    kOpen: ['مفتوحة', 'Open'],
-    kKm: ['كم', 'km'],
-    logT: ['سجل المهام', 'Job log'],
-    stNow: ['جارية', 'Now'],
-    stNext: ['قادمة', 'Next'],
-    stDone: ['تمّت', 'Done'],
+  var P = window.Pos2, SA = window.SA = {}, lang = 'ar', hooks = {}, I18N = {}, toast = document.getElementById('toast');
+  try { if (localStorage.getItem('uno-lang') === 'en') lang = 'en'; } catch (e) {}
+  var COMMON = {
     botName: ['مساعد أونو', 'Uno assistant'],
-    tip: ['التقرير ده بيتجمع من تسجيل الوصول والإنجاز. في النموذج الأرقام ثابتة، مش محسوبة من مهام حقيقية.', 'This report is built from check-in and completion times. In the prototype the numbers are fixed, not computed from real jobs.'],
-    navHome: ['الرئيسية', 'Home'],
-    navJobs: ['المهام', 'Jobs'],
-    navScan: ['المسح', 'Scan'],
-    navMe: ['حسابي', 'Me'],
-    tTab: ['نموذج — الشاشة دي لسه ما اتبنتش', 'Prototype — that screen is not built yet']
+    navHome: ['الرئيسية', 'Home'], navJobs: ['المهام', 'Jobs'], navScan: ['المسح', 'Scan'], navChats: ['المحادثات', 'Chats'], navMe: ['حسابي', 'Me'],
+    stNow: ['جارية', 'Now'], stNext: ['قادمة', 'Next'], stDone: ['تمّت', 'Done']
   };
-  function t(k) { var p = I18N[k]; return p ? p[lang === 'ar' ? 0 : 1] : k; }
+  var EN = { FORBIDDEN: 'You do not have permission for that', NOT_FOUND: 'Not found', STATE: 'That change is not allowed in the current state', CHECKLIST: 'Finish the checklist first',
+    STOCK: 'Not enough stock for one of the parts', ALREADY: 'Already recorded today', NO_CHECKIN: 'No check-in recorded today', TITLE: 'A title is required', QTY: 'Quantity must be above zero',
+    NAME: 'A part name is required', ITEM: 'Item not found', IMAGE: 'The image is invalid or too large', BODY: 'The message is empty', CODE: 'Type a code first',
+    NETWORK: 'Cannot reach the server', USER: 'Staff member not found', PRIORITY: 'Invalid priority', DATE: 'Invalid date', STATUS: 'Invalid status', PATH: 'Missing photo path', WAREHOUSE: 'No warehouse set up', LOGIN: 'Wrong email or password', NO_SESSION: 'Please sign in' };
+  var ST = { new: ['جديدة', 'New'], assigned: ['معيّنة', 'Assigned'], on_the_way: ['في الطريق', 'On the way'], in_progress: ['جارية', 'In progress'], waiting_parts: ['بانتظار قطع', 'Waiting parts'],
+    pending_approval: ['بانتظار الاعتماد', 'Awaiting approval'], approved: ['معتمدة', 'Approved'], closed: ['مغلقة', 'Closed'], cancelled: ['ملغاة', 'Cancelled'] };
+  var PR = { low: ['منخفضة', 'Low'], normal: ['عادية', 'Normal'], high: ['عالية', 'High'], urgent: ['عاجلة', 'Urgent'] };
+  var ROLE = { admin: ['مدير النظام', 'Administrator'], manager: ['مدير الفرع', 'Branch manager'], cashier: ['كاشير', 'Cashier'], technician: ['فني', 'Technician'] };
+  SA.ST = ST; SA.PR = PR;
+  SA.lang = function () { return lang; };
+  SA.t = function (p) { return p ? p[lang === 'ar' ? 0 : 1] : ''; };
+  SA.role = function (r) { return ROLE[r] ? SA.t(ROLE[r]) : r; };
+  SA.stLabel = function (s) { return ST[s] ? SA.t(ST[s]) : s; };
+  SA.stClass = function (s) { return s === 'on_the_way' || s === 'in_progress' ? 'is-now' : ['approved', 'closed', 'pending_approval'].indexOf(s) >= 0 ? 'is-done' : 'is-next'; };
+  SA.on = function (act, fn) { hooks[act] = fn; };
+  SA.el = function (tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  SA.loc = function () { return lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB'; };
+  var TZ = 'Africa/Cairo';
+  SA.hm = function (iso) { return iso ? new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: TZ }) : '—'; };
+  SA.dm = function (iso) { return iso ? new Date(iso).toLocaleDateString(SA.loc(), { day: 'numeric', month: 'short', timeZone: TZ }) : '—'; };
+  SA.dayOf = function (iso) { return new Date(iso).toLocaleDateString('en-CA', { timeZone: TZ }); };
+  SA.today = function () { return SA.dayOf(Date.now()); };
+  SA.num = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  SA.dur = function (min) { min = Math.max(0, Math.round(min || 0)); var h = Math.floor(min / 60), m = min % 60; return lang === 'ar' ? (h ? h + ' س ' : '') + m + ' د' : (h ? h + 'h ' : '') + m + 'm'; };
+  SA.flash = function (msg) { toast.textContent = msg; toast.classList.add('is-on'); clearTimeout(SA.flash.t); SA.flash.t = setTimeout(function () { toast.classList.remove('is-on'); }, 2800); };
+  SA.err = function (e) { var c = e && e.code; if (lang === 'en' && EN[c]) return EN[c]; return (e && (e.ar || e.message)) || 'error'; };
+  SA.demo = function () { return SA.el('span', 'sa-demo', SA.t(['بيانات تجريبية', 'Demo data'])); };
+  SA.rpc = function (n, a) {
+    return P.rpc(n, a).catch(function (e) { if (e && (e.code === 'NO_SESSION' || e.status === 401)) SA.login(); throw e; });
+  };
+  SA.cfgLine = function () { var c = P.cfg(); return c.url.replace(/^https?:\/\//, '') + (c.local ? '' : ' ⚠'); };
 
-  function paint() {
-    var d = DATA[range];
-    var tKey = range === 'week' ? 'sumWeek' : range === 'month' ? 'sumMonth' : 'sumToday';
-    var sumEl = document.getElementById('sumLbl');
-    if (sumEl) { sumEl.setAttribute('data-i', tKey); sumEl.textContent = t(tKey); }
-    document.getElementById('jobsN').textContent = d.jobs;
-    document.getElementById('kDone').textContent = d.done;
-    document.getElementById('kOpen').textContent = d.open;
-    document.getElementById('kKm').textContent = d.km;
-    document.getElementById('sumSub').textContent = lang === 'ar' ? d.ar : d.en;
+  SA.login = function () {
+    if (document.getElementById('saLogin')) return;
+    var root = document.getElementById('sa'), box = SA.el('form', 'sa-login'); box.id = 'saLogin';
+    box.appendChild(SA.el('img', 'sa-mark')).src = 'assets/logo-circle.png';
+    var h = SA.el('h2', '', ''), em = SA.el('input'), pw = SA.el('input'), btn = SA.el('button', 'sa-btn'), er = SA.el('p', 'sa-login-e'), cf = SA.el('p', 'sa-login-c num');
+    em.type = 'email'; em.autocomplete = 'username'; em.required = true; em.dir = 'ltr'; pw.type = 'password'; pw.autocomplete = 'current-password'; pw.required = true; pw.dir = 'ltr'; btn.type = 'submit';
+    var paint = function () { h.textContent = SA.t(['تسجيل الدخول', 'Sign in']); em.placeholder = SA.t(['البريد الإلكتروني', 'Email']); pw.placeholder = SA.t(['كلمة المرور', 'Password']); btn.textContent = SA.t(['دخول', 'Sign in']); cf.textContent = SA.cfgLine(); };
+    paint(); SA.onLoginLang = paint;
+    [h, em, pw, er, btn, cf].forEach(function (n) { box.appendChild(n); });
+    box.onsubmit = function (ev) {
+      ev.preventDefault(); btn.disabled = true; er.textContent = '';
+      P.auth.login(em.value.trim(), pw.value).then(function () { location.reload(); }, function (e) { btn.disabled = false; er.textContent = SA.err(e); });
+    };
+    root.appendChild(box); em.focus();
+  };
 
-    var log = document.getElementById('log');
-    log.textContent = '';
-    LOG.forEach(function (j) {
-      var row = document.createElement('a');
-      row.className = 'sa-job' + (j.st === 'now' ? ' is-now' : '');
-      row.href = 'staff2-job.html';
-      var tt = document.createElement('span');
-      tt.className = 'sa-job-t num';
-      tt.textContent = j.t;
-      var m = document.createElement('span');
-      m.className = 'sa-job-m';
-      var nm = document.createElement('b');
-      nm.textContent = lang === 'ar' ? j.ar : j.en;
-      var sub = document.createElement('span');
-      sub.textContent = lang === 'ar' ? j.sar : j.sen;
-      m.appendChild(nm); m.appendChild(sub);
-      var st = document.createElement('span');
-      st.className = 'sa-st ' + (j.st === 'now' ? 'is-now' : j.st === 'done' ? 'is-done' : 'is-next');
-      st.textContent = t(j.st === 'now' ? 'stNow' : j.st === 'done' ? 'stDone' : 'stNext');
-      row.appendChild(tt); row.appendChild(m); row.appendChild(st);
-      log.appendChild(row);
-    });
+  function applyLang(next, keep) {
+    lang = next; document.documentElement.lang = next; document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+    if (!keep) { try { localStorage.setItem('uno-lang', next); } catch (e) {} }
+    var ll = document.getElementById('langLabel'); if (ll) ll.textContent = next === 'ar' ? 'EN' : 'ع';
+    [].forEach.call(document.querySelectorAll('[data-i]'), function (n) { var p = I18N[n.getAttribute('data-i')]; if (p) n.textContent = p[next === 'ar' ? 0 : 1]; });
+    [].forEach.call(document.querySelectorAll('[data-ph]'), function (n) { var p = I18N[n.getAttribute('data-ph')]; if (p) n.setAttribute('placeholder', p[next === 'ar' ? 0 : 1]); });
+    if (SA.onLoginLang) SA.onLoginLang();
+    if (SA.onLang) SA.onLang();
   }
-
-  function applyLang(next) {
-    lang = next;
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
-    document.getElementById('langLabel').textContent = next === 'ar' ? 'EN' : 'ع';
-    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) {
-      var pair = I18N[el.getAttribute('data-i')];
-      if (pair) el.textContent = pair[next === 'ar' ? 0 : 1];
-    });
-    paint();
+  function applyTheme(next, keep) {
+    document.documentElement.setAttribute('data-theme', next);
+    if (!keep) { try { localStorage.setItem('uno-theme', next); } catch (e) {} }
   }
-  function applyTheme(next) { document.documentElement.setAttribute('data-theme', next); }
-  function flash(msg) {
-    toast.textContent = msg;
-    toast.classList.add('is-on');
-    clearTimeout(flash.t);
-    flash.t = setTimeout(function () { toast.classList.remove('is-on'); }, 2400);
-  }
-
-  root.addEventListener('click', function (e) {
-    var chip = e.target.closest('[data-r]');
-    if (chip) {
-      range = chip.getAttribute('data-r');
-      Array.prototype.forEach.call(document.querySelectorAll('[data-r]'), function (c) { c.classList.toggle('is-on', c === chip); });
-      paint();
-      return;
-    }
-    var b = e.target.closest('[data-act]');
-    if (!b) return;
+  SA.nav = function () {
+    var bs = document.querySelectorAll('.sa-nav button'), map = bs.length === 5 ? ['staff2-home.html', 'staff2-jobs.html', 'staff2-scan.html', 'staff2-chats.html', 'staff2-me.html'] : ['staff2-home.html', 'staff2-jobs.html', 'staff2-scan.html', 'staff2-me.html'];
+    [].forEach.call(bs, function (b, i) { b.setAttribute('data-href', map[i]); });
+  };
+  document.getElementById('sa').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.getAttribute('data-act');
     if (act === 'lang') applyLang(lang === 'ar' ? 'en' : 'ar');
     else if (act === 'theme') applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    else if (act === 'tab') {
-      Array.prototype.forEach.call(document.querySelectorAll('.sa-nav button'), function (x) { x.classList.remove('is-on'); });
-      b.classList.add('is-on');
-      flash(t('tTab'));
-    }
+    else if (act === 'tab') { var h = b.getAttribute('data-href'); if (h && h !== location.pathname.split('/').pop()) location.href = h; }
+    else if (hooks[act]) hooks[act](b, e);
   });
-
-  applyLang('ar');
-  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
-
-  if (window.UnoBot) {
-    var slot = document.getElementById('tipArt');
-    if (slot) UnoBot.mount(slot, { state: 'happy' });
+  /* page entry: SA.start({ i18n, render(me) }) ; render must be safe to call again (language switch) */
+  SA.start = function (cfg) {
+    for (var k in COMMON) I18N[k] = COMMON[k];
+    for (var k2 in (cfg.i18n || {})) I18N[k2] = cfg.i18n[k2];
+    SA.I18N = I18N; SA.nav();
+    var again = function () { if (SA.me && cfg.render) cfg.render(SA.me, true); };
+    SA.onLang = again;
+    applyLang(lang, true); applyTheme(document.documentElement.getAttribute('data-theme') || 'light', true);
+    if (window.UnoBot) { var slot = document.getElementById('tipArt'); if (slot) UnoBot.mount(slot, { state: 'happy' }); }
+    if (!P) { SA.flash('pos2-api.js missing'); return; }
+    /* a ?local=1 or ?api=<local url> run is remembered so the page-to-page links keep pointing at the local server (local URLs only) */
+    if (/[?&](local|api)=/.test(location.search) && P.isLocal()) { try { localStorage.setItem('uno_cfg_override', JSON.stringify({ url: P.cfg().url, key: P.cfg().key })); } catch (e) {} }
+    if (!P.auth.loggedIn()) { SA.login(); return; }
+    SA.rpc('staff_me').then(function (me) { SA.me = me; cfg.render(me, false); }, function (e) { if (!document.getElementById('saLogin')) SA.flash(SA.err(e)); });
+  };
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var range = 'today', data = null;
+  var I = {
+    title: ['تقريري', 'My report'], rToday: ['اليوم', 'Today'], rWeek: ['هذا الأسبوع', 'This week'], rMonth: ['هذا الشهر', 'This month'],
+    sumToday: ['ملخص اليوم', 'Today'], sumWeek: ['ملخص الأسبوع', 'This week'], sumMonth: ['ملخص الشهر', 'This month'],
+    jobsUnit: ['مهام', 'jobs'], kDone: ['تمّت', 'Done'], kOpen: ['مفتوحة', 'Open'], kAtt: ['حضور', 'Attendance'], logT: ['سجل المهام', 'Job log'],
+    tip: ['التقرير بيتجمع من حالات المهام ووقت الحضور والانصراف المسجّل. الكيلومترات غير متاحة لأن الموقع لا يُسجَّل.', 'This report is built from job statuses and recorded check-in and check-out times. Distance is not available because location is not recorded.'],
+    empty: ['لا توجد مهام في هذه الفترة', 'No jobs in this period'], hasDemo: ['يتضمن بيانات تجريبية', 'Includes demo data'], onSite: ['في الموقع', 'on site']
+  };
+  function paint() {
+    document.querySelectorAll('[data-r]').forEach(function (c) { c.classList.toggle('is-on', c.getAttribute('data-r') === range); });
+    if (!data) return;
+    var d = data, key = range === 'week' ? 'sumWeek' : range === 'month' ? 'sumMonth' : 'sumToday', hasDemo = d.log.some(function (j) { return j.is_demo; });
+    document.getElementById('sumLbl').textContent = SA.t(I[key]);
+    document.getElementById('demoPill').textContent = hasDemo ? SA.t(I.hasDemo) : ''; document.getElementById('demoPill').hidden = !hasDemo;
+    document.getElementById('jobsN').textContent = d.jobs; document.getElementById('kDone').textContent = d.done; document.getElementById('kOpen').textContent = d.open;
+    document.getElementById('kAtt').textContent = SA.dur(d.attendance_minutes);
+    document.getElementById('sumSub').textContent = d.done + ' ' + SA.t(I.kDone) + ' · ' + SA.dur(d.site_minutes) + ' ' + SA.t(I.onSite);
+    var log = document.getElementById('log'); log.textContent = '';
+    if (!d.log.length) log.appendChild(SA.el('p', 'sa-note-s', SA.t(I.empty)));
+    d.log.forEach(function (j) {
+      var a = SA.el('a', 'sa-job' + (SA.stClass(j.status) === 'is-now' ? ' is-now' : '')); a.href = 'staff2-job.html?id=' + encodeURIComponent(j.id);
+      a.appendChild(SA.el('span', 'sa-job-t num', j.scheduled_at ? (SA.dayOf(j.scheduled_at) === SA.today() ? SA.hm(j.scheduled_at) : SA.dm(j.scheduled_at)) : '—'));
+      var m = SA.el('span', 'sa-job-m'); m.appendChild(SA.el('b', '', j.partner_name || j.title)); var sub = SA.el('span', '', j.title + ' · ' + j.job_no); if (j.is_demo) sub.appendChild(SA.demo()); m.appendChild(sub);
+      a.appendChild(m); a.appendChild(SA.el('span', 'sa-st ' + SA.stClass(j.status), SA.stLabel(j.status))); log.appendChild(a);
+    });
   }
+  function load() { SA.rpc('staff_report', { p_range: range }).then(function (r) { data = r; paint(); }, function (e) { SA.flash(SA.err(e)); }); }
+  document.querySelector('.sa-chips').addEventListener('click', function (e) { var c = e.target.closest('[data-r]'); if (c) { range = c.getAttribute('data-r'); load(); } });
+  SA.start({ i18n: I, render: function (m, again) { if (again) paint(); else load(); } });
 })();
 </script>
 <script src="assets/uno2-a11y.js?v=1" defer></script>
