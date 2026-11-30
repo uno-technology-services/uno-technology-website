@@ -1462,8 +1462,12 @@
   };
 
   ui.steps = function (items, activeIdx) {
+    var last = items.length - 1;
+    var ai = Math.max(0, Math.min(Number(activeIdx) || 0, last));
     return '<ol class="steps">' + items.map(function (s, i) {
-      var st = i < activeIdx ? 'done' : i === activeIdx ? 'active' : 'todo';
+      /* the last step standing for the finished state (a paid invoice) reads as
+         done; an active dot there printed a bare step number instead of a check */
+      var st = i < ai ? 'done' : i === ai ? (i === last ? 'done' : 'active') : 'todo';
       return '<li class="step step--' + st + '"><span class="step-dot">' + (st === 'done' ? icon('check', 12) : (i + 1)) + '</span>' +
         '<span class="step-lbl">' + esc(s) + '</span></li>';
     }).join('') + '</ol>';
@@ -2298,6 +2302,16 @@
     };
   }
 
+  /* phones show the current screen name in the header; the shell is built once,
+     so the title has to move with every route change or it stays on the screen
+     the app happened to open with */
+  function syncTopbarTitle(root) {
+    var el = (root || rootEl() || {}).querySelector && (root || rootEl()).querySelector('.topbar .topbar-title');
+    if (!el) return;
+    var txt = currentTitle();
+    if (el.textContent !== txt) el.textContent = txt;
+  }
+
   var renderToken = 0;
   function renderScreen() {
     var root = rootEl();
@@ -2305,6 +2319,7 @@
     var page = root.querySelector('.page');
     if (!page) return;
     var s = currentScreen();
+    syncTopbarTitle(root);
     if (!s) {
       page.innerHTML = ui.empty({ title: t('app.empty'), hint: '', icon: 'grid' });
       return;

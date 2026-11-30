@@ -280,3 +280,10 @@ All suites green: 27, 47, 24, 43, 18, 113, 22, 10, 61+23, 31, 44, 77, 19, 17, 63
 - `u2t-row` at <=560px: doc cell wraps (number then chip, ellipsis), amount pinned end and `nowrap`, balance pinned end. Kills the amount-over-pill overlap.
 - erp screens suite 114/114 green.
 - Still open from the same bundle: erp2-invoices mobile remaining-amount overlap, erp2-chrome mobile topbar title stuck on the last route, kernel `ui.steps` last step as a bare number.
+
+## M7 mobile defects — pass 2: title, steps, invoice row (390x844, live backend)
+- `erp-kernel.js`: the top bar title is written once when the shell is built and never moved with the route, so on phones the header stayed on whichever screen the app opened with. `renderScreen` now syncs `.topbar-title` from `currentTitle()`; verified on three screens (فواتير الموردين / الخزائن والبنوك / فاتورة مشتريات), each showing its own name.
+- `ui.steps`: a flow sitting on its last step (a paid invoice) was rendered `active`, which printed a bare step number ("6") next to "مدفوعة". The last step now reads `done` (check) whenever the index reaches it. Verified on a partially paid invoice: 6 steps, six checks, label "مدفوعة".
+- `erp2-invoices` phone table: status pill could overflow its column and paint over the remaining amount. Column widths rebalanced (doc 42 / state 26 / remaining 32), the pill wraps to two lines instead of clipping ("مدفوعة جزئيًا" now fully readable), amount pinned to its column. Measured overlap 0px, chip clip 0px at 390px.
+- `erp2-books` treasuries phone rows: doc cell wraps number + kind pill, amount and balance pinned end. Measured overlap 0px; movement row reads "PV-00002 · سداد مورد · مورد البضاعة الجملة · الخزنة الرئيسية · −1,500.00 · 7,500.00".
+- erp screens suite 114/114.
