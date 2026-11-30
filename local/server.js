@@ -27,6 +27,15 @@ if (!db.prepare('select 1 from accounts limit 1').get())
 }
 /* staff app (M6): jobs, parts, photos, HR basics, chats. Both files are idempotent. */
 db.exec(fs.readFileSync(path.join(ROOT, 'staff_schema.sql'), 'utf8'));
+/* the technician's phone loses signal and taps twice: a part, a task and a chat message each
+   carry the client's key so the second tap returns the first row instead of writing another. */
+{
+  for (const t of ['staff_job_parts', 'staff_tasks', 'staff_chat_msgs', 'core_hold_carts']) {
+    const have = new Set(db.prepare('pragma table_info(' + t + ')').all().map((c) => c.name));
+    if (!have.has('client_ref')) db.exec('alter table ' + t + ' add column client_ref TEXT');
+    db.exec('create unique index if not exists ux_' + t + '_ref on ' + t + '(client_ref) where client_ref is not null');
+  }
+}
 db.exec(fs.readFileSync(path.join(ROOT, 'staff_seed.sql'), 'utf8'));
 
 const r2 = (v) => Math.round((Number(v) + Number.EPSILON) * 100) / 100;
@@ -472,11 +481,14 @@ RPC.pos_void = (ctx, p) => tx((xid) => {
 RPC.pos_hold_save = (ctx, p) => tx(() => {
   if (!hasPerm(ctx, 'pos_sell')) raise('ليس لديك صلاحية');
   if (!p.payload || typeof p.payload !== 'object' || Array.isArray(p.payload)) raise('سلة غير صحيحة');
+  /* the hold button is easy to hit twice on a slow phone: one key, one held cart */
+  const hRef = nn(p.idem) || nn(p.client_ref);
+  if (hRef) { const ex = db.prepare('select id from core_hold_carts where client_ref=?').get(hRef); if (ex) return { id: ex.id, replay: true }; }
   const c = db.prepare('select count(*) v from core_hold_carts where company_id=?').get(COMPANY).v;
   if (c >= 50) raise('عدد الفواتير المعلّقة وصل الحد (50)');
   const id = uuid();
-  db.prepare('insert into core_hold_carts(id,company_id,name,customer_id,payload,total,user_id) values(?,?,?,?,?,?,?)')
-    .run(id, COMPANY, String(p.name || '').slice(0, 80) || null, nn(p.customer_id), JSON.stringify(p.payload), Number(p.total) || 0, ctx.uid);
+  db.prepare('insert into core_hold_carts(id,company_id,name,customer_id,payload,total,user_id,client_ref) values(?,?,?,?,?,?,?,?)')
+    .run(id, COMPANY, String(p.name || '').slice(0, 80) || null, nn(p.customer_id), JSON.stringify(p.payload), Number(p.total) || 0, ctx.uid, hRef);
   return { id };
 });
 RPC.pos_hold_delete = (ctx, body) => tx(() => {

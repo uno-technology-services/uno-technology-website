@@ -314,3 +314,17 @@ New suite `tests/offline-cycle.test.js` (12/12, playwright against a spawned bac
 ### Defect found and fixed: a till sale could book without moving stock
 `pos_sale` only moved stock for a line that carried `warehouse_id`, and the till sends the line without one when no warehouse is selected (UnoLive has no `wh` yet on the pay screen). The sale then looked complete while the ledger never moved, so stock drifted against reality and only surfaced later at a count. `pos_sale` now falls back to the first active warehouse for any stocked line that arrives without one, before the availability check and the stock move. Proved directly: the same sale with and without `warehouse_id` now deducts stock both times (200 -> 198 -> 196 on p-water).
 Regression: concurrency 33, pos2-api 113, full cycle 43, all green after the change.
+
+## Staff app on a bad signal, and a held cart across a restart — 23:20
+New suite `tests/staff-dupes.test.js`, 22/22, plus five hold cases added to `tests/concurrency-cases.test.js` (38/38).
+- Four taps of "add part": one part row; the job shows it once.
+- Four taps of "create task": one task; the list shows it once.
+- Four taps of a chat message: the customer thread holds one copy.
+- A second check-in the same day is refused, not doubled.
+- 24 malformed staff calls (empty payloads, unknown job/user/chat, qty 0 / "abc" / -3, bad priority, bad schedule, script data-URL as a photo, 900-char search, bad leave dates): no 500s, all 400 with Arabic messages.
+- SIGKILL in the middle of the job: job and part survive, the replayed "add part" adds nothing, the customer message is still one copy, the technician finishes, the manager approves, and approval consumes the part exactly once (stock -2, one `job_consume` move).
+- Till: five taps of hold make one held cart; the cart survives SIGKILL; it can be recalled exactly once; the recalled cart still sells.
+
+### Defects found and fixed: duplicate writes on a slow phone
+`job_add_part`, `task_create`, `chat_send` and `pos_hold_save` had no idempotency key, so a double tap wrote the part, the task, the customer-visible message or the held cart twice. Each now accepts `p_client_ref` (or `p_idem`), returns the first row on a replay, and the three staff tables plus `core_hold_carts` got a `client_ref` column with a unique index through a pragma-guarded ALTER (existing databases upgrade in place).
+Regression: staff 77/63/19/17, pos2-api 113, full cycle 43, recovery 254, local edge 10, auth 35, hardening 44, accounting 47/24, inventory 22, expense 15, reports 22, receivables 18, offline cycle 12, screens 114.

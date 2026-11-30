@@ -165,6 +165,23 @@ const ARABIC = /[\u0600-\u06FF]/;
     ok('every refusal carries an Arabic message', refused.every(([, , r]) => ARABIC.test((r.d && r.d.message) || '')), refused.map(([n, , r]) => [n, r.d && r.d.message]).filter(([, m]) => !ARABIC.test(m || '')));
     ok('an unknown rpc is not a crash', (await rpc(adm, 'erp_no_such_thing', {})).s === 404);
 
+    /* ---- G2. the hold button tapped five times, and a hold that outlives a restart ---- */
+    const holdIdem = 'hold-' + process.pid;
+    const holds = await Promise.all(Array.from({ length: 5 }, () => rpc(cash, 'pos_hold_save', { idem: holdIdem, name: 'عميل مستعجل', payload: { v: 1, lines: [{ product_id: 'p-water', warehouse_id: 'wh-1', qty: 1, unit_price: PRICE }] }, total: PRICE })));
+    const holdIds = new Set(holds.map((h) => (h.d && h.d.id) || ''));
+    ok('five taps of hold make one held cart', holdIds.size === 1 && [...holdIds][0], holds.map((h) => h.d));
+    ok('the replayed holds say replay', holds.filter((h) => h.d && h.d.replay).length === 4, holds.map((h) => !!(h.d && h.d.replay)));
+    const heldId = [...holdIds][0];
+    await hardKill();
+    await start();
+    const cash3 = await login('cashier@uno.local', 'Cashier123!');
+    const taken = await rpc(cash3, 'pos_hold_take', { p_id: heldId });
+    ok('a held cart survives a hard kill', taken.d && taken.d.ok === true && !!taken.d.payload, taken.d);
+    const takenAgain = await rpc(cash3, 'pos_hold_take', { p_id: heldId });
+    ok('a recalled cart cannot be recalled twice', takenAgain.d && takenAgain.d.ok === false, takenAgain.d);
+    const saleFromHold = await rpc(cash3, 'pos_sale', { idem: 'hold-sale-' + process.pid, items: (taken.d.payload.lines || []).map((l) => ({ product_id: l.product_id, warehouse_id: l.warehouse_id, qty: l.qty, unit_price: l.unit_price })), payments: [{ method: 'cash', amount: 1000 }] });
+    ok('the recalled cart still sells', saleFromHold.s === 200 && !!saleFromHold.d.number, saleFromHold.d);
+
     /* ---- H. the backend killed mid-shift ---- */
     const beforeKill = (await rpc(cash, 'pos_shift_expected', {})).d;
     const salesBefore = beforeKill.sales_count;

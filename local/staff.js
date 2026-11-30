@@ -152,6 +152,8 @@ module.exports = function install({ db, r2, uuid, nn, num, raise, hasPerm, nextS
   });
 
   R.job_add_part = (ctx, p) => tx(() => {
+    const ref = nn(p.p_client_ref) || nn(p.p_idem);
+    if (ref) { const ex = one('select id from staff_job_parts where client_ref=?', ref); if (ex) return ex.id; }
     const j = jobOrRaise(ctx, p.p_job);
     if (ENDED.includes(j.status)) raise('STATE: المهمة منتهية');
     if (!(j.assigned_to === ctx.uid || hasPerm(ctx, 'jobs.assign'))) raise('FORBIDDEN: المهمة غير معيّنة لك');
@@ -166,7 +168,7 @@ module.exports = function install({ db, r2, uuid, nn, num, raise, hasPerm, nextS
     }
     if (!name) raise('NAME: اسم القطعة مطلوب');
     const id = uuid();
-    run('insert into staff_job_parts(id,job_id,name,qty,item_id,warehouse_id,created_by) values(?,?,?,?,?,?,?)', id, j.id, name, q, item, item ? defaultWh() : null, ctx.uid);
+    run('insert into staff_job_parts(id,job_id,name,qty,item_id,warehouse_id,created_by,client_ref) values(?,?,?,?,?,?,?,?)', id, j.id, name, q, item, item ? defaultWh() : null, ctx.uid, ref);
     audit(ctx, 'job_add_part', 'staff_job', j.job_no, { name, qty: q });
     return id;
   });
@@ -275,12 +277,14 @@ module.exports = function install({ db, r2, uuid, nn, num, raise, hasPerm, nextS
     : all('select t.*,u.email from staff_tasks t join users u on u.id=t.user_id where t.user_id=? order by t.status, coalesce(t.due_day,\'9999\') limit 100', ctx.uid));
   R.task_create = (ctx, p) => tx(() => {
     if (!(hasPerm(ctx, 'hr.manage') || hasPerm(ctx, 'jobs.assign'))) raise('FORBIDDEN: ليس لديك صلاحية');
+    const ref = nn(p.p_client_ref) || nn(p.p_idem);
+    if (ref) { const ex = one('select id from staff_tasks where client_ref=?', ref); if (ex) return ex.id; }
     const title = nn(p.p_title) ? String(p.p_title).trim().slice(0, 160) : null;
     if (!title) raise('TITLE: عنوان المهمة مطلوب');
     if (!one('select 1 v from users where id=?', nn(p.p_user))) raise('USER: الموظف غير موجود');
     if (nn(p.p_due) && !DAY.test(p.p_due)) raise('DATE: تاريخ غير صحيح');
     const id = uuid();
-    run('insert into staff_tasks(id,title,user_id,due_day,created_by) values(?,?,?,?,?)', id, title, p.p_user, nn(p.p_due), ctx.uid);
+    run('insert into staff_tasks(id,title,user_id,due_day,created_by,client_ref) values(?,?,?,?,?,?)', id, title, p.p_user, nn(p.p_due), ctx.uid, ref);
     return id;
   });
   R.task_done = (ctx, p) => tx(() => {
@@ -374,12 +378,14 @@ module.exports = function install({ db, r2, uuid, nn, num, raise, hasPerm, nextS
   });
   R.chat_send = (ctx, p) => tx(() => {
     chatOk(ctx);
+    const ref = nn(p.p_client_ref) || nn(p.p_idem);
+    if (ref) { const ex = one('select id from staff_chat_msgs where client_ref=?', ref); if (ex) return { ok: true, id: ex.id, replay: true }; }
     const c = one('select * from staff_chats where id=?', nn(p.p_chat));
     if (!c) raise('NOT_FOUND: المحادثة غير موجودة');
     const b = nn(p.p_body) ? String(p.p_body).trim().slice(0, 2000) : null;
     if (!b) raise('BODY: الرسالة فارغة');
     const t = nowIso();
-    run("insert into staff_chat_msgs(chat_id,side,body,by_user,at,read_at) values(?,?,?,?,?,?)", c.id, 'staff', b, ctx.uid, t, t);
+    run("insert into staff_chat_msgs(chat_id,side,body,by_user,at,read_at,client_ref) values(?,?,?,?,?,?,?)", c.id, 'staff', b, ctx.uid, t, t, ref);
     run("update staff_chats set status=case when status in ('new','open') then 'wait' else status end, updated_at=? where id=?", t, c.id);
     return { ok: true };
   });
