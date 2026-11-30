@@ -12,6 +12,17 @@
 <link rel="stylesheet" href="assets/uno-type2.css?v=1">
 <link rel="stylesheet" href="assets/auth2-auth.css?v=1">
 <link rel="stylesheet" href="assets/pos2-login.css?v=1">
+<link rel="stylesheet" href="assets/pos2-wire.css?v=2">
+<script src="assets/config.js?v=1"></script>
+<script src="assets/pos2-api.js?v=2"></script>
+<script>
+/* Local runs use the local backend's own staff addresses (name@uno.local), so
+   the shared domain chip follows the backend instead of the company domain.
+   Nothing else about the sign-in changes. */
+(function () {
+  try { if (window.Pos2 && Pos2.isLocal()) window.UNO_AUTH_DOMAIN = 'uno.local'; } catch (e) {}
+})();
+</script>
 </head>
 <body style="margin:0">
 <script src="assets/uno-bot.js?v=20261128g"></script>
@@ -21,8 +32,8 @@
 /* The till sign-in. Staff accounts share one company domain, so the email
    field takes the local part only and shows the domain as a fixed chip
    (assets/uno-staff-email.js, the same field the auth pages use).
-   No RPC in this build: the builder wires window.UNO_POS_LOGIN to the staff
-   auth endpoint. Until then the form says so instead of pretending. */
+   The submit is the real password grant (Pos2.auth.login -> /auth/v1/token);
+   on success the page continues to ?next= or the till. */
 var DICT = {
   ar: {brand:'أونو للخدمات التكنولوجية', brandSub:'نقطة البيع', head:'نقطة بيع أونو',
     lead:'كل عملية باسم صاحبها، والوردية واضحة من أول فاتورة.',
@@ -45,17 +56,22 @@ var DICT = {
 UnoAuth.setLang(UnoAuth.lang());
 UnoAuth.setTheme(UnoAuth.theme());
 
+function nextPage() {
+  var m = /[?&]next=([^&]+)/.exec(location.search || '');
+  if (!m) return 'pos.html';
+  var n = decodeURIComponent(m[1]);
+  /* same-folder pos2/pos pages only: never follow an outside address */
+  return /^(pos2-[a-z0-9-]+\.html|pos\.html)(\?[^#]*)?(#.*)?$/i.test(n) ? n : 'pos.html';
+}
+
 var shell = UnoAuth.loginShell({
   dict: DICT,
   onSubmit: function (v) {
-    var d = v.dict || {};
-    if (typeof window.UNO_POS_LOGIN === 'function') return window.UNO_POS_LOGIN(v);
-    return new Promise(function (_, reject) {
-      setTimeout(function () {
-        reject(new Error(v.lang === 'en'
-          ? 'the till sign-in endpoint is not connected in this build'
-          : 'خدمة الدخول للكاشير مش موصولة في النسخة دي'));
-      }, 350);
+    return window.Pos2.auth.login(v.email, v.password).then(function () {
+      location.replace(nextPage());
+    }, function (e) {
+      var msg = (e && (e.ar || e.message)) || '';
+      throw new Error((v.lang === 'en' ? 'Sign-in failed: ' : 'فشل الدخول: ') + msg);
     });
   }
 });

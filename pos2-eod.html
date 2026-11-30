@@ -10,7 +10,9 @@
 <meta name="theme-color" content="#0E1318">
 <meta name="color-scheme" content="light dark">
 <title>UNO POS — إغلاق اليوم</title>
+<script src="assets/config.js?v=1"></script>
 <link rel="stylesheet" href="assets/pos2-eod.css?v=1">
+<link rel="stylesheet" href="assets/pos2-wire.css?v=2">
 <link rel="stylesheet" href="assets/uno2-a11y.css?v=1">
 <link rel="stylesheet" href="assets/uno-tokens.css?v=1">
 <link rel="stylesheet" href="assets/uno-type.css?v=1">
@@ -25,9 +27,9 @@
       <img src="assets/logo-circle.png" alt="" width="36" height="36" decoding="async">
       <div class="sh-brand-t">
         <span class="sh-brand-n" data-i="brand">أونو تكنولوجي</span>
-        <span class="sh-brand-s" data-i="branch">فرشوط · FAR-01</span>
+        <span class="sh-brand-s" data-i="branch">الفرع الرئيسي</span>
       </div>
-      <span class="sh-demo" data-i="demo">نموذج تجريبي</span>
+      <span class="sh-demo" data-i="demo">محلي</span>
     </div>
 
     <div class="sh-title">
@@ -54,7 +56,7 @@
     <button type="button" class="sh-tab" data-tab="count" role="tab" aria-selected="false" data-i="tabCount">عدّ النقدية</button>
   </div>
 
-  <main class="sh-main">
+  <main class="sh-main" id="eodMain">
 
     <!-- ============================================ SUMMARY -->
     <section class="sh-pane is-on" data-pane="sum">
@@ -63,36 +65,36 @@
         <article class="sh-card">
           <div class="py-due">
             <div>
-              <div class="py-due-l" data-i="netLabel">صافي مبيعات الوردية</div>
-              <div class="py-due-v num">4,680.00 <i data-i="cur">ج.م</i></div>
-              <div class="py-due-c"><span data-i="netSub">12 فاتورة · مرتجع واحد · وردية 09:12–22:40</span></div>
+              <div class="py-due-l" data-i="netLabel">صافي مبيعات اليوم</div>
+              <div class="py-due-v num" id="netVal">0.00 <i data-i="cur">ج.م</i></div>
+              <div class="py-due-c"><span id="netSub">—</span></div>
             </div>
             <div class="py-due-r">
               <span data-i="dateLbl">التاريخ</span>
-              <b class="num">28/11/2026</b>
+              <b class="num" id="dateVal">—</b>
             </div>
           </div>
 
           <div class="eod-kpis">
             <div class="eod-kpi">
               <span data-i="kpiGross">إجمالي المبيعات</span>
-              <b class="num">4,860.00</b>
+              <b class="num" id="kpiGrossV">0.00</b>
               <i data-i="kpiGrossSub">قبل المرتجعات</i>
             </div>
             <div class="eod-kpi">
               <span data-i="kpiRet">المرتجعات</span>
-              <b class="num">-180.00</b>
-              <i data-i="kpiRetSub">مرتجع واحد</i>
+              <b class="num" id="kpiRetV">0.00</b>
+              <i id="kpiRetSub" data-i="kpiRetSub">—</i>
             </div>
             <div class="eod-kpi">
               <span data-i="kpiDisc">الخصومات</span>
-              <b class="num">65.00</b>
-              <i data-i="kpiDiscSub">على 4 فواتير</i>
+              <b class="num" id="kpiDiscV">0.00</b>
+              <i id="kpiDiscSub" data-i="kpiDiscSub">—</i>
             </div>
             <div class="eod-kpi">
-              <span data-i="kpiTax">الضريبة (تجريبية)</span>
-              <b class="num">595.42</b>
-              <i data-i="kpiTaxSub">مسودة — من الإعدادات</i>
+              <span data-i="kpiTax">الضريبة</span>
+              <b class="num" id="kpiTaxV">0.00</b>
+              <i data-i="kpiTaxSub">من الفواتير</i>
             </div>
           </div>
         </article>
@@ -100,33 +102,22 @@
         <article class="sh-card">
           <header class="sh-card-h">
             <h2 data-i="mixTitle">المبيعات حسب طريقة الدفع</h2>
-            <span class="sh-chip sh-chip-bad" data-i="demoChip">قيم تجريبية</span>
+            <span class="sh-chip" data-i="demoChip">محلي</span>
           </header>
 
-          <div class="eod-mix">
-            <div class="eod-mix-row">
-              <div class="eod-mix-t"><span data-i="mCash">نقدي</span><b class="num">3,240.00</b></div>
-              <div class="eod-bar"><i style="width:66.7%"></i></div>
-            </div>
-            <div class="eod-mix-row">
-              <div class="eod-mix-t"><span data-i="mCard">شبكة</span><b class="num">1,200.00</b></div>
-              <div class="eod-bar"><i style="width:24.7%"></i></div>
-            </div>
-            <div class="eod-mix-row">
-              <div class="eod-mix-t"><span data-i="mWallet">محفظة</span><b class="num">420.00</b></div>
-              <div class="eod-bar"><i style="width:8.6%"></i></div>
-            </div>
-          </div>
+          <div class="eod-mix" id="mixRows"></div>
 
-          <div class="sh-kv is-strong" style="margin-top:14px"><span data-i="mixTotal">الإجمالي</span><b class="num">4,860.00</b></div>
+          <div class="sh-kv is-strong" style="margin-top:14px"><span data-i="mixTotal">الإجمالي</span><b class="num" id="mixTotalV">0.00</b></div>
         </article>
 
         <article class="sh-card">
           <header class="sh-card-h"><h2 data-i="openTitle">ما زال مفتوحًا</h2></header>
-          <div class="sh-kv"><span data-i="openHeld">طلبات معلّقة</span><b class="num">3</b></div>
-          <div class="sh-kv"><span data-i="openRet">مرتجعات غير مُرحّلة</span><b class="num">0</b></div>
-          <div class="sh-kv"><span data-i="openInv">فواتير غير مُسددة</span><b class="num">0</b></div>
-          <p class="rt-fine" data-i="openNote">الطلبات المعلّقة لا تُغلق اليوم تلقائيًا. في النسخة الحقيقية تنتقل إلى وردية الغد أو تُلغى بقرار الكاشير.</p>
+          <div class="sh-kv"><span data-i="openHeld">طلبات معلّقة</span><b class="num" id="openHeldV">0</b></div>
+          <div class="sh-kv"><span data-i="openHeld">قيمة المعلّقة</span><b class="num" id="openHeldTotal">0.00</b></div>
+          <div class="sh-kv"><span data-i="openRet">مرتجعات اليوم</span><b class="num" id="openRetV">0</b></div>
+          <div class="sh-kv"><span data-i="openInv">فواتير غير مُسددة</span><b class="num" id="openInvV">0</b></div>
+          <div class="sh-kv"><span data-i="openInv">قيمة غير المُسددة</span><b class="num" id="openInvTotal">0.00</b></div>
+          <p class="rt-fine" data-i="openNote">الطلبات المعلّقة لا تُغلق اليوم تلقائيًا: تنتقل إلى وردية الغد أو تُلغى بقرار الكاشير.</p>
         </article>
 
       </div>
@@ -135,16 +126,16 @@
         <article class="sh-card">
           <header class="sh-card-h"><h2 data-i="chkTitle">قبل الإغلاق</h2></header>
           <div class="eod-chk">
-            <div class="eod-chk-row is-warn"><span class="eod-chk-l"><i class="eod-chk-ic">!</i><span data-i="chkHeld">طلبات معلّقة</span></span><b class="num">3</b></div>
-            <div class="eod-chk-row"><span class="eod-chk-l"><i class="eod-chk-ic">✓</i><span data-i="chkRet">مرتجعات مُرحّلة</span></span><b class="num">1</b></div>
+            <div class="eod-chk-row"><span class="eod-chk-l"><i class="eod-chk-ic">✓</i><span data-i="chkHeld">طلبات معلّقة</span></span><b class="num" id="chkHeldV">0</b></div>
+            <div class="eod-chk-row"><span class="eod-chk-l"><i class="eod-chk-ic">✓</i><span data-i="chkRet">مرتجعات مُرحّلة</span></span><b class="num" id="chkRetV">0</b></div>
             <div class="eod-chk-row is-warn" id="chkCounted"><span class="eod-chk-l"><i class="eod-chk-ic">!</i><span data-i="chkCounted">الدرج معَدود</span></span><b id="chkCountedV" data-i="chkNo">ناقص</b></div>
             <div class="eod-chk-row is-warn" id="chkReason"><span class="eod-chk-l"><i class="eod-chk-ic">!</i><span data-i="chkReason">الفرق مُفسَّر</span></span><b id="chkReasonV" data-i="chkNo">ناقص</b></div>
           </div>
         </article>
 
         <article class="sh-card">
-          <header class="sh-card-h"><h2 data-i="taxTitle">الضريبة</h2><span class="sh-chip sh-chip-bad" data-i="draftChip">مسودة</span></header>
-          <p class="rt-fine" style="margin-top:0" data-i="taxBody">الضريبة المعروضة في الملخص قيمة تجريبية للمعاينة. النسبة الفعلية تُقرأ من إعدادات الشركة عند الربط، والشاشة لا تفترض نسبة.</p>
+          <header class="sh-card-h"><h2 data-i="taxTitle">الضريبة</h2><span class="sh-chip" data-i="draftChip">من الخادم</span></header>
+          <p class="rt-fine" style="margin-top:0" data-i="taxBody">الضريبة في الملخص مجموع ما سجّله الخادم على كل فاتورة، وليست نسبة تفترضها الشاشة.</p>
         </article>
 
         <article class="sh-card sh-card-soft">
@@ -152,7 +143,7 @@
             <div class="sh-bot-art" id="botA" aria-hidden="true"></div>
             <div class="sh-bot-t">
               <b data-i="botName">مساعد أونو</b>
-              <p id="botTip" data-i="botTip">الدرج أقل بـ 40 ج.م من المتوقع. راجع فكة الصباح قبل ما تقفل اليوم.</p>
+              <p data-i="botTip">راجع الفرق قبل ما تقفل اليوم. لو الفرق كبير، اكتب السبب في الملاحظة.</p>
             </div>
           </div>
         </article>
@@ -169,33 +160,36 @@
             <span class="sh-chip" data-i="countChip">آخر خطوة</span>
           </header>
 
-          <div class="sh-kv"><span data-i="cFloat">العهدة الافتتاحية</span><b class="num">500.00</b></div>
-          <div class="sh-kv"><span data-i="cCash">نقدي من المبيعات</span><b class="num">3,240.00</b></div>
-          <div class="sh-kv"><span data-i="cRet">مرتجع نقدي</span><b class="num">-180.00</b></div>
-          <div class="sh-kv is-strong"><span data-i="cExpect">المتوقع في الدرج</span><b class="num" id="expectV">3,560.00</b></div>
+          <div class="sh-kv"><span data-i="cFloat">العهدة الافتتاحية</span><b class="num" id="cFloatV">0.00</b></div>
+          <div class="sh-kv"><span data-i="cCash">نقدي من المبيعات</span><b class="num" id="cCashV">0.00</b></div>
+          <div class="sh-kv"><span data-i="cRet">مرتجع نقدي</span><b class="num" id="cRetV">0.00</b></div>
+          <div class="sh-kv"><span data-i="cOut">مدفوعات من الدرج</span><b class="num" id="cOutV">0.00</b></div>
+          <div class="sh-kv"><span data-i="cIn">إيداع نقدي</span><b class="num" id="cInV">0.00</b></div>
+          <div class="sh-kv is-strong"><span data-i="cExpect">المتوقع في الدرج</span><b class="num" id="expectV">0.00</b></div>
 
           <div class="py-row" style="margin-top:16px">
             <label class="sh-lab" for="counted" style="margin:0" data-i="countedLabel">النقدية المعدودة</label>
-            <input id="counted" class="sh-in num" type="text" inputmode="decimal" autocomplete="off" value="3,520.00">
+            <input id="counted" class="sh-in num" type="text" inputmode="decimal" autocomplete="off" value="0.00">
           </div>
 
           <div class="py-quick" id="quick">
-            <button type="button" class="py-q is-on" data-amt="3560" data-i="qExpect">المتوقع</button>
-            <button type="button" class="py-q" data-amt="3500">3,500</button>
-            <button type="button" class="py-q" data-amt="3600">3,600</button>
+            <button type="button" class="py-q is-on" data-amt="expect" data-i="qExpect">المتوقع</button>
+            <button type="button" class="py-q" data-amt="100">100</button>
+            <button type="button" class="py-q" data-amt="500">500</button>
           </div>
 
           <div class="py-change" id="varRow">
             <span id="varLbl" data-i="shortLabel">عجز في الدرج</span>
-            <b class="num" id="varVal">40.00 <i data-i="cur">ج.م</i></b>
+            <b class="num" id="varVal">0.00 <i data-i="cur">ج.م</i></b>
           </div>
 
           <label class="sh-lab" for="note" data-i="noteLabel">سبب الفرق (اختياري)</label>
           <input id="note" class="sh-in" type="text" autocomplete="off" data-ph="notePh" placeholder="مثال: فكة ناقصة من الصباح">
+          <p class="p2-note is-bad" id="noteHint"></p>
 
           <div class="sh-acts">
-            <button type="button" class="sh-btn sh-btn-primary" data-act="confirm" data-i="closeCta">إغلاق اليوم</button>
-            <button type="button" class="sh-btn sh-btn-ghost" data-act="proto" data-i="zCta">طباعة تقرير Z</button>
+            <button type="button" class="sh-btn sh-btn-primary" data-act="close" id="closeCta" data-i="closeCta">إغلاق اليوم</button>
+            <button type="button" class="sh-btn sh-btn-ghost" data-act="printZ" data-i="zCta">طباعة تقرير Z</button>
           </div>
         </article>
 
@@ -204,7 +198,7 @@
             <div class="sh-bot-art" id="botB" aria-hidden="true"></div>
             <div class="sh-bot-t">
               <b data-i="botName">مساعد أونو</b>
-              <p data-i="botCountTip">الإغلاق لا يمسح شيئًا في هذا النموذج. في النسخة الحقيقية يُقفل الدرج، ويُطبع تقرير Z، ويبدأ اليوم التالي بعهدة جديدة.</p>
+              <p data-i="botCountTip">الإغلاق يقفل الدرج على الفرق ويطبع تقرير Z، واليوم التالي يبدأ بعهدة جديدة.</p>
             </div>
           </div>
         </article>
@@ -214,7 +208,7 @@
       <aside class="sh-rail">
         <article class="sh-card">
           <header class="sh-card-h"><h2 data-i="afterTitle">بعد الإغلاق</h2></header>
-          <p class="rt-fine" style="margin-top:0" data-i="afterBody">في النسخة الحقيقية: يُقفل الدرج على الفرق، يُسجَّل الإغلاق على الوردية باسم الكاشير، ويُطبع تقرير Z للطباعة أو التصدير.</p>
+          <p class="rt-fine" style="margin-top:0" data-i="afterBody">يُقفل الدرج على الفرق، يُسجَّل الإغلاق على الوردية باسم الكاشير، ويُطبع تقرير Z للطباعة أو التصدير.</p>
         </article>
         <article class="sh-card sh-card-soft">
           <div class="sh-bot">
@@ -233,218 +227,18 @@
   <div class="sh-dock">
     <div class="sh-dock-t">
       <span id="dockLabel" data-i="cExpect">المتوقع في الدرج</span>
-      <b class="num" id="dockAmt">3,560.00 <i>ج.م</i></b>
+      <b class="num" id="dockAmt">0.00 <i>ج.م</i></b>
     </div>
-    <button type="button" class="sh-btn sh-btn-primary sh-btn-dock" data-act="goCount" id="dockCta" data-i="goCountCta">عدّ النقدية</button>
+    <button type="button" class="sh-btn sh-btn-primary sh-btn-dock" data-dock="count" id="dockCta" data-i="goCountCta">عدّ النقدية</button>
   </div>
 
   <div class="sh-toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
 <script src="assets/uno-bot.js?v=20261128g"></script>
-<script>
-(function () {
-  'use strict';
-  var root = document.getElementById('py');
-  var lang = 'ar';
-  var toast = document.getElementById('toast');
-  var EXPECT = 3560;
-  var countedDone = false;
-  var reasonOk = false;
-
-  var I18N = {
-    brand: ['أونو تكنولوجي', 'Uno Technology'],
-    branch: ['فرشوط · FAR-01', 'Farshout · FAR-01'],
-    demo: ['نموذج تجريبي', 'Prototype'],
-    screen: ['إغلاق اليوم', 'End of day'],
-    tabSum: ['ملخص اليوم', 'Day summary'],
-    tabCount: ['عدّ النقدية', 'Cash count'],
-    netLabel: ['صافي مبيعات الوردية', 'Shift net sales'],
-    netSub: ['12 فاتورة · مرتجع واحد · وردية 09:12–22:40', '12 invoices · 1 return · shift 09:12–22:40'],
-    dateLbl: ['التاريخ', 'Date'],
-    cur: ['ج.م', 'EGP'],
-    kpiGross: ['إجمالي المبيعات', 'Gross sales'],
-    kpiGrossSub: ['قبل المرتجعات', 'Before returns'],
-    kpiRet: ['المرتجعات', 'Returns'],
-    kpiRetSub: ['مرتجع واحد', '1 return'],
-    kpiDisc: ['الخصومات', 'Discounts'],
-    kpiDiscSub: ['على 4 فواتير', 'On 4 invoices'],
-    kpiTax: ['الضريبة (تجريبية)', 'Tax (demo)'],
-    kpiTaxSub: ['مسودة — من الإعدادات', 'Draft — from settings'],
-    mixTitle: ['المبيعات حسب طريقة الدفع', 'Sales by payment method'],
-    demoChip: ['قيم تجريبية', 'Demo values'],
-    mCash: ['نقدي', 'Cash'],
-    mCard: ['شبكة', 'Card'],
-    mWallet: ['محفظة', 'Wallet'],
-    mixTotal: ['الإجمالي', 'Total'],
-    openTitle: ['ما زال مفتوحًا', 'Still open'],
-    openHeld: ['طلبات معلّقة', 'Held orders'],
-    openRet: ['مرتجعات غير مُرحّلة', 'Unposted returns'],
-    openInv: ['فواتير غير مُسددة', 'Unpaid invoices'],
-    openNote: ['الطلبات المعلّقة لا تُغلق اليوم تلقائيًا. في النسخة الحقيقية تنتقل إلى وردية الغد أو تُلغى بقرار الكاشير.', 'Held orders are not closed automatically at end of day. In the real build they move to tomorrow\'s shift or are cancelled by the cashier.'],
-    chkTitle: ['قبل الإغلاق', 'Before closing'],
-    chkHeld: ['طلبات معلّقة', 'Held orders'],
-    chkRet: ['مرتجعات مُرحّلة', 'Returns posted'],
-    chkCounted: ['الدرج معَدود', 'Drawer counted'],
-    chkReason: ['الفرق مُفسَّر', 'Difference explained'],
-    chkYes: ['تم', 'Done'],
-    chkNo: ['ناقص', 'Missing'],
-    taxTitle: ['الضريبة', 'Tax'],
-    draftChip: ['مسودة', 'Draft'],
-    taxBody: ['الضريبة المعروضة في الملخص قيمة تجريبية للمعاينة. النسبة الفعلية تُقرأ من إعدادات الشركة عند الربط، والشاشة لا تفترض نسبة.', 'The tax in this summary is a placeholder for the prototype. The real rate is read from company settings once wired; this screen does not assume a rate.'],
-    botName: ['مساعد أونو', 'Uno assistant'],
-    botTip: ['الدرج أقل بـ 40 ج.م من المتوقع. راجع فكة الصباح قبل ما تقفل اليوم.', 'The drawer is 40 EGP short of expected. Check the morning float before closing the day.'],
-    countTitle: ['عدّ الدرج', 'Drawer count'],
-    countChip: ['آخر خطوة', 'Last step'],
-    cFloat: ['العهدة الافتتاحية', 'Opening float'],
-    cCash: ['نقدي من المبيعات', 'Cash from sales'],
-    cRet: ['مرتجع نقدي', 'Cash refunds'],
-    cExpect: ['المتوقع في الدرج', 'Expected in drawer'],
-    countedLabel: ['النقدية المعدودة', 'Cash counted'],
-    qExpect: ['المتوقع', 'Expected'],
-    shortLabel: ['عجز في الدرج', 'Short'],
-    overLabel: ['فائض في الدرج', 'Over'],
-    evenLabel: ['مطابق للمتوقع', 'Matches expected'],
-    noteLabel: ['سبب الفرق (اختياري)', 'Reason for the difference (optional)'],
-    notePh: ['مثال: فكة ناقصة من الصباح', 'Example: float short since the morning'],
-    closeCta: ['إغلاق اليوم', 'Close the day'],
-    zCta: ['طباعة تقرير Z', 'Print Z report'],
-    botCountTip: ['الإغلاق لا يمسح شيئًا في هذا النموذج. في النسخة الحقيقية يُقفل الدرج، ويُطبع تقرير Z، ويبدأ اليوم التالي بعهدة جديدة.', 'Closing saves nothing in this prototype. In the real build the drawer locks, the Z report prints, and the next day starts with a new float.'],
-    afterTitle: ['بعد الإغلاق', 'After closing'],
-    afterBody: ['في النسخة الحقيقية: يُقفل الدرج على الفرق، يُسجَّل الإغلاق على الوردية باسم الكاشير، ويُطبع تقرير Z للطباعة أو التصدير.', 'In the real build: the drawer locks on the variance, the close is recorded on the shift against the cashier, and the Z report prints or exports.'],
-    botRailTip: ['لو الفرق أكبر من 100 ج.م، اطلب من المشرف يراجع الدرج قبل الإغلاق.', 'If the difference is over 100 EGP, ask the supervisor to check the drawer before closing.'],
-    goCountCta: ['عدّ النقدية', 'Cash count'],
-    closeCtaDock: ['تأكيد إغلاق اليوم', 'Confirm day close'],
-    confirmToast: ['نموذج تجريبي — لم يُسجَّل إغلاق ولا طُبع تقرير', 'Prototype — the day was not closed and no report was printed'],
-    protoToast: ['نموذج تجريبي — لا حفظ ولا طباعة', 'Prototype — nothing was saved or printed']
-  };
-
-  function t(k) { var p = I18N[k]; return p ? p[lang === 'ar' ? 0 : 1] : k; }
-  function num(v) { return (Math.round(v * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function parse(v) { return parseFloat(String(v).replace(/[^\d.]/g, '')) || 0; }
-
-  function recalc() {
-    var counted = parse(document.getElementById('counted').value);
-    var diff = counted - EXPECT;
-    var row = document.getElementById('varRow');
-    var lbl = document.getElementById('varLbl');
-    var val = document.getElementById('varVal');
-    row.classList.toggle('is-short', diff < 0);
-    lbl.textContent = diff < 0 ? t('shortLabel') : diff > 0 ? t('overLabel') : t('evenLabel');
-    val.innerHTML = num(Math.abs(diff)) + ' <i>' + t('cur') + '</i>';
-
-    var note = document.getElementById('note').value.trim();
-    reasonOk = diff === 0 || note.length > 0;
-    paintStates();
-
-    document.getElementById('botTip').textContent = diff < 0
-      ? (lang === 'ar'
-        ? 'الدرج أقل بـ ' + num(Math.abs(diff)) + ' ج.م من المتوقع. راجع فكة الصباح قبل ما تقفل اليوم.'
-        : 'The drawer is ' + num(Math.abs(diff)) + ' EGP short of expected. Check the morning float before closing.')
-      : diff > 0
-        ? (lang === 'ar'
-          ? 'الدرج فيه ' + num(diff) + ' ج.م زيادة. اتأكد إن مفيش فاتورة نُسيت تتسجل.'
-          : 'The drawer has ' + num(diff) + ' EGP extra. Check that no invoice was left unrecorded.')
-        : (lang === 'ar'
-          ? 'الدرج مطابق للمتوقع. جاهز للإغلاق.'
-          : 'The drawer matches expected. Ready to close.');
-
-    document.getElementById('dockAmt').innerHTML = num(EXPECT) + ' <i>' + t('cur') + '</i>';
-  }
-
-  function paintStates() {
-    var cc = document.getElementById('chkCounted');
-    cc.classList.toggle('is-warn', !countedDone);
-    cc.querySelector('.eod-chk-ic').textContent = countedDone ? '\u2713' : '!';
-    document.getElementById('chkCountedV').textContent = countedDone ? t('chkYes') : t('chkNo');
-
-    var rr = document.getElementById('chkReason');
-    rr.classList.toggle('is-warn', !reasonOk);
-    rr.querySelector('.eod-chk-ic').textContent = reasonOk ? '\u2713' : '!';
-    document.getElementById('chkReasonV').textContent = reasonOk ? t('chkYes') : t('chkNo');
-  }
-
-  function setTab(name) {
-    Array.prototype.forEach.call(document.querySelectorAll('.sh-tab'), function (b) {
-      var on = b.getAttribute('data-tab') === name;
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('.sh-pane'), function (p) {
-      p.classList.toggle('is-on', p.getAttribute('data-pane') === name);
-    });
-    if (name === 'count') { countedDone = true; paintStates(); }
-    document.getElementById('dockLabel').textContent = name === 'sum' ? t('netLabel') : t('cExpect');
-    document.getElementById('dockCta').textContent = name === 'sum' ? t('goCountCta') : t('closeCtaDock');
-    document.getElementById('dockCta').setAttribute('data-act', name === 'sum' ? 'goCount' : 'confirm');
-    document.getElementById('dockAmt').innerHTML = num(EXPECT) + ' <i>' + t('cur') + '</i>';
-  }
-
-  function applyLang(next) {
-    lang = next;
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
-    document.getElementById('langLabel').textContent = next === 'ar' ? 'EN' : 'ع';
-    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) {
-      var pair = I18N[el.getAttribute('data-i')];
-      if (pair) el.textContent = pair[next === 'ar' ? 0 : 1];
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function (el) {
-      var pair = I18N[el.getAttribute('data-ph')];
-      if (pair) el.setAttribute('placeholder', pair[next === 'ar' ? 0 : 1]);
-    });
-    var on = document.querySelector('.sh-pane.is-on');
-    setTab(on ? on.getAttribute('data-pane') : 'sum');
-    recalc();
-  }
-
-  function applyTheme(next) {
-    document.documentElement.setAttribute('data-theme', next);
-    document.querySelectorAll('.sh-tool-ic')[0].classList.toggle('is-dark', next === 'dark');
-  }
-
-  function flash(msg) {
-    toast.textContent = msg;
-    toast.classList.add('is-on');
-    setTimeout(function () { toast.classList.remove('is-on'); }, 2400);
-  }
-
-  root.addEventListener('click', function (e) {
-    var q = e.target.closest('.py-q');
-    if (q) {
-      Array.prototype.forEach.call(document.querySelectorAll('.py-q'), function (x) { x.classList.remove('is-on'); });
-      q.classList.add('is-on');
-      document.getElementById('counted').value = num(parseFloat(q.getAttribute('data-amt')));
-      recalc();
-      return;
-    }
-    var tab = e.target.closest('[data-tab]');
-    if (tab) { setTab(tab.getAttribute('data-tab')); return; }
-    var b = e.target.closest('[data-act]');
-    if (!b) return;
-    var act = b.getAttribute('data-act');
-    if (act === 'lang') applyLang(lang === 'ar' ? 'en' : 'ar');
-    else if (act === 'theme') applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    else if (act === 'back') flash(lang === 'ar' ? 'رجوع إلى شاشة البيع (نموذج)' : 'Back to the sale screen (prototype)');
-    else if (act === 'goCount') setTab('count');
-    else if (act === 'confirm') flash(t('confirmToast'));
-    else flash(t('protoToast'));
-  });
-
-  document.getElementById('counted').addEventListener('input', recalc);
-  document.getElementById('note').addEventListener('input', recalc);
-
-  applyLang('ar');
-  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
-
-  if (window.UnoBot) {
-    ['botA', 'botB', 'botC'].forEach(function (id) {
-      var slot = document.getElementById(id);
-      if (slot) UnoBot.mount(slot, { state: 'happy' });
-    });
-  }
-})();
-</script>
+<script src="assets/pos2-api.js?v=2"></script>
+<script src="assets/pos2-ui.js?v=2"></script>
+<script src="assets/pos2-eod.js?v=2"></script>
 <script src="assets/uno2-a11y.js?v=1" defer></script>
 </body>
 </html>
