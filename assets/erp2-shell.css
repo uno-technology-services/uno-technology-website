@@ -8,17 +8,17 @@
 
 /* --------------------------------------------------------- 0. Document
    The page no longer carries an inline style block, and the Arabic face has
-   to be the self-hosted IBM Plex Sans Arabic, not whatever the device ships. */
+   to be the self-hosted Alexandria face, not whatever the device ships. */
 html,body{margin:0;background:var(--uno-bg,#FAF8F5)}
-html body{font-family:var(--uno-font,"IBM Plex Sans Arabic",system-ui,sans-serif)}
+html body{font-family:var(--uno-font,"Uno Inter","Uno Alexandria",system-ui,sans-serif)}
 
 /* ------------------------------------------------------------ 1. Shell */
 .uerp{
   /* the kernel asks for Noto Sans Arabic / Cairo, neither of which is installed
      on a normal device, so Arabic fell back to the system face. Point both
-     kernel font slots at the self-hosted Plex instead. */
-  --font: var(--uno-font,"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif);
-  --font-latin: var(--uno-font,"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif);
+     kernel font slots at the self-hosted faces instead. */
+  --font: var(--uno-font,"Uno Inter","Uno Alexandria","Segoe UI",Tahoma,sans-serif);
+  --font-latin: var(--uno-font,"Uno Inter","Uno Alexandria","Segoe UI",Tahoma,sans-serif);
   --r-md: 12px; --r-lg: 18px; --r-xl: 24px;
   --e1: 0 1px 2px rgba(27,21,18,.05), 0 1px 1px rgba(27,21,18,.03);
   --e2: 0 8px 24px -14px rgba(27,21,18,.18), 0 2px 6px rgba(27,21,18,.05);
@@ -364,7 +364,7 @@ html .uerp[data-theme=dark]{ --ink-3:#9A8D84; }
 .erp-login{
   position:fixed; inset:0; z-index:9999; display:grid; place-items:center; padding:16px;
   background:radial-gradient(120% 60% at 50% 0%,#FFE9DA 0%,#FAF8F5 55%); color:#191A1E;
-  font-family:var(--uno-font,"IBM Plex Sans Arabic",system-ui,sans-serif);
+  font-family:var(--uno-font,"Uno Inter","Uno Alexandria",system-ui,sans-serif);
 }
 .erp-login form{
   width:100%; max-width:380px; background:#fff; border:1px solid #ECE8E1; border-radius:22px;
