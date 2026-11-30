@@ -22,3 +22,11 @@ Header always set X-Frame-Options "SAMEORIGIN"
 Header always set Content-Security-Policy "frame-ancestors 'self'"
 </Files>
 </IfModule>
+
+# 4) service worker: never serve a stale worker (browser and edge must revalidate)
+<IfModule mod_headers.c>
+<FilesMatch "^sw\.js$">
+Header always set Cache-Control "no-cache, must-revalidate"
+Header always unset Expires
+</FilesMatch>
+</IfModule>
