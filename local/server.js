@@ -172,6 +172,31 @@ function audit(ctx, action, tType, tRef, details) {
   db.prepare('insert into audit_log(actor,actor_role,action,target_type,target_ref,details) values(?,?,?,?,?,?)')
     .run(ctx ? ctx.uid : null, ctx ? ctx.role : null, action, tType, String(tRef == null ? '' : tRef), JSON.stringify(details || {}));
 }
+/* A shop that imports its history, or restores a database from another install, arrives with document
+   numbers already in use while this install's counter starts at zero. The first sale then collided with an
+   existing number and the till answered "internal error" for a bookkeeping accident. Before a number is
+   allocated the counter is lifted past what the file already holds, and a number already taken is skipped
+   rather than failing the sale. */
+function syncSeq(seqName, table, col, prefix) {
+  try {
+    const row = db.prepare('select max(cast(substr(' + col + ',?) as integer)) n from ' + table + ' where ' + col + ' like ?')
+      .get(prefix.length + 1, prefix + '%');
+    const maxN = Number((row && row.n) || 0);
+    if (!maxN) return;
+    const cur = db.prepare('select value from seq where name=?').get(seqName);
+    if (!cur) db.prepare('insert or ignore into seq(name,value) values(?,?)').run(seqName, maxN);
+    else if (Number(cur.value) < maxN) db.prepare('update seq set value=? where name=?').run(maxN, seqName);
+  } catch (e) { /* the table may not exist yet on a very first run; the counter then simply starts at 1 */ }
+}
+function nextDocNumber(prefix, seqName, table, col) {
+  const column = col || 'number';
+  syncSeq(seqName, table, column, prefix);
+  for (let i = 0; i < 100; i++) {
+    const num = prefix + pad5(nextSeq(seqName));
+    if (!db.prepare('select 1 from ' + table + ' where ' + column + '=?').get(num)) return num;
+  }
+  raise('NUMBER: تعذر توليد رقم مستند جديد، راجع أرقام المستندات', 'NUMBER');
+}
 function nextSeq(name) {
   const r = db.prepare('update seq set value=value+1 where name=? returning value').get(name);
   if (r) return r.value;
@@ -244,7 +269,8 @@ function issueDoc(docId, ctx) {
     const base = l.qty * l.unit_price - share;
     tax += t.prices_include_vat ? base - base / (1 + lr / 100) : base * lr / 100;
   }
-  const num = (d.kind === 'quote' ? 'QUO-' : 'INV-') + pad5(nextSeq(d.kind === 'quote' ? 'core_quo_seq' : 'core_inv_seq'));
+  const num = d.kind === 'quote' ? nextDocNumber('QUO-', 'core_quo_seq', 'core_sales_docs')
+    : nextDocNumber('INV-', 'core_inv_seq', 'core_sales_docs');
   const total = r2(t.prices_include_vat ? sub - d.discount : sub - d.discount + tax);
   const official = d.kind === 'invoice' && !c.is_placeholder && !['', '000-000-000'].includes((c.tax_id || ''));
   db.prepare('update core_sales_docs set number=?, status=?, subtotal=?, tax=?, total=?, is_official=? where id=?')
@@ -323,7 +349,7 @@ RPC.pos_cash_move = (ctx, p) => tx(() => {
     if (ex) return { id: ex.id, voucher: ex.voucher_no, replay: true };
   }
   if (type !== 'pay_in' && amount > posExpected(s.id)) raise('المبلغ أكبر من النقدية الموجودة بالدرج');
-  const voucher = 'V-' + pad5(nextSeq('core_voucher_seq'));
+  const voucher = nextDocNumber('V-', 'core_voucher_seq', 'core_treasury_moves', 'no');
   const id = uuid();
   db.prepare('insert into core_cash_moves(id,company_id,shift_id,type,amount,reason,voucher_no,user_id,idem_key) values(?,?,?,?,?,?,?,?,?)')
     .run(id, COMPANY, s.id, type, amount, reason, voucher, ctx.uid, idem);
@@ -462,7 +488,7 @@ RPC.pos_return = (ctx, p) => tx((xid) => {
     raise('انتهت مدة الإرجاع (' + win + ' يوم)، يلزم إذن المدير', 'WINDOW');
   const lines = Array.isArray(p.lines) ? p.lines : null;
   if (!lines || !lines.length) raise('اختر الأصناف المرتجعة');
-  const num = 'RET-' + pad5(nextSeq('core_ret_seq'));
+  const num = nextDocNumber('RET-', 'core_ret_seq', 'core_returns');
   const retId = uuid();
   db.prepare('insert into core_returns(id,number,doc_id,shift_id,partner_id,reason,refund_method,total,user_id,idem_key,company_id) values(?,?,?,?,?,?,?,0,?,?,?)')
     .run(retId, num, d.id, s.id, d.partner_id, reason, 'pending', ctx.uid, idem, COMPANY);
@@ -916,7 +942,7 @@ function readBody(req) {
 }
 /* accounting, purchasing and treasury modules (ports of 0112-0123) */
 const accounting = require('./accounting')({ db, r2, uuid, nn, num, raise, hasPerm, nextSeq, audit, COMPANY, tx, stockMove });
-const purchMod = require('./accounting-rpc')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq, stockMove, asDay }, accounting);
+const purchMod = require('./accounting-rpc')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq, nextDocNumber, stockMove, asDay }, accounting);
 /* Cash from operations sitting outside core_treasuries, i.e. in drawers. The opening float is excluded:
    it is handed to the till from existing cash and never posted as a movement, so it is not in the GL
    either. Open drawers count at their expected, closed drawers at what was counted. */

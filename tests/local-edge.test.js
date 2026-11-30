@@ -58,7 +58,30 @@ async function get(tok, q) { const r = await fetch(URL_ + '/rest/v1/' + q, { hea
     const exp2 = (await rpc(tok2, 'pos_shift_expected', {})).d;
     ok('expected drawer continues after restart', exp2.expected === before.expected + 25, exp2);
 
-    // 4) stale/forged token is refused, not served
+    // 4) a shop that imported its history: invoice numbers already in use, counter still at zero
+    await stop();
+    {
+      const { DatabaseSync } = require('node:sqlite');
+      const d = new DatabaseSync(DB);
+      try {
+        d.exec('begin immediate');
+        d.prepare("update seq set value=0 where name='core_inv_seq'").run();
+        const ins = d.prepare(`insert into core_sales_docs(id,kind,status,doc_date,vat_mode,discount,idem_key,company_id,number,subtotal,tax,total,paid_total)
+          values(?,'invoice','paid',date('now'),'inherit',0,?,'local-company',?,100,14,114,114)`);
+        for (let i = 9001; i <= 9003; i++) ins.run('import-' + i, 'import-' + i, 'INV-' + String(i).padStart(5, '0'));
+        d.exec('commit');
+      } finally { d.close(); }
+    }
+    await start();
+    const tok3 = await login();
+    const imported = await rpc(tok3, 'pos_sale', { idem: 'e-imported', items: [{ product_id: 'p-soda', warehouse_id: 'wh-1', description: 'صودا', qty: 1, unit_price: 25 }],
+      payments: [{ method: 'cash', amount: 25 }] });
+    ok('a shop that imported its invoices keeps selling: the number continues past what the file holds',
+      imported.s === 200 && imported.d.number === 'INV-09004', imported.d);
+    const invNums = (await get(tok3, 'core_sales_docs?select=number&order=number')).map((r) => r.number);
+    ok('no two invoices share a number after the import', new Set(invNums).size === invNums.length, invNums);
+
+    // 5) stale/forged token is refused, not served
     const bad = await fetch(URL_ + '/rest/v1/rpc/pos_shift_expected', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer x.y.z' }, body: '{}' });
     ok('forged token refused 401', bad.status === 401, bad.status);
   } finally {

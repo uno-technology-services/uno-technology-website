@@ -48,12 +48,66 @@ module.exports = function install(a, acc, purch) {
       stored_balance: stored, advance: r2(Math.max(sk - sd, 0)), ties: Math.abs(balance - stored) < 0.01 };
   }
 
+  /* The customer list used to build every customer's statement one row at a time - four queries per
+     customer - so 3,000 customers took 14.5 s to open one screen, and it would grow with the customer book.
+     Everything the list needs is four grouped queries now, and the same aging rule runs over the documents
+     those queries returned. The single-customer statement still uses custSummary. */
+  function custSummaries() {
+    const t = today();
+    const partners = new Map();
+    for (const c of all("select * from core_partners where kind in ('customer','both') and (active=1 or exists(select 1 from core_sales_docs d where d.partner_id=core_partners.id))"))
+      partners.set(c.id, { c, debits: [], credits: 0, last: null });
+    const touch = (pid, d) => { const p = partners.get(pid); if (p && d && (!p.last || String(d) > p.last)) p.last = String(d); };
+    for (const r of all(`select d.partner_id pid, d.doc_date d, d.total debit from core_sales_docs d
+        where d.kind='invoice' and coalesce(d.status,'') not in ('draft','cancelled','void') and d.partner_id is not null
+        order by d.doc_date, d.created_at`)) {
+      const p = partners.get(r.pid); if (!p) continue;
+      p.debits.push({ d: r.d, debit: r2(r.debit) }); touch(r.pid, r.d);
+    }
+    for (const r of all(`select d.partner_id pid, p.paid_at d, p.amount amt from core_payments p
+        join core_sales_docs d on d.id=p.doc_id where d.partner_id is not null`)) {
+      const p = partners.get(r.pid); if (!p) continue;
+      p.credits = r2(p.credits + Number(r.amt || 0)); touch(r.pid, r.d);
+    }
+    for (const r of all(`select partner_id pid, sum(coalesce(due_reduced,0)+coalesce(credit_note,0)) cr,
+        max(substr(created_at,1,10)) last from core_returns where partner_id is not null group by 1`)) {
+      const p = partners.get(r.pid); if (!p) continue;
+      p.credits = r2(p.credits + Number(r.cr || 0)); touch(r.pid, r.last);
+    }
+    for (const r of all(`select partner_id pid, sum(amount) cr, max(receipt_date) last
+        from core_customer_receipts where partner_id is not null group by 1`)) {
+      const p = partners.get(r.pid); if (!p) continue;
+      p.credits = r2(p.credits + Number(r.cr || 0)); touch(r.pid, r.last);
+    }
+    const out = [];
+    for (const { c, debits, credits, last } of partners.values()) {
+      const sd = r2(debits.reduce((s, x) => s + x.debit, 0)), sk = credits;
+      const b = { cur: 0, b1: 0, b2: 0, b3: 0 };
+      let oldest = 0, cum = 0;
+      for (const x of debits) {
+        cum += x.debit;
+        const o = Math.max(0, Math.min(x.debit, cum - sk));
+        if (o > 0.004) {
+          const age = days(t, x.d);
+          oldest = Math.max(oldest, age);
+          if (age <= 30) b.cur = r2(b.cur + o); else if (age <= 60) b.b1 = r2(b.b1 + o);
+          else if (age <= 90) b.b2 = r2(b.b2 + o); else b.b3 = r2(b.b3 + o);
+        }
+      }
+      const balance = r2(sd - sk), stored = r2(c.balance || 0);
+      out.push({ id: c.id, ar: c.name, en: c.name, name: c.name, phone: c.phone || '', limit: r2(c.credit_limit || 0), terms: 0,
+        sales: sd, paid: sk, balance, buckets: b, oldest, overdue: r2(b.b1 + b.b2 + b.b3),
+        over_limit: (c.credit_limit || 0) > 0 && balance > c.credit_limit, last,
+        stored_balance: stored, advance: r2(Math.max(sk - sd, 0)), ties: Math.abs(balance - stored) < 0.01 });
+    }
+    return out;
+  }
+
   R.erp_customer_list = (ctx, p) => {
     if (!okView(ctx)) raise('ليس لديك صلاحية عرض العملاء');
     const f = nn(p.filter) || 'all', q = String(nn(p.q) || '').toLowerCase();
     let rows = [];
-    for (const c of all("select * from core_partners where kind in ('customer','both') and (active=1 or exists(select 1 from core_sales_docs d where d.partner_id=core_partners.id))")) {
-      const s = custSummary(c.id);
+    for (const s of custSummaries()) {
       if (s.sales === 0 && s.paid === 0 && s.stored_balance === 0) continue;
       if (f === 'overdue' && s.overdue <= 0.004) continue;
       if (f === 'limit' && !s.over_limit) continue;

@@ -543,3 +543,40 @@ Regression after these changes: inventory 22, staff-api 77, concurrency 38, manu
 ## Still open
 - Large-data timings for the screens not yet measured: customer statement and customer list, supplier list and purchase summary, treasury moves and expense list, VAT report, item card and stock balances, the staff app's job and attendance lists, and the operations themselves (closing a shift with thousands of sales, posting a stock count of 2,000 lines, an invoice of 60 lines, a purchase receipt of hundreds of lines).
 - Mobile and desktop UI/UX pass with screenshots of the decisive views.
+
+## Large data on the remaining screens and the day's operations — 00:27
+`tests/bench-large-ops.test.js` (27 checks) builds a shop with 40,000 invoices over 180 days, 5,000 of them inside one open shift, 3,000 customers, 3,000 purchases with lines, 5,000 expenses, 20,000 treasury moves, 3,000 staff jobs and 400 days of attendance, then times the screens the first bench did not and the operations a busy day performs.
+
+| Screen or operation | Time | Ceiling |
+| --- | --- | --- |
+| Customer list (3,000 customers) | 410 ms (was 14,576 ms) | 1500 ms |
+| Customer statement, busiest customer (4,000 invoices) | 354 ms | 2500 ms |
+| Supplier list (500) | 3 ms | 1200 ms |
+| Purchase summary (3,000 purchases) | 6 ms | 1500 ms |
+| Purchase list, all time | 8 ms | 2000 ms |
+| Treasury moves, page 1 of 20,000 | 139 ms | 1200 ms |
+| Treasury moves, deep page | 98 ms | 1500 ms |
+| Expense list (5,000) | 48 ms | 1500 ms |
+| VAT report, month / all time | 4 ms / 2 ms | 1500 / 2500 ms |
+| Item card | 2 ms | 1200 ms |
+| Stock balances, page 1 (2,000 products) | 131 ms | 1200 ms |
+| Staff job list (3,000 jobs) | 86 ms | 1500 ms |
+| Attendance list over 400 days | 4 ms | 1500 ms |
+| Manager overview | 5 ms | 1500 ms |
+| Close a shift holding 5,000 sales | 4 ms | 4000 ms |
+| Post a stock count of 2,000 lines | 354 ms | 5000 ms |
+| Sell an invoice of 60 lines | 7 ms | 1500 ms |
+| Receive a purchase of 300 lines | 94 ms | 4000 ms |
+
+The trial balance is still balanced and the stock ledger still reconciles to its cached levels after all of it.
+
+### Fixed: the customer list built every statement one customer at a time — 00:26
+`erp_customer_list` ran the full statement builder per customer (four queries each, documents plus payments plus returns plus receipts) just to produce one summary line: 14,576 ms for 3,000 customers, and it grows with the customer book, not with the page. It now does four grouped queries for the whole book and applies the same aging rule over the documents those returned, with an index on `core_sales_docs(partner_id, doc_date)`. Same numbers, 410 ms. The single-customer statement still uses the per-customer builder.
+
+### Fixed: an imported history broke invoice numbering — 00:26
+A shop that imports its invoices (or restores a database from another install) arrives with numbers already in use while the counter starts at zero. The first sale then collided with an existing number and the till answered `500 internal error` for what is a bookkeeping accident, and the sale was lost. Document numbers (invoice, quote, return, voucher, purchase) now lift the counter past the highest number the file already holds and skip a number already taken instead of failing. Proved in `local-edge`: with INV-09001..09003 imported and the counter reset to zero, the next sale is INV-09004 and no two invoices share a number.
+
+### Still open, in the order I will take them
+- Reliability: disk full mid-sale, a corrupt or truncated database file, and recovery from them (Hossam asked for these explicitly at 00:25). Not started.
+- The physical-power-loss claim: still only a `synchronous=FULL` setting, not evidence about this machine's disk.
+- Mobile and desktop UI/UX pass with screenshots of the decisive views.

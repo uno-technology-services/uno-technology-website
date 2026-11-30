@@ -54,7 +54,8 @@ module.exports = function install(a, acc) {
     }
     if (disc > sub) raise('AMOUNT: الخصم أكبر من الإجمالي');
     if (sub > 0) vat = r2(vat * (1 - disc / sub));
-    const no = 'PUR-' + String(a.nextSeq('core_pur_seq')).padStart(5, '0');
+    const no = a.nextDocNumber ? a.nextDocNumber('PUR-', 'core_pur_seq', 'core_purchases')
+      : 'PUR-' + String(a.nextSeq('core_pur_seq')).padStart(5, '0');
     const post = pl.post === true || pl.post === 'true';
     const terms = sup.terms_days || 0;
     const due = new Date(new Date(date).getTime() + terms * 86400000).toISOString().slice(0, 10);

@@ -69,6 +69,7 @@ CREATE TABLE IF NOT EXISTS core_sales_docs(
   device_id TEXT, idem_key TEXT, company_id TEXT);
 CREATE INDEX IF NOT EXISTS core_sales_docs_shift ON core_sales_docs(shift_id);
 CREATE INDEX IF NOT EXISTS core_sales_docs_idem ON core_sales_docs(idem_key);
+CREATE INDEX IF NOT EXISTS core_sales_docs_partner ON core_sales_docs(partner_id, doc_date);
 
 CREATE TABLE IF NOT EXISTS core_sales_lines(
   id TEXT PRIMARY KEY, doc_id TEXT NOT NULL REFERENCES core_sales_docs(id) ON DELETE CASCADE,
