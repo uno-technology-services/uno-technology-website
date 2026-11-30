@@ -2226,9 +2226,17 @@
     var items = [
       [!!d.balanced, T('المدين يساوي الدائن', 'Debit equals credit')],
       /* the honest cash check: the books against the treasuries AND what the drawers hold. The treasury-only
-         flag reads red the moment a cash sale lands in a drawer, which is every trading day. */
-      [!!d.cash_ties, T('النقد مطابق للخزائن والدرج', 'Cash matches treasuries and drawers') + ' · ' + m(d.cash_gl)],
-      [!!d.ties_inventory, T('حساب المخزون مطابق لحركات المخزن', 'Inventory account matches the stock ledger') + ' · ' + m(d.stock_value)]
+         flag reads red the moment a cash sale lands in a drawer, which is every trading day.
+         A red chip has to say what is wrong: "matches" next to a warning icon reads as a contradiction, and the
+         balance on its own does not say how far off it is. Green quotes the balance, red quotes the gap. */
+      [!!d.cash_ties, d.cash_ties
+        ? T('النقد مطابق للخزائن والدرج · ' + m(d.cash_gl), 'Cash matches treasuries and drawers · ' + m(d.cash_gl))
+        : T('النقد مش مطابق للخزائن والدرج · فرق ' + m(Math.abs(U.util.round(Number(d.cash_gl || 0) - (Number(d.treasury_cash || 0) + Number(d.drawer_cash || 0)), 2))),
+            'Cash does not match treasuries and drawers · off by ' + m(Math.abs(U.util.round(Number(d.cash_gl || 0) - (Number(d.treasury_cash || 0) + Number(d.drawer_cash || 0)), 2))))],
+      [!!d.ties_inventory, d.ties_inventory
+        ? T('حساب المخزون مطابق لحركات المخزن · ' + m(d.stock_value), 'Inventory account matches the stock ledger · ' + m(d.stock_value))
+        : T('حساب المخزون مش مطابق لحركات المخزن · فرق ' + m(Math.abs(U.util.round(Number(d.inventory_gl || 0) - Number(d.stock_value || 0), 2))),
+            'Inventory account does not match the stock ledger · off by ' + m(Math.abs(U.util.round(Number(d.inventory_gl || 0) - Number(d.stock_value || 0), 2))))]
     ];
     return '<section class="u2tb-checks">' + items.map(function (it) {
       return '<span class="u2tb-check' + (it[0] ? ' is-ok' : ' is-bad') + '">' + U.icon(it[0] ? 'check' : 'alert', 14) +

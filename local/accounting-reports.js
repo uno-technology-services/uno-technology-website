@@ -134,7 +134,7 @@ module.exports = function install(a, acc, purch) {
     const st = one('select * from accounting_settings where id=1') || {};
     return { as_of: up, rows, total_dr: td, total_cr: tc, balanced: Math.abs(td - tc) < 0.01, ties_treasuries: tiesT,
       cash_ties: cashTies, cash_gl: cashGl, treasury_cash: treasuryCash, drawer_cash: drawers,
-      ties_inventory: Math.abs(invGl - stock) < 0.05, stock_value: stock, entries: one("select count(*) n from journal_entries where status='posted'").n,
+      ties_inventory: Math.abs(invGl - stock) < 0.05, stock_value: stock, inventory_gl: invGl, entries: one("select count(*) n from journal_entries where status='posted'").n,
       posting_enabled: !!st.auto_post_enabled };
   };
 

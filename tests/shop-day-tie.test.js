@@ -110,6 +110,15 @@ const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/C
     run('insert into journal_lines(id,entry_id,line_no,account_id,debit,credit,description_ar) values(?,?,?,?,?,?,?)', 'je-fix-2', 'je-fix', 2, other, 0, 50, 'مخزون');
     ok('6 posting the missing goods turns it green again', (await rpc(adm, 'erp_trial_balance', { as_of: today() })).d.ties_inventory === true);
 
+    /* 6b. the stock screen and the trial balance must quote the same stock value to the piaster */
+    const summary = (await rpc(adm, 'erp_stock_summary', {})).d;
+    const tbNow = (await rpc(adm, 'erp_trial_balance', { as_of: today() })).d;
+    ok('6b the stock screen and the trial balance agree on the stock value to the cent',
+      Math.abs(Number(summary.stock_value) - Number(tbNow.stock_value)) < 0.005,
+      { summary: summary.stock_value, trial: tbNow.stock_value });
+    const moveSum = r2(q1('select coalesce(sum(qty*unit_cost),0) v from core_stock_moves where move_date<=?', today()).v);
+    ok('6b and both are the value the movements actually posted', Math.abs(Number(tbNow.stock_value) - moveSum) < 0.005, { moveSum, trial: tbNow.stock_value });
+
     /* 7. nothing lopsided at the end of a day like that */
     const lopsided = q("select e.id from journal_entries e join journal_lines l on l.entry_id=e.id where e.status='posted' group by e.id having abs(sum(l.debit)-sum(l.credit))>0.005");
     ok('7 no posted entry is lopsided', lopsided.length === 0, lopsided.slice(0, 3));

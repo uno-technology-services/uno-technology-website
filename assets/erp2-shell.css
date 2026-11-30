@@ -1442,7 +1442,11 @@ html .uerp .u2l-sg{
   padding:0 11px; height:34px; border-radius:9px; cursor:pointer; white-space:nowrap;
 }
 html .uerp .u2l-sg.is-on{ background:var(--surface); color:var(--ink); box-shadow:var(--u2-s1) }
-html .uerp .u2l-chips{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; max-width:100%; min-width:0 }
+/* the same treatment as the invoice filters: one row that scrolls sideways, snap points so a chip lands
+   flush, and end padding so the last one is not cut against the edge */
+html .uerp .u2l-chips{ display:flex; gap:6px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; max-width:100%; min-width:0;
+  scroll-snap-type:x proximity; overscroll-behavior-x:contain; padding-inline-end:16px }
+html .uerp .u2l-chips > *{ flex:0 0 auto; scroll-snap-align:start }
 html .uerp .u2l-chips::-webkit-scrollbar{ display:none }
 html .uerp .u2l-chip{
   border:1px solid var(--line); background:var(--surface); color:var(--ink-2); font:inherit;

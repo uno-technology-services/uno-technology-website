@@ -44,7 +44,11 @@ if (!db.prepare('select 1 from users limit 1').get())
   db.exec(fs.readFileSync(path.join(ROOT, 'seed.sql'), 'utf8'));
 /* the shop's calendar day (see accounting.js): UTC would date a 00:30 sale to the day before */
 const SHOP_TZ = process.env.UNO_TZ || 'Africa/Cairo';
-const shopDay = (d) => new Date(d || Date.now()).toLocaleDateString('en-CA', { timeZone: SHOP_TZ });
+/* a test can pin the clock (UNO_FAKE_NOW, an ISO instant) so the Cairo-midnight behaviour is provable instead
+   of depending on when the suite happens to run */
+const FAKE_NOW = process.env.UNO_FAKE_NOW ? Date.parse(process.env.UNO_FAKE_NOW) : null;
+const nowMs = () => (FAKE_NOW != null && !Number.isNaN(FAKE_NOW) ? FAKE_NOW : Date.now());
+const shopDay = (d) => new Date(d || nowMs()).toLocaleDateString('en-CA', { timeZone: SHOP_TZ });
 if (!db.prepare('select 1 from accounts limit 1').get()) {
   /* the seeded opening entry is dated in the shop's day, like every other entry */
   const seedSql = fs.readFileSync(path.join(ROOT, 'acct_seed.sql'), 'utf8').replace(/date\('now'\)/g, "'" + shopDay() + "'");
@@ -711,8 +715,10 @@ RPC.erp_stock_summary = (ctx, p) => {
     const d = m.move_date; series[d] = series[d] || { date: d, in: 0, out: 0 };
     if (m.qty > 0) series[d].in += m.qty; else series[d].out += -m.qty;
   }
-  const all = db.prepare('select product_id, warehouse_id, sum(qty) q from core_stock_moves group by product_id, warehouse_id').all();
-  const stockValue = all.reduce((s, g) => s + g.q * lastAvg(g.product_id, g.warehouse_id), 0);
+  /* the same basis the trial balance ties against the inventory account: the value the movements posted,
+     summed exactly and rounded once. On-hand quantity times a per-move rounded average drifted a piaster
+     away from the books (30,998.24 against 30,998.25) and made two screens disagree about the same stock. */
+  const stockValue = db.prepare('select coalesce(sum(qty*unit_cost),0) v from core_stock_moves where move_date<=?').get(shopDay()).v;
   const lowCount = db.prepare('select product_id, sum(qty) q from core_stock_moves group by product_id').all()
     .filter((g) => { const s = db.prepare('select min_qty from core_item_settings where product_id=?').get(g.product_id) || {}; return g.q <= (s.min_qty || 0); }).length;
   return { stock_value: cost ? r2(stockValue) : undefined, movement_count: mv.length, low_count: lowCount,
