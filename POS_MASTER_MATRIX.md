@@ -580,3 +580,21 @@ A shop that imports its invoices (or restores a database from another install) a
 - Reliability: disk full mid-sale, a corrupt or truncated database file, and recovery from them (Hossam asked for these explicitly at 00:25). Not started.
 - The physical-power-loss claim: still only a `synchronous=FULL` setting, not evidence about this machine's disk.
 - Mobile and desktop UI/UX pass with screenshots of the decisive views.
+
+## A damaged database file — 00:31
+`tests/disk-full.test.js` (14 checks) covers the failure a process kill does not: the file itself is bad. Three shapes are tried on a database with a shift, a sale and its books in it: the header overwritten with garbage, the file cut in half, and a file of zeros.
+
+Result: in all three the server refuses to open the file and exits instead of trading on it, and the damaged bytes are left exactly as they were - the shop is never quietly recreated as an empty database and allowed to start selling again, which would look like normal work while every old invoice was gone. With the intact file put back, the server opens it again, so the check is not simply "any file fails".
+
+Found on the way: a hot journal left behind by a killed server is replayed on the next open and can restore a sound page 1 over a corrupted header, so the first version of this test saw the server start on a "corrupt" file. That is the crash-recovery path doing its job, not a hole; the corruption cases now clear the journal first so they test a file damaged on disk rather than a crash to recover from.
+
+### The full-disk half is NOT covered, and why
+The plan was to run the database on a small tmpfs inside a private mount namespace (`unshare -Ur -m`, which this machine allows) and fill the filesystem until a write fails with ENOSPC. The filesystem does fill to under 4 KB free, but the sale still commits: SQLite finds the room it needs inside the file it already has. So the run has not produced the failure the checks are about, and the suite says `SKIP ... the refused-write path is NOT covered by this run - recorded as a gap, not as a pass` instead of reporting green.
+What that means honestly:
+- The `DISK_FULL` mapping added to the server (a refused write answers `507 DISK_FULL: مساحة الجهاز ممتلئة...` instead of `500 internal error`) is written but **untested**.
+- Whether a sale that cannot be written leaves a clean file is **unproven**. The reasoning is sound (one transaction, rollback on any error) and the same rollback path is proved by the kill and lock suites, but reasoning is not a test.
+- Next attempt: cap the connection's own page count from inside the server (`pragma max_page_count`, which is per-connection and therefore has to be set by the process doing the writing), or shrink the tmpfs until even SQLite's smallest write fails.
+
+### What is covered now, and what is not
+Covered: a sale torn by a process kill, a partial transaction rolled back, a replay booking once, an acknowledged sale surviving a kill, the till keeping its session and shift, another process holding the file, a lock outlasting the wait, and a corrupt or truncated file refused without being replaced.
+Not covered: a full disk mid-write (above), a physical power loss (SIGKILL leaves the OS and disk caches intact; `synchronous=FULL` is a setting, not evidence about this machine's disk), a failing sector that corrupts data without changing the header, and two server processes writing at once (refused by design, only the wait path tested).

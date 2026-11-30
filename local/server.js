@@ -1047,6 +1047,12 @@ const server = http.createServer(async (req, res) => {
     if (e instanceof RE) return send(res, 400, { code: 'P0001', message: (e.code ? e.code + ': ' : '') + e.message, details: null, hint: null });
     /* a file that stayed locked past the wait is a retry, not a crash: say so in the shop's words so the
        cashier presses the button again instead of wondering whether the sale went through */
+    /* a full disk is not a crash either: the sale was refused whole and the shopkeeper has to free space,
+       so say that instead of "internal error" */
+    if (/database or disk is full|SQLITE_FULL/i.test(String(e && e.message))) {
+      console.error(e);
+      return send(res, 507, { code: 'DISK_FULL', message: 'DISK_FULL: مساحة الجهاز ممتلئة، فرّغ مساحة ثم اضغط حفظ مرة أخرى' });
+    }
     if (/database is locked|SQLITE_BUSY/i.test(String(e && e.message))) {
       console.error(e);
       return send(res, 409, { code: 'BUSY', message: 'BUSY: الشاشة مشغولة بلحظة، اضغط حفظ مرة أخرى' });
