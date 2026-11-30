@@ -9,7 +9,21 @@ const { DatabaseSync } = require('node:sqlite');
 const ROOT = __dirname, PORT = Number(process.env.UNO_PORT || 8787);
 const DB_PATH = process.env.UNO_DB || path.join(ROOT, 'uno.db');
 const COMPANY = 'local-company';
-const SECRET = 'uno-local-dev-secret';
+/* The signing key belongs to the installation, not to the source tree: a key written in the code is a key
+   anyone can read, and a token signed with it is a free pass to any account. First run makes one and keeps
+   it beside the database; a later run reuses it, so live sessions survive a restart. */
+function loadSecret() {
+  if (process.env.UNO_SECRET) return String(process.env.UNO_SECRET);
+  const f = DB_PATH + '.secret';
+  try {
+    const k = fs.readFileSync(f, 'utf8').trim();
+    if (k.length >= 32) return k;
+  } catch (e) {}
+  const k = crypto.randomBytes(32).toString('hex');
+  try { fs.writeFileSync(f, k, { mode: 0o600 }); } catch (e) { console.error('could not save the signing key next to the database:', e.message); }
+  return k;
+}
+const SECRET = loadSecret();
 
 const db = new DatabaseSync(DB_PATH);
 db.exec(fs.readFileSync(path.join(ROOT, 'schema.sql'), 'utf8'));
@@ -37,6 +51,8 @@ db.exec(fs.readFileSync(path.join(ROOT, 'staff_schema.sql'), 'utf8'));
   }
 }
 db.exec(fs.readFileSync(path.join(ROOT, 'staff_seed.sql'), 'utf8'));
+/* signing out has to mean the token in the world stops working, not that the phone forgets it */
+db.exec('create table if not exists auth_revoked(jti text primary key, user_id text, expires_at integer)');
 
 const r2 = (v) => Math.round((Number(v) + Number.EPSILON) * 100) / 100;
 const uuid = () => crypto.randomUUID();
@@ -102,6 +118,7 @@ function ctxOf(req) {
   const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
   const p = m && verifyTok(m[1]);
   if (!p) return null;
+  if (p.jti && db.prepare('select 1 from auth_revoked where jti=?').get(p.jti)) return null;
   const u = db.prepare('select * from users where id=?').get(p.sub);
   if (!u) return null;
   if (stopped(u.id)) { noteStopped(u); return null; }
@@ -940,6 +957,13 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/auth/v1/logout' && req.method === 'POST') {
       const body = await readBody(req);
       if (nn(body.refresh_token)) db.prepare('delete from sessions where refresh_token=?').run(nn(body.refresh_token));
+      /* the access token goes with it: it stays signed and valid for up to an hour otherwise */
+      const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
+      const p = m && verifyTok(m[1]);
+      if (p && p.jti) {
+        db.prepare('insert or replace into auth_revoked(jti,user_id,expires_at) values(?,?,?)').run(p.jti, p.sub, (p.exp || 0) * 1000);
+        db.prepare('delete from auth_revoked where expires_at < ?').run(Date.now());
+      }
       return send(res, 200, {});
     }
     if (u.pathname === '/auth/v1/user' && req.method === 'GET') {

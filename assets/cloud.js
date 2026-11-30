@@ -90,7 +90,10 @@ var API={token:token,
   })
  },
  logout:function(reason){
-  var had=!!S;store(null);wr(PK,null);inflight=null;
+  var had=!!S,old=S;
+  /* tell the server too, so the token in this browser stops working everywhere, not only here */
+  try{if(old&&old.access_token)fetch(c.url+"/auth/v1/logout",{method:"POST",headers:{apikey:c.key,Authorization:"Bearer "+old.access_token,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:old.refresh_token})}).catch(function(){})}catch(e){}
+  store(null);wr(PK,null);inflight=null;
   try{if(G.navigator&&G.navigator.serviceWorker&&G.navigator.serviceWorker.controller)G.navigator.serviceWorker.controller.postMessage("purge")}catch(e){}
   if(had)emit("lost",{reason:reason||"signed_out"})
  },

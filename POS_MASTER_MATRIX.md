@@ -410,3 +410,21 @@ New suite `tests/manual-trails.test.js`, 30/30 in both configurations.
 - A transfer between two treasuries: exactly two legs, one out and one in, a repeat is a replay.
 - At the end: the trial balance is balanced, no posted entry is lopsided, no journal line is orphaned, and the drawer holds exactly the two movements that were made by hand.
 No defect here: the idempotency keys on `pos_cash_move`, `erp_stock_move`, `erp_expense_create` and `erp_treasury_transfer` all hold, and the hooks post one balanced entry per movement.
+
+## Security pass: tokens, sessions and the doors around the screens — 00:00
+New suite `tests/security-pass.test.js`, 42/42 in both configurations.
+
+### Defect found and fixed: the signing key was written in the source
+`SECRET = 'uno-local-dev-secret'` sat in the code, so anyone holding a copy of the build could mint a valid token for any account, admin included, and the server would accept it. Proved against the old code: a token signed with that literal read `products` and called functions as the admin. The installation now makes its own 32-byte key on first run, keeps it beside the database (mode 600), and reuses it, so a restart does not sign everyone out. `.db.secret` / `*.secret` are ignored by git. Proved: the old literal is refused, a wrong-key signature is refused, an expired signature is refused, a genuine token still works after a restart.
+
+### Defect found and fixed: signing out left the token alive
+`/auth/v1/logout` deleted the refresh token and nothing else, so the access token in a stolen browser kept working for its full hour. Proved against the old code: the token still read tables after sign-out. Sign-out now writes the token's `jti` to `auth_revoked` (expired rows pruned), `ctxOf` refuses a revoked `jti`, and the client sends its token when it signs out. Proved: the access token is refused immediately, it cannot call a function, the refresh token that went with it is dead, and a fresh sign-in works.
+
+Also proved, all green:
+- No token at all cannot read a table or call a function.
+- Direct POST/PATCH/DELETE on a table is not a door (404); tables outside the allow-list are not readable; a cashier may read their own role row but not another person's and not the list.
+- A cashier calling manager functions directly is refused at every one tried: expense, transfer, purchase, stock move, voucher, manager PIN.
+- A refresh token works once and dies with the exchange.
+- A manager approval token cannot be spent twice, cannot be spent on a second sale, is refused past its five minutes, and cannot be used by a different person; retrying the same sale is still one sale.
+- A user row changed under an open session (renamed) keeps the same rights and gains none; a role change in the database takes effect on the open session.
+Regression: role revoke 20, manual trails 30, m3-auth 40, staff perms 17, staff api 77, staff e2e 63, staff cross-review 19, staff dupes 22, pos2-api 113, full cycle 43, local edge 10, day with jobs 22, concurrency 38, recovery 254, reports depth 22, accounting 47/24, expense 15, inventory 22, receivables 18, hardening 44, ERP screens 114, offline cycle 12.
