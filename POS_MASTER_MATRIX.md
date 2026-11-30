@@ -30,3 +30,7 @@ Validation baseline: offline render 8/8, functional 12/12 (prototype-level; beco
 - INVENTORY LINKED (item 5): the local backend now carries the 0104 ledger (core_stock_moves with seq/unit_cost/avg_after/balance_after/move_date/source_type/client_ref + weighted-average fill on insert) and the ERP inventory RPCs ported faithfully: erp_meta, erp_stock_balances, erp_stock_summary, erp_stock_reconcile, erp_stock_ledger, erp_stock_move, erp_stock_count, erp_item_card, erp_item_settings_set. Seed now writes an opening movement per item (demo cost = 75% of price) so the ledger is the source of truth. tests/erp-inventory.test.js 22/22. The ERP page (erp.html, manager login) renders real balances: cost value 25,838.00, retail 41,075.00, margin 37.1%, per-item rows with avg cost and min-qty bars; the ledger screen opens too. A POS sale decrements the ledger and shows on both screens.
 - Not yet ported (later stages): erp_pnl, erp_purchase_*, erp_treasury_list -> those ERP cards show "غير متاح الآن".
 - Defects found in M2-owned pos.js: (1) no entry to open the FIRST shift (shift pill only closes; the open-shift sheet is reachable only from the close sheet footer); (2) receipt preview pane renders on a black background (should be neutral) and crops the totals until scrolled.
+
+## Fixes 9:40
+- Sale stock moves now carry doc/source_type/source_id/cashier (6440abb).
+- Weighted items (cheese, tomato) got demo cost 180 / 18.75 and cost-bearing opening moves (was 0). All 7 suites green: 27, 22, 10, 113, 35, 31, 61+23.
