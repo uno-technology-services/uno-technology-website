@@ -581,6 +581,8 @@ function shiftSales() {
   if (byMethod.credit) byMethod.credit -= ret.filter((r) => r.refund_method === 'credit').reduce((s, r) => s + r.amount, 0);
   return { gross, tax, discount, count, refunds, byMethod, cash: byMethod.cash, net: gross - refunds };
 }
+/* 0222: only managers (server says so: pos_shift_expected returns a number) may see drawer cash figures before closing. Demo/no-server falls back to the role. */
+function seesCash() { const sh = state.shift; if (!sh) return false; return sh.mgr !== undefined ? !!sh.mgr : sh.cashierRole === 'manager'; }
 function expectedDrawer() {
   const s = shiftSales();
   const mv = state.cashMoves.filter((m) => m.shift_id === (state.shift ? state.shift.id : null));
@@ -1905,7 +1907,22 @@ function openShiftClose() {
   if (!(state.shift && state.shift.status === 'open')) { toast(T('مفيش وردية مفتوحة.', 'No open shift.'), 'bad'); return; }
   state.ui.count = {};
   state.ui.reveal = false;
+  state.ui.shiftHeld = { loading: !!window.UnoLive, error: !window.UnoLive, count: 0, total: 0 };
   openSheet('shift');
+  if (window.UnoLive) {
+    const id = state.shift.id;
+    UnoLive.rpc('pos_offline_shift_held', { p_shift: id }).then(function (r) {
+      if (!state.shift || state.shift.id !== id) return;
+      const row = Array.isArray(r) ? r[0] : r;
+      if (!row || !Number.isFinite(Number(row.held_count)) || !Number.isFinite(Number(row.held_total))) throw new Error('Invalid held total');
+      state.ui.shiftHeld = { loading: false, error: false, count: Number(row.held_count), total: Math.round(Number(row.held_total) * 100) };
+      if (state.ui.sheet === 'shift') refreshSheet();
+    }).catch(function () {
+      if (!state.shift || state.shift.id !== id) return;
+      state.ui.shiftHeld = { loading: false, error: true, count: 0, total: 0 };
+      if (state.ui.sheet === 'shift') refreshSheet();
+    });
+  }
 }
 
 SHEETS.shift = function () {
@@ -1913,7 +1930,9 @@ SHEETS.shift = function () {
   const expected = expectedDrawer();
   const counted = countedTotal();
   const variance = counted - expected;
-  const revealed = !!state.ui.reveal;
+  const mgr = seesCash();
+  const held = state.ui.shiftHeld || { loading: false, error: false, count: 0, total: 0 };
+  const revealed = mgr && !!state.ui.reveal;   // blind: a cashier never reveals a variance before closing
   const moves = state.cashMoves.filter((m) => m.shift_id === (state.shift ? state.shift.id : null));
 
   const body = `
@@ -1922,14 +1941,17 @@ SHEETS.shift = function () {
         <div class="card">
           <div class="kv">
             <div class="kv-row"><span>${T('نقدية بداية الوردية', 'Opening float')}</span><span class="v">${money(state.shift.openingFloat)}</span></div>
-            <div class="kv-row"><span>${T('مبيعات نقدي', 'Cash sales')}</span><span class="v">${money(s.byMethod.cash)}</span></div>
+            ${mgr ? `<div class="kv-row"><span>${T('مبيعات نقدي', 'Cash sales')}</span><span class="v">${money(s.byMethod.cash)}</span></div>` : ''}
             <div class="kv-row"><span>${T('مبيعات بطاقة', 'Card sales')}</span><span class="v">${money(s.byMethod.card)}</span></div>
             <div class="kv-row"><span>${T('مبيعات محفظة', 'Wallet sales')}</span><span class="v">${money(s.byMethod.wallet)}</span></div>
             <div class="kv-row"><span>${T('مبيعات آجل', 'Credit sales')}</span><span class="v">${money(s.byMethod.credit)}</span></div>
-            <div class="kv-row"><span>${T('مرتجعات نقدية', 'Cash refunds')}</span><span class="v">−${money(s.refunds)}</span></div>
+            ${mgr ? `<div class="kv-row"><span>${T('مرتجعات نقدية', 'Cash refunds')}</span><span class="v">−${money(s.refunds)}</span></div>` : ''}
             <div class="kv-row"><span>${T('عدد الفواتير', 'Invoices')}</span><span class="v">${s.count}</span></div>
-            <div class="kv-row"><span>${T('حركات الدرج', 'Drawer movements')}</span><span class="v">${moves.length}</span></div>
-            <div class="kv-row is-strong"><span>${T('المتوقع في الدرج', 'Expected in drawer')}</span><span class="v">${money(expected)}</span></div>
+            <div class="kv-row" data-held-total><span>${T('نقدية معلّقة عند المدير', 'Held cash with manager')}</span><span class="v">${held.loading ? T('جارٍ التحقق…', 'Checking…') : held.error ? T('تعذّر التحقق', 'Check failed') : money(held.total)}</span></div>
+            ${held.count > 0 ? `<div class="hint">${held.count} ${T('فاتورة معلّقة. راجع المدير لتسجيلها أو إلغائها قبل الإغلاق.', 'held sale(s). Ask the manager to post or void them before closing.')}</div>` : ''}
+            ${held.error ? `<div class="hint">${T('اقفل الشاشة وافتحها لإعادة التحقق قبل الإغلاق.', 'Close and reopen this screen to check again before closing.')}</div>` : ''}
+            ${mgr ? `<div class="kv-row"><span>${T('حركات الدرج', 'Drawer movements')}</span><span class="v">${moves.length}</span></div>
+            <div class="kv-row is-strong"><span>${T('المتوقع في الدرج', 'Expected in drawer')}</span><span class="v">${money(expected)}</span></div>` : ''}
           </div>
         </div>
         ${revealed ? `<div class="card" style="border-color:${variance < 0 ? 'rgba(229,72,77,.4)' : variance > 0 ? 'rgba(245,165,36,.4)' : 'rgba(22,163,74,.4)'}">
@@ -1941,9 +1963,9 @@ SHEETS.shift = function () {
         </div>`
         : `<div class="blind-lock">
             <strong>${T('عدّ أعمى', 'Blind count')}</strong>
-            ${T('اكتب المعدود الأول. المتوقع والفرق يظهروا بعد ما تخلص.', 'Enter the counted cash first. Expected and variance appear after you finish.')}
+            ${mgr ? T('اكتب المعدود الأول. المتوقع والفرق يظهروا بعد ما تخلص.', 'Enter the counted cash first. Expected and variance appear after you finish.') : T('عدّ الدرج واكتب المعدود. النظام يقارن بعد الإغلاق.', 'Count the drawer and enter the amount. The system compares after you close.')}
           </div>`}
-        ${moves.length ? `<div class="card">
+        ${mgr && moves.length ? `<div class="card">
           <div style="font-size:12px;color:var(--uno-text-2);margin-bottom:6px">${T('حركات الدرج', 'Drawer movements')}</div>
           ${moves.map((m) => `<div class="kv-row"><span>${esc(m.reason)} · ${m.voucher_no}</span><span class="v">${m.type === 'pay_in' ? '+' : '−'}${money(m.amount)}</span></div>`).join('')}
         </div>` : ''}
@@ -1965,9 +1987,9 @@ SHEETS.shift = function () {
           <span class="lbl">${T('المعدود', 'Counted')}</span>
           <span class="val">${money(counted)}</span>
         </div>
-        ${!revealed ? `<button class="btn is-block" data-act="shift-reveal" ${counted ? '' : 'disabled'}>${T('احسب الفرق', 'Reveal variance')}</button>`
+        ${!mgr ? '' : !revealed ? `<button class="btn is-block" data-act="shift-reveal" ${counted ? '' : 'disabled'}>${T('احسب الفرق', 'Reveal variance')}</button>`
           : `<button class="btn is-block is-ghost" data-act="shift-hide">${T('إخفاء المتوقع', 'Hide expected')}</button>`}
-        <button class="btn is-block" data-act="print-z">${ico('printer', 16)} ${T('طباعة تقرير Z', 'Print Z report')}</button>
+        ${seesCash() ? `<button class="btn is-block" data-act="print-z">${ico('printer', 16)} ${T('طباعة تقرير Z', 'Print Z report')}</button>` : ''}
         <div class="hint">${T('الإغلاق يمنع البيع بعد كده لحد ما تفتح وردية جديدة.', 'Closing stops selling until a new shift is opened.')}</div>
       </div>
     </div>`;
@@ -1978,7 +2000,7 @@ SHEETS.shift = function () {
     body, center: true, width: 820,
     foot: `<button class="btn is-ghost" data-act="close-sheet">${T('رجوع', 'Back')}</button>
       <div class="grow"></div>
-      <button class="btn is-primary is-lg" data-act="shift-close" ${revealed && counted ? '' : 'disabled'}>
+      <button class="btn is-primary is-lg" data-act="shift-close" ${(revealed || !mgr) && counted && !held.loading && !held.error && !held.count ? '' : 'disabled'}>
         ${T('تأكيد إغلاق الوردية', 'Confirm shift close')}</button>`
   };
 };
@@ -2025,7 +2047,7 @@ SHEETS['z-report'] = function () {
           <div class="r-center" style="font-size:10px">${T('الكاشير', 'Cashier')}: ${esc(ROLES[z.cashierRole || 'cashier'][LANG])}</div>
         </div>
       </div>`,
-    foot: `<button class="btn is-ghost" data-act="print-z">${ico('printer', 16)} ${T('طباعة', 'Print')}</button>
+    foot: `${seesCash() ? `<button class="btn is-ghost" data-act="print-z">${ico('printer', 16)} ${T('طباعة', 'Print')}</button>` : ''}
       <div class="grow"></div>
       <button class="btn is-primary" data-act="open-shift">${T('فتح وردية جديدة', 'Open a new shift')}</button>`
   };
@@ -2088,9 +2110,9 @@ function openDrawer() {
 SHEETS.drawer = function () {
   const m = state.ui.move || { type: 'pay_in', amount: '', reason: null, note: '' };
   const moves = state.cashMoves.filter((x) => x.shift_id === (state.shift ? state.shift.id : null));
-  const glance = state.shift && state.shift.status === 'open' ? `<div class="dr-glance"><small>${T('المتوقع في الدرج الآن', 'Expected in drawer now')}</small>
-      <b class="num">${money(expectedDrawer())} <i>${cur()}</i></b>
-      <span>${T('رصيد الافتتاح', 'Opening float')} ${money(state.shift.openingFloat || 0)} · ${T('الحركات', 'Movements')} ${moves.length}</span></div>` : '';
+  const glance = state.shift && state.shift.status === 'open' ? `<div class="dr-glance">${seesCash() ? `<small>${T('المتوقع في الدرج الآن', 'Expected in drawer now')}</small>
+      <b class="num">${money(expectedDrawer())} <i>${cur()}</i></b>` : ''}
+      <span>${T('رصيد الافتتاح', 'Opening float')} ${money(state.shift.openingFloat || 0)} · ${seesCash() ? `${T('الحركات', 'Movements')} ${moves.length}` : ''}</span></div>` : '';
   const body = glance + `
     <div class="methods" style="grid-template-columns:repeat(4,1fr)">
       ${MOVE_TYPES.map((t) => `<button class="method${m.type === t.id ? ' is-on' : ''}" data-act="move-type" data-id="${t.id}">
