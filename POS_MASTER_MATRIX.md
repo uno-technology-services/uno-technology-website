@@ -73,3 +73,30 @@ manual entries and POS sales, and rollback leaves no half-written row or stock m
 - Customer display: already implemented in the M2 bundle (go('display') opens pos.html#display, BroadcastChannel cart feed, renderDisplay). No work needed; the earlier note was stale.
 - pos2-pay return trip: fine. The sale clears the pos2 cart and "new"/"back" return to pos.html, and the till shell does not persist a cart in live mode, so no stale lines come back.
 - Keyboard shortcut added: Alt+S opens the open-shift sheet when no shift is open and the shift-close sheet when one is, plus a line in the F1 help sheet. Verified in the browser both ways.
+
+## Cross-module end-to-end + audit (10:16)
+tests/e2e-full-cycle.test.js 43/43: one run covers treasury funding, a three-line purchase through
+receive/approve/pay, three POS sales (cash with change, split cash+card, credit on a customer),
+a partial return refunded from the operator's drawer, a drawer expense, a shift close with a
+shortage, stock truth per item, ledger-vs-cache reconcile, trial balance ties, journal groups,
+P&L net of VAT, VAT output = input + net, supplier balance, all twelve ERP screen RPCs, then
+60 more sales and a second balance check. Whole run ~0.3 s.
+
+Performance (tests/bench.js, 500 sales on a fresh db): 500 sales 1.08 s (2.2 ms each including
+stock + journal + receipt postings), erp_pnl 8 ms, trial balance 9 ms, journal list 20 ms,
+balances 3 ms, ledger page 3 ms, REST 1000 docs 1 ms. No scaling problem at shop size.
+
+Security review of the local backend:
+- REST is allowlisted by table; filters, order and select columns are validated and parameterized.
+  users, sessions, audit_log, rate_limits and core_stock_moves are not exposed.
+- admin_roles is readable only for the caller's own row unless the caller has core.
+- Login throttled at 25 failures / 5 min per key; manager PIN at 5 / 5 min; manager tokens are
+  single-use and expire in 5 minutes; tokens expire after an hour.
+- Every RPC checks a permission except my_perms (own permissions) and the inventory reads, which
+  go through the invView helper that checks inventory.view.
+Open items before any real environment (not local blockers): CORS is `*`, the token secret is a
+static local constant with no refresh or revocation, the API sends no security headers, and
+permission denials are not audited. All four are rollout hardening, listed so they are not lost.
+Policy note found by the e2e: a refund paid in cash comes out of the operator's drawer, so a
+manager returning a cashier's sale hits the manager's shift. That matches upstream; recorded so
+nobody reads it as a bug later.
