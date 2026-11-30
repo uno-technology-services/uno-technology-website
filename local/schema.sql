@@ -23,7 +23,8 @@ CREATE TABLE IF NOT EXISTS core_tax_settings(
   vat_enabled INTEGER NOT NULL DEFAULT 1, prices_include_vat INTEGER NOT NULL DEFAULT 1);
 
 CREATE TABLE IF NOT EXISTS core_branches(
-  id TEXT PRIMARY KEY, kind TEXT NOT NULL DEFAULT 'branch', name_ar TEXT,
+  id TEXT PRIMARY KEY, company_id TEXT, kind TEXT NOT NULL DEFAULT 'branch',
+  name_ar TEXT, name_en TEXT, code TEXT,
   active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
 CREATE TABLE IF NOT EXISTS categories(
   id TEXT PRIMARY KEY, name_ar TEXT NOT NULL, name_en TEXT, sort INTEGER NOT NULL DEFAULT 0);
@@ -35,7 +36,10 @@ CREATE TABLE IF NOT EXISTS core_item_settings(
   product_id TEXT PRIMARY KEY REFERENCES products(id),
   sold_by TEXT NOT NULL DEFAULT 'unit' CHECK(sold_by IN ('unit','weight','length','volume')),
   unit_code TEXT,
-  qty_step REAL NOT NULL DEFAULT 1 CHECK(qty_step>0 AND qty_step<=1000));
+  qty_step REAL NOT NULL DEFAULT 1 CHECK(qty_step>0 AND qty_step<=1000),
+  sku TEXT, min_qty REAL NOT NULL DEFAULT 0, cost REAL NOT NULL DEFAULT 0,
+  vat_rate REAL NOT NULL DEFAULT 0, allow_negative INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT);
 
 CREATE TABLE IF NOT EXISTS core_partners(
   id TEXT PRIMARY KEY, kind TEXT NOT NULL DEFAULT 'customer' CHECK(kind IN ('customer','supplier','both')),
@@ -116,9 +120,13 @@ CREATE TABLE IF NOT EXISTS core_stock_levels(
   product_id TEXT NOT NULL, warehouse_id TEXT NOT NULL, qty REAL NOT NULL DEFAULT 0,
   PRIMARY KEY(product_id,warehouse_id));
 CREATE TABLE IF NOT EXISTS core_stock_moves(
-  id TEXT PRIMARY KEY, product_id TEXT NOT NULL, warehouse_id TEXT NOT NULL,
+  id TEXT PRIMARY KEY, company_id TEXT, product_id TEXT NOT NULL, warehouse_id TEXT NOT NULL,
   kind TEXT NOT NULL, qty REAL NOT NULL, ref TEXT, note TEXT, created_by TEXT,
+  seq INTEGER, unit_cost REAL, source_type TEXT, source_id TEXT, doc TEXT, reason_code TEXT,
+  client_ref TEXT, balance_after REAL, avg_after REAL, move_date TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
+CREATE UNIQUE INDEX IF NOT EXISTS core_stock_moves_cref ON core_stock_moves(company_id, client_ref) WHERE client_ref IS NOT NULL;
+CREATE INDEX IF NOT EXISTS core_stock_moves_pw ON core_stock_moves(product_id, warehouse_id, seq);
 
 CREATE TABLE IF NOT EXISTS core_hold_carts(
   id TEXT PRIMARY KEY, company_id TEXT, branch_id TEXT, name TEXT,
@@ -150,4 +158,4 @@ CREATE TABLE IF NOT EXISTS rate_limits(
 
 -- replaces Postgres sequences core_inv_seq / core_quo_seq / core_ret_seq
 CREATE TABLE IF NOT EXISTS seq(name TEXT PRIMARY KEY, value INTEGER NOT NULL DEFAULT 0);
-INSERT OR IGNORE INTO seq(name,value) VALUES ('core_inv_seq',0),('core_quo_seq',0),('core_ret_seq',0),('core_voucher_seq',0);
+INSERT OR IGNORE INTO seq(name,value) VALUES ('core_inv_seq',0),('core_quo_seq',0),('core_ret_seq',0),('core_voucher_seq',0),('core_stock_seq',0);

@@ -109,9 +109,25 @@ function posToken(ctx, tok, xid) {
   if (!t.used_at) { db.prepare('update core_manager_tokens set used_at=?, used_xid=? where token=?').run(now(), xid, t.token); return true; }
   return t.used_xid === xid;
 }
-function stockMove(pid, wh, kind, qty, ref, note, uid) {
-  db.prepare('insert into core_stock_moves(id,product_id,warehouse_id,kind,qty,ref,note,created_by) values(?,?,?,?,?,?,?,?)')
-    .run(uuid(), pid, wh, kind, qty, ref || null, note || null, uid || null);
+/* Ledger insert with the upstream fill rules (0104 core_stock_moves_fill): running balance,
+   weighted average cost, sequence, move_date, source_type. core_stock_levels stays a cache. */
+function stockMove(pid, wh, kind, qty, ref, note, uid, extra) {
+  extra = extra || {};
+  const b = (db.prepare('select coalesce(sum(qty),0) v from core_stock_moves where product_id=? and warehouse_id=?').get(pid, wh) || {}).v || 0;
+  const last = db.prepare('select avg_after from core_stock_moves where product_id=? and warehouse_id=? and avg_after is not null order by seq desc limit 1').get(pid, wh);
+  const a = last && last.avg_after != null ? last.avg_after : 0;
+  let cost = extra.unit_cost != null ? Number(extra.unit_cost) : a, avg;
+  if (qty > 0) {
+    if (cost == null) cost = a;
+    avg = b + qty > 0 ? Math.round((b <= 0 ? cost : (b * a + qty * cost) / (b + qty)) * 10000) / 10000 : cost;
+  } else { cost = cost == null ? a : cost; avg = a; }
+  const seq = nextSeq('core_stock_seq');
+  const date = extra.move_date || new Date().toISOString().slice(0, 10);
+  db.prepare(`insert into core_stock_moves(id,company_id,product_id,warehouse_id,kind,qty,ref,note,created_by,seq,unit_cost,source_type,source_id,doc,reason_code,client_ref,balance_after,avg_after,move_date)
+    values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+    .run(uuid(), COMPANY, pid, wh, kind, qty, ref || null, note || null, uid || null, seq,
+      cost == null ? null : Math.round(cost * 10000) / 10000, extra.source_type || kind, extra.source_id || null,
+      extra.doc || null, extra.reason_code || null, extra.client_ref || null, Math.round((b + qty) * 10000) / 10000, avg, date);
   db.prepare('insert into core_stock_levels(product_id,warehouse_id,qty) values(?,?,0) on conflict(product_id,warehouse_id) do nothing').run(pid, wh);
   db.prepare('update core_stock_levels set qty=qty+? where product_id=? and warehouse_id=?').run(qty, pid, wh);
 }
@@ -482,6 +498,202 @@ RPC.print_defaults_get = (ctx) => {
   return row && row.cfg ? JSON.parse(row.cfg) : {};
 };
 RPC.loyalty_earn_for_sale = () => ({ points: 0 });
+
+/* ---------------- ERP inventory (port of 0104_erp_inventory.sql) ---------------- */
+const invView = (c) => hasPerm(c, 'inventory.view') || hasPerm(c, 'core');
+const costView = (c) => hasPerm(c, 'report.view_cost') || hasPerm(c, 'core');
+const num = (v) => (v == null || v === '' ? null : Number(v));
+const r4 = (v) => (v == null ? null : Math.round(v * 10000) / 10000);
+const r2n = (v) => (v == null ? null : r2(v));
+function stockBal(pid, wh) {
+  return (db.prepare('select coalesce(sum(qty),0) v from core_stock_moves where product_id=? and warehouse_id=?').get(pid, wh) || {}).v || 0;
+}
+function lastAvg(pid, wh) {
+  const r = db.prepare('select avg_after from core_stock_moves where product_id=? and warehouse_id=? and avg_after is not null order by seq desc limit 1').get(pid, wh);
+  return r && r.avg_after != null ? r.avg_after : 0;
+}
+function productRow(pid, cost) {
+  const pr = db.prepare('select * from products where id=?').get(pid);
+  if (!pr) return null;
+  const s = db.prepare('select * from core_item_settings where product_id=?').get(pid) || {};
+  return { id: pr.id, sku: s.sku || null, ar: pr.name_ar, en: pr.name_en || pr.name_ar, unit: s.unit_code || 'قطعة',
+    cost: cost ? (s.cost || 0) : undefined, price: pr.price, min: s.min_qty || 0, vat: s.vat_rate || 0, allow_negative: !!s.allow_negative };
+}
+RPC.erp_meta = (ctx) => {
+  if (!(invView(ctx) || hasPerm(ctx, 'purchases.view') || hasPerm(ctx, 'accounting.view'))) raise('ليس لديك صلاحية');
+  const cost = costView(ctx);
+  return {
+    branches: db.prepare("select id,name_ar ar,coalesce(name_en,name_ar) en,code from core_branches where active=1 and kind<>'warehouse' order by name_ar").all(),
+    warehouses: db.prepare("select id,name_ar ar,coalesce(name_en,name_ar) en,code from core_branches where active=1 and kind='warehouse' order by name_ar").all(),
+    products: db.prepare('select id from products where active=1 order by name_ar').all().map((p) => productRow(p.id, cost)),
+    suppliers: [],
+    treasuries: [],
+    customers: db.prepare("select id,name ar,name en,phone from core_partners where kind in ('customer','both') and active=1 order by name limit 300").all(),
+    units: { kg: { ar: 'كجم', en: 'kg' }, pc: { ar: 'قطعة', en: 'pc' }, l: { ar: 'لتر', en: 'L' }, m: { ar: 'متر', en: 'm' } },
+    demo: false, tenant: (db.prepare('select name_ar from core_company where id=1').get() || {}).name_ar || ''
+  };
+};
+RPC.erp_stock_balances = (ctx, p) => {
+  if (!invView(ctx)) raise('ليس لديك صلاحية');
+  const cost = costView(ctx);
+  const wh = nn(p.warehouse_id), q = String(p.q || '').trim().toLowerCase(), low = !!p.low_only, asof = nn(p.as_of);
+  const groups = db.prepare('select warehouse_id, product_id, sum(qty) qty from core_stock_moves where (? is null or move_date<=?) group by warehouse_id, product_id').all(asof, asof);
+  let rows = [];
+  for (const g of groups) {
+    const pr = db.prepare('select * from products where id=?').get(g.product_id);
+    if (!pr) continue;
+    const s = db.prepare('select min_qty from core_item_settings where product_id=?').get(g.product_id) || {};
+    const avg = lastAvg(g.product_id, g.warehouse_id);
+    const status = g.qty <= 0 ? 'out' : g.qty <= (s.min_qty || 0) ? 'low' : 'ok';
+    rows.push({ warehouse_id: g.warehouse_id, product_id: g.product_id, qty: r4(g.qty),
+      avg_cost: cost ? r4(avg) : undefined, cost_value: cost ? r2(g.qty * avg) : undefined,
+      retail_value: r2(g.qty * pr.price), margin: cost ? r2(g.qty * pr.price - g.qty * avg) : undefined,
+      status, min_qty: s.min_qty || 0, ar: pr.name_ar, en: pr.name_en || pr.name_ar, sku: (db.prepare('select sku from core_item_settings where product_id=?').get(g.product_id) || {}).sku || null });
+  }
+  if (wh) rows = rows.filter((r) => r.warehouse_id === wh);
+  if (q) rows = rows.filter((r) => (r.ar || '').toLowerCase().includes(q) || (r.en || '').toLowerCase().includes(q) || (r.sku || '').toLowerCase().includes(q));
+  if (low) rows = rows.filter((r) => r.status !== 'ok');
+  rows.sort((a, b) => (a.status === b.status ? String(a.product_id).localeCompare(String(b.product_id)) : a.status < b.status ? 1 : -1));
+  return { rows, totals: { cost_value: cost ? r2(rows.reduce((s, r) => s + (r.cost_value || 0), 0)) : undefined,
+    retail_value: r2(rows.reduce((s, r) => s + (r.retail_value || 0), 0)),
+    margin: cost ? r2(rows.reduce((s, r) => s + (r.margin || 0), 0)) : undefined,
+    low: rows.filter((r) => r.status !== 'ok').length } };
+};
+RPC.erp_stock_summary = (ctx, p) => {
+  if (!invView(ctx)) raise('ليس لديك صلاحية');
+  const cost = costView(ctx);
+  const from = nn(p.from) || new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+  const to = nn(p.to) || new Date().toISOString().slice(0, 10);
+  const mv = db.prepare('select * from core_stock_moves where move_date between ? and ?').all(from, to);
+  const series = {};
+  for (const m of mv) {
+    const d = m.move_date; series[d] = series[d] || { date: d, in: 0, out: 0 };
+    if (m.qty > 0) series[d].in += m.qty; else series[d].out += -m.qty;
+  }
+  const all = db.prepare('select product_id, warehouse_id, sum(qty) q from core_stock_moves group by product_id, warehouse_id').all();
+  const stockValue = all.reduce((s, g) => s + g.q * lastAvg(g.product_id, g.warehouse_id), 0);
+  const lowCount = db.prepare('select product_id, sum(qty) q from core_stock_moves group by product_id').all()
+    .filter((g) => { const s = db.prepare('select min_qty from core_item_settings where product_id=?').get(g.product_id) || {}; return g.q <= (s.min_qty || 0); }).length;
+  return { stock_value: cost ? r2(stockValue) : undefined, movement_count: mv.length, low_count: lowCount,
+    in_value: cost ? r2(mv.filter((m) => m.qty > 0).reduce((s, m) => s + m.qty * (m.unit_cost || 0), 0)) : undefined,
+    out_value: cost ? r2(-mv.filter((m) => m.qty < 0).reduce((s, m) => s + m.qty * (m.unit_cost || 0), 0)) : undefined,
+    series: Object.values(series).sort((a, b) => String(a.date).localeCompare(String(b.date))) };
+};
+RPC.erp_stock_reconcile = (ctx) => {
+  if (!(invView(ctx) || hasPerm(ctx, 'audit'))) raise('ليس لديك صلاحية');
+  const groups = db.prepare('select product_id, warehouse_id, sum(qty) ledger from core_stock_moves group by product_id, warehouse_id').all();
+  const mism = [];
+  for (const g of groups) {
+    const cached = (db.prepare('select qty from core_stock_levels where product_id=? and warehouse_id=?').get(g.product_id, g.warehouse_id) || {}).qty || 0;
+    if (Math.abs(g.ledger - cached) > 0.0001) mism.push({ key: g.product_id + '/' + g.warehouse_id, ledger: r4(g.ledger), cached: r4(cached), diff: r4(g.ledger - cached) });
+  }
+  return { ok: mism.length === 0, checked: groups.length, mismatches: mism };
+};
+RPC.erp_stock_ledger = (ctx, p) => {
+  if (!invView(ctx)) raise('ليس لديك صلاحية');
+  const cost = costView(ctx);
+  const from = nn(p.from), to = nn(p.to), wh = nn(p.warehouse_id), pr = nn(p.product_id);
+  const grp = nn(p.source_group) || 'all', q = String(p.q || '').trim().toLowerCase();
+  const pg = Math.max(Number(p.page) || 1, 1), ps = Math.min(Math.max(Number(p.page_size) || 50, 1), 200);
+  let rows = db.prepare('select * from core_stock_moves order by seq desc').all().filter((m) => {
+    if (from && m.move_date < from) return false;
+    if (to && m.move_date > to) return false;
+    if (wh && m.warehouse_id !== wh) return false;
+    if (pr && m.product_id !== pr) return false;
+    if (grp === 'in' && !(m.qty > 0)) return false;
+    if (grp === 'out' && !(m.qty < 0)) return false;
+    if (grp === 'purchase' && m.kind !== 'purchase') return false;
+    if (grp === 'sale' && m.kind !== 'sale') return false;
+    if (grp === 'transfer' && !String(m.kind).startsWith('transfer')) return false;
+    if (grp === 'adjust' && !['adjust', 'opening'].includes(m.kind)) return false;
+    if (q) {
+      const name = (db.prepare('select name_ar,name_en from products where id=?').get(m.product_id) || {});
+      const hay = [m.doc, m.ref, name.name_ar, name.name_en].filter(Boolean).join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const count = rows.length, totIn = rows.filter((m) => m.qty > 0), totOut = rows.filter((m) => m.qty < 0);
+  const page = rows.slice((pg - 1) * ps, pg * ps).map((m) => ({
+    id: m.id, doc: m.doc || m.ref, date: m.move_date, warehouse_id: m.warehouse_id, product_id: m.product_id,
+    qty: r4(m.qty), unit_cost: cost ? r4(m.unit_cost) : undefined, value: cost ? r2(m.qty * (m.unit_cost || 0)) : undefined,
+    source_type: m.source_type, source_id: m.source_id, reason_code: m.reason_code, note: m.note,
+    balance_after: r4(m.balance_after), created_by: m.created_by }));
+  return { rows: page, count, page: pg, page_size: ps,
+    totals: { count, in_qty: r4(totIn.reduce((s, m) => s + m.qty, 0)), out_qty: r4(-totOut.reduce((s, m) => s + m.qty, 0)),
+      in_value: cost ? r2(totIn.reduce((s, m) => s + m.qty * (m.unit_cost || 0), 0)) : undefined,
+      out_value: cost ? r2(-totOut.reduce((s, m) => s + m.qty * (m.unit_cost || 0), 0)) : undefined } };
+};
+RPC.erp_stock_move = (ctx, p) => tx(() => {
+  if (!(hasPerm(ctx, 'inventory.adjust_manual') || hasPerm(ctx, 'core'))) raise('ليس لديك صلاحية تعديل المخزون');
+  const pr = nn(p.product_id), wh = nn(p.warehouse_id), qty = num(p.qty), ref = nn(p.client_ref);
+  const src = nn(p.source_type) || 'adjust';
+  if (ref) {
+    const m = db.prepare('select * from core_stock_moves where client_ref=?').get(ref);
+    if (m) return { ok: true, replay: true, movement: m, balance: { qty: r4(m.balance_after), avg: r4(m.avg_after) } };
+  }
+  if (qty == null || qty === 0) raise('الكمية غير صحيحة', 'QTY');
+  const prod = db.prepare('select name_ar from products where id=?').get(pr);
+  if (!prod) raise('الصنف غير موجود', 'ITEM');
+  const branch = db.prepare('select * from core_branches where id=?').get(wh);
+  if (!branch || branch.kind !== 'warehouse' || !branch.active) raise('المخزن غير موجود', 'ITEM');
+  const kind = { opening: 'opening', purchase: 'purchase', sale: 'sale', return: 'return', transfer_in: 'transfer_in', transfer_out: 'transfer_out' }[src] || 'adjust';
+  if (kind === 'opening' && qty < 0) raise('رصيد افتتاحي لا يكون سالبًا', 'QTY');
+  const set = db.prepare('select allow_negative from core_item_settings where product_id=?').get(pr) || {};
+  const bal = stockBal(pr, wh);
+  if (qty < 0 && bal + qty < 0 && !set.allow_negative) raise('المتاح من ' + prod.name_ar + ' هو ' + r4(bal) + ' فقط', 'NEGATIVE_STOCK');
+  stockMove(pr, wh, kind, qty, null, nn(p.note), ctx.uid, { unit_cost: num(p.unit_cost), source_type: src,
+    doc: nn(p.doc), reason_code: nn(p.reason_code), client_ref: ref, move_date: nn(p.date) });
+  const m = db.prepare('select * from core_stock_moves where client_ref=? or id=(select id from core_stock_moves order by seq desc limit 1) order by seq desc limit 1').get(ref || '');
+  audit(ctx, 'erp_stock_move', 'product', pr, { qty, warehouse: wh, source: src, reason: nn(p.reason_code) });
+  return { ok: true, movement: m, balance: { qty: r4(m.balance_after), avg: r4(m.avg_after) } };
+});
+RPC.erp_stock_count = (ctx, p) => tx(() => {
+  if (!(hasPerm(ctx, 'inventory.count.create') || hasPerm(ctx, 'core'))) raise('ليس لديك صلاحية الجرد');
+  const wh = nn(p.warehouse_id), ref = nn(p.client_ref), date = nn(p.date) || new Date().toISOString().slice(0, 10);
+  const branch = db.prepare('select * from core_branches where id=?').get(wh);
+  if (!branch || branch.kind !== 'warehouse' || !branch.active) raise('المخزن غير موجود', 'ITEM');
+  if (!Array.isArray(p.lines)) raise('لا توجد أسطر للجرد', 'QTY');
+  let posted = 0, skipped = 0; const out = [];
+  for (const ln of p.lines) {
+    const pr = nn(ln.product_id);
+    if (ln.counted_qty == null || ln.counted_qty === '') { skipped++; continue; }
+    const cnt = Number(ln.counted_qty);
+    if (!(cnt >= 0)) raise('كمية الجرد غير صحيحة', 'QTY');
+    const bal = stockBal(pr, wh), diff = r4(cnt - bal);
+    if (diff === 0) { skipped++; continue; }
+    if (ref && db.prepare('select 1 from core_stock_moves where client_ref=?').get(ref + '-' + pr)) { skipped++; continue; }
+    stockMove(pr, wh, 'adjust', diff, null, 'جرد: المعدود ' + cnt + ' مقابل ' + bal, ctx.uid,
+      { source_type: 'count_adjust', doc: nn(p.doc), reason_code: 'count', client_ref: ref ? ref + '-' + pr : null, move_date: date });
+    posted++; out.push({ product_id: pr, diff });
+  }
+  audit(ctx, 'erp_stock_count', 'warehouse', wh, { posted, skipped });
+  return { ok: true, posted, skipped, lines: out };
+});
+RPC.erp_item_card = (ctx, p) => {
+  if (!invView(ctx)) raise('ليس لديك صلاحية');
+  const cost = costView(ctx), pr = nn(p.product_id);
+  const product = productRow(pr, cost);
+  const groups = db.prepare('select warehouse_id, sum(qty) q from core_stock_moves where product_id=? group by warehouse_id').all(pr);
+  const balances = groups.map((g) => ({ warehouse_id: g.warehouse_id, qty: r4(g.q), avg_cost: cost ? r4(lastAvg(pr, g.warehouse_id)) : undefined, value: cost ? r2(g.q * lastAvg(pr, g.warehouse_id)) : undefined }));
+  const mv = db.prepare('select * from core_stock_moves where product_id=? order by seq desc limit 100').all(pr);
+  const totalQty = balances.reduce((s, b) => s + b.qty, 0), totalValue = balances.reduce((s, b) => s + (b.value || 0), 0);
+  return { product, balances, movements: mv.map((m) => ({ id: m.id, doc: m.doc || m.ref, date: m.move_date, warehouse_id: m.warehouse_id,
+      qty: r4(m.qty), unit_cost: cost ? r4(m.unit_cost) : undefined, source_type: m.source_type, note: m.note, balance_after: r4(m.balance_after) })),
+    movement_count: db.prepare('select count(*) c from core_stock_moves where product_id=?').get(pr).c,
+    total_qty: r4(totalQty), total_value: cost ? r2(totalValue) : undefined,
+    avg_cost: cost ? (totalQty !== 0 ? r4(totalValue / totalQty) : 0) : undefined };
+};
+RPC.erp_item_settings_set = (ctx, p) => tx(() => {
+  if (!(hasPerm(ctx, 'inventory.adjust_manual') || hasPerm(ctx, 'core'))) raise('ليس لديك صلاحية');
+  const pr = nn(p.product_id);
+  if (!db.prepare('select 1 from products where id=?').get(pr)) raise('الصنف غير موجود', 'ITEM');
+  const ex = db.prepare('select * from core_item_settings where product_id=?').get(pr);
+  const vals = [nn(p.sku), num(p.min) ?? 0, num(p.cost) ?? 0, num(p.vat) ?? 0, p.allow_negative ? 1 : 0, nn(p.unit)];
+  if (ex) db.prepare('update core_item_settings set sku=?,min_qty=?,cost=?,vat_rate=?,allow_negative=?,unit_code=? where product_id=?').run(...vals, pr);
+  else db.prepare('insert into core_item_settings(product_id,sku,min_qty,cost,vat_rate,allow_negative,unit_code) values(?,?,?,?,?,?,?)').run(pr, ...vals);
+  return { ok: true };
+});
 /* M3 request: manager-only PIN change, requires the old PIN (0103 perm rule: pos_void or core). */
 RPC.set_manager_pin = (ctx, body) => tx(() => {
   if (!(hasPerm(ctx, 'pos_void'))) raise('ليس لديك صلاحية تعيين رمز المدير');

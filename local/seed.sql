@@ -4,9 +4,9 @@ INSERT OR IGNORE INTO core_company(id,name_ar,name_en,phone,address,tax_id,comme
  VALUES(1,'أونو للخدمات التكنولوجية','Uno Technology Services','01505946321','فرشوط، قنا (بيانات تجريبية)','',NULL,1);
 INSERT OR IGNORE INTO core_tax_settings(id,vat_rate,vat_enabled,prices_include_vat) VALUES(1,14,1,1);
 
-INSERT OR IGNORE INTO core_branches(id,kind,name_ar,active) VALUES
- ('wh-1','warehouse','المخزن الرئيسي',1),
- ('br-1','branch','فرشوط',1);
+INSERT OR IGNORE INTO core_branches(id,company_id,kind,name_ar,name_en,code,active) VALUES
+ ('wh-1','local-company','warehouse','المخزن الرئيسي','Main warehouse','WH1',1),
+ ('br-1','local-company','branch','فرشوط','Farshout','FAR',1);
 
 INSERT OR IGNORE INTO categories(id,name_ar,name_en,sort) VALUES
  ('cat-drinks','مشروبات','Drinks',1),('cat-dairy','ألبان','Dairy',2),('cat-bakery','مخبوزات','Bakery',3),
@@ -33,9 +33,19 @@ INSERT OR IGNORE INTO products(id,name_ar,name_en,price,barcode,scale_code,categ
 INSERT OR IGNORE INTO core_item_settings(product_id,sold_by,unit_code,qty_step) VALUES
  ('p-cheese','weight','kg',0.25),('p-tomato','weight','kg',0.25);
 
--- stock in base sale units: pieces for unit items, GRAMS for weighted (price is per kg)
+-- stock in base sale units: pieces for unit items, KG for weighted (price is per kg)
 INSERT OR IGNORE INTO core_stock_levels(product_id,warehouse_id,qty)
  SELECT id,'wh-1',CASE WHEN id IN ('p-cheese','p-tomato') THEN 25 ELSE 100 END FROM products;
+
+-- demo cost = 75% of price (demo data), so cost views have something to show
+INSERT OR IGNORE INTO core_item_settings(product_id,cost,min_qty) SELECT id,round(price*0.75,2),10 FROM products;
+
+-- the ledger is the source of truth (0104): seed an opening movement per item matching the levels above
+INSERT INTO core_stock_moves(id,company_id,product_id,warehouse_id,kind,qty,seq,unit_cost,source_type,balance_after,avg_after,move_date,reason_code)
+ SELECT lower(hex(randomblob(16))),'local-company',s.product_id,s.warehouse_id,'opening',s.qty,
+        row_number() OVER (ORDER BY s.product_id), coalesce(i.cost,0),'opening',s.qty,coalesce(i.cost,0),date('now'),'opening'
+ FROM core_stock_levels s LEFT JOIN core_item_settings i ON i.product_id=s.product_id;
+UPDATE seq SET value=(SELECT coalesce(max(seq),0) FROM core_stock_moves) WHERE name='core_stock_seq';
 
 INSERT OR IGNORE INTO core_partners(id,kind,name,phone,credit_limit,balance,active) VALUES
  ('c-ahmed','customer','أحمد محمود','01000000001',5000,0,1),
@@ -55,6 +65,10 @@ INSERT OR IGNORE INTO currency_settings(id,second_currency,show_second) VALUES(1
 -- role -> permission registry (faithful to reviewed grants)
 INSERT OR IGNORE INTO perm_registry(role,perm) VALUES
  ('admin','core'),('admin','pos_price_override'),('admin','pos_line_delete'),('admin','pos_open_drawer'),
+ ('admin','inventory.view'),('admin','report.view_cost'),('admin','inventory.adjust_manual'),
+ ('admin','inventory.count.create'),('admin','inventory.count.approve'),('admin','purchases.view'),
+ ('admin','purchases.create'),('admin','purchases.receive'),('admin','accounting.view'),
+ ('manager','inventory.adjust_manual'),('manager','inventory.count.create'),('manager','report.view_cost'),
  ('manager','pos'),('manager','pos_sell'),('manager','pos_discount'),('manager','pos_return'),
  ('manager','pos_credit'),('manager','pos_report'),('manager','pos_close_shift'),('manager','pos_cash_move'),
  ('manager','pos.manager'),('manager','inventory.view'),('manager','sales'),
