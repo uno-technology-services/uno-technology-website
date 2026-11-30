@@ -87,6 +87,18 @@ function ctxOf(req) {
 const hasPerm = (c, p) => c.perms.has(p) || c.perms.has('core');
 class RE extends Error { constructor(msg, code) { super(msg); this.code = code || null; } }
 const raise = (msg, code) => { throw new RE(msg, code); };
+/* SQLite compares dates as text, so a date that is not a real YYYY-MM-DD does not
+   fail - it quietly filters nothing and a report answers for a different period.
+   Every date parameter goes through here before it reaches a query. */
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const asDay = (v, what) => {
+  const s = nn(v);
+  if (!s) return null;
+  const d = new Date(s + 'T00:00:00Z');
+  if (!DAY_RE.test(s) || isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== s)
+    raise('DATE: التاريخ غير صحيح (' + (what || 'تاريخ') + ': ' + s.slice(0, 24) + ')');
+  return s;
+};
 
 let XID = 0, IN_TX = false, CUR_XID = 0;
 function tx(fn) {
@@ -561,7 +573,7 @@ RPC.erp_meta = (ctx) => {
 RPC.erp_stock_balances = (ctx, p) => {
   if (!invView(ctx)) raise('ليس لديك صلاحية');
   const cost = costView(ctx);
-  const wh = nn(p.warehouse_id), q = String(p.q || '').trim().toLowerCase(), low = !!p.low_only, asof = nn(p.as_of);
+  const wh = nn(p.warehouse_id), q = String(p.q || '').trim().toLowerCase(), low = !!p.low_only, asof = asDay(p.as_of, 'حتى تاريخ');
   const groups = db.prepare('select warehouse_id, product_id, sum(qty) qty from core_stock_moves where (? is null or move_date<=?) group by warehouse_id, product_id').all(asof, asof);
   let rows = [];
   for (const g of groups) {
@@ -587,8 +599,8 @@ RPC.erp_stock_balances = (ctx, p) => {
 RPC.erp_stock_summary = (ctx, p) => {
   if (!invView(ctx)) raise('ليس لديك صلاحية');
   const cost = costView(ctx);
-  const from = nn(p.from) || new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
-  const to = nn(p.to) || new Date().toISOString().slice(0, 10);
+  const from = asDay(p.from, 'من تاريخ') || new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+  const to = asDay(p.to, 'إلى تاريخ') || new Date().toISOString().slice(0, 10);
   const mv = db.prepare('select * from core_stock_moves where move_date between ? and ?').all(from, to);
   const series = {};
   for (const m of mv) {
@@ -617,7 +629,7 @@ RPC.erp_stock_reconcile = (ctx) => {
 RPC.erp_stock_ledger = (ctx, p) => {
   if (!invView(ctx)) raise('ليس لديك صلاحية');
   const cost = costView(ctx);
-  const from = nn(p.from), to = nn(p.to), wh = nn(p.warehouse_id), pr = nn(p.product_id);
+  const from = asDay(p.from, 'من تاريخ'), to = asDay(p.to, 'إلى تاريخ'), wh = nn(p.warehouse_id), pr = nn(p.product_id);
   const grp = nn(p.source_group) || 'all', q = String(p.q || '').trim().toLowerCase();
   const pg = Math.max(Number(p.page) || 1, 1), ps = Math.min(Math.max(Number(p.page_size) || 50, 1), 200);
   let rows = db.prepare('select * from core_stock_moves order by seq desc').all().filter((m) => {
@@ -668,14 +680,14 @@ RPC.erp_stock_move = (ctx, p) => tx(() => {
   const bal = stockBal(pr, wh);
   if (qty < 0 && bal + qty < 0 && !set.allow_negative) raise('المتاح من ' + prod.name_ar + ' هو ' + r4(bal) + ' فقط', 'NEGATIVE_STOCK');
   stockMove(pr, wh, kind, qty, null, nn(p.note), ctx.uid, { unit_cost: num(p.unit_cost), source_type: src,
-    doc: nn(p.doc), reason_code: nn(p.reason_code), client_ref: ref, move_date: nn(p.date) });
+    doc: nn(p.doc), reason_code: nn(p.reason_code), client_ref: ref, move_date: asDay(p.date, 'تاريخ الحركة') });
   const m = db.prepare('select * from core_stock_moves where client_ref=? or id=(select id from core_stock_moves order by seq desc limit 1) order by seq desc limit 1').get(ref || '');
   audit(ctx, 'erp_stock_move', 'product', pr, { qty, warehouse: wh, source: src, reason: nn(p.reason_code) });
   return { ok: true, movement: m, balance: { qty: r4(m.balance_after), avg: r4(m.avg_after) } };
 });
 RPC.erp_stock_count = (ctx, p) => tx(() => {
   if (!(hasPerm(ctx, 'inventory.count.create') || hasPerm(ctx, 'core'))) raise('ليس لديك صلاحية الجرد');
-  const wh = nn(p.warehouse_id), ref = nn(p.client_ref), date = nn(p.date) || new Date().toISOString().slice(0, 10);
+  const wh = nn(p.warehouse_id), ref = nn(p.client_ref), date = asDay(p.date, 'تاريخ الجرد') || new Date().toISOString().slice(0, 10);
   const branch = db.prepare('select * from core_branches where id=?').get(wh);
   if (!branch || branch.kind !== 'warehouse' || !branch.active) raise('المخزن غير موجود', 'ITEM');
   if (!Array.isArray(p.lines)) raise('لا توجد أسطر للجرد', 'QTY');
@@ -807,7 +819,7 @@ function readBody(req) {
 }
 /* accounting, purchasing and treasury modules (ports of 0112-0123) */
 const accounting = require('./accounting')({ db, r2, uuid, nn, num, raise, hasPerm, nextSeq, audit, COMPANY, tx, stockMove });
-const purchMod = require('./accounting-rpc')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq, stockMove }, accounting);
+const purchMod = require('./accounting-rpc')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq, stockMove, asDay }, accounting);
 /* Cash from operations sitting outside core_treasuries, i.e. in drawers. The opening float is excluded:
    it is handed to the till from existing cash and never posted as a movement, so it is not in the GL
    either. Open drawers count at their expected, closed drawers at what was counted. */
@@ -816,8 +828,8 @@ const drawerCash = () => r2(db.prepare('select id,status,opening_cash,counted_ca
     const held = x.status === 'closed' ? (x.counted_cash != null ? x.counted_cash : (x.expected_cash || 0)) : posExpected(x.id);
     return s + held - (x.opening_cash || 0);
   }, 0));
-const repMod = require('./accounting-reports')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq, drawerCash }, accounting, purchMod);
-const recvMod = require('./receivables')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq }, accounting, purchMod);
+const repMod = require('./accounting-reports')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq, drawerCash, asDay }, accounting, purchMod);
+const recvMod = require('./receivables')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq, asDay }, accounting, purchMod);
 /* staff app RPCs (M6): ports of 0136/0139/0142/0144/0145 plus the local staff-page helpers */
 const staffMod = require('./staff')({ db, r2, uuid, nn, num, raise, hasPerm, nextSeq, audit, COMPANY, tx, stockMove, acc: accounting });
 Object.assign(RPC, purchMod.R, repMod.R, recvMod.R, staffMod.R);

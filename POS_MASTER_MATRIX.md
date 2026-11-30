@@ -287,3 +287,18 @@ All suites green: 27, 47, 24, 43, 18, 113, 22, 10, 61+23, 31, 44, 77, 19, 17, 63
 - `erp2-invoices` phone table: status pill could overflow its column and paint over the remaining amount. Column widths rebalanced (doc 42 / state 26 / remaining 32), the pill wraps to two lines instead of clipping ("مدفوعة جزئيًا" now fully readable), amount pinned to its column. Measured overlap 0px, chip clip 0px at 390px.
 - `erp2-books` treasuries phone rows: doc cell wraps number + kind pill, amount and balance pinned end. Measured overlap 0px; movement row reads "PV-00002 · سداد مورد · مورد البضاعة الجملة · الخزنة الرئيسية · −1,500.00 · 7,500.00".
 - erp screens suite 114/114.
+
+## Concurrency, duplicate taps, junk input and restart mid-shift — 23:10
+New suite `tests/concurrency-cases.test.js`, 33/33, run against a spawned backend on a temp db.
+- Six simultaneous "open shift" taps with one idem key: one shift, five replays, second shift refused.
+- Six taps of one sale (same idem): one invoice, one stock move, cash taken once, five replays.
+- Six different sales racing for three units of stock: exactly three book, stock never goes negative, every loser gets an Arabic refusal.
+- Five taps of one drawer expense: one voucher, drawer hit once.
+- Four taps of one supplier payment with one client_ref: one payment row; three different payments racing the remaining balance: no overpay, treasury never negative.
+- Restart: SIGKILL mid-shift, restart, the shift survives, expected drawer unchanged, sales count unchanged, selling and closing still work, a closed shift refuses sales.
+- Junk: 29 malformed calls (empty payloads, null lines, 61-item carts, qty 0 / "abc", negative price and discount, unknown payment method, unknown drawer move type, 1e999 amounts, 900-char ids, unknown rpc) - no 500s, every refusal is a 400 with an Arabic message, server still healthy afterwards.
+- After all of it the trial balance ties and stock reconciles.
+
+### Defect found and fixed: a bad date silently changed a report's period
+SQLite compares dates as text, so `as_of: '2026-02-30'` or `from: 'last week'` filtered nothing and a report answered for a different period than the one on screen. `local/server.js` now has `asDay()` and every date parameter runs through it: trial balance `as_of`, stock balances `as_of`, stock summary / ledger `from`/`to`, stock move and stock count dates, voucher and transfer dates, expense date, purchase date, supplier payment date, purchase list `from`/`to`, receivables collection date. A bad date is now `DATE: التاريخ غير صحيح (...)`.
+Regression after the guard: accounting 47, accounting edge 24, reports depth 22, receivables 18, inventory 22, expense 15, pos2-api 113, local edge 10, auth 35, hardening 44, full cycle 43, recovery 254, staff 77/63/19/17, screens 114.

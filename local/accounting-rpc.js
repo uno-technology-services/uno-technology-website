@@ -1,7 +1,7 @@
 'use strict';
 /* Purchasing, suppliers and treasury RPCs (ports of 0105/0106) for the local backend. */
 module.exports = function install(a, acc) {
-  const { db, r2, uuid, nn, num, raise, hasPerm, audit, tx } = a;
+  const { db, r2, uuid, nn, num, raise, hasPerm, audit, tx, asDay } = a;
   const { r4, today, all, one, run, accPostEntry } = acc;
   const R = {};
   const okView = (c) => hasPerm(c, 'purchases.view') || hasPerm(c, 'core');
@@ -42,7 +42,7 @@ module.exports = function install(a, acc) {
     if (!Array.isArray(pl.lines) || !pl.lines.length) raise('EMPTY: أضف صنفًا واحدًا على الأقل');
     const disc = num(pl.discount) || 0;
     if (disc < 0) raise('AMOUNT: الخصم غير صحيح');
-    const date = nn(pl.date) || today();
+    const date = asDay(pl.date, 'تاريخ الفاتورة') || today();
     let sub = 0, vat = 0;
     for (const ln of pl.lines) {
       if (!(num(ln.qty) > 0) || !(num(ln.unit_cost) >= 0)) raise('QTY: كمية أو سعر غير صحيح');
@@ -136,7 +136,7 @@ module.exports = function install(a, acc) {
     const bal = treBalance(tid);
     if (bal < amt) raise('TREASURY: رصيد الخزنة (' + r2(bal) + ') لا يكفي');
     const pid = uuid();
-    const date = nn(p.date) || today();
+    const date = asDay(p.date, 'تاريخ الدفع') || today();
     run(`insert into core_supplier_payments(id,purchase_id,amount,method,paid_at,ref,treasury_id,client_ref,created_by)
       values(?,?,?,?,?,?,?,?,?)`, pid, d.id, r2(amt), nn(p.method) || 'cash', date, d.number, tid, ref, ctx.uid);
     const sup = one('select name from core_suppliers where id=?', d.supplier_id) || {};
@@ -152,7 +152,7 @@ module.exports = function install(a, acc) {
 
   R.erp_purchase_list = (ctx, p) => {
     if (!okView(ctx)) raise('ليس لديك صلاحية');
-    const st = nn(p.status) || 'all', sup = nn(p.supplier_id), from = nn(p.from), to = nn(p.to);
+    const st = nn(p.status) || 'all', sup = nn(p.supplier_id), from = asDay(p.from, 'من تاريخ'), to = asDay(p.to, 'إلى تاريخ');
     const q = String(nn(p.q) || '').trim().toLowerCase().slice(0, 60);
     let rows = all('select * from core_purchases order by bill_date desc, number desc');
     if (sup) rows = rows.filter((d) => d.supplier_id === sup);

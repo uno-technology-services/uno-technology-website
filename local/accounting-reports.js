@@ -1,7 +1,7 @@
 'use strict';
 /* Treasury RPCs (0106) and accounting reports (0123) for the local backend. */
 module.exports = function install(a, acc, purch) {
-  const { db, r2, uuid, nn, num, raise, hasPerm, audit, tx, drawerCash } = a;
+  const { db, r2, uuid, nn, num, raise, hasPerm, audit, tx, drawerCash, asDay } = a;
   const { r4, today, all, one, run } = acc;
   const { treBalance, trePost } = purch;
   const R = {};
@@ -34,7 +34,7 @@ module.exports = function install(a, acc, purch) {
 
   R.erp_treasury_moves = (ctx, p) => {
     if (!okAcc(ctx)) raise('ليس لديك صلاحية');
-    const tid = nn(p.treasury_id), kind = nn(p.kind), from = nn(p.from);
+    const tid = nn(p.treasury_id), kind = nn(p.kind), from = asDay(p.from, 'من تاريخ');
     const q = String(nn(p.q) || '').trim().toLowerCase().slice(0, 60);
     let rows = all('select * from core_treasury_moves order by seq desc');
     if (tid) rows = rows.filter((m) => m.treasury_id === tid);
@@ -61,7 +61,7 @@ module.exports = function install(a, acc, purch) {
     if (!tre) raise('TREASURY: الخزنة غير موجودة');
     if (type === 'payment' && treBalance(tid) < amt) raise('TREASURY: رصيد الخزنة (' + r2(treBalance(tid)) + ') لا يكفي');
     const no = (type === 'receipt' ? 'RV-' : 'PV-') + String(a.nextSeq('core_vch_seq')).padStart(5, '0');
-    const date = nn(p.date) || today();
+    const date = asDay(p.date, 'التاريخ') || today();
     const bal = trePost(tid, type === 'receipt' ? amt : -amt, type, p.party, null, no, p.note, ref, date, ctx.uid);
     audit(ctx, 'erp_voucher_create', 'voucher', no, { type, amount: r2(amt), treasury: tid });
     acc.hookVoucher(type, amt, no, nn(p.party), date);
@@ -81,7 +81,7 @@ module.exports = function install(a, acc, purch) {
     if (!fn || !tn) raise('TREASURY: الخزنة غير موجودة');
     if (treBalance(f) < amt) raise('TREASURY: رصيد الخزنة (' + r2(treBalance(f)) + ') لا يكفي');
     const no = 'TR-' + String(a.nextSeq('core_vch_seq')).padStart(5, '0');
-    const date = nn(p.date) || today();
+    const date = asDay(p.date, 'التاريخ') || today();
     trePost(f, -amt, 'transfer_out', tn.name, null, no, nn(p.note), ref ? ref + '-o' : null, date, ctx.uid);
     trePost(t, amt, 'transfer_in', fn.name, null, no, nn(p.note), ref ? ref + '-i' : null, date, ctx.uid);
     audit(ctx, 'erp_treasury_transfer', 'voucher', no, { from: f, to: t, amount: r2(amt) });
@@ -104,7 +104,7 @@ module.exports = function install(a, acc, purch) {
   /* ---------- reports (0123) ---------- */
   R.erp_trial_balance = (ctx, p) => {
     if (!okAcc(ctx)) raise('ليس لديك صلاحية عرض الحسابات');
-    const up = nn(p.as_of) || today();
+    const up = asDay(p.as_of, 'حتى تاريخ') || today();
     const rows = all(`select a.code, a.name_ar, a.name_en, a.type, sum(l.debit-l.credit) net
       from journal_lines l join journal_entries e on e.id=l.entry_id and e.status='posted'
       join accounts a on a.id=l.account_id where e.entry_date<=? group by a.code,a.name_ar,a.name_en,a.type
@@ -211,7 +211,7 @@ module.exports = function install(a, acc, purch) {
     if (!desc) raise('DESC: اكتب وصف المصروف');
     const withVat = p.with_vat === true || p.with_vat === 'true' || p.with_vat === 1;
     const vat = withVat ? r2(net * 0.14) : 0, total = r2(net + vat);
-    const date = nn(p.date) || today(), tid = nn(p.treasury_id);
+    const date = asDay(p.date, 'التاريخ') || today(), tid = nn(p.treasury_id);
     let no = null;
     if (tid) {
       const tre = one('select * from core_treasuries where id=? and active=1', tid);

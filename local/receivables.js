@@ -1,7 +1,7 @@
 'use strict';
 /* Receivables (0129) and the item sale-mode read (0134) for the local backend. */
 module.exports = function install(a, acc, purch) {
-  const { db, r2, uuid, nn, num, raise, hasPerm, audit, tx } = a;
+  const { db, r2, uuid, nn, num, raise, hasPerm, audit, tx, asDay } = a;
   const { r4, today, all, one, run } = acc;
   const { treBalance, trePost } = purch;
   const R = {};
@@ -98,7 +98,7 @@ module.exports = function install(a, acc, purch) {
     if (!tre) raise('TREASURY: الخزنة غير موجودة');
     const s = custSummary(cid);
     if (amt > s.balance + 0.004) raise('OVER_BALANCE: رصيد العميل ' + s.balance + ' فقط، لا يمكن تحصيل ' + amt);
-    const date = nn(p.date) || today();
+    const date = asDay(p.date, 'التاريخ') || today();
     const no = 'RV-' + String(a.nextSeq('core_vch_seq')).padStart(5, '0');
     const tb = trePost(tid, amt, 'receipt', c.name, 'cust:' + cid, no, nn(p.note), ref, date, ctx.uid);
     run(`insert into core_customer_receipts(id,partner_id,treasury_id,amount,voucher_no,note,client_ref,receipt_date,created_by)
