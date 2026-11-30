@@ -1,4 +1,4 @@
-/* store-adapter v2 (STAGING, not linked): window.UNO_STORE for store2.js v3, backed by the real store RPCs.
+/* store-adapter v3 (STAGING, not linked): window.UNO_STORE for store2.js v3, backed by the real store RPCs.
    Never invents data: a product is returned only when it is real (not demo), has a price > 0 and an image.
    Cart is kept in its own key (uno_cart2, array of {id, qty, variant}); the live store's uno_cart is untouched.
    placeOrder is called only from the shopper's own submit. The server refuses demo products and unset shipping. */
@@ -91,6 +91,17 @@
         return { valid: !!(r && r.valid), discount: r && r.discount, message_ar: r && r.error ? r.error : '' };
       }).catch(function () { return { valid: false, discount: 0 }; });
     },
+    /* track(orderNo, phone): guest order tracking via store_order_track (order number + phone, server miss-lockout). Returns {status, order} or null. */
+    track: function (orderNo, phone) {
+      var ph = String(phone || '').replace(/[^\d+]/g, '');
+      if (ph.indexOf('+20') === 0) ph = '0' + ph.slice(3);
+      else if (ph.indexOf('0020') === 0) ph = '0' + ph.slice(4);
+      else if (ph.indexOf('20') === 0 && ph.length === 12) ph = '0' + ph.slice(2);
+      return rpc('store_order_track', { order_number: String(orderNo || '').trim(), phone: ph }).then(function (r) {
+        var o = r && r.order;
+        return o ? { status: o.status || '', order: o } : null;
+      });
+    },
     placeOrder: function (p) {
       var body = {
         items: (p.items || []).map(function (i) { return { variant_id: i.variant || i.id, qty: i.qty }; }),
@@ -98,7 +109,7 @@
         delivery: { method: 'home', governorate: p.address && p.address.governorate, city: p.address && p.address.city, address: p.address && p.address.line },
         payment: { method: p.payment_id || 'cod' }, coupon: p.coupon || '', lang: p.lang || 'ar'
       };
-      return rpc('store_order_create', body).then(function (r) { if (r && r.ok) { try { sessionStorage.setItem('uno_last_order', JSON.stringify({ no: String(r.number), totals: r.totals || null, items: r.items || [], t: Date.now() })); } catch (e) {} return { ok: true, order_no: r.number }; } return { ok: false, error: 'order_failed' }; })
+      return rpc('store_order_create', body).then(function (r) { if (r && r.ok) { try { sessionStorage.setItem('uno_last_order', JSON.stringify({ no: String(r.number), phone: body.customer.phone, totals: r.totals || null, items: r.items || [], t: Date.now() })); } catch (e) {} return { ok: true, order_no: r.number }; } return { ok: false, error: 'order_failed' }; })
         .catch(function (e) { var m = e && e.message ? String(e.message) : ''; return { ok: false, error: KNOWN_ERR.some(function (k) { return m.indexOf(k) === 0; }) ? m : 'order_failed' }; });
     }
   };
