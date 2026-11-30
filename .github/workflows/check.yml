@@ -8,8 +8,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: JS syntax
-        run: for f in assets/*.js sw.js; do node --check "$f" || exit 1; done
+      - name: JS syntax (all JS, not just assets/)
+        run: find . -name '*.js' -not -path './node_modules/*' -not -path './docs/*' | while read f; do node --check "$f" || exit 1; done
+      - name: Local reference integrity (src/href resolve to real files)
+        run: python3 scripts/check_refs.py
       - name: Required files
         run: for f in index.html store.html admin.html sw.js; do test -f "$f" || exit 1; done
       - name: No secret keys or private docs
@@ -20,11 +22,10 @@ jobs:
           if git ls-files | grep -E "(^|/)\.env($|\.)|\.pem$|\.key$"; then echo "env or key file tracked"; exit 1; fi
   gitleaks:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - uses: gitleaks/gitleaks-action@v2
-        continue-on-error: true
         env:
           GITLEAKS_ENABLE_COMMENTS: false
+          GITLEAKS_ENABLE_SUMMARY: true
