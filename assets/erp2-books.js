@@ -2215,7 +2215,7 @@
            printed beside it with its month named, so there is nothing left to guess. */
         '<label class="u2tb-date"><span>' + esc(T('حتى تاريخ', 'As of')) + '</span>' +
           '<input type="date" class="num" data-u2tb-date value="' + esc(tbDate(d.as_of)) + '">' +
-          '<b class="u2tb-echo num" data-u2tb-echo>' + esc(dateUnit(d.as_of)) + '</b></label>' +
+          '<b class="u2tb-echo num" data-u2tb-echo>' + ((U.fmt && U.fmt.dateUnitHTML) ? U.fmt.dateUnitHTML(d.as_of) : esc(dateUnit(d.as_of))) + '</b></label>' +
         '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2tb-export">' + U.icon('download', 16) +
           '<span>' + esc(T('تصدير', 'Export')) + '</span></button>' +
       '</div>' +

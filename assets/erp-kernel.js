@@ -238,10 +238,21 @@
       if (!iso) return '—';
       var s = String(iso).slice(0, 10), p = s.split('-');
       if (p.length !== 3) return s;
-      /* day-month-year, all Latin digits, isolated left-to-right. An Arabic month name inside the same run is
-         what reordered it ("15 2026 نوفمبر" on the screen), so the unit stays numeric and matches the dates the
-         rest of the app prints. There is no space in it, so it cannot wrap either. */
-      return '\u2066' + p[2] + '/' + p[1] + '/' + p[0] + '\u2069';
+      /* Day, month name and year as three separately isolated runs joined by no-break spaces. Isolating the
+         whole thing as one run is what reordered the month ("15 2026 نوفمبر"); isolating each part keeps the
+         order the sentence means, keeps the month spelled out, and cannot wrap. */
+      var month = fmt.dateLong(s).replace(/[0-9\u0660-\u0669]/g, '').replace(/^[\s\u00a0,،]+|[\s\u00a0,،]+$/g, '').trim() || p[1];
+      return '\u2066' + p[2] + '\u2069\u00a0' + '\u2066' + month + '\u2069\u00a0' + '\u2066' + p[0] + '\u2069';
+    },
+    /* the same three isolated parts, for markup: the wrapper keeps them on one line and in one direction */
+    dateUnitHTML: function (iso) {
+      if (!iso) return '—';
+      var s = String(iso).slice(0, 10), p = s.split('-');
+      if (p.length !== 3) return esc ? esc(s) : s;
+      var month = fmt.dateLong(s).replace(/[0-9\u0660-\u0669]/g, '').replace(/^[\s\u00a0,،]+|[\s\u00a0,،]+$/g, '').trim() || p[1];
+      /* no forced direction on the wrapper: the parts take the page's direction, so this reads in the same
+         order as the same date in a sentence or a note beside it */
+      return '<span class="u2-dateu"><bdi>' + p[2] + '</bdi>\u00a0<bdi>' + month + '</bdi>\u00a0<bdi>' + p[0] + '</bdi></span>';
     },
     dateLong: function (iso) {
       if (!iso) return '—';
