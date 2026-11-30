@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<script src="assets/uno2-boot.js?v=1"></script>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1318">
+<meta name="color-scheme" content="light dark">
+<title>UNO POS — النسخ الاحتياطي</title>
+<script src="assets/config.js?v=1"></script>
+<link rel="stylesheet" href="assets/pos2-shift.css?v=1">
+<link rel="stylesheet" href="assets/pos2-wire.css?v=2">
+<link rel="stylesheet" href="assets/uno2-a11y.css?v=1">
+<link rel="stylesheet" href="assets/pos2-settings.css?v=1">
+<link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/uno-type.css?v=1">
+<link rel="stylesheet" href="assets/uno-type2.css?v=1">
+</head>
+<body>
+
+<div class="sh" id="sh">
+
+  <header class="sh-bar">
+    <div class="sh-brand">
+      <img src="assets/logo-circle.png" alt="" width="36" height="36" decoding="async">
+      <div class="sh-brand-t">
+        <span class="sh-brand-n" data-i="brand">أونو تكنولوجي</span>
+        <span class="sh-brand-s" data-i="branch">الفرع الرئيسي</span>
+      </div>
+      <span class="sh-demo" id="modeChip" data-i="demo">محلي</span>
+    </div>
+
+    <div class="sh-title">
+      <span class="sh-title-ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.4" ry="2.8"/><path d="M4.6 6v6c0 1.6 3.3 2.8 7.4 2.8s7.4-1.2 7.4-2.8V6"/><path d="M4.6 12v6c0 1.6 3.3 2.8 7.4 2.8s7.4-1.2 7.4-2.8v-6"/></svg>
+      </span>
+      <span data-i="screen">النسخ الاحتياطي والإعدادات</span>
+    </div>
+
+    <div class="sh-tools">
+      <button type="button" class="sh-tool sh-tool-ic" data-act="theme" aria-label="Theme">
+        <svg class="ic-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3.4v2M12 18.6v2M3.4 12h2M18.6 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.4A8.4 8.4 0 019.6 4a8.4 8.4 0 1010.4 10.4z"/></svg>
+      </button>
+      <button type="button" class="sh-tool sh-tool-ic" data-act="back" aria-label="Back to till">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="sh-main bk-main" id="bkMain">
+
+    <div class="sh-col">
+
+      <article class="sh-card">
+        <header class="sh-card-h">
+          <h2 data-i="stateTitle">حالة النسخ الاحتياطي</h2>
+          <span class="sh-chip" id="stateChip">…</span>
+        </header>
+
+        <div class="sh-sum bk-sum">
+          <div class="sh-sum-main">
+            <span data-i="lastBackup">آخر نسخة</span>
+            <b id="bkAge">—</b>
+            <em><span id="bkAt">—</span></em>
+          </div>
+        </div>
+
+        <div class="sh-kv"><span data-i="count">عدد النسخ المحفوظة</span><b class="num" id="bkCount">—</b></div>
+        <div class="sh-kv"><span data-i="cadence">النسخ التلقائي</span><b id="bkEvery">—</b></div>
+        <div class="sh-kv"><span data-i="keep">بيحتفظ بأحدث</span><b class="num" id="bkKeep">—</b></div>
+        <div class="sh-kv"><span data-i="mirror">نسخة خارج فولدر البرنامج</span><b id="bkMirror">—</b></div>
+        <p class="p2-note" id="bkHint"></p>
+      </article>
+
+      <article class="sh-card">
+        <header class="sh-card-h"><h2 data-i="takeTitle">خد نسخة دلوقتي</h2></header>
+        <p class="rt-fine" data-i="takeNote">النسخة بتتاخد من غير ما تقفل الكاشير: البيع بيكمل عادي وهي بتتكتب.</p>
+        <div class="sh-acts">
+          <button type="button" class="sh-btn sh-btn-primary" data-act="take" id="takeCta" data-i="takeCta">خد نسخة الآن</button>
+          <button type="button" class="sh-btn sh-btn-ghost" data-act="refresh" data-i="refreshCta">حدّث الحالة</button>
+        </div>
+      </article>
+
+      <article class="sh-card">
+        <header class="sh-card-h">
+          <h2 data-i="listTitle">النسخ الموجودة</h2>
+          <span class="sh-chip" id="listChip">—</span>
+        </header>
+        <ul class="bk-list" id="bkList"></ul>
+      </article>
+
+    </div>
+
+    <aside class="sh-rail">
+      <article class="sh-card sh-card-soft">
+        <div class="sh-bot">
+          <div class="sh-bot-art" id="bkBot" aria-hidden="true"></div>
+          <div class="sh-bot-t">
+            <b data-i="botName">مساعد أونو</b>
+            <p id="bkBotTip" data-i="botTip">النسخة الاحتياطية هي اللي بترجع المحل لو الجهاز باظ.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="sh-card">
+        <header class="sh-card-h"><h2 data-i="restoreTitle">الاسترجاع</h2></header>
+        <ol class="bk-steps">
+          <li data-i="r1">اقفل الكاشير والبرنامج خالص.</li>
+          <li data-i="r2">خد نسخة من الداتابيز الحالية واحتفظ بيها (حتى لو بايظة).</li>
+          <li data-i="r3">انقل ملف النسخة اللي هترجعها مكان ملف الداتابيز، وغيّر اسمه لنفس اسم الملف الأصلي.</li>
+          <li data-i="r4">شغّل البرنامج، وبص على «تحقق» في قايمة النسخ قبل ما تعتمد عليها.</li>
+        </ol>
+        <p class="p2-note is-bad" data-i="restoreWarn">الاسترجاع مش زرار: بنستبدل الملف واحنا واقفين، عشان مايبقاش فيه نسختين شغالين على نفس الداتا.</p>
+      </article>
+    </aside>
+
+  </main>
+
+  <div class="bk-veil" id="bkVeil" hidden><div class="bk-veil-card"><b id="bkVeilT"></b><p id="bkVeilS"></p></div></div>
+</div>
+
+<script src="assets/uno-bot.js?v=20261128g"></script>
+<script src="assets/pos2-api.js?v=2"></script>
+<script src="assets/pos2-ui.js?v=2"></script>
+<script src="assets/pos2-settings.js?v=1"></script>
+<script src="assets/uno2-a11y.js?v=1" defer></script>
+</body>
+</html>

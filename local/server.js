@@ -37,15 +37,27 @@ db.exec('pragma busy_timeout=5000');
    (a read-only report machine, or a test that wants to prove the guard). */
 const LOCK_FILE = DB_PATH + '.lock';
 if (String(process.env.UNO_ALLOW_SECOND_WRITER || '') !== '1') {
-  const live = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
-  let holder = 0;
-  try { holder = Number(fs.readFileSync(LOCK_FILE, 'utf8').trim()) || 0; } catch (e) { holder = 0; }
-  if (holder && holder !== process.pid && live(holder)) {
-    console.log('uno-pos-local: قاعدة البيانات مفتوحة بالفعل في عملية تانية (pid ' + holder + '). اقفلها الأول أو شغّل بـ UNO_ALLOW_SECOND_WRITER=1');
-    process.exit(3);
+  /* A pid alone does not prove ownership: pids are reused, so a lock left behind by a machine that lost power
+     can name a live process that has nothing to do with the shop, and the shop would refuse to start forever.
+     The lock records the pid and the process's own start time; it is live only if that pid is alive AND its
+     start time is the one written here. Where /proc is not available the start time is unknown and the check
+     falls back to the pid, which is what the old code did. */
+  const startTicks = (pid) => { try { const st = fs.readFileSync('/proc/' + pid + '/stat', 'utf8'); const f = st.slice(st.lastIndexOf(')') + 2).split(' '); return f[19] || ''; } catch (e) { return ''; } };
+  const readLock = () => { try { return JSON.parse(fs.readFileSync(LOCK_FILE, 'utf8')); } catch (e) { return null; } };
+  const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+  const held = readLock();
+  const myTicks = startTicks(process.pid);
+  if (held && held.pid && held.pid !== process.pid && alive(held.pid)) {
+    const sameProcess = !held.ticks || !myTicks || held.ticks === startTicks(held.pid);
+    if (sameProcess) {
+      console.log('uno-pos-local: قاعدة البيانات مفتوحة بالفعل في عملية تانية (pid ' + held.pid + '). اقفلها الأول أو شغّل بـ UNO_ALLOW_SECOND_WRITER=1 (خيار متقدم وغير آمن)');
+      process.exit(3);
+    }
+    console.log('uno-pos-local: لقيت قفل قديم من عملية اتقفلت (pid ' + held.pid + ' اتعاد استخدامه)، بكمّل عادي');
   }
-  try { fs.writeFileSync(LOCK_FILE, String(process.pid)); } catch (e) {}
-  const dropLock = () => { try { if (Number(fs.readFileSync(LOCK_FILE, 'utf8').trim()) === process.pid) fs.unlinkSync(LOCK_FILE); } catch (e) {} };
+  const token = String(process.pid) + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  try { fs.writeFileSync(LOCK_FILE, JSON.stringify({ pid: process.pid, ticks: myTicks, token, db: DB_PATH, at: new Date().toISOString() })); } catch (e) {}
+  const dropLock = () => { try { const cur = readLock(); if (cur && cur.token === token) fs.unlinkSync(LOCK_FILE); } catch (e) {} };
   process.on('exit', dropLock);
   process.on('SIGINT', () => process.exit(0));
   process.on('SIGTERM', () => process.exit(0));
@@ -917,6 +929,7 @@ const BACKUP_EVERY_MS = Math.max(1000, Math.round((Number(process.env.UNO_BACKUP
 const BACKUP_KEEP = Math.max(1, Math.floor(Number(process.env.UNO_BACKUP_KEEP) || 14));
 const BACKUP_MIRROR = process.env.UNO_BACKUP_MIRROR ? path.resolve(process.env.UNO_BACKUP_MIRROR) : '';
 const BACKUP_AUTO = String(process.env.UNO_BACKUP_EVERY_MINUTES || '') !== '0';
+let lastMirrorError = '';
 function backupFiles() {
   try {
     return fs.readdirSync(BACKUP_DIR).filter((f) => /^uno-.*\.db$/.test(f)).map((f) => {
@@ -956,10 +969,14 @@ function writeBackup(reason, ctx) {
       mirror = { dir: BACKUP_MIRROR, ok: true, file: path.join(BACKUP_MIRROR, path.basename(file)) };
     } catch (e) { mirror = { dir: BACKUP_MIRROR, ok: false, error: String(e && e.code || e).slice(0, 80) }; }
   }
-  /* keep the newest N; an old copy on a full disk is what stops the next one from being written */
+  /* keep the newest N; an old copy on a full disk is what stops the next one from being written.
+     Never prune on a failed run: if this backup is not whole, or the mirror copy did not land, deleting the
+     older copies would be trading the only good backups for a bad one. */
   let pruned = [];
   const all = backupFiles();
-  all.slice(BACKUP_KEEP).forEach((f) => {
+  const safeToPrune = integrity === 'ok' && (!BACKUP_MIRROR || mirror.ok);
+  if (!safeToPrune) lastMirrorError = BACKUP_MIRROR && !mirror.ok ? String(mirror.error || 'mirror failed') : lastMirrorError;
+  (safeToPrune ? all.slice(BACKUP_KEEP) : []).forEach((f) => {
     try { fs.unlinkSync(path.join(BACKUP_DIR, f.name)); pruned.push(f.name); } catch (e) {}
     if (BACKUP_MIRROR) { try { fs.unlinkSync(path.join(BACKUP_MIRROR, f.name)); } catch (e) {} }
   });
@@ -985,17 +1002,18 @@ RPC.erp_backup_status = (ctx) => {
   const newest = files[0] || null;
   const ageMs = newest ? Date.now() - newest.ms : null;
   const stale = !newest || ageMs > BACKUP_EVERY_MS * 2;
-  let mirrorNewest = null;
+  let mirrorNewest = null, mirrorInSync = null;
   if (BACKUP_MIRROR) {
     try {
       const m = fs.readdirSync(BACKUP_MIRROR).filter((f) => /^uno-.*\.db$/.test(f)).map((f) => ({ name: f, ms: fs.statSync(path.join(BACKUP_MIRROR, f)).mtimeMs })).sort((a, b) => b.ms - a.ms)[0];
       mirrorNewest = m ? { name: m.name, age_ms: Date.now() - m.ms } : null;
-    } catch (e) { mirrorNewest = null; }
+      mirrorInSync = !!(newest && m && m.name === newest.name);
+    } catch (e) { mirrorNewest = null; mirrorInSync = false; }
   }
   return {
     dir: BACKUP_DIR, every_ms: BACKUP_EVERY_MS, keep: BACKUP_KEEP, auto: BACKUP_AUTO,
     count: files.length, newest: newest ? { name: newest.name, at: newest.at, size: newest.size, age_ms: ageMs } : null,
-    stale, mirror: BACKUP_MIRROR ? { dir: BACKUP_MIRROR, newest: mirrorNewest } : null,
+    stale, mirror: BACKUP_MIRROR ? { dir: BACKUP_MIRROR, newest: mirrorNewest, in_sync: mirrorInSync, last_error: lastMirrorError || null } : null,
     files: files.slice(0, 20)
   };
 };

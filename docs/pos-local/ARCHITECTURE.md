@@ -31,9 +31,11 @@ actually configured with; everything has a safe default, so an unconfigured inst
 | `UNO_MAX_PAGES` | unset | caps how large the database may grow, so a small disk fills a file instead of the system drive |
 | `UNO_BACKUP_EVERY_MINUTES` | 360 | the server takes its own backup on this cadence (`0` turns the automatic run off) |
 | `UNO_BACKUP_KEEP` | 14 | how many of the newest backups are kept; older ones are deleted so they cannot fill the disk |
-| `UNO_BACKUP_MIRROR` | unset | a folder outside the database folder (a synced folder, a USB disk) where every backup is also copied |
-| `UNO_ALLOW_SECOND_WRITER` | unset | `1` lets a second process open the same database on purpose; without it the second refuses to start |
+| `UNO_BACKUP_MIRROR` | unset | a second folder every backup is also copied to. Protection against a bad database, not against a dead disk unless it is really another disk, a synced folder reaching another machine, or a network share |
+| `UNO_ALLOW_SECOND_WRITER` | unset | advanced and unsafe: `1` lets a second process open the same database on purpose. Not supported concurrency - two servers keep separate shifts, offline queues and sequence caches, and nothing reconciles them. Without it the second refuses to start |
 
 `erp_backup_status` (owner/admin) answers with the newest backup's age, whether the shop is stale (no backup, or
-older than two cadences), the retention setting and the mirror state. `erp_backup` takes one immediately;
+older than two cadences), the retention setting, and the mirror path with whether the newest backup actually
+reached it (`in_sync`) and the last mirror error. A failed mirror copy or a backup that is not whole stops the
+pruning, so the older good copies stay. `erp_backup` takes one immediately;
 `erp_backup_list` and `erp_backup_verify` list and check the copies before anyone relies on one.

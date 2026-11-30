@@ -734,17 +734,27 @@ The first pass over the till and the shift close with real data in them, read as
 ## The backup that nobody remembered to take — 01:26
 The reliability work was already deep: `backup-restore` (23) proves a backup taken while the shop is selling is
 whole and that a restored file trades on with continuous numbering, `recovery` (254) kills the process mid-sale
-and mid-receive, `power-cut` (60) kills it eight times at different moments, `disk-full` (22) fills a real tmpfs
-until a write gets ENOSPC, and `concurrency-cases` (38) races six tills and double clicks. All green before this
-pass. What none of them covered is the thing a shop actually relies on: **nothing ever called the backup RPC.**
+and mid-receive, `power-cut` (60) kills it eight times at different moments, `disk-full` (22) covers a write that
+cannot be written and a file that is damaged, and `concurrency-cases` (38) races six tills and double clicks. All
+green before this pass. On `disk-full`, precisely: the tmpfs half does not run on this machine (no private mount
+namespace), and the real failure exercised is `SQLITE_FULL` reached through the file's own growth ceiling
+(`UNO_MAX_PAGES`) from the writing connection - the same error code a full drive produces, not a filled filesystem.
+The damaged-file half is real: garbage over the header, a file cut in half, a file of zeros, each refused rather
+than silently recreated empty. What none of them covered is the thing a shop actually relies on: **nothing ever called the backup RPC.**
 `erp_backup` existed and worked; no screen called it and no timer called it, so on a real machine the first
 backup would have been the one somebody remembered during a crisis. And a copy inside the database folder is not
 a second copy when the disk is what dies.
 
 - The server now takes its own backup on a cadence (`UNO_BACKUP_EVERY_MINUTES`, default 6 hours), decided by the
   newest file's age so a restart does not double up, keeps the newest `UNO_BACKUP_KEEP` (14), and copies every
-  backup to `UNO_BACKUP_MIRROR` when one is configured - a folder outside the database folder, which is what
-  makes it survive the disk.
+  backup to `UNO_BACKUP_MIRROR` when one is configured. What that mirror buys depends on where it points: a
+  folder on the same disk survives a deleted database, a corrupt file or a bad restore, and does **not** survive
+  the disk dying. Only a folder on another disk, a synced folder that reaches another machine, or a network share
+  is off-machine protection, and the status screen says which path it is actually writing to rather than claiming
+  more than that.
+- Retention is skipped when it would cost the shop its good copies: if this backup is not whole, or the mirror
+  copy did not land, nothing is deleted. A full mirror folder therefore shows up as "the mirror copy did not
+  land" with the error, not as a shop that quietly kept one backup.
 - Two backups inside the same second used to collide on the file name, and `VACUUM INTO` refuses to write over
   an existing file: the manual backup answered "internal error" whenever an automatic one had just run. The
   stamp now carries milliseconds and falls back to a suffix.
@@ -754,14 +764,21 @@ a second copy when the disk is what dies.
 - **Two writers on one file.** `busy_timeout=5000` covers SQLite's lock, not two servers each holding their own
   copy of the shift, the offline queue and the sequence cache. The first process now owns the file through a
   `<db>.lock` naming its pid; a second refuses to start with "قاعدة البيانات مفتوحة بالفعل في عملية تانية (pid N)"
-  and exits 3. A pid that is no longer alive does not block the next start, so a machine that lost power comes
-  back up without an operator deleting anything. `UNO_ALLOW_SECOND_WRITER=1` is the deliberate escape hatch.
+  and exits 3. Ownership is not "the pid exists": pids are reused, so the lock carries the process's own start
+  time from `/proc`, and a lock naming a live pid whose start time is not the one written is treated as the stale
+  lock of a dead shop and the start continues. A clean stop removes the lock it owns (matched by token, not by
+  pid). `UNO_ALLOW_SECOND_WRITER=1` is an advanced, unsafe escape hatch for a deliberate second process - not
+  supported concurrency: two servers each keep their own shift, offline queue and sequence cache, and nothing in
+  this build reconciles them.
 
-`tests/backup-schedule.test.js` (21 checks) runs real server processes: a backup appears with nobody asking, it
+`tests/backup-schedule.test.js` (30 checks) runs real server processes: a backup appears with nobody asking, it
 is whole and holds the shop, retention holds at N, the mirror gets a copy and is pruned with it, status reports
 age/mirror/stale honestly, a manual backup still answers with counts, a second server on the same file is
 refused with the Arabic reason and the flag lets it through, a SIGKILL'd server's stale lock does not block the
-next start, and a shop with no backup reports stale. The knobs are documented in `docs/pos-local/ARCHITECTURE.md`.
+next start, a lock naming a live pid that does not own it (a reused pid) does not block either, a lock naming a
+live process that really owns it is respected and the refusal calls the bypass advanced and unsafe, a clean stop
+releases its own lock, a mirror folder that is actually a file still lets the shop back up while reporting that
+the copy did not land and keeping the good copies unpruned, and a shop with no backup reports stale. The knobs are documented in `docs/pos-local/ARCHITECTURE.md`.
 
 Regressions after the change: backup-restore 23, recovery 254, power-cut 60, disk-full 22, concurrency-cases 38,
 pos2-api 113, erp-screens 114, panels-smoke 15, m3-auth 40, role-revoke 20 (alone; it shares a fixed port with
@@ -770,3 +787,29 @@ m3-auth and fails when both run in the same parallel batch, which is a harness c
 Still open, concretely: no screen yet shows the backup state or offers a one-off backup - the registry's
 "النسخ الاحتياطي والإعدادات" entry is still `exists:false` with no page behind it. Next: that screen (status,
 take one now, verify, restore instructions), then the remaining screen walk.
+
+## The backup screen — 01:33
+The server had started taking its own backups; nothing in the app said so. `settings.html` (new) is that screen,
+built on the pos2 shell so it reads like the rest of the till rather than a settings page bolted on:
+
+- **حالة النسخ الاحتياطي** - the newest copy as a value ("دلوقتي" / "من 3 ساعة" / "من يومين"), the chip saying
+  "متظبطة" or "محتاج نسخة", how many copies are kept, the cadence, the retention, and where the second copy goes.
+  The mirror line says what it is: with no mirror configured it says the copies sit in the app folder; with one it
+  shows the path and whether the newest backup actually reached it, and when it did not, the line and the hint
+  both say so with the error instead of a green chip.
+- **خد نسخة دلوقتي** - takes one while the till keeps selling, then re-reads the status; a copy that did not come
+  out whole, or that failed to mirror, says so in the assistant line rather than in a toast that disappears.
+- **النسخ الموجودة** - every copy with its time and size and a "تحقق" that reads the file and marks the row green
+  ("سليمة · 4 فاتورة · 9 قيد") or red with the reason.
+- **الاسترجاع** - the four steps, and the reason there is no restore button: the file is put in place with the shop
+  stopped, so two servers never run on one database.
+
+Two things the first render got wrong and the pixels caught: an Arabic page reorders a path ("/tmp/x" became
+"tmp/x/") and a machine timestamp ("01 Dec, 01:30" became "Dec, 01:30 01"), so both are wrapped in their own
+LTR islands; and the status rows put the label at one edge and the value at the other because `.num` values carry
+`direction:ltr`, so the value is now placed at the inline start of its column rather than relying on
+`text-align:start`. Verified at 390 and 1440: `backup-settings-mobile.png`, `backup-settings-desktop.png`.
+
+The nav entry in `core2-registry.js` still says `exists:false` and asks for a `backup.view` permission that is not
+in the live registry: turning it on decides which role sees the screen, and that is a product decision, not a
+side effect of the page existing. The page is reachable directly at `/settings.html` for an owner or admin login.
