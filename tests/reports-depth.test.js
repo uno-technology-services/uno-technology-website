@@ -31,7 +31,7 @@ const rpc = async (t, n, p) => { const r = await fetch(URL_ + '/rest/v1/rpc/' + 
     ok('daily report gross is 124.00', Math.abs(t.total - 124) < 0.01, t.total);
     ok('daily report splits cash and card', Math.abs(t.cash - 76) < 0.01 && Math.abs(t.card - 48) < 0.01, { cash: t.cash, card: t.card });
     ok('daily report carries VAT and a basket', t.vat > 0 && Math.abs(t.basket - 62) < 0.01, { vat: t.vat, basket: t.basket });
-    ok('daily report has one row for today', d.d.rows.length === 1 && d.d.rows[0].day === new Date().toISOString().slice(0, 10), d.d.rows);
+    ok('daily report has one row for today', d.d.rows.length === 1 && d.d.rows[0].day === new Date().toLocaleDateString('en-CA', { timeZone: process.env.UNO_TZ || 'Africa/Cairo' }), d.d.rows);
     ok('daily report subtracts the return from net sales', Math.abs(t.returns - 38) < 0.01 && Math.abs(t.net_sales - (t.total - 38)) < 0.01, { returns: t.returns, net: t.net_sales, total: t.total });
 
     const ip = await rpc(mgr, 'erp_item_profit', {});

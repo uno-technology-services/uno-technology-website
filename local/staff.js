@@ -11,7 +11,7 @@ module.exports = function install({ db, r2, uuid, nn, num, raise, hasPerm, nextS
   const run = (q, ...a) => db.prepare(q).run(...a);
   const nowIso = () => new Date().toISOString();
   /* Cairo calendar day (attendance and "today" are branch-local) */
-  const cairoDay = (d) => new Date(d || Date.now()).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+  const cairoDay = (d) => new Date(d || Date.now()).toLocaleDateString('en-CA', { timeZone: process.env.UNO_TZ || 'Africa/Cairo' });
   const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
   /* demo technician (local-only seed; password hashed at runtime like the other seed users) */

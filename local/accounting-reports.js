@@ -301,9 +301,15 @@ module.exports = function install(a, acc, purch) {
         where kind='invoice' and status in ('issued','paid') and doc_date between ? and ? group by doc_date`, from, to)) {
       const c = cell(d.d); c.invoices = d.n; c.subtotal = r2(d.sub); c.discount = r2(d.disc); c.vat = r2(d.vat); c.total = r2(d.tot);
     }
-    for (const d of all(`select substr(created_at,1,10) d, count(*) n, coalesce(sum(total),0) tot from core_returns
-        where substr(created_at,1,10) between ? and ? group by 1`, from, to)) {
-      const c = cell(d.d); c.returns = r2(d.tot); c.returns_count = d.n;
+    /* a return belongs to the shop's day, not to the UTC timestamp it was written with: after midnight
+       in Cairo it would otherwise land on the day before the sale it settles. */
+    const shopDayOf = (ts) => { const s = String(ts || '').trim(); if (!s) return today();
+      const iso = s.replace(' ', 'T') + (/[Zz]|[+-]\d\d:?\d\d$/.test(s) ? '' : 'Z');
+      const d0 = new Date(iso); return isNaN(d0.getTime()) ? today() : today(d0); };
+    for (const d of all('select created_at ts, total tot from core_returns where substr(created_at,1,10) between ? and ?', dayBack(from, 1), to)) {
+      const day = shopDayOf(d.ts);
+      if (day < from || day > to) continue;
+      const c = cell(day); c.returns = r2(c.returns + d.tot); c.returns_count += 1;
     }
     for (const d of all(`select paid_at d, method, coalesce(sum(amount),0) amt from core_payments
         where paid_at between ? and ? group by paid_at, method`, from, to)) {

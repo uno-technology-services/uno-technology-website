@@ -454,3 +454,15 @@ New suite `tests/purchase-chain.test.js`, 38/38 in both configurations. The two-
 
 ## Open: the day boundary at local midnight — found 00:03
 `tests/day-with-jobs.test.js` was green at 23:49 and fails two checks from local midnight onward: "approval costs the parts against profit" (COGS unchanged) and "inventory GL ties the stock ledger". It reproduces on the code from before this session's changes (checked at b08bc96 and a8c5262), so nothing here caused it. The likely cause is that the server dates its work with `new Date().toISOString()` (UTC) while the shop's day is Cairo local time: between 00:00 and 02:00 local the server still thinks it is the previous day, so an entry lands in the previous month's period while the report asks for the current month. Next pass: pin the server's day to the shop's timezone, re-run, and record it.
+
+### Fixed: the shop's day is the shop's, not UTC — 00:13
+Root cause of the midnight failure above. The server dated its business day with `new Date().toISOString()` (UTC), so between 00:00 and 02:00 Cairo every invoice, journal entry, stock move and report window carried the previous day, and the monthly P&L answered for the previous month. The job-parts cost entry was the visible symptom: staff.js already used the Cairo day, accounting did not, so the two landed in different periods.
+
+What changed:
+- One shop-day definition in `local/accounting.js` (`Africa/Cairo`, `UNO_TZ` override), which every accounting module already takes `today` from, so entries, periods, receipts, expenses and vouchers now use it.
+- `local/server.js`: the sale's `doc_date`, the payment's `paid_at` (both cash and card), and the seeded opening entry (the seed's `date('now')` is substituted with the shop day at first run).
+- `local/staff.js`: its Cairo-day helper honours `UNO_TZ` too.
+- `erp_sales_daily`: returns are filed under the shop day of their timestamp instead of the UTC date, so a return taken after midnight no longer lands on the day before its sale and no longer creates an empty row.
+- The invoices screen and the purchasing range picker compute their date range in the shop's day (`assets/erp2-invoices.js`, `assets/erp-purchasing.js`), so an invoice created at 00:30 is not filtered out of "this month".
+Proved: at 00:04 local a sale books `2026-12-01`, and `erp_pnl range month` answers `2026-12-01..2026-12-01`. Two tests that had encoded the UTC day were corrected to the shop day (accounting edge's closed-period test, reports depth's "one row for today").
+Full regression, both flag states, all green: 24 server suites (1067 checks before tonight's additions, now 1180+) plus the six browser suites: ERP screens 114, offline cycle 12, reports live 11, double submit 8, drop connection 17.

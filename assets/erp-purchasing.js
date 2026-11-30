@@ -44,9 +44,11 @@
   H.product = function (id) {
     return ((U.state.meta && U.state.meta.products) || []).filter(function (p) { return p.id === id; })[0] || {};
   };
+  /* the shop's day, not UTC: at 00:30 in Cairo a UTC date would hide the invoice just created */
+  function shopDay(x) { return new Date(x || Date.now()).toLocaleDateString('en-CA', { timeZone: (typeof window !== 'undefined' && window.UNO_TZ) || 'Africa/Cairo' }); }
   H.range = function (f) {
     var today = new Date();
-    function d(o) { var x = new Date(today.getTime()); x.setDate(x.getDate() + o); return x.toISOString().slice(0, 10); }
+    function d(o) { var x = new Date(today.getTime()); x.setDate(x.getDate() + o); return shopDay(x); }
     switch (f.range || 'month') {
       case 'today': return { from: d(0), to: d(0) };
       case 'week': return { from: d(-6), to: d(0) };

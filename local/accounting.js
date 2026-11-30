@@ -5,7 +5,11 @@
    0123 (reports). Company is always the single local company. */
 module.exports = function install(a) {
   const { db, r2, uuid, nn, num, raise, hasPerm, nextSeq, audit, COMPANY, tx } = a;
-  const today = () => new Date().toISOString().slice(0, 10);
+  /* The shop's calendar day, not UTC: a sale rung up at 00:30 in Cairo belongs to that Cairo day and to
+     that month's period, otherwise the invoice is dated yesterday and the monthly report misses it for
+     the first two hours of every day. UNO_TZ moves the shop to another timezone. */
+  const SHOP_TZ = process.env.UNO_TZ || 'Africa/Cairo';
+  const today = (d) => new Date(d || Date.now()).toLocaleDateString('en-CA', { timeZone: SHOP_TZ });
   const r4 = (v) => Math.round((Number(v) || 0) * 10000) / 10000;
   const all = (sql, ...p) => db.prepare(sql).all(...p);
   const one = (sql, ...p) => db.prepare(sql).get(...p);

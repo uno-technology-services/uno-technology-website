@@ -48,7 +48,9 @@
   ];
 
   /* ------------------------------------------------------------ filters */
-  function iso(d) { return d.toISOString().slice(0, 10); }
+  /* the shop's calendar day, not UTC: a UTC date would end the range on yesterday and hide the
+     invoice just created after midnight in Cairo */
+  function iso(d) { return new Date(d || Date.now()).toLocaleDateString('en-CA', { timeZone: (typeof window !== 'undefined' && window.UNO_TZ) || 'Africa/Cairo' }); }
   function rangeFor(id) {
     var now = new Date();
     if (id === 'year') return { from: now.getFullYear() + '-01-01', to: iso(now) };

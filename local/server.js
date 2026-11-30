@@ -30,8 +30,14 @@ db.exec(fs.readFileSync(path.join(ROOT, 'schema.sql'), 'utf8'));
 db.exec(fs.readFileSync(path.join(ROOT, 'acct_schema.sql'), 'utf8'));
 if (!db.prepare('select 1 from users limit 1').get())
   db.exec(fs.readFileSync(path.join(ROOT, 'seed.sql'), 'utf8'));
-if (!db.prepare('select 1 from accounts limit 1').get())
-  db.exec(fs.readFileSync(path.join(ROOT, 'acct_seed.sql'), 'utf8'));
+/* the shop's calendar day (see accounting.js): UTC would date a 00:30 sale to the day before */
+const SHOP_TZ = process.env.UNO_TZ || 'Africa/Cairo';
+const shopDay = (d) => new Date(d || Date.now()).toLocaleDateString('en-CA', { timeZone: SHOP_TZ });
+if (!db.prepare('select 1 from accounts limit 1').get()) {
+  /* the seeded opening entry is dated in the shop's day, like every other entry */
+  const seedSql = fs.readFileSync(path.join(ROOT, 'acct_seed.sql'), 'utf8').replace(/date\('now'\)/g, "'" + shopDay() + "'");
+  db.exec(seedSql);
+}
 /* core_expenses grew treasury_id, vat, client_ref, no and note for the voucher sheet; SQLite needs the
    columns added on an existing file, so check before altering. */
 {
@@ -372,9 +378,9 @@ RPC.pos_sale = (ctx, p) => tx((xid) => {
   const partner = nn(p.customer_id);
   const docId = uuid();
   db.prepare(`insert into core_sales_docs(id,kind,partner_id,customer_name,customer_phone,status,doc_date,vat_mode,discount,idem_key,shift_id,device_id,company_id)
-    values(?,'invoice',?,?,?,'draft',date('now'),'inherit',?,?,?,?,?)`)
+    values(?,'invoice',?,?,?,'draft',?,'inherit',?,?,?,?,?)`)
     .run(docId, partner, (String(p.customer_name || '').trim().slice(0, 120)) || 'عميل نقدي',
-      String(p.customer_phone || '').slice(0, 30) || null, disc, idem, s.id, String(p.device_id || '').slice(0, 60) || null, COMPANY);
+      String(p.customer_phone || '').slice(0, 30) || null, shopDay(), disc, idem, s.id, String(p.device_id || '').slice(0, 60) || null, COMPANY);
   items.forEach((it, i) => {
     db.prepare('insert into core_sales_lines(id,doc_id,product_id,warehouse_id,description,qty,unit_price,vat_mode,sort) values(?,?,?,?,?,?,?,?,?)')
       .run(uuid(), docId, nn(it.product_id), nn(it.warehouse_id),
@@ -400,8 +406,8 @@ RPC.pos_sale = (ctx, p) => tx((xid) => {
     cash = r2(cash - change);
   }
   if (cash > 0)
-    db.prepare("insert into core_payments(id,doc_id,amount,method,created_by,shift_id) values(?,?,?,'cash',?,?)")
-      .run(uuid(), docId, r2(cash), ctx.uid, s.id);
+    db.prepare("insert into core_payments(id,doc_id,amount,method,paid_at,created_by,shift_id) values(?,?,?,'cash',?,?,?)")
+      .run(uuid(), docId, r2(cash), shopDay(), ctx.uid, s.id);
   const groups = {};
   for (const e of pays) {
     const m = String(e.method || '').toLowerCase();
@@ -411,8 +417,8 @@ RPC.pos_sale = (ctx, p) => tx((xid) => {
     if (nn(e.ref)) groups[m].refs.push(String(e.ref));
   }
   for (const m of Object.keys(groups))
-    db.prepare('insert into core_payments(id,doc_id,amount,method,ref,created_by,shift_id) values(?,?,?,?,?,?,?)')
-      .run(uuid(), docId, r2(groups[m].a), m, groups[m].refs.join(',') || null, ctx.uid, s.id);
+    db.prepare('insert into core_payments(id,doc_id,amount,method,paid_at,ref,created_by,shift_id) values(?,?,?,?,?,?,?,?)')
+      .run(uuid(), docId, r2(groups[m].a), m, shopDay(), groups[m].refs.join(',') || null, ctx.uid, s.id);
   const paid = r2(cash + non), due = r2(total - paid);
   if (due > 0.009) {
     if (!partner) raise('البيع الآجل يلزمه عميل مسجل');

@@ -15,7 +15,8 @@ const rpc = async (tok, name, p) => { const r = await fetch(URL_ + '/rest/v1/rpc
   try {
     const adm = await login('admin@uno.local', 'Admin123!');
     const cash = await login('cashier@uno.local', 'Cashier123!');
-    const today = new Date().toISOString().slice(0, 10);
+    /* the shop's day is the Cairo calendar day, not UTC */
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: process.env.UNO_TZ || 'Africa/Cairo' });
 
     /* replay: the same purchase client_ref returns the same invoice, no second row */
     const p1 = await rpc(adm, 'erp_purchase_create', { client_ref: 'edge-p1', payload: { supplier_id: 'sup-demo1', warehouse_id: 'wh-1', post: true, lines: [{ product_id: 'p-rice', qty: 5, unit_cost: 30 }] } });
