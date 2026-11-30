@@ -31,7 +31,7 @@ INSERT OR IGNORE INTO products(id,name_ar,name_en,price,barcode,scale_code,categ
  ('p-bleach','مطهر 1ل','Bleach 1L',22.00,'6221000000141',NULL,'cat-household',1,1);
 
 INSERT OR IGNORE INTO core_item_settings(product_id,sold_by,unit_code,qty_step) VALUES
- ('p-cheese','weight','kg',250),('p-tomato','weight','kg',250);
+ ('p-cheese','weight','kg',0.25),('p-tomato','weight','kg',0.25);
 
 -- stock in base sale units: pieces for unit items, GRAMS for weighted (price is per kg)
 INSERT OR IGNORE INTO core_stock_levels(product_id,warehouse_id,qty)

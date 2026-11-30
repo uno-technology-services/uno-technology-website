@@ -495,6 +495,12 @@ RPC.set_manager_pin = (ctx, body) => tx(() => {
 });
 /* M3 request 3: the caller's own permission keys. */
 RPC.my_perms = (ctx) => Array.from(ctx.perms);
+/* M2 request: the till needs the discount cap (and return window) without reading core_pos_settings. */
+RPC.pos_settings_get = (ctx) => {
+  if (!hasPerm(ctx, 'pos')) raise('غير مصرح');
+  const r = db.prepare('select max_disc_pct, return_window_days from core_pos_settings where company_id=?').get(COMPANY) || {};
+  return { max_disc_pct: r.max_disc_pct != null ? r.max_disc_pct : 10, return_window_days: r.return_window_days != null ? r.return_window_days : 14 };
+};
 /* M4 request: reprint counter. Any POS user may reprint; every reprint is counted + audited. */
 RPC.doc_reprint = (ctx, body) => tx(() => {
   if (!hasPerm(ctx, 'pos')) raise('ليس لديك صلاحية');
@@ -545,7 +551,10 @@ function restGet(table, query, ctx) {
   const sql = 'select ' + select + ' from ' + table
     + (where.length ? ' where ' + where.join(' and ') : '')
     + (order ? ' order by ' + order : '') + ' limit ' + limit;
-  return db.prepare(sql).all(...args);
+  const rows = db.prepare(sql).all(...args);
+  /* JSONB-ish columns: hand back objects like PostgREST does, not strings */
+  if (table === 'core_hold_carts') for (const r of rows) if (typeof r.payload === 'string') { try { r.payload = JSON.parse(r.payload); } catch (e) {} }
+  return rows;
 }
 
 /* ---------- HTTP ---------- */
