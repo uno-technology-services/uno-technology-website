@@ -231,6 +231,18 @@
       var p = String(iso).slice(0, 10).split('-');
       return p[2] + '/' + p[1] + '/' + p[0];
     },
+    /* a date that cannot be reordered or split: LRI ... PDI isolates it from the surrounding right-to-left
+       text, and the parts are joined with no-break spaces. Without this, "2026-12-01" inside an Arabic sentence
+       displays as "01 - 12 - 2026" - the same digits, a different date to anyone reading it. */
+    dateUnit: function (iso) {
+      if (!iso) return '—';
+      var s = String(iso).slice(0, 10), p = s.split('-');
+      if (p.length !== 3) return s;
+      /* day-month-year, all Latin digits, isolated left-to-right. An Arabic month name inside the same run is
+         what reordered it ("15 2026 نوفمبر" on the screen), so the unit stays numeric and matches the dates the
+         rest of the app prints. There is no space in it, so it cannot wrap either. */
+      return '\u2066' + p[2] + '/' + p[1] + '/' + p[0] + '\u2069';
+    },
     dateLong: function (iso) {
       if (!iso) return '—';
       try {

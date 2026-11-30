@@ -667,3 +667,20 @@ Two things from reading the trial balance on a phone.
 **The inventory tie compared two different dates.** `erp_trial_balance` measured the stock side from the latest movement per product and warehouse - all time - while the ledger side was bounded by `as_of`. Asking for any date before the last stock movement therefore reported a mismatch that did not exist: at 15-11-2026 the screen showed "حساب المخزون مطابق لحركات المخزون · 30,806.75" in red while the books and the ledger both held nothing on that date. The stock side is now summed from movements up to `as_of`. Same screen after the fix: green, 0.00. `erp-accounting` 47, `erp-accounting-edge` 24 and `reports-depth` 22 still pass.
 
 What this does not yet do, and is the next piece of work: the trial and ledger screens are still exercised on an opening balance with no period movements. The check above was found by picking a date, not by a test. Next: seed a shop day - an open drawer, sales, a purchase, and a deliberate reconciliation mismatch - and assert that the tie checks go red for the right reason and green again once corrected.
+
+## One bidi-safe date unit, and a regression for the tie — 01:05
+**The date, as one unit.** The echo beside the picker still read badly and the assistant's date broke across two lines and reversed ("01 - 12 - 2026" for 2026-12-01). An Arabic month name inside the same run as Latin digits reordered itself ("15 2026 نوفمبر"), so the unit is now numeric, isolated left-to-right, and has no spaces in it: `\u2066 15/11/2026 \u2069`. Applied to the echo, the assistant sentence and the "حتى" note. Verified in a browser forced to en-US: the picker reads 11/15/2026, the echo reads 15/11/2026, the assistant reads "... على 15/11/2026." on its own line with no reversal, and the strip reads "حتى 15/11/2026" - all three the same date, in the same order, none of them broken.
+
+Month naming was dropped deliberately: it was what reordered. The trade is a date whose order is fixed and identical everywhere in the app over one that spells the month.
+
+**`tests/trial-tie.test.js`** (17 checks) pins the inventory tie that was found by hand:
+- With books and ledger agreeing, the tie is green and the two sides are the same number.
+- A dated purchase that both sides hold is green on its own date, green today, and green on a date before it where both sides hold nothing - and `stock_value` on a date before the movement is 0, not today's figure.
+- A deliberate mismatch - stock the books never saw - turns the tie red, the red equals the real difference (500), and it stays red on a later date.
+- Posting the missing value turns it green again.
+- A past-dated mismatch is red on that date and red today until the past is corrected; correcting it clears both.
+- The books still balance and no posted entry is lopsided at the end.
+
+Checked the suite has teeth: with the old stock-side formula restored, six of its checks fail - including a false red on a date where both sides were equal, which is exactly the defect. Green after the fix.
+
+Two honest notes: the demo seed carries stock dated yesterday that was never posted to the inventory account, so yesterday is not a clean starting point and the past-date checks use a date two days back; and the tie checks are still proven on hand-written entries plus one purchase, not yet on a full shop day - the populated-day exercise with an open drawer and sales remains open.

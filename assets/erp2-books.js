@@ -2176,6 +2176,7 @@
   function tbName(r) { return ar() ? (r.ar || r.en || r.code) : (r.en || r.ar || r.code); }
   function tbTypeLabel(t) { var x = TB_TYPE[t]; return x ? T(x[0], x[1]) : String(t || ''); }
   function tbDate(v) { var s = String(v || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '—'; }
+  function dateUnit(v) { return (U.fmt && U.fmt.dateUnit) ? U.fmt.dateUnit(v) : tbDate(v); }
   function tbEcho(v) {
     var s = tbDate(v);
     if (s === '—') return '—';
@@ -2214,7 +2215,7 @@
            printed beside it with its month named, so there is nothing left to guess. */
         '<label class="u2tb-date"><span>' + esc(T('حتى تاريخ', 'As of')) + '</span>' +
           '<input type="date" class="num" data-u2tb-date value="' + esc(tbDate(d.as_of)) + '">' +
-          '<b class="u2tb-echo num" data-u2tb-echo>' + esc(tbEcho(d.as_of)) + '</b></label>' +
+          '<b class="u2tb-echo num" data-u2tb-echo>' + esc(dateUnit(d.as_of)) + '</b></label>' +
         '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2tb-export">' + U.icon('download', 16) +
           '<span>' + esc(T('تصدير', 'Export')) + '</span></button>' +
       '</div>' +
@@ -2239,8 +2240,8 @@
     return '<section class="u2d-tip">' +
       '<span class="u2d-tip-bot" data-bot aria-hidden="true"></span>' +
       '<div class="u2d-tip-txt"><b>' + esc(T('مساعد أونو', 'Uno assistant')) + '</b><p>' + esc(ok
-        ? T('الميزان متوازن: المدين والدائن ' + m(d.total_dr) + ' على ' + tbDate(d.as_of) + '.',
-            'The books balance: debit and credit are both ' + m(d.total_dr) + ' as of ' + tbDate(d.as_of) + '.')
+        ? T('الميزان متوازن: المدين والدائن ' + m(d.total_dr) + ' على ' + dateUnit(d.as_of) + '.',
+            'The books balance: debit and credit are both ' + m(d.total_dr) + ' as of ' + dateUnit(d.as_of) + '.')
         : T('في فرق ' + m(Math.abs(diff)) + ' بين المدين والدائن. راجع قيد قبل ما تعتمد الميزان.',
             'There is a ' + m(Math.abs(diff)) + ' gap between debit and credit. Check the entry before you sign this off.')) + '</p></div>' +
       '<button type="button" class="u2d-tip-act" data-act="u2tb-export">' + esc(T('صدّر الميزان', 'Export the sheet')) + '</button>' +
@@ -2258,7 +2259,7 @@
       '<div class="u2tb-cell' + (bad ? ' is-bad' : '') + '"><span>' + esc(T('الفرق', 'Difference')) + '</span>' +
         '<b class="num">' + esc(m(Math.abs(diff))) + '</b><em>' + esc(bad ? T('الميزان مش متوازن', 'Out of balance') : T('متوازن', 'Balanced')) + '</em></div>' +
       '<div class="u2tb-cell"><span>' + esc(T('الحسابات', 'Accounts')) + '</span>' +
-        '<b class="num">' + esc(n(((d.rows) || []).length)) + '</b><em>' + esc(T('حتى ', 'as of ') + tbDate(d.as_of)) + '</em></div>' +
+        '<b class="num">' + esc(n(((d.rows) || []).length)) + '</b><em>' + esc(T('حتى ', 'as of ') + dateUnit(d.as_of)) + '</em></div>' +
     '</section>';
   }
 
