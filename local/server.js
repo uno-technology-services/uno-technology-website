@@ -83,13 +83,29 @@ function verifyTok(t) {
   if (s && !s.pin_hash) db.prepare('update core_pos_settings set pin_hash=? where company_id=?').run(scryptHash('1234'), COMPANY);
 })();
 
+/* A person is only live while their role row is active: stopping someone in the staff list has to stop
+   the phone in their hand, not wait for an hour-old access token to expire. */
+function roleRow(uid) {
+  return db.prepare('select role, active from admin_roles where user_id=?').get(uid) || null;
+}
+const stopped = (uid) => { const r = roleRow(uid); return !!(r && !r.active); };
+/* someone whose access was just stopped should show up in the trail, but a phone retrying every few
+   seconds must not bury the log: one line per person per five minutes. */
+const stopLog = new Map();
+function noteStopped(u) {
+  const k = 'stop:' + u.id, last = stopLog.get(k) || 0;
+  if (Date.now() - last < 300000) return;
+  stopLog.set(k, Date.now());
+  try { audit({ uid: u.id, role: (roleRow(u.id) || {}).role }, 'auth_refused', 'user', u.id, { reason: 'account_disabled' }); } catch (e) {}
+}
 function ctxOf(req) {
   const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
   const p = m && verifyTok(m[1]);
   if (!p) return null;
   const u = db.prepare('select * from users where id=?').get(p.sub);
   if (!u) return null;
-  const role = (db.prepare('select role from admin_roles where user_id=?').get(u.id) || {}).role || 'cashier';
+  if (stopped(u.id)) { noteStopped(u); return null; }
+  const role = (roleRow(u.id) || {}).role || 'cashier';
   const perms = new Set(db.prepare('select perm from perm_registry where role=?').all(role).map((r) => r.perm));
   return { uid: u.id, email: u.email, role, perms };
 }
@@ -894,6 +910,7 @@ const server = http.createServer(async (req, res) => {
           rec.push(Date.now()); loginAttempts.set(lk, rec);
           return send(res, 400, { error: 'invalid_grant', error_description: 'Invalid login credentials' });
         }
+        if (stopped(usr.id)) return send(res, 403, { error: 'account_disabled', error_description: 'الحساب موقوف، راجع المدير' });
         loginAttempts.delete(lk);
         const rt = uuid();
         db.prepare('delete from sessions where user_id=? and refresh_token not in (select refresh_token from sessions where user_id=? order by expires_at desc limit 9)').run(usr.id, usr.id);
@@ -906,6 +923,10 @@ const server = http.createServer(async (req, res) => {
         const s = db.prepare('select * from sessions where refresh_token=? and expires_at>?').get(nn(body.refresh_token), now());
         const usr = s && db.prepare('select * from users where id=?').get(s.user_id);
         if (!usr) return send(res, 400, { error: 'invalid_grant', error_description: 'Invalid refresh token' });
+        if (stopped(usr.id)) {
+          db.prepare('delete from sessions where user_id=?').run(usr.id);
+          return send(res, 403, { error: 'account_disabled', error_description: 'الحساب موقوف، راجع المدير' });
+        }
         /* rotation: the old refresh token dies with this exchange */
         const rt = uuid();
         db.prepare('delete from sessions where refresh_token=?').run(s.refresh_token);

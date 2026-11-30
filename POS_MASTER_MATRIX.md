@@ -386,3 +386,17 @@ Server and data suites (19):
 Browser suites against a live backend (6): ERP screens 114, offline cycle 12, double submit 8, reports live 11, drop connection 17.
 
 **1067 checks green with the flag off, the same 1067 green with it on.** No flake appeared in either pass; the browser suites were re-run alone after the first parallel attempt hit its time limit, and each passed on its own.
+
+## Stopping someone, or changing their role, while they are signed in — 23:51
+New suite `tests/role-revoke.test.js`, 20/20 (real backend, both configurations).
+- A manager stopped in the staff list cannot do a manager-only action with the token already on their phone, cannot even read a table, cannot sign in again, and their stored refresh token is refused and their sessions cleared.
+- Nobody else is affected: the cashier signs in and opens a shift in the same moment, and still cannot touch item settings.
+- Reinstating them works at once, no waiting for a token to expire.
+- A demotion (manager to cashier) takes effect on the live session: the manager-only action is refused while selling still works. A promotion does the same in reverse.
+- A stopped cashier cannot ring a sale with the token in their hand, and nothing is booked.
+- The audit trail keeps who sold and in what role, and records the refused attempt after the stop.
+- The sign-in screen and the session say the account is stopped instead of pretending the password was wrong, and a stopped account's correct password does not count toward the lockout.
+
+### Defect found and fixed: stopping someone changed nothing
+`ctxOf` looked up the role without reading `admin_roles.active`, and the sign-in path never checked it either, so a person removed from the staff list kept every right for as long as their phone held a token, could sign in again with their old password, and could keep refreshing forever. Proved against the old code: a stopped cashier rang `INV-00002` and a stopped manager kept the manager-only action. The role row's `active` flag is now checked on every request, at sign-in and at refresh; a stopped refresh clears that user's sessions; the refusal is written to the audit trail once per person per five minutes; and the client ends the session with reason `account_disabled` and says "الحساب موقوف، راجع المدير" rather than a wrong-password message.
+Regression: m3-auth 40/40 (both flags), role revoke 20/20 (both flags), staff perms 17, staff api 77, pos2-api 113, full cycle 43, local edge 10, day with jobs 22, concurrency 38, recovery 254, hardening 44.

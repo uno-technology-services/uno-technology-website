@@ -284,6 +284,7 @@
     if (c === 'BAD_CREDENTIALS') return (ar ? 'الحساب أو كلمة المرور غلط.' : 'Wrong account or password.') + (rem != null && rem <= 3 ? (ar ? ' باقي ' + rem + ' محاولات قبل القفل.' : ' ' + rem + ' attempts left before lock.') : '');
     if (c === 'NETWORK') return ar ? 'مفيش اتصال بالخادم. اتأكد من الشبكة وجرّب تاني.' : 'Cannot reach the server. Check the network and try again.';
     if (c === 'SESSION_EXPIRED') return ar ? 'انتهت الجلسة. سجّل الدخول تاني.' : 'Your session ended. Please sign in again.';
+    if (c === 'ACCOUNT_DISABLED') return ar ? 'الحساب موقوف. كلّم المدير.' : 'This account is stopped. Ask the manager.';
     return e && e.message ? e.message : (ar ? 'حصل خطأ' : 'Something went wrong');
   }
 

@@ -113,6 +113,25 @@ async function main() {
     ok('invalid manager token is not a free pass (sale without needing approval still ok or refused, never 500)', r.s !== 500, r);
     r = await rpc(ct, 'pos_sale', { idem: 'm3-y', items: [{ description: 'x', qty: 1, unit_price: 100, discount: 50 }], payments: [{ method: 'cash', amount: 100 }], manager_token: 'forged', discount: 0 });
     ok('discount above cashier cap with a forged manager token is refused', r.s === 400, r);
+
+    /* a stopped account: the phone in their hand stops working, and the screen says why */
+    const { DatabaseSync } = require('node:sqlite');
+    const setActive = (uid, v) => { const d = new DatabaseSync(DB); try { d.prepare('update admin_roles set active=? where user_id=?').run(v, uid); } finally { d.close(); } };
+    const stS = mem(), evS = [], GS = client(stS, null, evS);
+    await GS.CLOUD.login('tech@uno.local', 'Tech123!');
+    ok('technician signs in', GS.CLOUD.loggedIn());
+    setActive('u-tech', 0);
+    const stopLogin = await rej(client(mem()).CLOUD.login('tech@uno.local', 'Tech123!'));
+    ok('stopped account: sign-in says the account is stopped, not a wrong password', stopLogin && stopLogin.code === 'ACCOUNT_DISABLED' && /موقوف/.test(stopLogin.ar || ''), stopLogin);
+    const stopAgain = await rej(client(mem()).CLOUD.login('tech@uno.local', 'Tech123!'));
+    ok('stopped account: repeated tries never turn into a lockout message', stopAgain.code === 'ACCOUNT_DISABLED', stopAgain);
+    stS._m.uno_sess = JSON.stringify(Object.assign(JSON.parse(stS._m.uno_sess), { expires_at: 0 }));
+    const GS2 = client(stS, null, evS);
+    const stopCheck = await rej(GS2.CLOUD.check());
+    ok('stopped account: the live session ends with its own reason', stopCheck && stopCheck.code === 'ACCOUNT_DISABLED' && !GS2.CLOUD.loggedIn() && evS.some((x) => x[1] === 'account_disabled'), { stopCheck, ev: evS });
+    setActive('u-tech', 1);
+    const backTech = await rej(client(mem()).CLOUD.login('tech@uno.local', 'Tech123!'));
+    ok('reinstated technician signs in again', !backTech);
   } finally { srv.kill(); for (const x of ['', '-shm', '-wal']) try { fs.unlinkSync(DB + x); } catch (e) {} }
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 }

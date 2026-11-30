@@ -36,6 +36,10 @@ function token(){
     inflight=null;
     if(e&&e.code==="NETWORK")throw e;                       /* offline or server down: keep the session, retry later */
     if(e&&e.status>=500)throw mkErr("NETWORK","server error",{offline:true});
+    if(e&&e.status===403&&e.body&&e.body.error==="account_disabled"){
+      store(null);wr(PK,null);emit("lost",{reason:"account_disabled"});
+      throw mkErr("ACCOUNT_DISABLED","account disabled",{ar:"الحساب موقوف، راجع المدير.",en:"This account is stopped. Ask the manager."})
+    }
     store(null);emit("lost",{reason:"expired"});throw mkErr("SESSION_EXPIRED","session expired")
   });
   return inflight;
@@ -78,6 +82,9 @@ var API={token:token,
   },function(e){
     if(e&&e.code==="NETWORK")throw e;
     if(e&&e.status>=500)throw mkErr("NETWORK","server error",{offline:true});
+    /* the password was right, the account is stopped: say so and do not count it as a wrong try */
+    if(e&&e.status===403&&e.body&&e.body.error==="account_disabled")
+      throw mkErr("ACCOUNT_DISABLED","account disabled",{ar:"الحساب موقوف، راجع المدير.",en:"This account is stopped. Ask the manager."});
     lockFail(em);var st=lockState(em);
     throw mkErr(st.locked?"LOCKED":"BAD_CREDENTIALS","bad credentials",{seconds:st.seconds,remaining:st.remaining})
   })
