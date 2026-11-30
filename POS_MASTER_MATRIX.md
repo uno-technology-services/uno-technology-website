@@ -17,3 +17,9 @@ Stages: Audit → Implementation → Test → Independent Review → Closure.
 
 Constraints honored: weight/unit sales (weighted items, scale codes), power/internet cuts (offline queue, idempotency), assorted receipt printers (template + raw paths), Arabic-first RTL, local DB only.
 Validation baseline: offline render 8/8, functional 12/12 (prototype-level; becomes real via M1-M5).
+
+## E2E baseline (real pos.html -> local backend), 21:22
+- Login: PASS (M3 fix 4d8845e verified headless: .ua shell visible, no workaround). Auth + token + user OK.
+- Boot: PASS. 16 demo products render with Arabic names + (تجريبي) tags, weighted cheese shows kg stock, stock badges, VAT 14% totals, invoice counter FAR-1042, cashier chip, categories, settings RPCs all 200.
+- Fixed during baseline: admin_roles missing `active` column (pos-live selects role,active); untracked local db wal/shm from git.
+- Next: UI-driven shift-open -> sale -> pay -> change -> receipt, then M2/M5 bundle integration on arrival.

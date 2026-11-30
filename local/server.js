@@ -51,7 +51,7 @@ function verifyTok(t) {
 (function seedUsers() {
   const mk = (id, email, pw, name, role) => {
     db.prepare('insert or ignore into users(id,email,pw_hash,name) values(?,?,?,?)').run(id, email, scryptHash(pw), name);
-    db.prepare('insert or ignore into admin_roles(user_id,role) values(?,?)').run(id, role);
+    db.prepare('insert or ignore into admin_roles(user_id,role,active) values(?,?,1)').run(id, role);
   };
   mk('u-admin', 'admin@uno.local', 'Admin123!', 'المدير العام', 'admin');
   mk('u-manager', 'manager@uno.local', 'Manager123!', 'مدير الفرع', 'manager');
