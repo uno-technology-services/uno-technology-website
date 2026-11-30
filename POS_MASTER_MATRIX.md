@@ -510,3 +510,31 @@ Correctness on the same database: the daily sales report still adds up to the in
 The ledger was the one screen that did not scale. It loaded every movement in the shop into memory (`select * from core_stock_moves order by seq desc`), filtered in JavaScript, then sliced the page out of the array, and its name search ran a separate products lookup per row. On the bench database that was 996 ms for page 1 at 100,000 movements, and it grows with the shop's history: a few years of trading would put it into seconds and hold the whole ledger in memory for every request.
 
 Now the filters, the count, the in/out totals and the page all run in SQL with the search joined to products, plus an index for the common warehouse-and-date view (`core_stock_moves_wh_date`). Same answers, page 1 went from 996 ms to 52 ms, and the deep page and the name search stay under 300 ms. `erp-inventory` 22/22, `staff-api` 77/77 and `concurrency-cases` 38/38 still green after the change.
+
+## Power cut, hard restart and a shared file — 00:22
+New suite `tests/power-cut.test.js`, 60 checks. It kills the server with SIGKILL while a sale is in flight, nine times at different moments (0, 2, 4, 7, 11, 16, 24, 34, 45 ms into the request), then switches the shop back on and inspects the file with the server down. 4 of the cuts landed before the commit, 5 after it, and all 9 left a journal or wal file behind, so the hard cases were really exercised and not only the tidy ones.
+
+What holds after every cut, checked against the file itself rather than the app's opinion of it:
+- `pragma integrity_check` is ok and a fresh process opens the same file.
+- No half-sale: no invoice without lines, no draft shell left behind, no invoice without its journal entry, no entry without lines, every sales entry balanced, every invoice's payments equal its paid total, every invoice's stock moves equal its lines, no orphan line, payment or movement, no repeated idem key.
+- The till keeps its session and its open shift across the hard restart (the signing key lives beside the database), so a power cut does not lock the shopkeeper out or lose the shift.
+- The cashier's retry after the cut posts exactly one invoice.
+- The worst case for a shop is not a torn sale but a sale the till was told went through and then lost: a sale that returned its number is still in the books after the cut, and the drawer still counts it.
+
+### Fixed: a second process on the file turned a sale into "internal error" — 00:22
+SQLite's default wait for a busy file is zero, so with a backup copy, a report export or a second till pointed at the same database, a sale failed the instant the file was held: measured 500 "internal error" with no wait. Two changes: the server now sets `busy_timeout=5000`, and a lock that outlasts the wait returns `409 BUSY` with the shop's retry words instead of a 500. Proved: with another writer holding the file for 400 ms the sale waits and posts one invoice (441 ms total); with a 6.5 s hold it is refused as BUSY, nothing is half-posted, and the retry posts exactly one invoice.
+The rollback journal is kept on purpose: WAL needs shared memory, which a shop folder on a network share does not have.
+
+### Residual gaps, stated plainly
+- Disk full and a corrupt or truncated file are not exercised. `synchronous=FULL` (the default) is what covers a power loss during the write itself, and that cannot be simulated from inside the process.
+- Two server processes writing the same file at once is refused by design; only the waiting path is tested here.
+- The till's own recovery when the connection dies (typed data kept, retry posts once) is `erp-drop-connection` (17 checks), not this suite.
+
+### What the other failure-path suites already cover, so it is not counted twice
+`erp-drop-connection` 17 (browser form survives a dropped API, retry posts once), `offline-cycle` 12 (storefront offline), `recovery` 254 (server recovery paths), `erp-double-submit` 8 (double click), `concurrency-cases` 38 (parallel requests on the same document), `staff-dupes` 22, `manual-trails` 30. None of them kills the process mid-write; that was the genuinely uncovered path and it is now covered.
+
+Regression after these changes: inventory 22, staff-api 77, concurrency 38, manual trails 30, security 42, e2e 43, recovery 254, local edge 10, hardening 44, auth 40, day with jobs 22, returns 35, purchase chain 38, role revoke 20, and the browser suites offline cycle 12, double submit 8. All green.
+
+## Still open
+- Large-data timings for the screens not yet measured: customer statement and customer list, supplier list and purchase summary, treasury moves and expense list, VAT report, item card and stock balances, the staff app's job and attendance lists, and the operations themselves (closing a shift with thousands of sales, posting a stock count of 2,000 lines, an invoice of 60 lines, a purchase receipt of hundreds of lines).
+- Mobile and desktop UI/UX pass with screenshots of the decisive views.

@@ -26,6 +26,11 @@ function loadSecret() {
 const SECRET = loadSecret();
 
 const db = new DatabaseSync(DB_PATH);
+/* A second process on the same file - a backup copy, a report export, a second till pointed at the same
+   database - would otherwise make a sale fail the instant the file is busy: SQLite's default wait is zero,
+   so the cashier sees "internal error" for a lock that clears in milliseconds. Wait instead, and keep the
+   rollback journal (WAL needs shared memory, which a shop folder on a network share does not have). */
+db.exec('pragma busy_timeout=5000');
 db.exec(fs.readFileSync(path.join(ROOT, 'schema.sql'), 'utf8'));
 db.exec(fs.readFileSync(path.join(ROOT, 'acct_schema.sql'), 'utf8'));
 if (!db.prepare('select 1 from users limit 1').get())
@@ -1014,6 +1019,12 @@ const server = http.createServer(async (req, res) => {
     return send(res, 404, { message: 'not found' });
   } catch (e) {
     if (e instanceof RE) return send(res, 400, { code: 'P0001', message: (e.code ? e.code + ': ' : '') + e.message, details: null, hint: null });
+    /* a file that stayed locked past the wait is a retry, not a crash: say so in the shop's words so the
+       cashier presses the button again instead of wondering whether the sale went through */
+    if (/database is locked|SQLITE_BUSY/i.test(String(e && e.message))) {
+      console.error(e);
+      return send(res, 409, { code: 'BUSY', message: 'BUSY: الشاشة مشغولة بلحظة، اضغط حفظ مرة أخرى' });
+    }
     console.error(e);
     return send(res, 500, { message: 'internal error' });
   }
