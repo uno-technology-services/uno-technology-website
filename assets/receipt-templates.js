@@ -1,5 +1,6 @@
 /* UNO receipt and invoice templates. Own layouts, own code. window.UnoReceipt.render(inv, ctx) -> HTML string. */
-(function () {
+(function (root) {
+  var W = typeof window !== 'undefined' ? window : root;
   var TEMPLATES = [
     { id: 'th80', w: '80mm', ar: 'حراري 80 مم · تفصيلي', en: 'Thermal 80 mm · detailed', ar2: 'الشكل المعتاد للكاشير: لوجو، بنود بالتفصيل، ضريبة، QR', en2: 'Standard counter receipt: logo, itemised lines, VAT, QR' },
     { id: 'th80c', w: '80mm', ar: 'حراري 80 مم · مختصر', en: 'Thermal 80 mm · compact', ar2: 'سطر واحد لكل صنف، ورق أقل، للزحمة', en2: 'One line per item, less paper, for busy hours' },
@@ -7,7 +8,7 @@
     { id: 'th80w', w: '80mm', ar: 'حراري 80 مم · جملة', en: 'Thermal 80 mm · wholesale', ar2: 'بيانات العميل، إجمالي الكميات، خانة استلام وتوقيع', en2: 'Customer block, total quantity, receiver signature' },
     { id: 'a4', w: '210mm', ar: 'فاتورة ضريبية A4', en: 'A4 tax invoice', ar2: 'فاتورة كاملة بالجدول والضريبة والتوقيعات', en2: 'Full invoice with table, VAT and signatures' }
   ];
-  var CSS = '.rc{--ink:#111;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#000;background:#fff;box-sizing:border-box;line-height:1.35}' +
+  var CSS = '.rc{--ink:#111;font-family:"Alexandria",sans-serif;color:#000;background:#fff;box-sizing:border-box;line-height:1.35}' +
     '.rc *{box-sizing:border-box}.rc table{width:100%;border-collapse:collapse}.rc td,.rc th{padding:1px 0;vertical-align:top}.rc .e{text-align:end}.rc .c{text-align:center}.rc .n{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:embed}' +
     '.rc .ql{display:inline-flex;gap:4px;align-items:baseline}.rc .sep{border-top:1px dashed #777;margin:5px 0}.rc .sep2{border-top:2px solid #000;margin:5px 0}.rc .tot td{font-weight:800;font-size:1.25em;padding-top:3px}.rc .sm{font-size:.82em;color:#333}' +
     '.rc .logo{display:block;margin:0 auto 3px;object-fit:contain}.rc .qr{display:flex;justify-content:center;margin:6px 0 2px}.rc .nm{font-weight:700}' +
@@ -15,20 +16,36 @@
     '.rc .co{font-size:1.35em;font-weight:800;text-align:center}.rc .tag{display:inline-block;border:1px solid #000;border-radius:3px;padding:0 4px;font-weight:700;font-size:.85em}' +
     '.rc .sig{display:flex;gap:8px;margin-top:14px}.rc .sig div{flex:1;border-top:1px solid #000;padding-top:2px;text-align:center;font-size:.85em}' +
     '.rc.a4{width:210mm;min-height:297mm;padding:14mm 14mm 12mm;font-size:12.5px;position:relative}' +
-    '.rc.a4 .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #f26a21;padding-bottom:10px}' +
+    '.rc.a4 .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #F65A00;padding-bottom:10px}' +
     '.rc.a4 .ttl{font-size:26px;font-weight:800;letter-spacing:.3px}.rc.a4 .meta td{padding:2px 0 2px 14px}.rc.a4 .meta td:first-child{color:#555}' +
     '.rc.a4 .box{border:1px solid #bbb;border-radius:6px;padding:8px 10px;margin-top:10px}.rc.a4 .box h4{margin:0 0 4px;font-size:11px;color:#666;font-weight:700;text-transform:uppercase}' +
     '.rc.a4 table.it{margin-top:12px;border:1px solid #999}.rc.a4 table.it th{background:#f3f3f3;border:1px solid #999;padding:6px;font-size:11.5px}.rc.a4 table.it td{border:1px solid #ccc;padding:6px}' +
     '.rc.a4 .sum{width:62mm;margin-inline-start:auto;margin-top:10px}.rc.a4 .sum td{padding:3px 0}.rc.a4 .sum .g td{border-top:2px solid #000;font-size:16px;font-weight:800;padding-top:6px}' +
     '.rc.a4 .ft{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px;gap:12px}.rc.a4 .sig div{padding-top:4px;margin-top:30px}' +
+    '.rc .dup{border:2px solid #000;text-align:center;font-weight:800;margin:3px 0;padding:2px 0;letter-spacing:.5px}.rc.a4 .dup{position:absolute;top:8mm;inset-inline-end:14mm;width:auto;padding:2px 10px;border-color:#F65A00;color:#F65A00}.rc .wt{font-size:.9em}' +
     '@media print{.rc{break-inside:avoid}}';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function abs(p) { try { return new URL(p, document.baseURI).href; } catch (e) { return p; } }
+  /* Latin digits always, also in Arabic text. Money is integer minor units (piastres). */
+  function nfD(v, d) { var n = Number(v) || 0; return n.toLocaleString('en-US', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d, useGrouping: true }); }
+  function moneyD(v) { return nfD((Number(v) || 0) / 100, 2); }
+  var METHODS = { cash: ['نقدي', 'Cash'], card: ['بطاقة', 'Card'], transfer: ['تحويل', 'Transfer'], wallet: ['محفظة', 'Wallet'], other: ['أخرى', 'Other'] };
+  function methodD(ar) { return function (m) { var x = METHODS[m]; return x ? x[ar ? 0 : 1] : String(m || ''); }; }
+  /* duplicate marker text: ctx.reprint = true or the reprint number (1,2,...) */
+  function dupText(c, ar) { if (!c.reprint) return ''; var n = typeof c.reprint === 'number' && c.reprint > 1 ? ' ' + c.reprint : ''; return (ar ? 'نسخة مكررة' : 'DUPLICATE COPY') + n; }
+  /* page rule for browser print: size by template width */
+  function pageCss(tpl) { var t = TEMPLATES.filter(function (x) { return x.id === tpl; })[0] || TEMPLATES[0]; return '@page{size:' + (t.w === '210mm' ? 'A4' : t.w + ' auto') + ';margin:0}'; }
+  function normalize(c) {
+    c = c || {}; var ar = c.lang === 'ar';
+    c.money = c.money || moneyD; c.nf = c.nf || nfD; c.method = c.method || methodD(ar);
+    c.unitLabel = c.unitLabel || function (l) { return ar ? (l.unit_ar || 'كجم') : (l.unit_en || 'kg'); };
+    c.co = c.co || {}; return c;
+  }
   function qrText(inv, c) {
     return ['UNO', inv.number, new Date(inv.created_at).toISOString().slice(0, 19), (inv.total / 100).toFixed(2), (inv.tax / 100).toFixed(2), c.co.taxNo || ''].join('|');
   }
   function render(inv, c) {
-    var ar = c.lang === 'ar', T = function (a, e) { return ar ? a : e; }, M = c.money, id = c.tpl || 'th80';
+    c = normalize(c); var ar = c.lang === 'ar', T = function (a, e) { return ar ? a : e; }, M = c.money, id = c.tpl || 'th80';
     var co = c.co, nm = ar ? co.nameAr : co.nameEn, addr = ar ? co.addrAr : co.addrEn;
     var cf = c.cfg || {}, sh = cf.show || {}, tx = cf.text || {}, on = function (k) { return sh[k] !== false; };
     var tv = function (k, a, e) { var v = tx[k + (ar ? '_ar' : '_en')]; return v ? v : T(a, e); };
@@ -46,7 +63,7 @@
     var qparts = function (l, withPrice) { var a = l.qty_kind === 'weight' ? [sp(c.nf(l.qty / 1000, 3), 'n'), sp(esc(c.unitLabel(l)))] : [sp(String(l.qty), 'n')]; if (withPrice) a.push(sp('×'), sp(M(l.unit_price), 'n')); return '<span class="ql">' + a.join('') + '</span>'; };
     var qline = function (l) { return l.qty_kind === 'weight' ? c.nf(l.qty / 1000, 3) + ' ' + esc(c.unitLabel(l)) : String(l.qty); };
     var priceUnit = function (l) { return l.qty_kind === 'weight' ? M(l.unit_price) + ' / ' + esc(c.unitLabel(l)) : M(l.unit_price); };
-    var qr = (window.UnoQR && on('qr')) ? window.UnoQR.svg(qrText(inv, c), { size: id === 'th58' ? 84 : 96 }) : '';
+    var qr = (W.UnoQR && on('qr')) ? W.UnoQR.svg(qrText(inv, c), { size: id === 'th58' ? 84 : 96 }) : '';
     var dir = ar ? 'rtl' : 'ltr', logo = !on('logo') ? '' : '<img class="logo" src="' + abs('assets/logo-circle.png') + '" width="' + (id === 'th58' ? 38 : 46) + '" height="' + (id === 'th58' ? 38 : 46) + '" alt="">';
     var pays = (inv.payments || []).map(function (p) { return '<tr><td>' + esc(c.method(p.method)) + '</td><td class="e n">' + M(p.amount) + '</td></tr>'; }).join('');
     var thL = on('thanks') ? esc(tv('thanks', 'شكراً لزيارتكم', 'Thank you')) : '', fL = on('footer') ? esc(tv('footer', 'الاسترجاع خلال 14 يوم بالإيصال وحالة الصنف سليمة', 'Returns within 14 days with receipt and item in original condition')) : '';
@@ -83,7 +100,17 @@
         (id === 'th80w' ? '<table><tr><td>' + T('عدد الأصناف', 'Lines') + '</td><td class="e n">' + inv.lines.length + '</td></tr><tr><td>' + T('إجمالي القطع', 'Total pieces') + '</td><td class="e n">' + qtySum + '</td></tr></table><div class="sep"></div>' : '') +
         totals + '<div class="qr">' + qr + '</div>' + (id === 'th80w' ? '<div class="sig"><div>' + T('المستلم', 'Received by') + '</div><div>' + T('البائع', 'Seller') + '</div></div>' : '') + foot;
     }
+    var dtx = dupText(c, ar), dup = dtx ? '<div class="dup">' + esc(dtx) + '</div>' : '';
+    if (dup) body = id === 'a4' ? dup + body : dup + body + dup;
     return '<div class="rc ' + (id === 'a4' ? 'a4' : 'th ' + id) + '" dir="' + dir + '">' + body + '</div>';
   }
-  window.UnoReceipt = { TEMPLATES: TEMPLATES, CSS: CSS, render: render };
-})();
+  /* Alexandria @font-face for print frames/windows. base = folder URL holding fonts/ (default 'assets/'). Local files only. */
+  function fontCss(base) { base = base || 'assets/'; var f = function (n, r) { return '@font-face{font-family:"Alexandria";font-weight:100 900;font-display:block;src:url("' + base + 'fonts/alexandria-var-' + n + '.woff2") format("woff2");unicode-range:' + r + '}'; };
+    return f('arabic', 'U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF') + f('latin', 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212'); }
+  /* Full standalone print document (iframe/window), used by the browser-print path. */
+  function printDoc(inv, c, base) { c = normalize(c); var id = c.tpl || 'th80', ar = c.lang === 'ar';
+    return '<!doctype html><html lang="' + (ar ? 'ar' : 'en') + '" dir="' + (ar ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><title>' + esc(inv.number) + '</title><style>' + fontCss(base) + 'body{margin:0;background:#fff;color:#000}' + CSS + pageCss(id) + '</style></head><body>' + render(inv, c) + '</body></html>'; }
+  var API = { fontCss: fontCss, printDoc: printDoc, TEMPLATES: TEMPLATES, CSS: CSS, render: render, pageCss: pageCss, nf: nfD, money: moneyD, qrText: qrText, dupText: dupText };
+  W.UnoReceipt = API;
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
