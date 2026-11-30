@@ -1356,7 +1356,9 @@
     return '<section class="u2l-strip">' +
       '<div class="u2l-cell u2l-main"><span>' + esc(T('قيمة المخزون بالتكلفة', 'Stock value at cost')) + '</span>' +
         '<b class="num">' + esc(m(s.stock_value || 0)) + '<em>' + esc(cur()) + '</em></b>' +
-        '<em>' + esc(T('بمتوسط التكلفة المتحرك', 'Moving-average cost')) + '</em></div>' +
+        /* the figure is the value the movements posted, summed and rounded once - the same basis the inventory
+           account is tied against. The old note still said "moving average", which this number is not. */
+        '<em>' + esc(T('بقيمة الحركات المرحّلة', 'Posted value of the movements')) + '</em></div>' +
       '<div class="u2l-cell"><span>' + esc(T('حركات الفترة', 'Movements')) + '</span>' +
         '<b class="num">' + esc(n(s.movement_count || 0)) + '</b>' +
         '<em>' + esc(lRangeLabel(d)) + '</em></div>' +
