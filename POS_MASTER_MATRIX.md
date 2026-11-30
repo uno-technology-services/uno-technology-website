@@ -220,3 +220,13 @@ cashier has no jobs permission at all, so every job RPC and the manager overview
 gets an empty list rather than an error. Chats are local-only: chats.reply is granted to technician and
 manager, so the cashier cannot read or answer them. hr_self is granted to cashier and technician, so
 attendance and leave are open to them while hr_attendance_list (hr.manage) is not.
+
+## M6 visual fixes verified (901e328) — 22:42
+Merged onto aba29ff; the commit touches only assets/staff2-app.css and the seven staff2 pages, nothing of mine.
+Re-checked in a real browser at 390x844 against the local backend as tech@uno.local, top and bottom of each page:
+- the home greeting now shows the whole name ("مساء الخير فني") and the date is complete ("الاثنين، 30 نوفمبر · فرشوط");
+- the مساعد أونو card sits clear of the dock once scrolled, with .sa-body carrying 112px of bottom padding;
+- one robot illustration instead of two;
+- no horizontal overflow, no console errors, every RPC 200.
+Screenshot of the bottom of home: /downloads/out/staff2-home-bottom.png.
+All suites green with UNO_HARDEN unset and set: 27, 47, 24, 43, 18, 113, 22, 10, 61+23, 31, 44, 77, 19, 17, 254, 22.
