@@ -684,3 +684,16 @@ Month naming stays, after a second attempt: the day, the month name and the year
 Checked the suite has teeth: with the old stock-side formula restored, six of its checks fail - including a false red on a date where both sides were equal, which is exactly the defect. Green after the fix.
 
 Two honest notes: the demo seed carries stock dated yesterday that was never posted to the inventory account, so yesterday is not a clean starting point and the past-date checks use a date two days back; and the tie checks are still proven on hand-written entries plus one purchase, not yet on a full shop day - the populated-day exercise with an open drawer and sales remains open.
+
+## A real shop day, and the ties on it — 01:07
+`tests/shop-day-tie.test.js`, 20 checks. The trial balance's checks had only ever been read on an opening balance, so their green meant little. Now a day is traded first: the drawer opens with 300, two cash sales (40 and 38), a 15 expense out of the drawer, the shift closes 3 short, and a purchase of 10 units goes through receive and approve.
+
+What it proves:
+- The books balance on a trading day, and still balance after a shortage.
+- A shortage that is written off keeps the cash tie green, and the drawer is 3 lighter than the day earned while the books say the same. That is the right behaviour, and the first version of this test asserted the opposite - a red tie after a documented shortage - so the test was wrong, not the app.
+- Cash that leaves the books with nothing behind it turns the cash tie red, by exactly 3, and putting it back turns it green again.
+- A purchase received and approved keeps the inventory tie green on the day it happened.
+- Stock that never reached the books turns the inventory tie red, and posting the missing value clears it.
+- No posted entry is lopsided at the end of the day.
+
+Accounts used by hand in the test: `ar_cash_main` and `ar_inventory_goods` roles (there is no `ar_cash` role, which the first run found the hard way).
