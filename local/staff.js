@@ -166,6 +166,9 @@ module.exports = function install({ db, r2, uuid, nn, num, raise, hasPerm, nextS
     const j = jobOrRaise(ctx, p.p_job), path = nn(p.p_path);
     if (!path) raise('PATH: مسار الصورة مطلوب');
     if (!(j.assigned_to === ctx.uid || hasPerm(ctx, 'jobs.assign'))) raise('FORBIDDEN: المهمة غير معيّنة لك');
+    /* 0144: no photos on a finished job, and at most 30 per job */
+    if (['closed', 'cancelled'].includes(j.status)) raise('STATE: المهمة مغلقة');
+    if (one('select count(*) n from staff_job_photos where job_id=?', j.id).n >= 30) raise('LIMIT: الحد الأقصى 30 صورة لكل مهمة');
     const data = nn(p.p_data);
     if (data && (!/^data:image\/(jpeg|png|webp);base64,/.test(data) || data.length > 1500000)) raise('IMAGE: صورة غير صالحة أو كبيرة');
     const ex = one('select id from staff_job_photos where path=?', path);

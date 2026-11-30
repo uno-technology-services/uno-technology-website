@@ -1,7 +1,7 @@
 'use strict';
 /* Treasury RPCs (0106) and accounting reports (0123) for the local backend. */
 module.exports = function install(a, acc, purch) {
-  const { db, r2, uuid, nn, num, raise, hasPerm, audit, tx } = a;
+  const { db, r2, uuid, nn, num, raise, hasPerm, audit, tx, drawerCash } = a;
   const { r4, today, all, one, run } = acc;
   const { treBalance, trePost } = purch;
   const R = {};
@@ -112,19 +112,25 @@ module.exports = function install(a, acc, purch) {
         type: x.type === 'revenue' ? 'income' : x.type === 'expense' ? ((String(x.code).startsWith('5001') || x.code === '500201') ? 'cogs' : 'expense') : x.type,
         dr: r2(Math.max(x.net, 0)), cr: r2(Math.max(-x.net, 0)) })).sort((x, y) => x.code.localeCompare(y.code));
     const td = r2(rows.reduce((s, x) => s + x.dr, 0)), tc = r2(rows.reduce((s, x) => s + x.cr, 0));
-    let tiesT = true;
+    let tiesT = true, cashGl = 0, treasuryCash = 0, drawers = 0;
     for (const [kind, role] of [['cash', 'ar_cash_main'], ['bank', 'ar_bank_main'], ['wallet', 'ar_wallet']]) {
       const gl = r2(one(`select coalesce(sum(l.debit-l.credit),0) v from journal_lines l join journal_entries e on e.id=l.entry_id and e.status='posted'
         join account_roles r on r.account_id=l.account_id where r.role_key=? and e.entry_date<=?`, role, up).v);
       const sv = r2(all('select id from core_treasuries where kind=? and active=1', kind).reduce((s, t) => s + treBalance(t.id), 0));
+      if (kind === 'cash') { cashGl = gl; treasuryCash = sv; drawers = typeof drawerCash === 'function' ? r2(drawerCash()) : 0; }
       if (Math.abs(gl - sv) >= 0.01) tiesT = false;
     }
+    /* POS cash lands in the drawer, not in a treasury (upstream 0117/0121), so the strict treasury tie
+       reads false as soon as a cash sale is paid. cash_ties is the honest version: GL cash against
+       treasury cash plus what the drawers hold (open = expected, closed = counted). */
+    const cashTies = Math.abs(r2(cashGl - r2(treasuryCash + drawers))) < 0.01;
     const stock = r2(all(`select balance_after, avg_after from core_stock_moves where seq in
       (select max(seq) from core_stock_moves group by product_id,warehouse_id)`).reduce((s, m) => s + m.balance_after * m.avg_after, 0));
     const invGl = r2(one(`select coalesce(sum(l.debit-l.credit),0) v from journal_lines l join journal_entries e on e.id=l.entry_id and e.status='posted'
       join account_roles r on r.account_id=l.account_id where r.role_key='ar_inventory_goods' and e.entry_date<=?`, up).v);
     const st = one('select * from accounting_settings where id=1') || {};
     return { as_of: up, rows, total_dr: td, total_cr: tc, balanced: Math.abs(td - tc) < 0.01, ties_treasuries: tiesT,
+      cash_ties: cashTies, cash_gl: cashGl, treasury_cash: treasuryCash, drawer_cash: drawers,
       ties_inventory: Math.abs(invGl - stock) < 0.05, stock_value: stock, entries: one("select count(*) n from journal_entries where status='posted'").n,
       posting_enabled: !!st.auto_post_enabled };
   };

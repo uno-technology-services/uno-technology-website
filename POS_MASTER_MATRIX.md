@@ -128,3 +128,47 @@ Known limit, left as documented: denial audit classifies by response message tex
 Flag on needs UNO_ALLOW_ORIGINS set for browser page testing (e.g. http://127.0.0.1:8901); with the flag
 off the old `*` CORS applies. Every suite re-run green with UNO_HARDEN unset and set: 27, 47, 24, 43, 18,
 113, 22, 10, 61+23, 31, 44.
+
+## Staff app (engineering M6, merged f46af1e..565717f) — 22:31
+local/staff.js + staff_schema.sql + staff_seed.sql + tests/staff-api.test.js (77/77) + the seven staff2
+pages and assets/staff2-app.css. I added the three wiring points in server.js: the two schema/seed execs
+after acct_seed (both idempotent), the install line, and staffMod.R on the existing Object.assign.
+Cross-reviewed against upstream 0136/0139/0142/0144/0145 (I have the migration text; M6 did not):
+- RPC names match upstream exactly: job_create, job_assign, job_set_status, job_check, job_add_part,
+  jobs_list, job_get, jobs_items_search, job_photo_add, job_photos, hr_checkin/out/today/attendance_list/
+  leave_request/leave_list/leave_decide/leave_cancel, task_create/task_done/tasks_list, mgr_overview.
+  Parameter names keep the upstream p_* convention, so a client written against upstream works unchanged.
+- Parts consume stock at approval (upstream _job_consume), inside the same transaction as the status
+  change, one ledger move per part keyed job-part-<part id>; a part with no stock refuses the approval
+  and leaves the job in pending_approval. Upstream honours allow_negative on the item setting; local
+  refuses instead, which is stricter, not looser.
+- Two 0144 rules were missing and I added them: at most 30 photos per job, and no photos on a closed or
+  cancelled job. tests/staff-fixes.test.js 19/19 covers both plus the single-consumption invariant.
+Known local deviations, deliberate: photos are a path identity with an optional data-URL (no object
+storage), chats are a local demo table, and the shared client is inlined in each staff2 page instead of
+assets/staff2-app.js.
+Verified in a real browser at 390x844 against the local backend, logged in as tech@uno.local: home, jobs,
+job and report all load real data (token, staff_me, jobs_list, chats_list, staff_report all 200), demo
+rows carry بيانات تجريبية, no console errors, no horizontal overflow. Screenshots: /downloads/out/
+staff-staff2-home.png and staff-staff2-jobs.png. Visual defects to hand back to M6: the greeting in the
+home header is clipped ("مساء الخير …" loses the name), the date is cut ("نوفم…"), the مساعد أونو card on
+home sits under the bottom dock, and the jobs-page hint card shows the robot illustration twice.
+
+## Power-cut recovery + honest cash tie — 22:33
+tests/recovery.test.js 254/254. It SIGKILLs the server six times mid-sale and three times mid-purchase
+receipt at delays from 0 to 9 ms, restarts after each kill, and checks fourteen database invariants plus
+sqlite quick_check: no invoice without lines, no orphan line or payment, paid_total equal to its payments,
+no journal entry without balanced lines or with a header that disagrees with its lines, exactly one sale
+journal per invoice and none without one, no duplicate idem booking, purchase headers with lines, no
+received purchase without a stock move. It then replays the offline queue for every crashed sale and every
+crashed receipt and proves each books exactly once, stock moves exactly once, and the drawer still equals
+float plus booked sales. One trial kills a writer inside an open BEGIN IMMEDIATE and proves the row is
+gone after restart. Money checks after every kill: stock ledger reconciles, trial balance balanced,
+inventory GL ties to stock value, GL cash equals every cash payment booked exactly once.
+Found while writing it: erp_trial_balance reports ties_treasuries false as soon as any cash sale is paid,
+because POS cash credits ar_cash_main while the drawer sits outside core_treasuries (upstream 0117/0121
+behave the same, 0123 does the same comparison). That would show the manager a red tie every day. The
+report now also returns cash_ties, cash_gl, treasury_cash and drawer_cash, where drawer cash is what the
+drawers hold from operations (open shifts at expected, closed at counted, opening float excluded because
+it is never posted). ties_treasuries keeps its upstream meaning. The ERP screen still shows the old flag;
+wiring the breakdown into the screen is M7's file, so it waits for their bundle.

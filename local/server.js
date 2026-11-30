@@ -18,6 +18,9 @@ if (!db.prepare('select 1 from users limit 1').get())
   db.exec(fs.readFileSync(path.join(ROOT, 'seed.sql'), 'utf8'));
 if (!db.prepare('select 1 from accounts limit 1').get())
   db.exec(fs.readFileSync(path.join(ROOT, 'acct_seed.sql'), 'utf8'));
+/* staff app (M6): jobs, parts, photos, HR basics, chats. Both files are idempotent. */
+db.exec(fs.readFileSync(path.join(ROOT, 'staff_schema.sql'), 'utf8'));
+db.exec(fs.readFileSync(path.join(ROOT, 'staff_seed.sql'), 'utf8'));
 
 const r2 = (v) => Math.round((Number(v) + Number.EPSILON) * 100) / 100;
 const uuid = () => crypto.randomUUID();
@@ -798,9 +801,19 @@ function readBody(req) {
 /* accounting, purchasing and treasury modules (ports of 0112-0123) */
 const accounting = require('./accounting')({ db, r2, uuid, nn, num, raise, hasPerm, nextSeq, audit, COMPANY, tx, stockMove });
 const purchMod = require('./accounting-rpc')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq, stockMove }, accounting);
-const repMod = require('./accounting-reports')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq }, accounting, purchMod);
+/* Cash from operations sitting outside core_treasuries, i.e. in drawers. The opening float is excluded:
+   it is handed to the till from existing cash and never posted as a movement, so it is not in the GL
+   either. Open drawers count at their expected, closed drawers at what was counted. */
+const drawerCash = () => r2(db.prepare('select id,status,opening_cash,counted_cash,expected_cash from core_shifts').all()
+  .reduce((s, x) => {
+    const held = x.status === 'closed' ? (x.counted_cash != null ? x.counted_cash : (x.expected_cash || 0)) : posExpected(x.id);
+    return s + held - (x.opening_cash || 0);
+  }, 0));
+const repMod = require('./accounting-reports')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq, drawerCash }, accounting, purchMod);
 const recvMod = require('./receivables')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq }, accounting, purchMod);
-Object.assign(RPC, purchMod.R, repMod.R, recvMod.R);
+/* staff app RPCs (M6): ports of 0136/0139/0142/0144/0145 plus the local staff-page helpers */
+const staffMod = require('./staff')({ db, r2, uuid, nn, num, raise, hasPerm, nextSeq, audit, COMPANY, tx, stockMove });
+Object.assign(RPC, purchMod.R, repMod.R, recvMod.R, staffMod.R);
 const hardening = require('./hardening').install({ db, r2, uuid, nn, num, raise, hasPerm, audit, COMPANY, tx });
 Object.assign(RPC, hardening.rpcs);
 
