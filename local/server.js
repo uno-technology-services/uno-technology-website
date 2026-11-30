@@ -132,7 +132,7 @@ function stockMove(pid, wh, kind, qty, ref, note, uid, extra) {
   db.prepare('update core_stock_levels set qty=qty+? where product_id=? and warehouse_id=?').run(qty, pid, wh);
 }
 /* port of core_issue_doc (sales.sql): totals, VAT, numbering, stock moves */
-function issueDoc(docId) {
+function issueDoc(docId, ctx) {
   const d = db.prepare('select * from core_sales_docs where id=?').get(docId);
   if (!d) raise('not_found');
   if (d.status !== 'draft') raise('not_draft');
@@ -159,7 +159,8 @@ function issueDoc(docId) {
     .run(num, 'issued', sub, r2(tax), total, official ? 1 : 0, docId);
   if (d.kind === 'invoice')
     for (const l of lines)
-      if (l.product_id && l.warehouse_id) stockMove(l.product_id, l.warehouse_id, 'sale', -l.qty, num, null, null);
+      if (l.product_id && l.warehouse_id) stockMove(l.product_id, l.warehouse_id, 'sale', -l.qty, num, null, ctx && ctx.uid,
+        { source_type: 'sale', source_id: docId, doc: num });
   return { num, total };
 }
 
@@ -291,7 +292,7 @@ RPC.pos_sale = (ctx, p) => tx((xid) => {
       .run(uuid(), docId, nn(it.product_id), nn(it.warehouse_id),
         String(it.description || 'صنف').slice(0, 200), Number(it.qty), Number(it.unit_price), 'inherit', i + 1);
   });
-  const issued = issueDoc(docId);
+  const issued = issueDoc(docId, ctx);
   const total = issued.total;
   if (!(total > 0)) raise('إجمالي الفاتورة صفر');
   const pays = Array.isArray(p.payments) ? p.payments : [];
