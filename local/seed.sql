@@ -78,4 +78,6 @@ INSERT OR IGNORE INTO perm_registry(role,perm) VALUES
  ('admin','accounting.voucher'),('admin','accounting.transfer'),('admin','accounting.journal_manual'),
  ('admin','accounting.journal_approve'),('admin','accounting.setup'),
  ('manager','purchases.view'),('manager','purchases.create'),('manager','purchases.receive'),
- ('manager','accounting.view'),('manager','treasury.pay'),('manager','accounting.voucher');
+ ('manager','accounting.view'),('manager','treasury.pay'),('manager','accounting.voucher'),
+ ('admin','receivables.view'),('admin','receivables.collect'),
+ ('manager','receivables.view'),('manager','receivables.collect');

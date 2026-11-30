@@ -237,6 +237,16 @@ module.exports = function install(a) {
   const EXP_ROLE = { rent: 'ar_rent', salaries: 'ar_salaries', utilities: 'ar_utilities', transport: 'ar_transport',
     marketing: 'ar_marketing', maintenance: 'ar_maintenance', telecom: 'ar_telecom', stationery: 'ar_stationery',
     professional: 'ar_professional_fees', insurance: 'ar_insurance', shipping: 'ar_shipping' };
+  function hookCustomerReceipt(no, partnerId) {
+    if (!autoPost()) return;
+    const m = one('select * from core_treasury_moves where no=? order by seq desc limit 1', no);
+    if (!m) return;
+    const tk = (one('select kind from core_treasuries where id=?', m.treasury_id) || {}).kind;
+    accPostEntry({ entry_date: String(m.move_date || today()).slice(0, 10), entry_kind: 'customer_receipt', source_type: 'voucher', source_id: m.id,
+      memo_ar: 'سند قبض عميل ' + no + ' ' + (m.party || ''),
+      lines: [{ role: cashRole(tk), debit: r2(Math.abs(m.amount)), doc_ref: no, description_ar: m.party || 'تحصيل' },
+        { role: 'ar_customers_retail', credit: r2(Math.abs(m.amount)), party_type: 'customer', party_id: partnerId, doc_ref: no, description_ar: 'تحصيل من ' + (m.party || 'عميل') }] });
+  }
   function hookExpense(expId) {
     const x = one('select * from core_expenses where id=?', expId);
     if (!x || !autoPost()) return;
@@ -248,5 +258,5 @@ module.exports = function install(a) {
   }
 
   return { accPeriodFor, accRole, accPostEntry, accFinalizeEntry, autoPost, r4, today, all, one, run,
-    hookSale, hookReceipt, hookReturn, hookPurchaseReceipt, hookPurchaseApprove, hookSupplierPayment, hookTransfer, hookVoucher, hookExpense, hookCashMove, hookShiftClose, cashRole };
+    hookSale, hookReceipt, hookReturn, hookPurchaseReceipt, hookPurchaseApprove, hookSupplierPayment, hookTransfer, hookVoucher, hookExpense, hookCashMove, hookShiftClose, hookCustomerReceipt, cashRole };
 };

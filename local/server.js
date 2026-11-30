@@ -797,7 +797,8 @@ function readBody(req) {
 const accounting = require('./accounting')({ db, r2, uuid, nn, num, raise, hasPerm, nextSeq, audit, COMPANY, tx, stockMove });
 const purchMod = require('./accounting-rpc')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq, stockMove }, accounting);
 const repMod = require('./accounting-reports')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq }, accounting, purchMod);
-Object.assign(RPC, purchMod.R, repMod.R);
+const recvMod = require('./receivables')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq }, accounting, purchMod);
+Object.assign(RPC, purchMod.R, repMod.R, recvMod.R);
 
 const server = http.createServer(async (req, res) => {
   try {

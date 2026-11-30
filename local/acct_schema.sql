@@ -73,3 +73,10 @@ CREATE TABLE IF NOT EXISTS core_treasury_moves(
   move_date TEXT NOT NULL DEFAULT (date('now')), balance_after REAL NOT NULL, created_by TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
 CREATE INDEX IF NOT EXISTS core_tmoves_t ON core_treasury_moves(treasury_id,seq);
+
+CREATE TABLE IF NOT EXISTS core_customer_receipts(
+  id TEXT PRIMARY KEY, partner_id TEXT NOT NULL REFERENCES core_partners(id), treasury_id TEXT NOT NULL REFERENCES core_treasuries(id),
+  amount REAL NOT NULL CHECK(amount>0), voucher_no TEXT NOT NULL, note TEXT, client_ref TEXT UNIQUE,
+  receipt_date TEXT NOT NULL DEFAULT (date('now')), created_by TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
+CREATE INDEX IF NOT EXISTS core_cust_rc_p ON core_customer_receipts(partner_id,receipt_date);

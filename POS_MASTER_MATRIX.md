@@ -100,3 +100,11 @@ permission denials are not audited. All four are rollout hardening, listed so th
 Policy note found by the e2e: a refund paid in cash comes out of the operator's drawer, so a
 manager returning a cashier's sale hits the manager's shift. That matches upstream; recorded so
 nobody reads it as a bug later.
+
+## Receivables (0129) + item sale mode (0134) — 10:17
+erp_customer_list, erp_customer_get, erp_customer_receipt and erp_item_sale_mode are live on the
+local backend: customer statement built from invoices, payments, returns and collection vouchers,
+aging applied oldest-first, ties check against core_partners.balance, collections post a RV voucher
+into the treasury and Dr cash / Cr customers with the customer as party, over-collection refused in
+Arabic. Tests: tests/erp-receivables.test.js 18/18. Every suite green: 27, 47, 24, 43, 113, 22, 10,
+61, 31, 18.
