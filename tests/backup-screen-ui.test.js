@@ -113,6 +113,26 @@ async function boot(db, env, port) {
     ok('the page tells a cashier it is for the owner or an admin, instead of showing numbers', /للمالك أو المدير/.test(sC.hint) && sC.chip === 'مش معروف', sC);
     await ctxC.close();
 
+    /* ---------- A3: the nav and the RPC agree, for every role in the build ---------- */
+    const REG = require('../assets/core2-registry.js');
+    const permsOf = async (email, pass) => {
+      const tok = await login(18981, email, pass);
+      const r = await fetch('http://127.0.0.1:18981/rest/v1/rpc/my_perms', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ p: {} }) });
+      let d = null; try { d = await r.json(); } catch (e) {}
+      const st = await fetch('http://127.0.0.1:18981/rest/v1/rpc/erp_backup_status', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ p: {} }) });
+      return { perms: Array.isArray(d) ? d : [], rpcStatus: st.status };
+    };
+    const admin = await permsOf('admin@uno.local', 'Admin123!');
+    ok('an admin sees the screen in the nav', REG.visibleModules('admin', admin.perms).some((m) => m.id === 'settings'), admin);
+    ok('and an admin is allowed the RPC', admin.rpcStatus === 200, admin.rpcStatus);
+    const mgr = await permsOf('manager@uno.local', 'Manager123!');
+    ok('a manager does not see the screen in the nav', !REG.visibleModules('manager', mgr.perms).some((m) => m.id === 'settings'), mgr);
+    ok('and a manager is refused the RPC', mgr.rpcStatus >= 400, mgr.rpcStatus);
+    const csh = await permsOf('cashier@uno.local', 'Cashier123!');
+    ok('a cashier does not see the screen in the nav', !REG.visibleModules('cashier', csh.perms).some((m) => m.id === 'settings'), csh);
+    ok('and a cashier is refused the RPC', csh.rpcStatus >= 400, csh.rpcStatus);
+    ok('the nav gate and the RPC gate are the same permission (core), not two lists that can drift', (REG.byId('settings') || {}).perm === 'core', REG.byId('settings'));
+
     /* ---------- B: a shop whose only copy is old ---------- */
     const dbB = path.join(TMP, 'b', 'shop.db');
     fs.mkdirSync(path.join(TMP, 'b', 'backups'), { recursive: true });

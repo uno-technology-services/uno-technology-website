@@ -93,8 +93,8 @@
           + '<span class="bk-row-m">' + ltr(when(f.at) + ' · ' + size(f.size)) + '</span>'
           + '<button type="button" class="bk-row-b" data-act="verify">' + T('تحقق', 'Verify') + '</button>'
           + (chk ? '<span class="bk-row-s">' + (chk.ok
-            ? T('سليمة · ' + chk.invoices + ' فاتورة · ' + chk.entries + ' قيد · اتحققت ' + when(chk.at), 'whole · ' + chk.invoices + ' invoices · ' + chk.entries + ' entries · checked ' + when(chk.at))
-            : T('التحقق فشل · ' + when(chk.at), 'check failed · ' + when(chk.at))) + '</span>' : '');
+            ? T('سليمة · ' + chk.invoices + ' فاتورة · ' + chk.entries + ' قيد · اتحققت ', 'whole · ' + chk.invoices + ' invoices · ' + chk.entries + ' entries · checked ') + ltr(when(chk.at))
+            : T('التحقق فشل · ', 'check failed · ') + ltr(when(chk.at))) + '</span>' : '');
         li.querySelector('[data-act=verify]').addEventListener('click', function () { verify(f.name, li); });
         list.appendChild(li);
       });

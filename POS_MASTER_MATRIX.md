@@ -851,3 +851,27 @@ recovery 254, reports-depth 22, returns-drawer 35, role-revoke 20, security-pass
 shop-day-tie 22, staff-api 77, staff-dupes, staff-e2e 63, staff-fixes 19, staff-perms 17, till-copy-ui 21,
 trial-checks-ui 12, trial-tie 17, ui-shots 98. The fixed-port collision that used to fail role-revoke and m3-auth
 when they ran together is gone because the runner is sequential; that was a harness fault, never a product one.
+
+## Fresh, checked, copied — the evidence, and the gate that cannot drift — 01:47
+The three states now have their own pixels, captured from this build:
+`backup-state-unchecked-mobile.png` (fresh copy, never opened: "متظبطة" green beside "مش متحققة" grey, mirror
+"مالحقتش توصل /tmp/…", and the hint "النسخة الأخيرة حديثة، بس لسه مااتحقتش"), `backup-state-verified-desktop.png`
+(same copy after تحقق: both chips green, "آخر تحقق 01 Dec, 01:46", the row green with "سليمة · 0 فاتورة · 1 قيد"),
+`backup-state-stale-mobile.png` (a two-day-old copy: "محتاج نسخة" red, "من 2 يوم", "خد نسخة دلوقتي") and
+`backup-denied-cashier-mobile.png` (a cashier told the screen is for the owner or an admin, no numbers).
+
+The nav gate is now the same permission the RPCs check. `can()` in the registry never shows a non-owner module
+without a `perm` key, so an entry with no perm would have been owner-only while the RPC allowed admin too - the
+exact drift that makes a nav item appear where the page refuses. The entry carries `perm:'core'`, which is what
+`hasPerm(ctx,'core') || hasPerm(ctx,'admin')` reduces to for this build's roles, and the test asserts the nav and
+the RPC agree for admin (visible, 200), manager (hidden, refused) and cashier (hidden, refused) using each user's
+real `my_perms`.
+
+One more bidi fix found in the pixels: the verification line under a checked row put the timestamp inside an
+Arabic sentence ("Dec, 01:45 01"), so it is an LTR island like the other machine-made values.
+
+Proof labelling, again: the shots run `UNO_BACKUP_EVERY_MINUTES=30` or `0` and a `/tmp` mirror that is actually a
+file. "كل 30 دقيقة", "متوقف" and the `/tmp/bkst-…` paths are test configuration, not deployed defaults (6 hours,
+14 copies, no mirror until configured).
+
+`tests/backup-screen-ui.test.js` is now 35 checks.
