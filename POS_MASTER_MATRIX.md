@@ -274,3 +274,9 @@ checks. The four mobile defects they saw in my files are next: raw kind pill on 
 remaining amount overlapping the status pill on invoices, the top bar title sticking to the last opened
 screen, and ui.steps drawing the last step as a bare number badge.
 All suites green: 27, 47, 24, 43, 18, 113, 22, 10, 61+23, 31, 44, 77, 19, 17, 63, 254, 22, 15, 114.
+
+## M7 mobile defects — labels and treasury overlap (5aa98b3)
+- `erp2-books` treasury rows: `supplier_payment` and `opening` now have Arabic/English labels and a warn tone instead of the raw kind string in the pill.
+- `u2t-row` at <=560px: doc cell wraps (number then chip, ellipsis), amount pinned end and `nowrap`, balance pinned end. Kills the amount-over-pill overlap.
+- erp screens suite 114/114 green.
+- Still open from the same bundle: erp2-invoices mobile remaining-amount overlap, erp2-chrome mobile topbar title stuck on the last route, kernel `ui.steps` last step as a bare number.
