@@ -31,6 +31,13 @@ const db = new DatabaseSync(DB_PATH);
    so the cashier sees "internal error" for a lock that clears in milliseconds. Wait instead, and keep the
    rollback journal (WAL needs shared memory, which a shop folder on a network share does not have). */
 db.exec('pragma busy_timeout=5000');
+/* A shop machine with a small disk can be told how far the database may grow, so the file stops cleanly
+   inside the space that exists instead of filling the drive the operating system lives on. UNO_MAX_PAGES
+   is that ceiling, in 4 KB pages; unset means no ceiling. */
+if (process.env.UNO_MAX_PAGES) {
+  const cap = Number(process.env.UNO_MAX_PAGES);
+  if (Number.isFinite(cap) && cap > 8) db.exec('pragma max_page_count=' + Math.floor(cap));
+}
 db.exec(fs.readFileSync(path.join(ROOT, 'schema.sql'), 'utf8'));
 db.exec(fs.readFileSync(path.join(ROOT, 'acct_schema.sql'), 'utf8'));
 if (!db.prepare('select 1 from users limit 1').get())

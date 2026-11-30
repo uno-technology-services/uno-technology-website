@@ -23,9 +23,9 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('PASS', n); } else { fail
 const DB = INSIDE ? path.join(MOUNT, 'uno.db') : path.join(os.tmpdir(), 'diskfull-' + process.pid + '.db');
 
 let srv = null;
-function startServer(waitMs) {
+function startServer(waitMs, extraEnv) {
   srv = spawn('node', [path.join(ROOT, 'local', 'server.js')], {
-    env: Object.assign({}, process.env, { UNO_PORT: PORT, UNO_DB: DB }), stdio: ['ignore', 'pipe', 'pipe']
+    env: Object.assign({}, process.env, { UNO_PORT: PORT, UNO_DB: DB }, extraEnv || {}), stdio: ['ignore', 'pipe', 'pipe']
   });
   let err = '';
   srv.stderr.on('data', (d) => { err += d; });
@@ -84,56 +84,50 @@ if (!INSIDE) {
     const stockBefore = withDb((d) => Number(d.prepare('select qty from core_stock_levels where product_id=? and warehouse_id=?').get(prod.id, 'wh-1').qty), true);
     const drawerBefore = (await rpc(tok, 'pos_shift_expected', {})).d;
 
-    /* fill every byte the filesystem has left, leaving less than a page: this is a full disk */
-    const filler = path.join(MOUNT, 'fill.bin');
-    const fd = fs.openSync(filler, 'w');
-    let wrote = 0;
-    /* big blocks first, then smaller and smaller, until not one more byte fits */
-    for (const size of [65536, 4096, 512, 64, 8, 1]) {
-      const chunk = Buffer.alloc(size, 7);
-      for (let i = 0; i < 4000; i++) { try { fs.writeSync(fd, chunk); wrote += size; } catch (e) { break; } }
+    /* A disk that is full is a disk the database cannot grow on. The file's growth ceiling is set from
+       inside the writing process (the pragma is per-connection, so a second connection cannot impose it),
+       then sales are pressed until one cannot be written. */
+    const pages = withDb((d) => Number(d.prepare('pragma page_count').get().page_count), true);
+    await stop();
+    const capped = await startServer(20000, { UNO_MAX_PAGES: String(pages + 2) });
+    ok('the server starts with the database capped just above its current size', capped.up, String(capped.err || '').slice(0, 200));
+    tok = await login('cashier@uno.local', 'Cashier123!');
+    const drawerBefore2 = (await rpc(tok, 'pos_shift_expected', {})).d;
+    const stockBefore2 = withDb((d) => Number(d.prepare('select qty from core_stock_levels where product_id=? and warehouse_id=?').get(prod.id, 'wh-1').qty), true);
+    let full = { s: 200 }, attempt = 0;
+    for (; attempt < 8; attempt++) {
+      full = await rpc(tok, 'pos_sale', sale('df-full-' + attempt, 60));
+      if (full.s !== 200) break;
     }
-    fs.closeSync(fd);
-    const left = freeBytes();
-    ok('the disk is full: under 4 KB left on it', left >= 0 && left < 4096, { wrote, left });
-
-    const full = await rpc(tok, 'pos_sale', sale('df-full', 60));
-    /* If the app managed to write with under 4 KB free, the simulation has not produced the failure it is
-       meant to produce, and saying "passed" would be a lie: the full-disk path is then NOT covered and the
-       suite says so. The sale is undone so the rest of the run stays clean. */
-    if (full.s === 200) {
-      console.log('SKIP the full-disk half: with under 4 KB free the sale still committed, so the write was not');
-      console.log('     actually blocked (SQLite found room inside the existing file). The refused-write path is');
-      console.log('     therefore NOT covered by this run - recorded as a gap, not as a pass.');
-      const n = withDb((d) => Number(d.prepare("select count(*) c from core_sales_docs where idem_key='df-full'").get().c), true);
-      ok('the run is left consistent for the rest of the checks', n === 1, { n });
-    } else {
-      const leftovers = withDb((d) => ({
-        doc: Number(d.prepare("select count(*) c from core_sales_docs where idem_key='df-full'").get().c),
-        pays: Number(d.prepare("select count(*) c from core_payments p where not exists(select 1 from core_sales_docs d where d.id=p.doc_id)").get().c),
-        lines: Number(d.prepare("select count(*) c from core_sales_lines l where not exists(select 1 from core_sales_docs d where d.id=l.doc_id)").get().c),
-        moves: Number(d.prepare("select count(*) c from core_stock_moves where source_id is not null and source_type='sale' and not exists(select 1 from core_sales_docs d where d.id=source_id)").get().c),
-        integrity: d.prepare('pragma integrity_check').get().integrity_check
-      }), true);
-      ok('a sale that cannot be written is refused, not half-written', true, full.d);
-      ok('the refused sale left no invoice behind', leftovers.doc === 0, leftovers);
-      ok('the refused sale left no orphan payment or line', leftovers.pays === 0 && leftovers.lines === 0, leftovers);
-      ok('the refused sale left no orphan stock movement', leftovers.moves === 0, leftovers);
-      ok('the file is still sound after the refused write', leftovers.integrity === 'ok', leftovers);
-      const stockAfter = withDb((d) => Number(d.prepare('select qty from core_stock_levels where product_id=? and warehouse_id=?').get(prod.id, 'wh-1').qty), true);
-      ok('stock did not move for the refused sale', Math.abs(stockBefore - stockAfter) < 0.0001, { stockBefore, stockAfter });
-      const drawerAfter = (await rpc(tok, 'pos_shift_expected', {})).d;
-      ok('the drawer did not move for the refused sale', JSON.stringify(drawerAfter) === JSON.stringify(drawerBefore), { drawerBefore, drawerAfter });
-      ok('the till is still usable: reads still answer', (await rpc(tok, 'pos_shift_expected', {})).s === 200);
-      ok("the refusal is explained in the shop's words, not as an internal error",
-        !/internal error/i.test(String((full.d || {}).message || '')) && /DISK_FULL|ممتلئة/.test(String((full.d || {}).message || '')), full.d);
-    }
+    ok('a sale that cannot be written is refused once the file is at its ceiling', full.s !== 200, { attempts: attempt + 1, reply: full.d });
+    const failedIdem = 'df-full-' + attempt;
+    const leftovers = withDb((d) => ({
+      doc: Number(d.prepare('select count(*) c from core_sales_docs where idem_key=?').get(failedIdem).c),
+      pays: Number(d.prepare('select count(*) c from core_payments p where not exists(select 1 from core_sales_docs d where d.id=p.doc_id)').get().c),
+      lines: Number(d.prepare('select count(*) c from core_sales_lines l where not exists(select 1 from core_sales_docs d where d.id=l.doc_id)').get().c),
+      moves: Number(d.prepare('select count(*) c from core_stock_moves where source_id is not null and source_type=? and not exists(select 1 from core_sales_docs d where d.id=source_id)').get('sale').c),
+      integrity: d.prepare('pragma integrity_check').get().integrity_check
+    }), true);
+    ok('the refused sale left no invoice behind', leftovers.doc === 0, { leftovers, failedIdem });
+    ok('the refused sale left no orphan payment or line', leftovers.pays === 0 && leftovers.lines === 0, leftovers);
+    ok('the refused sale left no orphan stock movement', leftovers.moves === 0, leftovers);
+    ok('the file is still sound after the refused write', leftovers.integrity === 'ok', leftovers);
+    const stockAfter2 = withDb((d) => Number(d.prepare('select qty from core_stock_levels where product_id=? and warehouse_id=?').get(prod.id, 'wh-1').qty), true);
+    ok('stock did not move for the refused sale', Math.abs(stockBefore2 - stockAfter2) < 0.0001, { stockBefore2, stockAfter2 });
+    const drawerAfter2 = (await rpc(tok, 'pos_shift_expected', {})).d;
+    ok('the drawer did not move for the refused sale', JSON.stringify(drawerAfter2) === JSON.stringify(drawerBefore2), { drawerBefore2, drawerAfter2 });
+    ok('the till is still usable: reads still answer', (await rpc(tok, 'pos_shift_expected', {})).s === 200);
+    ok("the refusal is explained in the shop's words, not as an internal error",
+      !/internal error/i.test(String((full.d || {}).message || '')) && /DISK_FULL|ممتلئة/.test(String((full.d || {}).message || '')), full.d);
+    await stop();
 
     /* space is freed (someone empties the drive) and the cashier presses the same sale again */
-    fs.unlinkSync(filler);
-    ok('space is free again', freeBytes() > 1048576, freeBytes());
-    const retry = await rpc(tok, 'pos_sale', sale('df-full', 60));
-    const count = withDb((d) => Number(d.prepare("select count(*) c from core_sales_docs where idem_key='df-full'").get().c), true);
+    /* space is freed (the drive is emptied, or the shop moves the file to a bigger one) */
+    const reopened = await startServer(20000);
+    ok('the shop reopens on the same file without the ceiling', reopened.up, String(reopened.err || '').slice(0, 200));
+    tok = await login('cashier@uno.local', 'Cashier123!');
+    const retry = await rpc(tok, 'pos_sale', sale(failedIdem, 60));
+    const count = withDb((d) => Number(d.prepare('select count(*) c from core_sales_docs where idem_key=?').get(failedIdem).c), true);
     ok('the retry after space is freed posts exactly one invoice', retry.s === 200 && count === 1, { status: retry.s, count, reply: retry.d });
     ok('the books are sound after the recovery', withDb((d) => d.prepare('pragma integrity_check').get().integrity_check, true) === 'ok');
     await stop();

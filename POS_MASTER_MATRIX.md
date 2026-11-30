@@ -588,13 +588,16 @@ Result: in all three the server refuses to open the file and exits instead of tr
 
 Found on the way: a hot journal left behind by a killed server is replayed on the next open and can restore a sound page 1 over a corrupted header, so the first version of this test saw the server start on a "corrupt" file. That is the crash-recovery path doing its job, not a hole; the corruption cases now clear the journal first so they test a file damaged on disk rather than a crash to recover from.
 
-### The full-disk half is NOT covered, and why
-The plan was to run the database on a small tmpfs inside a private mount namespace (`unshare -Ur -m`, which this machine allows) and fill the filesystem until a write fails with ENOSPC. The filesystem does fill to under 4 KB free, but the sale still commits: SQLite finds the room it needs inside the file it already has. So the run has not produced the failure the checks are about, and the suite says `SKIP ... the refused-write path is NOT covered by this run - recorded as a gap, not as a pass` instead of reporting green.
-What that means honestly:
-- The `DISK_FULL` mapping added to the server (a refused write answers `507 DISK_FULL: مساحة الجهاز ممتلئة...` instead of `500 internal error`) is written but **untested**.
-- Whether a sale that cannot be written leaves a clean file is **unproven**. The reasoning is sound (one transaction, rollback on any error) and the same rollback path is proved by the kill and lock suites, but reasoning is not a test.
-- Next attempt: cap the connection's own page count from inside the server (`pragma max_page_count`, which is per-connection and therefore has to be set by the process doing the writing), or shrink the tmpfs until even SQLite's smallest write fails.
+### Fixed: a full disk now refuses the sale whole, and says so — 00:31
+First attempt at filling a real tmpfs did not produce a failed write: with under 4 KB free the sale still committed, because SQLite found the room inside the file it already had. The failure was reached instead through the limit SQLite itself reports a full disk with: the file's growth ceiling is set from inside the writing process (`UNO_MAX_PAGES`, a new setting, since `pragma max_page_count` is per-connection), and sales are pressed until one cannot be written. That is the same `SQLITE_FULL` a full drive produces.
+
+What the suite now proves: the refused sale leaves no invoice, no orphan payment, no orphan line, no orphan stock move; stock and the drawer do not move; the file stays sound; the till keeps working; the shop reopens on the same file once the ceiling is lifted; and the cashier's retry posts exactly one invoice. The refusal answers `507 DISK_FULL: مساحة الجهاز ممتلئة، فرّغ مساحة ثم اضغط حفظ مرة أخرى` instead of `500 internal error` - a shopkeeper needs to know to free space, not to guess.
+
+`UNO_MAX_PAGES` is also a real setting for a shop machine with a small disk: the database stops cleanly inside the space that exists instead of filling the drive the operating system lives on.
+
+### Honest limit of that test
+This simulates a disk that cannot hold another page, not a drive that fails mid-write with a hardware error. The write path and the rollback are the same, but an I/O error from the device (EIO rather than ENOSPC) is not exercised.
 
 ### What is covered now, and what is not
 Covered: a sale torn by a process kill, a partial transaction rolled back, a replay booking once, an acknowledged sale surviving a kill, the till keeping its session and shift, another process holding the file, a lock outlasting the wait, and a corrupt or truncated file refused without being replaced.
-Not covered: a full disk mid-write (above), a physical power loss (SIGKILL leaves the OS and disk caches intact; `synchronous=FULL` is a setting, not evidence about this machine's disk), a failing sector that corrupts data without changing the header, and two server processes writing at once (refused by design, only the wait path tested).
+Not covered: a device that fails mid-write with a hardware I/O error (the page-ceiling path above is the full-disk case), a physical power loss (SIGKILL leaves the OS and disk caches intact; `synchronous=FULL` is a setting, not evidence about this machine's disk), a failing sector that corrupts data without changing the header, and two server processes writing at once (refused by design, only the wait path tested).
