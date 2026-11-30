@@ -34,6 +34,8 @@
     botOpenTip: ['لا توجد وردية مفتوحة الآن. اكتب العهدة اللي في الدرج وافتح الوردية قبل أول فاتورة.', 'No shift is open. Enter the cash in the drawer and open the shift before the first sale.'],
     botOpenLive: ['الوردية مفتوحة الآن. عدّ الدرج وسجّل الفرق قبل الإغلاق.', 'The shift is open. Count the drawer and record any difference before closing.'],
     botCloseTip: ['الفرق صفر — الدرج مطابق للمتوقع.', 'Variance is zero: the drawer matches what was expected.'],
+    botCountFirst: ['عدّ الدرج الأول وسجّل المعدود عشان يظهر الفرق.', 'Count the drawer first to see the variance.'],
+    botVarBad: ['الفرق مش صفر — راجع الدرج أو اكتب سبب الفرق قبل الإغلاق.', 'Variance is not zero: recheck the drawer or note the reason before closing.'],
     statusNow: ['حالة الوردية', 'Shift status'],
     statusClosed: ['مغلقة', 'Closed'],
     statusOpen: ['مفتوحة', 'Open'],
@@ -114,6 +116,7 @@
     retry: ['إعادة المحاولة', 'Retry'],
     loading: ['جارٍ تحميل الوردية…', 'Loading the shift…'],
     emptyCount: ['أدخل المبلغ المعدود', 'Enter the counted amount'],
+    countWait: ['مستني العد', 'Awaiting count'],
     closedCard: ['الوردية مغلقة', 'Shift closed'],
     closedAt: ['أُغلقت', 'Closed'],
     countedLbl: ['المعدود', 'Counted'],
@@ -279,6 +282,16 @@
     var ci = $('countIn');
     var raw = ci ? ci.value : '';
     var v = U.parseNum(raw);
+    /* nothing counted yet is not a shortage: show a neutral dash, not a red variance */
+    if (!String(raw).trim()) {
+      var co = $('countedOut'); if (co) { co.textContent = '\u2014'; co.className = 'num'; }
+      var d0 = $('diffOut'); if (d0) { d0.textContent = '\u2014'; d0.className = 'num'; }
+      var c0 = $('varChip'); if (c0) { c0.textContent = t('countWait'); c0.className = 'sh-chip'; }
+      var h0 = $('noteHint'); if (h0) { h0.textContent = t('emptyCount'); h0.className = 'p2-note'; }
+      setText('botCloseTip', t('botCountFirst'));
+      if (!silent) U.busy($('closeCta'), false);
+      return { counted: 0, diff: 0, needNote: false, empty: true };
+    }
     var d = Math.round((v - exp) * 100) / 100;
     setMoney('countedOut', v, false);
     setMoney('diffOut', (d > 0 ? '+' : '') + U.money(d), false);
@@ -289,6 +302,7 @@
       chip.textContent = Math.abs(d) < 0.01 ? t('varianceChipOk') : t('varianceChipBad');
       chip.className = 'sh-chip ' + (Math.abs(d) < 0.01 ? 'sh-chip-ok' : 'sh-chip-bad');
     }
+    setText('botCloseTip', t(Math.abs(d) < 0.01 ? 'botCloseTip' : 'botVarBad'));
     var big = Math.abs(d) > Math.max(200, 0.2 * exp);
     var hint = $('noteHint');
     if (hint) {

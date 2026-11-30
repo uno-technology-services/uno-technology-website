@@ -153,6 +153,8 @@
   }
   /* Measured items: UI quantity = thousandths of the unit; the server stores the real quantity (kg, m, L). */
   var UEN = { 'كجم': 'kg', 'جرام': 'g', 'متر': 'm', 'سم': 'cm', 'لتر': 'L' };
+  /* unit_code is a wire code (kg, l, m); the Arabic till must show the Arabic label, not the code */
+  var UAR = { kg: 'كجم', g: 'جرام', pc: 'قطعة', l: 'لتر', L: 'لتر', m: 'متر', cm: 'سم', كجم: 'كجم', قطعة: 'قطعة', لتر: 'لتر', متر: 'متر' };
   function prodOf(pid) { return pid ? state.products.filter(function (x) { return x.id === pid; })[0] : null; }
   function isMeasured(pid) { var p = prodOf(pid); return !!(p && p.weighted); }
   /* 0222c: cashiers cannot read drawer tables (empty list under RLS; a 403/42501 on a stricter setup): treat as nothing to sync, never as a load failure */
@@ -241,7 +243,7 @@
         /* pos-fix v6 BEGIN: category name rides on mono after a bar; pos-fix.js turns it into a tile icon */ var CATN = {}; r[2].forEach(function (c) { CATN[c.id] = (c.name_en || '') + ' ' + (c.name_ar || ''); }); /* pos-fix v6 END */
         state.products = r[3].map(function (p) {
           var u = UN[p.id], ms = !!(u && u.sold_by && u.sold_by !== 'unit'), tag = p.is_demo ? ' (تجريبي)' : '';
-          return { id: p.id, cat: p.category_id || 'all', ar: (p.name_ar || p.name_en) + tag, en: (p.name_en || p.name_ar) + (p.is_demo ? ' (demo)' : ''), price: P(p.price), stock: ms ? Math.max(0, Math.round((stock[p.id] || 0) * 1000)) : Math.max(0, Math.floor(stock[p.id] || 0)), barcode: p.barcode || '', scale: p.scale_code || '', weighted: ms, step: ms ? Math.max(1, Math.round(Number(u.step || 0.001) * 1000)) : 1, unitAr: ms ? (u.unit || 'كجم') : 'قطعة', unitEn: ms ? (UEN[u.unit] || u.unit || 'kg') : 'pc', mono: (p.name_ar || p.name_en || '?').charAt(0) + '|' + (CATN[p.category_id] || '') };
+          return { id: p.id, cat: p.category_id || 'all', ar: (p.name_ar || p.name_en) + tag, en: (p.name_en || p.name_ar) + (p.is_demo ? ' (demo)' : ''), price: P(p.price), stock: ms ? Math.max(0, Math.round((stock[p.id] || 0) * 1000)) : Math.max(0, Math.floor(stock[p.id] || 0)), barcode: p.barcode || '', scale: p.scale_code || '', weighted: ms, step: ms ? Math.max(1, Math.round(Number(u.step || 0.001) * 1000)) : 1, unitAr: ms ? (UAR[u.unit] || u.unit || 'كجم') : 'قطعة', unitEn: ms ? (UEN[u.unit] || u.unit || 'kg') : 'pc', mono: (p.name_ar || p.name_en || '?').charAt(0) + '|' + (CATN[p.category_id] || '') };
         });
         state.customers = r[5].map(function (c) { return { id: c.id, ar: c.name, en: c.name, phone: c.phone || '', credit_limit: P(c.credit_limit), balance: P(c.balance), tier: 'retail' }; });
         /* receipt footer lines (promo, hours): empty and hidden unless the owner switches them on */

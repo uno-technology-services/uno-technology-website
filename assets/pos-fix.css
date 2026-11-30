@@ -78,3 +78,8 @@ html body .cat,html body .cat .cat-count,html body .tile .t-cur,html body .tile 
   .app .rail .cat.is-active::before { display: none; }
   .app { grid-template-rows: var(--topbar-h, 60px) auto minmax(0, 1fr); }
 }
+
+/* v7: cut-edge fade for the category rail on phones (only while more chips are off-screen) */
+@media(max-width:640px){
+  html body #rail[data-more="1"]{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 26px);mask-image:linear-gradient(to right,transparent 0,#000 26px)}
+}

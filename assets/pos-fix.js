@@ -7,3 +7,18 @@ var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,200)}).ob
 (function(){var K=[[/network|شبك/i,"net"],[/cctv|camera|كاميرا|مراقبة/i,"cctv"],[/point of sale|نقاط/i,"pos"],[/accessor|إكسسوار|اكسسوار/i,"acc"],[/print|طباع/i,"prn"]];
 function tag(){document.querySelectorAll(".tile .mono").forEach(function(m){var t=m.textContent;var i=t.indexOf("|");if(i<0)return;var c=t.slice(i+1),k="";for(var j=0;j<K.length;j++)if(K[j][0].test(c)){k=K[j][1];break}if(k)m.parentNode.setAttribute("data-cat",k);m.textContent=t.slice(0,i)})}
 var q;new MutationObserver(function(){clearTimeout(q);q=setTimeout(tag,50)}).observe(document.documentElement,{childList:true,subtree:true});tag()})();
+
+/* v7: the category rail is a one-row scroller on phones; fade its cut edge while
+   there is more to scroll, so a half-drawn chip never looks like a broken label */
+(function(){
+  function fade(){
+    var r=document.getElementById('rail'); if(!r) return;
+    var max=r.scrollWidth-r.clientWidth, more=max>2;
+    var atEnd=Math.abs(r.scrollLeft)>=max-2;
+    r.setAttribute('data-more', more&&!atEnd ? '1':'0');
+  }
+  var t; function q(){clearTimeout(t);t=setTimeout(fade,80)}
+  function wire(){var r=document.getElementById('rail');if(!r||r.dataset.fadeWired)return;r.dataset.fadeWired='1';r.addEventListener('scroll',fade,{passive:true});addEventListener('resize',q);fade()}
+  new MutationObserver(function(){q();wire()}).observe(document.documentElement,{childList:true,subtree:true});
+  addEventListener('load',wire); wire(); q();
+})();
