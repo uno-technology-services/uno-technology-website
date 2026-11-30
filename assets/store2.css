@@ -345,3 +345,8 @@ html[data-theme=dark] .s2 .fld input[aria-invalid=true],html[data-theme=dark] .s
 .s2 .logo{min-width:44px;justify-content:center}
 .s2 .ci .nl{display:flex;align-items:center;min-height:44px}
 .s2 .ci .rm{min-width:44px}
+/* fallback hero (no banners configured): light brand card, orange accents; dark mode keeps warm charcoal + orange tint */
+.s2 .slide.sll{background:linear-gradient(120deg,var(--sf) 0%,var(--uno-orange-soft,#FFF1E8) 55%,rgba(246,90,0,.32));color:var(--tx)}
+.s2 .slide.sll .ht{color:var(--orink)}
+.s2 .slide.sll p{color:var(--tx2)}
+html[data-theme=dark] .s2 .slide.sll{background:linear-gradient(120deg,var(--sf) 0%,var(--uno-orange-soft,rgba(246,90,0,.16)) 55%,rgba(246,90,0,.4));color:var(--tx)}
