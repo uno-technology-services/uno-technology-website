@@ -38,7 +38,8 @@ INSERT OR IGNORE INTO core_stock_levels(product_id,warehouse_id,qty)
  SELECT id,'wh-1',CASE WHEN id IN ('p-cheese','p-tomato') THEN 25 ELSE 100 END FROM products;
 
 -- demo cost = 75% of price (demo data), so cost views have something to show
-INSERT OR IGNORE INTO core_item_settings(product_id,cost,min_qty) SELECT id,round(price*0.75,2),10 FROM products;
+INSERT INTO core_item_settings(product_id,cost,min_qty) SELECT id,round(price*0.75,2),10 FROM products WHERE true
+ ON CONFLICT(product_id) DO UPDATE SET cost=excluded.cost, min_qty=excluded.min_qty;
 
 -- the ledger is the source of truth (0104): seed an opening movement per item matching the levels above
 INSERT INTO core_stock_moves(id,company_id,product_id,warehouse_id,kind,qty,seq,unit_cost,source_type,balance_after,avg_after,move_date,reason_code)
