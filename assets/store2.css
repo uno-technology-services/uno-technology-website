@@ -1,6 +1,6 @@
 /* store2: storefront prototype (listing, product, cart). Demo shapes only. */
 .s2{--bg:var(--uno-bg,#FAF9F7);--sf:var(--uno-surface,#fff);--sf2:var(--uno-surface-2,#F5F3F0);--ln:var(--uno-line,#ECE8E1);--ln2:var(--uno-line-2,#DCD5CA);--tx:var(--uno-text,#191A1E);--tx2:var(--uno-text-2,#5D6168);--or:var(--uno-orange,#F65A00);--orink:#C24100;--ok:#0E7A37;
-  min-height:100vh;background:var(--bg);color:var(--tx);font-family:Alexandria,Inter,system-ui,sans-serif;font-size:14px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  min-height:100vh;background:var(--bg);color:var(--tx);font-family:Alexandria,Inter,system-ui,sans-serif;font-size:14px;padding-bottom:calc(140px + env(safe-area-inset-bottom))}
 html[data-theme=dark] .s2{--bg:#121110;--sf:#1B1917;--sf2:#24211E;--ln:#2E2A26;--ln2:#3B3631;--tx:#F3EFEA;--tx2:#C9C3BB;--orink:#FF8A3D;--ok:#6EDC9A}
 .s2 *{box-sizing:border-box}
 .s2 button{font:inherit;color:inherit;cursor:pointer}
