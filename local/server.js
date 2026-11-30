@@ -159,8 +159,8 @@ RPC.pos_shift_open = (ctx, p) => tx(() => {
   }
   if (posShift(ctx)) raise('لديك وردية مفتوحة بالفعل');
   const id = uuid();
-  db.prepare('insert into core_shifts(id,opened_by,opening_cash,idem_key,status,company_id) values(?,?,?,?,?,?)')
-    .run(id, ctx.uid, cash, idem, 'open', COMPANY);
+  db.prepare('insert into core_shifts(id,opened_by,opening_cash,idem_key,status,company_id,note) values(?,?,?,?,?,?,?)')
+    .run(id, ctx.uid, cash, idem, 'open', COMPANY, String(p.note || '').trim().slice(0, 300) || null);
   audit(ctx, 'pos_shift_open', 'shift', id, { opening: cash });
   return { shift_id: id, opening: cash };
 });
@@ -524,7 +524,13 @@ function restGet(table, query, ctx) {
     if (!cols.has(k)) raise('bad filter col', 'NO_COL');
     const dot = v.indexOf('.');
     const op = v.slice(0, dot), val = v.slice(dot + 1);
-    if (op === 'eq') { where.push(k + '=?'); args.push(val === 'true' ? 1 : val === 'false' ? 0 : isNaN(Number(val)) || val === '' ? val : Number(val)); }
+    if (op === 'ilike') {
+      /* PostgREST: col=ilike.*text* -> case-insensitive contains */
+      const pat = val.replace(/^\*/, '%').replace(/\*$/, '%');
+      where.push('lower(' + k + ') like lower(?)'); args.push(pat);
+    }
+    else if (op === 'not' && val === 'is.null') where.push(k + ' is not null');
+    else if (op === 'eq') { where.push(k + '=?'); args.push(val === 'true' ? 1 : val === 'false' ? 0 : isNaN(Number(val)) || val === '' ? val : Number(val)); }
     else if (op === 'is' && val === 'null') where.push(k + ' is null');
     else if (op === 'in') {
       const list = val.replace(/^\(|\)$/g, '').split(',').filter((x) => x !== '');
