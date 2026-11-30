@@ -6,7 +6,7 @@
    literal fallback so the shell still looks right if those are missing.
    Logical properties only, so RTL and LTR share one rule set.
    ========================================================================== */
-.ua{
+.ua{visibility:visible;
   --ua-orange:var(--uno-orange,#F65A00);
   --ua-orange-2:var(--uno-orange-2,#FF8A3D);
   --ua-bg:var(--uno-bg,#FAF8F5);
