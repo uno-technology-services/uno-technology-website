@@ -15,6 +15,8 @@
 </head>
 <body style="margin:0">
 <script src="assets/uno-bot.js?v=20261128g"></script>
+<script src="assets/config.js"></script>
+<script src="assets/cloud.js"></script>
 <script src="assets/uno-staff-email.js?v=1"></script>
 <script src="assets/auth2-auth.js?v=1"></script>
 <script>
@@ -45,18 +47,23 @@ var DICT = {
 UnoAuth.setLang(UnoAuth.lang());
 UnoAuth.setTheme(UnoAuth.theme());
 
+/* Real sign-in against the configured backend (assets/config.js). Lockout, offline and expiry
+   messages come from CLOUD + UnoAuth.errMsg. After sign-in go to ?next= (same-folder .html only) or the shift screen. */
+function nextPage() {
+  var n = new URLSearchParams(location.search).get('next') || '';
+  return /^[a-z0-9_-]+\.html$/i.test(n) ? n : 'pos2-shift.html';
+}
+window.UNO_POS_LOGIN = function (v) {
+  return window.CLOUD.login(v.email, v.password).then(function () { location.replace(nextPage()); });
+};
+/* already signed in with a live session: skip the form */
+if (window.CLOUD && CLOUD.loggedIn()) CLOUD.check().then(function () { location.replace(nextPage()); }, function () {});
+
 var shell = UnoAuth.loginShell({
   dict: DICT,
   onSubmit: function (v) {
-    var d = v.dict || {};
     if (typeof window.UNO_POS_LOGIN === 'function') return window.UNO_POS_LOGIN(v);
-    return new Promise(function (_, reject) {
-      setTimeout(function () {
-        reject(new Error(v.lang === 'en'
-          ? 'the till sign-in endpoint is not connected in this build'
-          : 'خدمة الدخول للكاشير مش موصولة في النسخة دي'));
-      }, 350);
-    });
+    return Promise.reject(new Error('sign-in unavailable'));
   }
 });
 /* scope every POS-only rule in pos2-login.css to this shell */
