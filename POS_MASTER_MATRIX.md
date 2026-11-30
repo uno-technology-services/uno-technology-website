@@ -62,3 +62,9 @@ Deep links work with the two-segment hash (`#erp/accounting/accounting.pnl`); a 
 falls back to the dashboard by design.
 Expense categories now post to their own account (rent 500303, salaries 500301, utilities 500304,
 transport 500311, marketing 500401, ...) instead of everything landing in sundries.
+
+## Accounting edge cases (tests/erp-accounting-edge.test.js) — 24/24 — 10:02
+Replay safety (purchase, receipt, payment, sale idem), over-receive and overpay refusals,
+short treasury refusal, payment before approval refusal, one entry per document, parent-account
+and zero-value and memo-less manual entries refused, draft discard, closed-period refusal for both
+manual entries and POS sales, and rollback leaves no half-written row or stock movement.
