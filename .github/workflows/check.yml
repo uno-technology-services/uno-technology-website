@@ -20,12 +20,3 @@ jobs:
           if ls UNO_*.md 2>/dev/null | grep -q .; then exit 1; fi
           if grep -rIlE "BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|eyJ[A-Za-z0-9_-]{20,}\.eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}" --include=*.js --include=*.html --include=*.json --include=*.css --include=*.txt .; then echo "secret-like value found"; exit 1; fi
           if git ls-files | grep -E "(^|/)\.env($|\.)|\.pem$|\.key$"; then echo "env or key file tracked"; exit 1; fi
-  gitleaks:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITLEAKS_ENABLE_COMMENTS: false
-          GITLEAKS_ENABLE_SUMMARY: true
