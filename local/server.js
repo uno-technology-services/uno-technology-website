@@ -921,6 +921,10 @@ RPC.my_perms = (ctx) => Array.from(ctx.perms);
    overwrites the live file: it is "stop the shop, put the file in place, start", and `erp_backup_verify`
    reads a backup and says whether it is whole before anyone relies on it. */
 const BACKUP_DIR = path.join(path.dirname(DB_PATH), 'backups');
+/* freshness, a successful check and a mirrored copy are three different facts. A copy written two minutes ago
+   that nobody has opened is fresh, not proven; this table is what lets the screen say which of the three it
+   knows, instead of letting "recent" stand in for "restorable". */
+db.exec('create table if not exists backup_checks(name text primary key, at text not null, ok integer not null, invoices integer, entries integer)');
 /* A backup nobody remembers to take is not a backup. The server takes one itself on a cadence
    (UNO_BACKUP_EVERY_MINUTES, default 360 = every 6 hours), keeps the newest UNO_BACKUP_KEEP (default 14),
    and can write a second copy outside the database folder (UNO_BACKUP_MIRROR) so one dead disk does not take
@@ -1010,8 +1014,18 @@ RPC.erp_backup_status = (ctx) => {
       mirrorInSync = !!(newest && m && m.name === newest.name);
     } catch (e) { mirrorNewest = null; mirrorInSync = false; }
   }
+  let checks = [];
+  try { checks = db.prepare('select name,at,ok,invoices,entries from backup_checks order by at desc limit 50').all().map((v) => ({ name: v.name, at: v.at, ok: Number(v.ok) === 1, invoices: v.invoices, entries: v.entries })); } catch (e) { checks = []; }
+  let verified = null;
+  if (newest) {
+    try {
+      const v = db.prepare('select name,at,ok,invoices,entries from backup_checks where name=?').get(newest.name);
+      if (v) verified = { name: v.name, at: v.at, ok: Number(v.ok) === 1, invoices: v.invoices, entries: v.entries };
+    } catch (e) { verified = null; }
+  }
   return {
     dir: BACKUP_DIR, every_ms: BACKUP_EVERY_MS, keep: BACKUP_KEEP, auto: BACKUP_AUTO,
+    verified, checks,
     count: files.length, newest: newest ? { name: newest.name, at: newest.at, size: newest.size, age_ms: ageMs } : null,
     stale, mirror: BACKUP_MIRROR ? { dir: BACKUP_MIRROR, newest: mirrorNewest, in_sync: mirrorInSync, last_error: lastMirrorError || null } : null,
     files: files.slice(0, 20)
@@ -1055,6 +1069,10 @@ RPC.erp_backup_verify = (ctx, p) => {
       };
       const bad = check.prepare('select count(*) c from journal_entries e where abs(e.total_debit - e.total_credit) > 0.005').get().c;
       out = { name, ok: integrity === 'ok' && Number(bad) === 0, integrity, counts, unbalanced_entries: Number(bad), size: fs.statSync(file).size };
+      try {
+        db.prepare('insert into backup_checks(name,at,ok,invoices,entries) values(?,?,?,?,?) on conflict(name) do update set at=excluded.at, ok=excluded.ok, invoices=excluded.invoices, entries=excluded.entries')
+          .run(name, new Date().toISOString(), out.ok ? 1 : 0, counts.invoices, counts.journal_entries);
+      } catch (e) {}
     } finally { check.close(); }
   } catch (e) { out = { name, ok: false, error: String(e && e.message || e).slice(0, 160) }; }
   return out;

@@ -813,3 +813,41 @@ LTR islands; and the status rows put the label at one edge and the value at the 
 The nav entry in `core2-registry.js` still says `exists:false` and asks for a `backup.view` permission that is not
 in the live registry: turning it on decides which role sees the screen, and that is a product decision, not a
 side effect of the page existing. The page is reachable directly at `/settings.html` for an owner or admin login.
+
+## Three facts are not one fact: fresh, checked, and copied — 01:43
+The screen said "متظبطة" about a copy that was two minutes old and had never been opened. Those are different
+claims, and only one of them is about whether the shop can actually come back.
+
+- `backup_checks` records every `erp_backup_verify` (name, when, whole or not, what was inside), and
+  `erp_backup_status` now returns the check for the newest copy separately from freshness and from the mirror:
+  `newest` (age), `verified` (the check on that exact file, or null), `checks` (per file), `mirror.in_sync`.
+- The screen shows them as three answers: the freshness chip ("متظبطة" / "محتاج نسخة"), a second chip for the
+  check ("متحققة" / "مش متحققة" / "التحقق فشل"), and the mirror line. A fresh copy nobody opened reads
+  "النسخة الأخيرة حديثة، بس لسه مااتحقتش: اضغط «تحقق» عشان تتأكد إنها تنفع للاسترجاع", and each row in the list is
+  drawn from what the server recorded, so a refresh cannot show a green row the database does not know about.
+- Navigation: the registry entry for settings was `exists:false` behind a `backup.view` permission that is not in
+  the live registry. It is now `exists:true` with `roles:['owner','admin']`, which is exactly what the backup RPCs
+  enforce (`hasPerm(core) || admin`) - no new permission invented, no policy question left open. A cashier is
+  refused at the RPC (Arabic message, no data) and the page tells them it is for the owner or an admin instead of
+  showing numbers.
+
+`tests/backup-screen-ui.test.js` (28 checks) covers: healthy, a recent-but-unchecked copy (not verified, and the
+hint says so), verifying a copy (green row, its own verification chip, counts inside), taking a copy now, a mirror
+that did not take the copy, a stale copy from two days ago ("محتاج نسخة", age in days, "خد نسخة" hint), and a
+cashier refused at both the page and the RPC.
+
+On the accelerated cadence and the mirror path in the screenshots: those are **test configuration**, not deployed
+defaults. The proofs run with `UNO_BACKUP_EVERY_MINUTES=0.02` or `30`, `UNO_BACKUP_KEEP=5` and a `/tmp/...`
+mirror; a real install defaults to 6 hours, 14 copies, and no mirror until one is configured.
+
+## The whole regression, reproducibly — 01:43
+`tests/run-all.js` runs every `*.test.js` in sequence with a per-file timeout and prints one line per file plus a
+red list, non-zero exit on any failure. Run in this pass, all 42 files green: backup-restore 23, backup-schedule 30,
+backup-screen-ui 28, bench-large-data 21, bench-large-ops 27, concurrency 38, day-with-jobs 22, disk-full 22,
+e2e-full-cycle 43, erp-accounting 47, erp-accounting-edge 24, erp-double-submit, erp-drop-connection,
+erp-expense 15, erp-inventory 22, erp-receivables 18, erp-reports-live, erp-screens 114, hardening 44, local-edge 12,
+m3-auth 40, manual-trails 30, offline-cycle, panels-smoke 15, pos2-api 113, power-cut 60, purchase-chain 50,
+recovery 254, reports-depth 22, returns-drawer 35, role-revoke 20, security-pass 42, shop-day-clock 18,
+shop-day-tie 22, staff-api 77, staff-dupes, staff-e2e 63, staff-fixes 19, staff-perms 17, till-copy-ui 21,
+trial-checks-ui 12, trial-tie 17, ui-shots 98. The fixed-port collision that used to fail role-revoke and m3-auth
+when they ran together is gone because the runner is sequential; that was a harness fault, never a product one.

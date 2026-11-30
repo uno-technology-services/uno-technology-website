@@ -46,6 +46,13 @@
 
     setText('bkAge', age(newest ? newest.age_ms : null));
     if (newest) setLtr('bkAt', when(newest.at)); else setText('bkAt', T('لسه مفيش ولا نسخة', 'no backup yet'));
+    /* three facts, three answers: is it recent, has it been opened and checked, did the second copy take it */
+    var v = s.verified;
+    if (!newest) { setText('bkChecked', T('مفيش نسخة تتحقق', 'no copy to check')); chip('checkChip', '', T('—', '—')); }
+    else if (!v) { setText('bkChecked', T('لسه مااتحقتش', 'not checked yet')); chip('checkChip', '', T('مش متحققة', 'unverified')); }
+    else if (v.ok) { setLtr('bkChecked', when(v.at)); chip('checkChip', 'sh-chip-ok', T('متحققة', 'verified')); }
+    else { setLtr('bkChecked', when(v.at)); chip('checkChip', 'sh-chip-bad', T('التحقق فشل', 'check failed')); }
+
     setText('bkCount', String(s.count));
     var everyTxt = s.every_ms < 3600000
       ? T('كل ' + Math.max(1, Math.round(s.every_ms / 60000)) + ' دقيقة', 'every ' + Math.max(1, Math.round(s.every_ms / 60000)) + ' min')
@@ -66,6 +73,7 @@
       var msg = '';
       if (s.stale && !newest) msg = T('مفيش ولا نسخة محفوظة. خد نسخة دلوقتي.', 'No backup exists yet. Take one now.');
       else if (s.stale) msg = T('آخر نسخة قديمة أكتر من ضعف المدة. خد نسخة دلوقتي.', 'The newest copy is older than twice the cadence. Take one now.');
+      else if (newest && !s.verified) msg = T('النسخة الأخيرة حديثة، بس لسه مااتحقتش: اضغط «تحقق» عشان تتأكد إنها تنفع للاسترجاع.', 'The newest copy is recent but has not been checked: press Verify to know it can be restored.');
       else if (s.mirror && !s.mirror.in_sync) msg = T('النسخة المحلية اتاخدت، بس النسخة التانية مالحقتش' + (s.mirror.last_error ? ' (' + s.mirror.last_error + ')' : '') + '.', 'The local copy was written, but the second copy did not land' + (s.mirror.last_error ? ' (' + s.mirror.last_error + ')' : '') + '.');
       hint.textContent = msg;
       hint.className = 'p2-note' + (msg ? (s.mirror && !s.mirror.in_sync && !s.stale ? ' is-bad' : '') : '');
@@ -74,13 +82,19 @@
     var list = $('bkList');
     if (list) {
       list.innerHTML = '';
+      var checks = {};
+      (s.checks || []).forEach(function (c) { checks[c.name] = c; });
       (s.files || []).forEach(function (f) {
         var li = document.createElement('li');
-        li.className = 'bk-row';
+        var chk = checks[f.name];
+        li.className = 'bk-row' + (chk ? (chk.ok ? ' is-ok' : ' is-bad') : '');
         li.setAttribute('data-name', f.name);
         li.innerHTML = '<span class="bk-row-n">' + ltr(f.name) + '</span>'
           + '<span class="bk-row-m">' + ltr(when(f.at) + ' · ' + size(f.size)) + '</span>'
-          + '<button type="button" class="bk-row-b" data-act="verify">' + T('تحقق', 'Verify') + '</button>';
+          + '<button type="button" class="bk-row-b" data-act="verify">' + T('تحقق', 'Verify') + '</button>'
+          + (chk ? '<span class="bk-row-s">' + (chk.ok
+            ? T('سليمة · ' + chk.invoices + ' فاتورة · ' + chk.entries + ' قيد · اتحققت ' + when(chk.at), 'whole · ' + chk.invoices + ' invoices · ' + chk.entries + ' entries · checked ' + when(chk.at))
+            : T('التحقق فشل · ' + when(chk.at), 'check failed · ' + when(chk.at))) + '</span>' : '');
         li.querySelector('[data-act=verify]').addEventListener('click', function () { verify(f.name, li); });
         list.appendChild(li);
       });
@@ -136,14 +150,13 @@
     if (btn) { btn.disabled = true; btn.textContent = T('بيفحص…', 'Checking…'); }
     P.rpc('erp_backup_verify', { name: name }).then(function (r) {
       if (btn) { btn.disabled = false; btn.textContent = T('تحقق', 'Verify'); }
-      if (!row) return;
-      row.classList.remove('is-ok', 'is-bad');
-      row.classList.add(r && r.ok ? 'is-ok' : 'is-bad');
-      var s = row.querySelector('.bk-row-s');
-      if (!s) { s = document.createElement('span'); s.className = 'bk-row-s'; row.appendChild(s); }
-      s.textContent = r && r.ok
-        ? T('سليمة · ' + (r.counts ? r.counts.invoices : 0) + ' فاتورة · ' + (r.counts ? r.counts.journal_entries : 0) + ' قيد', 'whole · ' + (r.counts ? r.counts.invoices : 0) + ' invoices · ' + (r.counts ? r.counts.journal_entries : 0) + ' entries')
-        : T('مش سليمة: ' + ((r && (r.error || r.integrity)) || ''), 'not usable: ' + ((r && (r.error || r.integrity)) || ''));
+      if (row && r && !r.ok) {
+        row.classList.remove('is-ok'); row.classList.add('is-bad');
+        var bad = row.querySelector('.bk-row-s');
+        if (bad) bad.textContent = T('مش سليمة: ' + (r.error || r.integrity || ''), 'not usable: ' + (r.error || r.integrity || ''));
+      }
+      /* the row is drawn from what the server recorded, so a refresh cannot show a state the database does not know */
+      load();
     }).catch(function (e) {
       if (btn) { btn.disabled = false; btn.textContent = T('تحقق', 'Verify'); }
       if (row) { row.classList.remove('is-ok'); row.classList.add('is-bad'); }
