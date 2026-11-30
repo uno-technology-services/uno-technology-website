@@ -671,6 +671,14 @@ html .uerp[data-theme=dark] .u2d-exp-bar i{ background:#9C8C7E; }
    ("بانتظار الاستلا…"). One line, and the late-days note with it. */
 html .uerp .tbl .pill{ white-space:nowrap; }
 html .uerp .tbl .id-s{ white-space:nowrap; }
+/* on a phone the row's second line is the supplier name, and "شر…" is not a name: let it wrap to two lines */
+@media (max-width:620px){
+  /* the supplier's own name is the row's identity on a phone: it wraps instead of turning into "شر…" */
+  html .uerp .tbl .id-cell .id-t{ white-space:normal; overflow:visible; text-overflow:clip;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.35 }
+  html .uerp .tbl .id-cell .id-s, html .uerp .tbl td > .id-s{ white-space:normal; overflow:visible; text-overflow:clip;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.35 }
+}
 
 /* --------------------------------------------------- supplier invoices */
 .u2i-sum{

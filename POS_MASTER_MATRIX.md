@@ -608,3 +608,22 @@ Not covered: a device that fails mid-write with a hardware I/O error (the page-c
 Two things this taught, one about the app and one about the test:
 - The ERP shell already collapses correctly on a phone: the sidebar becomes an off-canvas drawer, the hamburger appears, cards stack, tables become cards. The first version of the check called that an overflow because the closed drawer sits off-screen; a closed drawer is not an overflow, and the check now only counts something that reaches past the edge while being on screen.
 - A real mobile defect, visible in the screenshot: on the till shift screen the sticky bottom bar ("العهدة") covers the last action button ("طباعة إيصال الفتح"). Next pass fixes the page's bottom padding so the last control clears the bar, then re-checks the screenshot.
+
+## Backup and restore — 00:41
+New RPCs: `erp_backup` (admin/core only), `erp_backup_list`, `erp_backup_verify`. `tests/backup-restore.test.js`, 23 checks.
+
+Why the backup is not a file copy: a `cp` of the database while the till is selling can be torn, and can miss the journal. `erp_backup` uses `VACUUM INTO`, which writes a complete, consistent database to a new file while the shop keeps trading. Restoring is deliberately not an RPC that overwrites the live file - it is "stop the shop, put the file in place, start" - and `erp_backup_verify` reads a backup and says whether it is whole before anyone relies on it. `erp_backup_verify` only opens files inside the backup folder: a name from a request can never aim the server at an arbitrary file (a `../../../etc/passwd.db` name is refused, and so is a name that is not there).
+
+Proved:
+- A backup answers while twelve sales are in flight, comes back `ok`, is a real file, and passes `integrity_check`.
+- It is a point in time: trading afterwards does not change the file that was written, while the live shop keeps every sale.
+- Verify reads it back and reports the same invoice count the file holds, and lists it.
+- A half-written file (9 KB of garbage) is reported `ok: false`, not trusted.
+- Restore: the backup is copied into a fresh install, opens whole, the shop starts on it, the trial balance is balanced, the stock ledger reconciles, the sales report answers, a new sale posts, the count grows by exactly one, and no two invoices share a number (the numbering fix from 00:26 is what makes that true).
+
+Not covered: restoring *over* a live database (the documented route is stop, replace, start - an automated overwrite is a data-loss footgun and is not implemented), backups on a schedule, and copying a backup off the machine (no off-site copy is tested or implemented).
+
+## Mobile review — fixes and what is still open — 00:41
+- Fixed and re-checked with a screenshot: the till's sticky dock no longer touches the last control (page clearance 88px -> 116px against a 67px dock). The print-receipt button now sits fully between the header and the dock and is genuinely clickable: measured top 87 against a header bottom of 63, bottom 137 against a dock top of 777, and `elementFromPoint` at its centre returns the button itself.
+- Fixed and re-checked: the invoices summary tile said "المتبقي للموردين 3,900" next to rows reading 624 and 3,900, because the figure counts approved invoices only. The tile is now "متبقي المعتمدة" with the note "الفواتير المعتمدة فقط", so the scope is in the tile rather than in the reader's head.
+- Still open, cosmetic: on a 390px phone the invoice row's supplier line still truncates a long name ("شر…") inside the card. My two attempts (`.id-s`, then `.id-t` wrapping) did not change it, so the truncation comes from somewhere I have not found yet; the desktop rows show the full name and the card's own header does too.

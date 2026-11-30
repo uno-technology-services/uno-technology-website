@@ -875,6 +875,73 @@ RPC.set_manager_pin = (ctx, body) => tx(() => {
 /* M3 request 3: the caller's own permission keys. */
 RPC.my_perms = (ctx) => Array.from(ctx.perms);
 /* M2 request: the till needs the discount cap (and return window) without reading core_pos_settings. */
+/* ---------- backup and restore ----------
+   A copy of the database file taken with `cp` while the till is selling can be torn: SQLite may be mid-write,
+   and the copy can also miss the journal. VACUUM INTO writes a complete, consistent database to a new file
+   while the shop keeps trading, which is what a backup has to be. Restoring is deliberately not an RPC that
+   overwrites the live file: it is "stop the shop, put the file in place, start", and `erp_backup_verify`
+   reads a backup and says whether it is whole before anyone relies on it. */
+const BACKUP_DIR = path.join(path.dirname(DB_PATH), 'backups');
+RPC.erp_backup = (ctx) => {
+  if (!(hasPerm(ctx, 'core') || hasPerm(ctx, 'admin'))) raise('ليس لديك صلاحية النسخ الاحتياطي');
+  fs.mkdirSync(BACKUP_DIR, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const file = path.join(BACKUP_DIR, 'uno-' + stamp + '.db');
+  db.exec("vacuum into '" + file.replace(/'/g, "''") + "'");
+  const check = new DatabaseSync(file, { readOnly: true });
+  let integrity = '', counts = {};
+  try {
+    integrity = check.prepare('pragma integrity_check').get().integrity_check;
+    counts = {
+      invoices: check.prepare("select count(*) c from core_sales_docs where kind='invoice'").get().c,
+      payments: check.prepare('select count(*) c from core_payments').get().c,
+      stock_moves: check.prepare('select count(*) c from core_stock_moves').get().c,
+      journal_entries: check.prepare('select count(*) c from journal_entries').get().c,
+      users: check.prepare('select count(*) c from users').get().c
+    };
+  } finally { check.close(); }
+  const size = fs.statSync(file).size;
+  audit(ctx, 'erp_backup', 'database', path.basename(file), { size, integrity, counts });
+  return { ok: integrity === 'ok', file, name: path.basename(file), size, integrity, counts };
+};
+RPC.erp_backup_list = (ctx) => {
+  if (!(hasPerm(ctx, 'core') || hasPerm(ctx, 'admin'))) raise('ليس لديك صلاحية النسخ الاحتياطي');
+  let files = [];
+  try {
+    files = fs.readdirSync(BACKUP_DIR).filter((f) => /\.db$/.test(f)).map((f) => {
+      const st = fs.statSync(path.join(BACKUP_DIR, f));
+      return { name: f, size: st.size, at: st.mtime.toISOString() };
+    }).sort((a, b) => (a.at < b.at ? 1 : -1));
+  } catch (e) { files = []; }
+  return { dir: BACKUP_DIR, files };
+};
+/* Read a backup and say what is in it before anyone trusts it. Only files inside the backup folder are
+   opened: a path from a request must never be able to point the server at an arbitrary file. */
+RPC.erp_backup_verify = (ctx, p) => {
+  if (!(hasPerm(ctx, 'core') || hasPerm(ctx, 'admin'))) raise('ليس لديك صلاحية النسخ الاحتياطي');
+  const name = String(nn(p.name) || '');
+  if (!/^[A-Za-z0-9._-]+\.db$/.test(name)) raise('FILE: اسم ملف غير صحيح');
+  const file = path.join(BACKUP_DIR, name);
+  if (!fs.existsSync(file)) raise('FILE: ملف النسخة غير موجود');
+  let out = { name, ok: false };
+  try {
+    const check = new DatabaseSync(file, { readOnly: true });
+    try {
+      const integrity = check.prepare('pragma integrity_check').get().integrity_check;
+      const counts = {
+        invoices: check.prepare("select count(*) c from core_sales_docs where kind='invoice'").get().c,
+        payments: check.prepare('select count(*) c from core_payments').get().c,
+        stock_moves: check.prepare('select count(*) c from core_stock_moves').get().c,
+        journal_entries: check.prepare('select count(*) c from journal_entries').get().c,
+        users: check.prepare('select count(*) c from users').get().c
+      };
+      const bad = check.prepare('select count(*) c from journal_entries e where abs(e.total_debit - e.total_credit) > 0.005').get().c;
+      out = { name, ok: integrity === 'ok' && Number(bad) === 0, integrity, counts, unbalanced_entries: Number(bad), size: fs.statSync(file).size };
+    } finally { check.close(); }
+  } catch (e) { out = { name, ok: false, error: String(e && e.message || e).slice(0, 160) }; }
+  return out;
+};
+
 RPC.pos_settings_get = (ctx) => {
   if (!hasPerm(ctx, 'pos')) raise('غير مصرح');
   const r = db.prepare('select max_disc_pct, return_window_days from core_pos_settings where company_id=?').get(COMPANY) || {};

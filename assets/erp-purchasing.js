@@ -160,7 +160,7 @@
       '<div class="kpis">' +
       ui.kpi({ label: AR('إجمالي المشتريات', 'Total purchases'), value: fmt.money(s.total), cur: true, note: fmt.num(s.count) + ' ' + AR('فاتورة', 'invoices') }) +
       ui.kpi({ label: AR('المدفوع', 'Paid'), value: fmt.money(s.paid), cur: true, note: AR('من الخزائن والبنوك', 'From treasuries and banks') }) +
-      ui.kpi({ label: AR('المتبقي للموردين', 'Owed to suppliers'), value: fmt.money(s.remaining), cur: true, note: AR('من الأستاذ لا يُعاد حسابه', 'From the supplier ledger') }) +
+      ui.kpi({ label: AR('متبقي المعتمدة', 'Owed (approved)'), value: fmt.money(s.remaining), cur: true, note: AR('المعتمدة فقط، من الأستاذ لا يُعاد حسابه', 'Approved invoices only, from the supplier ledger') }) +
       ui.kpi({ label: AR('نسبة السداد', 'Settlement'), value: fmt.pct(s.total ? s.paid / s.total * 100 : 0, 1), note: AR('مدفوع ÷ إجمالي', 'Paid ÷ total') }) +
       '</div>' +
       '<section class="card">' +

@@ -143,7 +143,9 @@
         n(s.count) + ' ' + plural(s.count, T('فاتورة', 'invoice'), T('فاتورة', 'invoices')) +
         ' · ' + T('بدون المسودات والملغاة', 'excl. drafts and cancelled')) +
       cell(T('المدفوع', 'Paid'), m(s.paid), '') +
-      cell(T('المتبقي للموردين', 'Due to suppliers'), m(s.remaining), '', 'is-due') +
+      /* the figure is what is owed on approved invoices only: a received-but-not-yet-approved bill is not a
+         payable yet, and saying so in the tile stops it reading as a missing amount */
+      cell(T('متبقي المعتمدة', 'Due (approved)'), m(s.remaining), T('الفواتير المعتمدة فقط', 'approved invoices only'), 'is-due') +
       cell(T('نسبة السداد', 'Settled'), fmt.pct(paidPct, 1), '') +
     '</section>';
   }
