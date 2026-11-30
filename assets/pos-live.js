@@ -13,7 +13,7 @@
       return fetch(C.url + '/rest/v1/' + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
         return r.text().then(function (x) {
           var d = null; try { d = x ? JSON.parse(x) : null; } catch (e) { d = x; }
-          if (!r.ok) { var m = (d && (d.message || d.msg)) || ('HTTP ' + r.status); var c = /^([A-Z][A-Z_]{2,}):\s*/.exec(m); throw perr(c ? c[1] : 'ERR', c ? m.replace(c[0], '') : m); }
+          if (!r.ok) { var m = (d && (d.message || d.msg)) || ('HTTP ' + r.status); var c = /^([A-Z][A-Z_]{2,}):\s*/.exec(m); var pe = perr(c ? c[1] : 'ERR', c ? m.replace(c[0], '') : m); pe.status = r.status; throw pe; }
           return d;
         });
       }, function () { throw perr('NETWORK', 'لا يوجد اتصال بالخادم. حاول مرة أخرى.'); });
@@ -123,11 +123,13 @@
   var UEN = { 'كجم': 'kg', 'جرام': 'g', 'متر': 'm', 'سم': 'cm', 'لتر': 'L' };
   function prodOf(pid) { return pid ? state.products.filter(function (x) { return x.id === pid; })[0] : null; }
   function isMeasured(pid) { var p = prodOf(pid); return !!(p && p.weighted); }
+  /* 0222c: cashiers cannot read drawer tables (empty list under RLS; a 403/42501 on a stricter setup): treat as nothing to sync, never as a load failure */
+  function tol(e) { if (e && (e.status === 403 || /42501|permission denied/i.test(e.message || ''))) return []; throw e; }
   function ids(a) { return a.map(function (x) { return x.id; }).join(','); }
   function loadDocs(docs) {
     if (!docs.length) return Promise.resolve([]);
     var i = ids(docs);
-    return Promise.all([get('core_sales_lines?doc_id=in.(' + i + ')&select=*&order=sort.asc'), get('core_payments?doc_id=in.(' + i + ')&select=*'), get('core_returns?doc_id=in.(' + i + ')&select=*')]).then(function (r) {
+    return Promise.all([get('core_sales_lines?doc_id=in.(' + i + ')&select=*&order=sort.asc'), get('core_payments?doc_id=in.(' + i + ')&select=*'), get('core_returns?doc_id=in.(' + i + ')&select=*').catch(tol)]).then(function (r) {
       var rets = r[2];
       return (rets.length ? get('core_return_lines?return_id=in.(' + ids(rets) + ')&select=*') : Promise.resolve([])).then(function (rl) {
         var out = docs.map(function (d) { return mapInvoice(d, r[0].filter(function (l) { return l.doc_id === d.id; }), r[1], rets); });
@@ -156,7 +158,8 @@
       if (!r.length) { state.shift = null; return; }
       var s = r[0];
       state.shift = { id: s.id, openedAt: new Date(s.opened_at || s.created_at || Date.now()).getTime(), openingFloat: P(s.opening_cash), cashierId: L.uid, cashierRole: L.role === 'owner' || L.role === 'admin' ? 'manager' : 'cashier', status: 'open', counted: null, expected: null, variance: null, closedAt: null };
-      return sessLabel(s).then(function () { return Promise.all([get('core_sales_docs?shift_id=eq.' + s.id + '&kind=eq.invoice&select=*&order=created_at.desc&limit=300'), get('core_cash_moves?shift_id=eq.' + s.id + '&select=*&order=created_at.desc')]).then(function (x) {
+      /* 0222: the server decides who may see drawer cash (expected is null for non-managers); fail closed */
+      return rpc('pos_shift_expected', { p_shift: s.id }).then(function (r) { state.shift.mgr = !!(r && r.expected != null); }, function () { state.shift.mgr = false; }).then(function () { return sessLabel(s); }).then(function () { return Promise.all([get('core_sales_docs?shift_id=eq.' + s.id + '&kind=eq.invoice&select=*&order=created_at.desc&limit=300'), get('core_cash_moves?shift_id=eq.' + s.id + '&select=*&order=created_at.desc').catch(tol)]).then(function (x) {
         state.cashMoves = x[1].map(function (m) { return { id: m.id, shift_id: m.shift_id, type: m.type, amount: P(m.amount), reason: m.reason, note: null, voucher_no: m.voucher_no, user_id: m.user_id, created_at: new Date(m.created_at).getTime() }; });
         return loadDocs(x[0]);
       }); });
@@ -214,7 +217,7 @@
       });
     };
     if (!CL.loggedIn()) return login().then(go);
-    return go().catch(function (e) { CL.logout(); return login().then(go); });
+    return go().catch(function (e) { /* offline, a network failure or a 5xx is not a bad session: keep the cashier signed in (status comes from http() above) */ if (!navigator.onLine || (e && (e.code === 'NETWORK' || e.status >= 500))) { throw e; } CL.logout(); return login().then(go); });
   }
 
   function findInvoices(q) {
@@ -282,8 +285,12 @@
     },
     shift_close: function (p) {
       var sales = shiftSales();
-      var go = function (note) { return rpc('pos_shift_close', { p: { counted: E(p.counted_total), note: note || '' } }); };
-      return go('').catch(function (e) {
+      var go = function (note) { return rpc('pos_shift_close', { p: { counted: E(p.counted_total), note: note || '', v2: true } }); };   /* v2: server refuses without a figure, audited and capped (0222) */
+      var ask = function (r) {
+        if (r && r.refused) { var n = window.prompt('اكتب ملاحظة قبل الإغلاق:'); if (n && n.trim()) return go(n.trim()); var er = new Error('note required'); er.ar = 'اكتب ملاحظة قبل الإغلاق'; throw er; }
+        return r;
+      };
+      return go('').then(ask).catch(function (e) {
         if (/ملاحظة/.test(e.ar || '')) { var n = window.prompt(e.ar + '\nاكتب الملاحظة:'); if (n && n.trim()) return go(n.trim()); }
         throw e;
       }).then(function (r) {
