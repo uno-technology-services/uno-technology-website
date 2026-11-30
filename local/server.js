@@ -13,8 +13,11 @@ const SECRET = 'uno-local-dev-secret';
 
 const db = new DatabaseSync(DB_PATH);
 db.exec(fs.readFileSync(path.join(ROOT, 'schema.sql'), 'utf8'));
+db.exec(fs.readFileSync(path.join(ROOT, 'acct_schema.sql'), 'utf8'));
 if (!db.prepare('select 1 from users limit 1').get())
   db.exec(fs.readFileSync(path.join(ROOT, 'seed.sql'), 'utf8'));
+if (!db.prepare('select 1 from accounts limit 1').get())
+  db.exec(fs.readFileSync(path.join(ROOT, 'acct_seed.sql'), 'utf8'));
 
 const r2 = (v) => Math.round((Number(v) + Number.EPSILON) * 100) / 100;
 const uuid = () => crypto.randomUUID();
@@ -85,7 +88,12 @@ function audit(ctx, action, tType, tRef, details) {
   db.prepare('insert into audit_log(actor,actor_role,action,target_type,target_ref,details) values(?,?,?,?,?,?)')
     .run(ctx ? ctx.uid : null, ctx ? ctx.role : null, action, tType, String(tRef == null ? '' : tRef), JSON.stringify(details || {}));
 }
-function nextSeq(name) { return db.prepare('update seq set value=value+1 where name=? returning value').get(name).value; }
+function nextSeq(name) {
+  const r = db.prepare('update seq set value=value+1 where name=? returning value').get(name);
+  if (r) return r.value;
+  db.prepare('insert or ignore into seq(name,value) values(?,0)').run(name);
+  return db.prepare('update seq set value=value+1 where name=? returning value').get(name).value;
+}
 const pad5 = (n) => String(n).padStart(5, '0');
 
 function posShift(ctx) {
@@ -293,6 +301,7 @@ RPC.pos_sale = (ctx, p) => tx((xid) => {
         String(it.description || 'صنف').slice(0, 200), Number(it.qty), Number(it.unit_price), 'inherit', i + 1);
   });
   const issued = issueDoc(docId, ctx);
+  accounting.hookSale(docId);
   const total = issued.total;
   if (!(total > 0)) raise('إجمالي الفاتورة صفر');
   const pays = Array.isArray(p.payments) ? p.payments : [];
@@ -335,6 +344,7 @@ RPC.pos_sale = (ctx, p) => tx((xid) => {
   }
   db.prepare("update core_sales_docs set paid_total=?, change_due=?, status=case when ?<=0.009 then 'paid' else status end where id=?")
     .run(paid, change, due, docId);
+  for (const pay of db.prepare('select id from core_payments where doc_id=?').all(docId)) accounting.hookReceipt(pay.id);
   audit(ctx, 'pos_sale', 'sales_doc', issued.num, { total, paid, due, discount: disc });
   return { id: docId, number: issued.num, total, paid, due: Math.max(due, 0), change };
 });
@@ -406,6 +416,7 @@ RPC.pos_return = (ctx, p) => tx((xid) => {
   db.prepare('update core_returns set total=?,refund_method=?,due_reduced=?,credit_note=?,refund_paid=?,refund_cash=? where id=?')
     .run(tot, pm, dueRed, cn, refundPaid, cashRefund, retId);
   db.prepare('update core_sales_docs set returned_total=returned_total+? where id=?').run(tot, d.id);
+  accounting.hookReturn(retId);
   audit(ctx, 'pos_return', 'return', num, { invoice: d.number, total: tot, refund_cash: cashRefund, reason });
   return { id: retId, number: num, total: tot, refund_cash: cashRefund, credit_note: cn, due_reduced: dueRed, method: pm };
 });
@@ -527,8 +538,8 @@ RPC.erp_meta = (ctx) => {
     branches: db.prepare("select id,name_ar ar,coalesce(name_en,name_ar) en,code from core_branches where active=1 and kind<>'warehouse' order by name_ar").all(),
     warehouses: db.prepare("select id,name_ar ar,coalesce(name_en,name_ar) en,code from core_branches where active=1 and kind='warehouse' order by name_ar").all(),
     products: db.prepare('select id from products where active=1 order by name_ar').all().map((p) => productRow(p.id, cost)),
-    suppliers: [],
-    treasuries: [],
+    suppliers: db.prepare('select id,name ar,name en,code,phone,terms_days terms from core_suppliers where active=1 order by name limit 300').all(),
+    treasuries: db.prepare('select id,name ar,name en,kind from core_treasuries where active=1 order by name').all(),
     customers: db.prepare("select id,name ar,name en,phone from core_partners where kind in ('customer','both') and active=1 order by name limit 300").all(),
     units: { kg: { ar: 'كجم', en: 'kg' }, pc: { ar: 'قطعة', en: 'pc' }, l: { ar: 'لتر', en: 'L' }, m: { ar: 'متر', en: 'm' } },
     demo: false, tenant: (db.prepare('select name_ar from core_company where id=1').get() || {}).name_ar || ''
@@ -780,6 +791,12 @@ function send(res, status, obj) {
 function readBody(req) {
   return new Promise((res) => { let d = ''; req.on('data', (c) => (d += c)); req.on('end', () => { try { res(d ? JSON.parse(d) : {}); } catch (e) { res({}); } }); });
 }
+/* accounting, purchasing and treasury modules (ports of 0112-0123) */
+const accounting = require('./accounting')({ db, r2, uuid, nn, num, raise, hasPerm, nextSeq, audit, COMPANY, tx, stockMove });
+const purchMod = require('./accounting-rpc')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq, stockMove }, accounting);
+const repMod = require('./accounting-reports')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq }, accounting, purchMod);
+Object.assign(RPC, purchMod.R, repMod.R);
+
 const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'OPTIONS') return send(res, 200, {});

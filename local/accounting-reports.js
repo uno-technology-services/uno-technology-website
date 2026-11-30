@@ -1,0 +1,264 @@
+'use strict';
+/* Treasury RPCs (0106) and accounting reports (0123) for the local backend. */
+module.exports = function install(a, acc, purch) {
+  const { db, r2, uuid, nn, num, raise, hasPerm, audit, tx } = a;
+  const { r4, today, all, one, run } = acc;
+  const { treBalance, trePost } = purch;
+  const R = {};
+  const okAcc = (c) => hasPerm(c, 'accounting.view') || hasPerm(c, 'core');
+  const okAccW = (c, p) => hasPerm(c, p) || hasPerm(c, 'core');
+  const rangeOf = (r) => {
+    const t = today();
+    if (r === 'all') return { f: '0001-01-01', t };
+    if (r === '30d') return { f: new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10), t };
+    return { f: t.slice(0, 8) + '01', t };
+  };
+
+  R.erp_treasury_list = (ctx) => {
+    if (!okAcc(ctx)) raise('ليس لديك صلاحية');
+    const ts = all('select * from core_treasuries where active=1 order by name');
+    const rows = ts.map((t) => {
+      const mv = all('select * from core_treasury_moves where treasury_id=? order by seq', t.id);
+      const last = mv.length ? mv[mv.length - 1] : null;
+      const bal = treBalance(t.id);
+      return { id: t.id, name: t.name, kind: t.kind, balance: bal, opening: r2(t.opening),
+        in_total: r2(mv.filter((m) => m.amount > 0).reduce((s, m) => s + m.amount, 0)),
+        out_total: r2(-mv.filter((m) => m.amount < 0).reduce((s, m) => s + m.amount, 0)),
+        last_date: mv.length ? mv.map((m) => m.move_date).sort().pop() : null,
+        reconciles: Math.abs((last ? last.balance_after : t.opening) - bal) < 0.005 };
+    });
+    return { rows, totals: { balance: r2(rows.reduce((s, t) => s + t.balance, 0)),
+      in: r2(rows.reduce((s, t) => s + t.in_total, 0)), out: r2(rows.reduce((s, t) => s + t.out_total, 0)), count: rows.length } };
+  };
+
+  R.erp_treasury_moves = (ctx, p) => {
+    if (!okAcc(ctx)) raise('ليس لديك صلاحية');
+    const tid = nn(p.treasury_id), kind = nn(p.kind), from = nn(p.from);
+    const q = String(nn(p.q) || '').trim().toLowerCase().slice(0, 60);
+    let rows = all('select * from core_treasury_moves order by seq desc');
+    if (tid) rows = rows.filter((m) => m.treasury_id === tid);
+    if (from) rows = rows.filter((m) => m.move_date >= from);
+    if (kind && kind !== 'all') rows = rows.filter((m) => kind === 'in' ? m.amount > 0 : kind === 'out' ? m.amount < 0 : m.kind === kind);
+    if (q) rows = rows.filter((m) => [m.party, m.no, m.doc].filter(Boolean).join(' ').toLowerCase().includes(q));
+    const tot = { count: rows.length, in: r2(rows.filter((m) => m.amount > 0).reduce((s, m) => s + m.amount, 0)),
+      out: r2(-rows.filter((m) => m.amount < 0).reduce((s, m) => s + m.amount, 0)) };
+    return { rows: rows.slice(0, 300).map((m) => ({ no: m.no, date: m.move_date, treasury_id: m.treasury_id, kind: m.kind,
+      amount: r2(m.amount), party: m.party, doc: m.doc, note: m.note, balance_after: r2(m.balance_after) })), totals: tot };
+  };
+
+  R.erp_voucher_create = (ctx, p) => tx(() => {
+    if (!okAccW(ctx, 'accounting.voucher')) raise('ليس لديك صلاحية السندات');
+    const type = nn(p.type), tid = nn(p.treasury_id), amt = num(p.amount), ref = nn(p.client_ref);
+    if (!['receipt', 'payment'].includes(type)) raise('TYPE: نوع السند غير صحيح');
+    if (ref) {
+      const m = one('select * from core_treasury_moves where client_ref=?', ref);
+      if (m) return { ok: true, replay: true, voucher: m.no, balance: r2(m.balance_after) };
+    }
+    if (!(amt > 0)) raise('AMOUNT: المبلغ يجب أن يكون أكبر من صفر');
+    if (!String(nn(p.party) || '').trim()) raise('PARTY: اكتب الجهة');
+    const tre = one('select * from core_treasuries where id=? and active=1', tid);
+    if (!tre) raise('TREASURY: الخزنة غير موجودة');
+    if (type === 'payment' && treBalance(tid) < amt) raise('TREASURY: رصيد الخزنة (' + r2(treBalance(tid)) + ') لا يكفي');
+    const no = (type === 'receipt' ? 'RV-' : 'PV-') + String(a.nextSeq('core_vch_seq')).padStart(5, '0');
+    const date = nn(p.date) || today();
+    const bal = trePost(tid, type === 'receipt' ? amt : -amt, type, p.party, null, no, p.note, ref, date, ctx.uid);
+    audit(ctx, 'erp_voucher_create', 'voucher', no, { type, amount: r2(amt), treasury: tid });
+    acc.hookVoucher(type, amt, no, nn(p.party), date);
+    return { ok: true, voucher: no, balance: bal };
+  });
+
+  R.erp_treasury_transfer = (ctx, p) => tx(() => {
+    if (!okAccW(ctx, 'accounting.transfer')) raise('ليس لديك صلاحية التحويل');
+    const f = nn(p.from_id), t = nn(p.to_id), amt = num(p.amount), ref = nn(p.client_ref);
+    if (ref) {
+      const m = one('select * from core_treasury_moves where client_ref=?', ref + '-o');
+      if (m) return { ok: true, replay: true, no: m.no };
+    }
+    if (!f || !t || f === t) raise('SAME: اختر خزنتين مختلفتين');
+    if (!(amt > 0)) raise('AMOUNT: المبلغ يجب أن يكون أكبر من صفر');
+    const fn = one('select name from core_treasuries where id=? and active=1', f), tn = one('select name from core_treasuries where id=? and active=1', t);
+    if (!fn || !tn) raise('TREASURY: الخزنة غير موجودة');
+    if (treBalance(f) < amt) raise('TREASURY: رصيد الخزنة (' + r2(treBalance(f)) + ') لا يكفي');
+    const no = 'TR-' + String(a.nextSeq('core_vch_seq')).padStart(5, '0');
+    const date = nn(p.date) || today();
+    trePost(f, -amt, 'transfer_out', tn.name, null, no, nn(p.note), ref ? ref + '-o' : null, date, ctx.uid);
+    trePost(t, amt, 'transfer_in', fn.name, null, no, nn(p.note), ref ? ref + '-i' : null, date, ctx.uid);
+    audit(ctx, 'erp_treasury_transfer', 'voucher', no, { from: f, to: t, amount: r2(amt) });
+    acc.hookTransfer(f, t, amt, no, date);
+    return { ok: true, no };
+  });
+
+  R.erp_treasury_create = (ctx, p) => tx(() => {
+    if (!okAccW(ctx, 'accounting.transfer')) raise('ليس لديك صلاحية');
+    const name = String(nn(p.name) || '').trim().slice(0, 80), kind = nn(p.kind) || 'cash', opening = num(p.opening) || 0;
+    if (!name) raise('NAME: اكتب اسم الخزنة');
+    if (!['cash', 'bank', 'wallet'].includes(kind)) raise('TYPE: نوع غير صحيح');
+    if (opening < 0) raise('AMOUNT: الرصيد الافتتاحي غير صحيح');
+    const id = uuid();
+    run('insert into core_treasuries(id,name,kind,opening) values(?,?,?,?)', id, name, kind, r2(opening));
+    audit(ctx, 'erp_treasury_create', 'treasury', id, { name, opening });
+    return { ok: true, id };
+  });
+
+  /* ---------- reports (0123) ---------- */
+  R.erp_trial_balance = (ctx, p) => {
+    if (!okAcc(ctx)) raise('ليس لديك صلاحية عرض الحسابات');
+    const up = nn(p.as_of) || today();
+    const rows = all(`select a.code, a.name_ar, a.name_en, a.type, sum(l.debit-l.credit) net
+      from journal_lines l join journal_entries e on e.id=l.entry_id and e.status='posted'
+      join accounts a on a.id=l.account_id where e.entry_date<=? group by a.code,a.name_ar,a.name_en,a.type
+      having abs(sum(l.debit-l.credit))>0.001`, up).map((x) => ({
+        code: x.code, ar: x.name_ar, en: x.name_en || x.name_ar,
+        type: x.type === 'revenue' ? 'income' : x.type === 'expense' ? ((String(x.code).startsWith('5001') || x.code === '500201') ? 'cogs' : 'expense') : x.type,
+        dr: r2(Math.max(x.net, 0)), cr: r2(Math.max(-x.net, 0)) })).sort((x, y) => x.code.localeCompare(y.code));
+    const td = r2(rows.reduce((s, x) => s + x.dr, 0)), tc = r2(rows.reduce((s, x) => s + x.cr, 0));
+    let tiesT = true;
+    for (const [kind, role] of [['cash', 'ar_cash_main'], ['bank', 'ar_bank_main'], ['wallet', 'ar_wallet']]) {
+      const gl = r2(one(`select coalesce(sum(l.debit-l.credit),0) v from journal_lines l join journal_entries e on e.id=l.entry_id and e.status='posted'
+        join account_roles r on r.account_id=l.account_id where r.role_key=? and e.entry_date<=?`, role, up).v);
+      const sv = r2(all('select id from core_treasuries where kind=? and active=1', kind).reduce((s, t) => s + treBalance(t.id), 0));
+      if (Math.abs(gl - sv) >= 0.01) tiesT = false;
+    }
+    const stock = r2(all(`select balance_after, avg_after from core_stock_moves where seq in
+      (select max(seq) from core_stock_moves group by product_id,warehouse_id)`).reduce((s, m) => s + m.balance_after * m.avg_after, 0));
+    const invGl = r2(one(`select coalesce(sum(l.debit-l.credit),0) v from journal_lines l join journal_entries e on e.id=l.entry_id and e.status='posted'
+      join account_roles r on r.account_id=l.account_id where r.role_key='ar_inventory_goods' and e.entry_date<=?`, up).v);
+    const st = one('select * from accounting_settings where id=1') || {};
+    return { as_of: up, rows, total_dr: td, total_cr: tc, balanced: Math.abs(td - tc) < 0.01, ties_treasuries: tiesT,
+      ties_inventory: Math.abs(invGl - stock) < 0.05, stock_value: stock, entries: one("select count(*) n from journal_entries where status='posted'").n,
+      posting_enabled: !!st.auto_post_enabled };
+  };
+
+  R.erp_journal_list = (ctx, p) => {
+    if (!okAcc(ctx)) raise('ليس لديك صلاحية عرض الحسابات');
+    const src = nn(p.source) || 'all', q = String(nn(p.q) || '').trim().toLowerCase();
+    const r = rangeOf(nn(p.range) || 'all');
+    const group = (k) => k === 'opening' ? 'opening' : ['sale', 'sale_return', 'customer_receipt'].includes(k) ? 'sales'
+      : ['purchase', 'purchase_receipt', 'purchase_approval', 'supplier_payment'].includes(k) ? 'purchase'
+      : ['treasury_transfer', 'cash_move', 'shift_diff'].includes(k) ? 'treasury' : k === 'expense' ? 'expense' : 'manual';
+    let ent = all("select * from journal_entries where status='posted' and entry_date between ? and ? order by entry_date desc, no desc", r.f, r.t)
+      .map((e) => ({ e, srcg: group(e.entry_kind),
+        doc: (one("select doc_ref from journal_lines where entry_id=? and doc_ref is not null limit 1", e.id) || {}).doc_ref || '' }));
+    if (src !== 'all') ent = ent.filter((x) => x.srcg === src);
+    if (q) ent = ent.filter((x) => [x.e.no, x.doc, x.e.memo_ar].filter(Boolean).join(' ').toLowerCase().includes(q));
+    const rows = ent.slice(0, 200).map((x) => ({
+      id: x.e.id, no: x.e.no, date: x.e.entry_date, source: x.srcg, doc: x.doc, memo_ar: x.e.memo_ar || '', memo_en: x.e.memo_ar || '',
+      total: r2(one('select coalesce(sum(debit),0) v from journal_lines where entry_id=?', x.e.id).v),
+      lines: all('select l.*, a.code, a.name_ar, a.name_en from journal_lines l join accounts a on a.id=l.account_id where l.entry_id=? order by l.line_no', x.e.id)
+        .map((l) => ({ acct: l.code, ar: l.name_ar, en: l.name_en || l.name_ar, dr: r2(l.debit), cr: r2(l.credit) })) }));
+    return { rows, count: ent.length };
+  };
+
+  R.erp_pnl = (ctx, p) => {
+    if (!okAcc(ctx)) raise('ليس لديك صلاحية عرض الحسابات');
+    const r = rangeOf(nn(p.range) || 'month');
+    const pl = all(`select a.code, a.name_ar ar, a.name_en en, a.type ty, sum(l.debit-l.credit) net
+      from journal_lines l join journal_entries e on e.id=l.entry_id and e.status='posted' join accounts a on a.id=l.account_id
+      where e.entry_date between ? and ? and a.type in ('revenue','expense') group by a.code,a.name_ar,a.name_en,a.type`, r.f, r.t);
+    const isSales = (x) => x.ty === 'revenue' && (String(x.code).startsWith('4001') || String(x.code).startsWith('4002') || String(x.code).startsWith('4003'));
+    const isCogs = (x) => x.ty === 'expense' && (String(x.code).startsWith('5001') || x.code === '500201');
+    const sales = r2(-pl.filter(isSales).reduce((s, x) => s + x.net, 0));
+    const cogs = r2(pl.filter(isCogs).reduce((s, x) => s + x.net, 0));
+    const exp = pl.filter((x) => !isSales(x) && !isCogs(x)).map((x) => ({ code: x.code, ar: x.ar, en: x.en || x.ar, amount: r2(x.net) })).sort((x, y) => x.code.localeCompare(y.code));
+    const totexp = r2(exp.reduce((s, x) => s + x.amount, 0));
+    const gross = r2(sales - cogs);
+    return { range: nn(p.range) || 'month', from: r.f, to: r.t, basis: 'accrual', currency: 'EGP', sales, cogs, gross,
+      gross_pct: sales !== 0 ? r2(gross / sales * 100) : 0, expenses: exp, total_expenses: totexp, net: r2(gross - totexp),
+      net_pct: sales !== 0 ? r2((gross - totexp) / sales * 100) : 0 };
+  };
+
+  R.erp_vat_report = (ctx, p) => {
+    if (!okAcc(ctx)) raise('ليس لديك صلاحية عرض الحسابات');
+    const r = rangeOf(nn(p.range) || 'month');
+    const q = (sql) => r2(one(sql, r.f, r.t).v);
+    const base = q(`select coalesce(sum(case when a.code like '4001%' or a.code like '4002%' or a.code like '4003%' then l.credit-l.debit else 0 end),0) v
+      from journal_lines l join journal_entries e on e.id=l.entry_id and e.status='posted' join accounts a on a.id=l.account_id where e.entry_date between ? and ?`);
+    const out = q(`select coalesce(sum(case when a.code='210202' then l.credit-l.debit else 0 end),0) v
+      from journal_lines l join journal_entries e on e.id=l.entry_id and e.status='posted' join accounts a on a.id=l.account_id where e.entry_date between ? and ?`);
+    const inp = q(`select coalesce(sum(case when a.code='210203' then l.debit-l.credit else 0 end),0) v
+      from journal_lines l join journal_entries e on e.id=l.entry_id and e.status='posted' join accounts a on a.id=l.account_id where e.entry_date between ? and ?`);
+    return { from: r.f, to: r.t, range: nn(p.range) || 'month', sales_base: base, output: out, input: inp, net: r2(out - inp) };
+  };
+
+  R.erp_expense_list = (ctx, p) => {
+    if (!okAcc(ctx)) raise('ليس لديك صلاحية عرض الحسابات');
+    const cat = nn(p.category) || 'all';
+    const r = rangeOf(nn(p.range) || 'all');
+    let ex = all('select * from core_expenses where spent_at between ? and ? order by spent_at desc', r.f, r.t).map((x) => ({
+      id: x.id, no: 'EXP-' + String(x.id).slice(0, 6).toUpperCase(), date: x.spent_at,
+      category: ['rent', 'salaries', 'utilities', 'transport'].includes(String(x.category).toLowerCase()) ? String(x.category).toLowerCase() : 'other',
+      party: x.description || x.category, treasury_id: null, net: r2(x.amount), vat: 0, amount: r2(-x.amount) }));
+    if (cat !== 'all') ex = ex.filter((x) => x.category === cat);
+    const bycat = {};
+    for (const x of ex) bycat[x.category] = r2((bycat[x.category] || 0) + x.net);
+    const tn = r2(ex.reduce((s, x) => s + x.net, 0));
+    return { rows: ex, by_category: bycat, total_net: tn, total_vat: 0, total_paid: tn };
+  };
+
+  R.erp_expense_create = (ctx, p) => tx(() => {
+    if (!okAccW(ctx, 'accounting.voucher')) raise('ليس لديك صلاحية المصروفات');
+    const amt = num(p.amount), desc = String(nn(p.description) || '').trim().slice(0, 200);
+    if (!(amt > 0)) raise('AMOUNT: المبلغ يجب أن يكون أكبر من صفر');
+    if (!desc) raise('DESC: اكتب وصف المصروف');
+    const id = uuid();
+    run('insert into core_expenses(id,category,description,amount,spent_at,method) values(?,?,?,?,?,?)',
+      id, nn(p.category) || 'other', desc, r2(amt), nn(p.date) || today(), nn(p.method) || 'cash');
+    audit(ctx, 'erp_expense_create', 'expense', id, { amount: r2(amt), category: nn(p.category) });
+    acc.hookExpense(id);
+    return { ok: true, id };
+  });
+
+  R.erp_chart_list = (ctx) => {
+    if (!okAcc(ctx)) raise('ليس لديك صلاحية');
+    const bal = {};
+    for (const x of all(`select l.account_id, sum(l.debit-l.credit) net from journal_lines l join journal_entries e on e.id=l.entry_id
+      and e.status='posted' group by l.account_id`)) bal[x.account_id] = x.net;
+    return { rows: all('select * from accounts order by code').map((x) => ({ id: x.id, code: x.code, ar: x.name_ar, en: x.name_en || x.name_ar,
+      type: x.type, nature: x.nature, postable: !!x.is_postable, active: !!x.is_active, level: x.level, balance: r2(bal[x.id] || 0) })) };
+  };
+
+  R.erp_fiscal_years_list = (ctx) => {
+    if (!okAcc(ctx)) raise('ليس لديك صلاحية');
+    return { rows: all('select * from fiscal_years order by start_date desc').map((y) => ({ id: y.id, name: y.name,
+      start: y.start_date, end: y.end_date, status: y.status,
+      periods: all('select * from periods where fiscal_year_id=? order by seq', y.id).map((p) => ({ seq: p.seq, start: p.start_date, end: p.end_date, status: p.status })) })) };
+  };
+  R.rpc_journal_manual_create = (ctx, p) => tx(() => {
+    if (!okAccW(ctx, 'accounting.journal_manual')) raise('ليس لديك صلاحية القيود اليدوية');
+    if (!String(nn(p.memo_ar) || '').trim()) raise('القيد اليدوي يحتاج شرحًا');
+    const need = (one('select require_approval_manual_entry v from accounting_settings where id=1') || {}).v !== 0;
+    const lines = (Array.isArray(p.lines) ? p.lines : []).map((ln) => {
+      let acc = nn(ln.account_id);
+      if (!acc && nn(ln.account_code)) {
+        const a = one('select id from accounts where code=?', nn(ln.account_code));
+        if (!a) raise('الحساب ' + ln.account_code + ' غير موجود');
+        acc = a.id;
+      }
+      return Object.assign({}, ln, { account_id: acc });
+    });
+    const id = acc.accPostEntry({ entry_date: nn(p.entry_date) || today(), entry_kind: 'manual', memo_ar: p.memo_ar,
+      created_by: ctx.uid, lines }, need);
+    const e = one('select no,status from journal_entries where id=?', id);
+    return { ok: true, id, no: e.status === 'posted' ? e.no : null, status: e.status };
+  });
+
+  R.rpc_journal_approve = (ctx, p) => tx(() => {
+    if (!okAccW(ctx, 'accounting.journal_approve')) raise('ليس لديك صلاحية اعتماد القيود');
+    const e = one('select * from journal_entries where id=?', nn(p.id));
+    if (!e) raise('القيد غير موجود');
+    if (e.entry_kind !== 'manual') raise('الاعتماد للقيود اليدوية فقط');
+    acc.accFinalizeEntry(e.id);
+    return { ok: true, id: e.id, no: one('select no from journal_entries where id=?', e.id).no, status: 'posted' };
+  });
+
+  R.rpc_journal_discard = (ctx, p) => tx(() => {
+    if (!okAccW(ctx, 'accounting.journal_manual')) raise('ليس لديك صلاحية القيود اليدوية');
+    const e = one('select * from journal_entries where id=?', nn(p.id));
+    if (!e) raise('القيد غير موجود');
+    if (e.status === 'posted') raise('القيد رقم ' + e.no + ' مرحّل، استخدم قيدًا عكسيًا');
+    run('delete from journal_entries where id=?', e.id);
+    return { ok: true };
+  });
+
+  return { R };
+};

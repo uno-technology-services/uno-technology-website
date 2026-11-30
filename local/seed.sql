@@ -73,4 +73,9 @@ INSERT OR IGNORE INTO perm_registry(role,perm) VALUES
  ('manager','pos'),('manager','pos_sell'),('manager','pos_discount'),('manager','pos_return'),
  ('manager','pos_credit'),('manager','pos_report'),('manager','pos_close_shift'),('manager','pos_cash_move'),
  ('manager','pos.manager'),('manager','inventory.view'),('manager','sales'),
- ('cashier','pos'),('cashier','pos_sell'),('cashier','pos_close_shift'),('cashier','pos_cash_move');
+ ('cashier','pos'),('cashier','pos_sell'),('cashier','pos_close_shift'),('cashier','pos_cash_move'),
+ ('admin','purchases.approve_financial'),('admin','purchases.pay'),('admin','treasury.pay'),
+ ('admin','accounting.voucher'),('admin','accounting.transfer'),('admin','accounting.journal_manual'),
+ ('admin','accounting.journal_approve'),('admin','accounting.setup'),
+ ('manager','purchases.view'),('manager','purchases.create'),('manager','purchases.receive'),
+ ('manager','accounting.view'),('manager','treasury.pay'),('manager','accounting.voucher');
