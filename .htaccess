@@ -30,3 +30,6 @@ Header always set Cache-Control "no-cache, must-revalidate"
 Header always unset Expires
 </FilesMatch>
 </IfModule>
+
+# 5) branded 404 (keeps the 404 status, serves our Arabic/English page)
+ErrorDocument 404 /404.html
