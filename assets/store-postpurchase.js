@@ -403,6 +403,7 @@
     });
     card.appendChild(list);
 
+    if (!(order.totals && Number(order.totals.total) > 0)) return card;
     var totals = U.el('dl', { class: 'uo-totals' });
     totals.appendChild(row(t('co.subtotal'), U.money(order.totals.subtotal)));
     totals.appendChild(row(t('co.shipping'), order.totals.shipping ? U.money(order.totals.shipping) : t('co.rate_free')));
