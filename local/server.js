@@ -31,6 +31,25 @@ const db = new DatabaseSync(DB_PATH);
    so the cashier sees "internal error" for a lock that clears in milliseconds. Wait instead, and keep the
    rollback journal (WAL needs shared memory, which a shop folder on a network share does not have). */
 db.exec('pragma busy_timeout=5000');
+/* Two servers on one file do not crash - they both keep a copy of the shop in memory (offline queue, sequence
+   cache, open shift) and quietly disagree. busy_timeout above covers the lock, not that. One process owns the
+   file; a second refuses to start and says why. UNO_ALLOW_SECOND_WRITER=1 is the deliberate escape hatch
+   (a read-only report machine, or a test that wants to prove the guard). */
+const LOCK_FILE = DB_PATH + '.lock';
+if (String(process.env.UNO_ALLOW_SECOND_WRITER || '') !== '1') {
+  const live = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+  let holder = 0;
+  try { holder = Number(fs.readFileSync(LOCK_FILE, 'utf8').trim()) || 0; } catch (e) { holder = 0; }
+  if (holder && holder !== process.pid && live(holder)) {
+    console.log('uno-pos-local: قاعدة البيانات مفتوحة بالفعل في عملية تانية (pid ' + holder + '). اقفلها الأول أو شغّل بـ UNO_ALLOW_SECOND_WRITER=1');
+    process.exit(3);
+  }
+  try { fs.writeFileSync(LOCK_FILE, String(process.pid)); } catch (e) {}
+  const dropLock = () => { try { if (Number(fs.readFileSync(LOCK_FILE, 'utf8').trim()) === process.pid) fs.unlinkSync(LOCK_FILE); } catch (e) {} };
+  process.on('exit', dropLock);
+  process.on('SIGINT', () => process.exit(0));
+  process.on('SIGTERM', () => process.exit(0));
+}
 /* A shop machine with a small disk can be told how far the database may grow, so the file stops cleanly
    inside the space that exists instead of filling the drive the operating system lives on. UNO_MAX_PAGES
    is that ceiling, in 4 KB pages; unset means no ceiling. */
@@ -890,11 +909,30 @@ RPC.my_perms = (ctx) => Array.from(ctx.perms);
    overwrites the live file: it is "stop the shop, put the file in place, start", and `erp_backup_verify`
    reads a backup and says whether it is whole before anyone relies on it. */
 const BACKUP_DIR = path.join(path.dirname(DB_PATH), 'backups');
-RPC.erp_backup = (ctx) => {
-  if (!(hasPerm(ctx, 'core') || hasPerm(ctx, 'admin'))) raise('ليس لديك صلاحية النسخ الاحتياطي');
+/* A backup nobody remembers to take is not a backup. The server takes one itself on a cadence
+   (UNO_BACKUP_EVERY_MINUTES, default 360 = every 6 hours), keeps the newest UNO_BACKUP_KEEP (default 14),
+   and can write a second copy outside the database folder (UNO_BACKUP_MIRROR) so one dead disk does not take
+   the shop and its copies together. */
+const BACKUP_EVERY_MS = Math.max(1000, Math.round((Number(process.env.UNO_BACKUP_EVERY_MINUTES) || 360) * 60000));
+const BACKUP_KEEP = Math.max(1, Math.floor(Number(process.env.UNO_BACKUP_KEEP) || 14));
+const BACKUP_MIRROR = process.env.UNO_BACKUP_MIRROR ? path.resolve(process.env.UNO_BACKUP_MIRROR) : '';
+const BACKUP_AUTO = String(process.env.UNO_BACKUP_EVERY_MINUTES || '') !== '0';
+function backupFiles() {
+  try {
+    return fs.readdirSync(BACKUP_DIR).filter((f) => /^uno-.*\.db$/.test(f)).map((f) => {
+      const st = fs.statSync(path.join(BACKUP_DIR, f));
+      return { name: f, size: st.size, at: st.mtime.toISOString(), ms: st.mtimeMs };
+    }).sort((a, b) => b.ms - a.ms);
+  } catch (e) { return []; }
+}
+/* take one backup: whole file, checked, pruned, mirrored. ctx is null for the automatic run (no user to audit) */
+function writeBackup(reason, ctx) {
   fs.mkdirSync(BACKUP_DIR, { recursive: true });
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-  const file = path.join(BACKUP_DIR, 'uno-' + stamp + '.db');
+  /* the stamp carries milliseconds: two backups inside the same second would otherwise collide, and
+     VACUUM INTO refuses to write over an existing file */
+  const stamp = new Date(nowMs()).toISOString().replace(/[:.]/g, '-').slice(0, 23);
+  let file = path.join(BACKUP_DIR, 'uno-' + stamp + '.db');
+  for (let n = 2; fs.existsSync(file); n++) file = path.join(BACKUP_DIR, 'uno-' + stamp + '-' + n + '.db');
   db.exec("vacuum into '" + file.replace(/'/g, "''") + "'");
   const check = new DatabaseSync(file, { readOnly: true });
   let integrity = '', counts = {};
@@ -909,9 +947,63 @@ RPC.erp_backup = (ctx) => {
     };
   } finally { check.close(); }
   const size = fs.statSync(file).size;
-  audit(ctx, 'erp_backup', 'database', path.basename(file), { size, integrity, counts });
-  return { ok: integrity === 'ok', file, name: path.basename(file), size, integrity, counts };
+  /* a copy on the same disk is not a second copy: mirror it where the shop asked */
+  let mirror = { dir: BACKUP_MIRROR, ok: false };
+  if (BACKUP_MIRROR) {
+    try {
+      fs.mkdirSync(BACKUP_MIRROR, { recursive: true });
+      fs.copyFileSync(file, path.join(BACKUP_MIRROR, path.basename(file)));
+      mirror = { dir: BACKUP_MIRROR, ok: true, file: path.join(BACKUP_MIRROR, path.basename(file)) };
+    } catch (e) { mirror = { dir: BACKUP_MIRROR, ok: false, error: String(e && e.code || e).slice(0, 80) }; }
+  }
+  /* keep the newest N; an old copy on a full disk is what stops the next one from being written */
+  let pruned = [];
+  const all = backupFiles();
+  all.slice(BACKUP_KEEP).forEach((f) => {
+    try { fs.unlinkSync(path.join(BACKUP_DIR, f.name)); pruned.push(f.name); } catch (e) {}
+    if (BACKUP_MIRROR) { try { fs.unlinkSync(path.join(BACKUP_MIRROR, f.name)); } catch (e) {} }
+  });
+  const out = { ok: integrity === 'ok', file, name: path.basename(file), size, integrity, counts, mirror, pruned, reason };
+  if (ctx) audit(ctx, 'erp_backup', 'database', out.name, { size, integrity, counts, reason, mirror: mirror.ok });
+  else audit({ uid: null, role: 'system' }, 'erp_backup', 'database', out.name, { size, integrity, counts, reason, mirror: mirror.ok });
+  return out;
+}
+/* one tick: is a backup due? (the newest one decides, so a restart does not double up) */
+function backupTick() {
+  try {
+    const newest = backupFiles()[0];
+    if (newest && Date.now() - newest.ms < BACKUP_EVERY_MS) return null;
+    return writeBackup('auto', null);
+  } catch (e) {
+    console.log('backup failed: ' + String(e && e.message || e).slice(0, 200));
+    return null;
+  }
+}
+RPC.erp_backup_status = (ctx) => {
+  if (!(hasPerm(ctx, 'core') || hasPerm(ctx, 'admin'))) raise('ليس لديك صلاحية النسخ الاحتياطي');
+  const files = backupFiles();
+  const newest = files[0] || null;
+  const ageMs = newest ? Date.now() - newest.ms : null;
+  const stale = !newest || ageMs > BACKUP_EVERY_MS * 2;
+  let mirrorNewest = null;
+  if (BACKUP_MIRROR) {
+    try {
+      const m = fs.readdirSync(BACKUP_MIRROR).filter((f) => /^uno-.*\.db$/.test(f)).map((f) => ({ name: f, ms: fs.statSync(path.join(BACKUP_MIRROR, f)).mtimeMs })).sort((a, b) => b.ms - a.ms)[0];
+      mirrorNewest = m ? { name: m.name, age_ms: Date.now() - m.ms } : null;
+    } catch (e) { mirrorNewest = null; }
+  }
+  return {
+    dir: BACKUP_DIR, every_ms: BACKUP_EVERY_MS, keep: BACKUP_KEEP, auto: BACKUP_AUTO,
+    count: files.length, newest: newest ? { name: newest.name, at: newest.at, size: newest.size, age_ms: ageMs } : null,
+    stale, mirror: BACKUP_MIRROR ? { dir: BACKUP_MIRROR, newest: mirrorNewest } : null,
+    files: files.slice(0, 20)
+  };
 };
+RPC.erp_backup = (ctx) => {
+  if (!(hasPerm(ctx, 'core') || hasPerm(ctx, 'admin'))) raise('ليس لديك صلاحية النسخ الاحتياطي');
+  return writeBackup('manual', ctx);
+};
+
 RPC.erp_backup_list = (ctx) => {
   if (!(hasPerm(ctx, 'core') || hasPerm(ctx, 'admin'))) raise('ليس لديك صلاحية النسخ الاحتياطي');
   let files = [];
@@ -1144,3 +1236,10 @@ const server = http.createServer(async (req, res) => {
   }
 });
 server.listen(PORT, '127.0.0.1', () => console.log('uno-pos-local listening on 127.0.0.1:' + PORT + ' db=' + DB_PATH));
+/* the shop should never depend on someone remembering: take the first backup shortly after start if the
+   newest one is already older than the cadence, then keep checking */
+if (BACKUP_AUTO) {
+  setTimeout(backupTick, 3000);
+  const timer = setInterval(backupTick, Math.min(BACKUP_EVERY_MS, 60000));
+  if (timer.unref) timer.unref();
+}

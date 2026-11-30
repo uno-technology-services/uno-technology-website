@@ -730,3 +730,43 @@ The first pass over the till and the shift close with real data in them, read as
 **Also read and left alone:** the header pills paint `--uno-orange-ink` (#C24300) while the active category chip paints `--uno-brand` (#F65A00), so the till carries two oranges on one row. Both are tokens, the darker one is what keeps white pill text readable, and changing it is a palette decision across every screen, not a till fix, so it is written down here instead of changed at 01:20.
 
 `tests/till-copy-ui.test.js` (21 checks) drives a real shift with three sales, reads the till and the shift close in a browser at 390 and 1440, and asserts the Arabic unit, the "متاح" wording, that the badge is not clipped, that the rail fades only when it overflows, and the four counted states. Regressions after the change: pos2-api 113, erp-screens 114, panels-smoke 15, ui-shots 98, all green. Shots: `till-populated-{mobile,desktop}.png`, `shift-populated-{mobile,desktop}.png`, `shift-counted-match-mobile.png`, `shift-counted-short-mobile.png`.
+
+## The backup that nobody remembered to take — 01:26
+The reliability work was already deep: `backup-restore` (23) proves a backup taken while the shop is selling is
+whole and that a restored file trades on with continuous numbering, `recovery` (254) kills the process mid-sale
+and mid-receive, `power-cut` (60) kills it eight times at different moments, `disk-full` (22) fills a real tmpfs
+until a write gets ENOSPC, and `concurrency-cases` (38) races six tills and double clicks. All green before this
+pass. What none of them covered is the thing a shop actually relies on: **nothing ever called the backup RPC.**
+`erp_backup` existed and worked; no screen called it and no timer called it, so on a real machine the first
+backup would have been the one somebody remembered during a crisis. And a copy inside the database folder is not
+a second copy when the disk is what dies.
+
+- The server now takes its own backup on a cadence (`UNO_BACKUP_EVERY_MINUTES`, default 6 hours), decided by the
+  newest file's age so a restart does not double up, keeps the newest `UNO_BACKUP_KEEP` (14), and copies every
+  backup to `UNO_BACKUP_MIRROR` when one is configured - a folder outside the database folder, which is what
+  makes it survive the disk.
+- Two backups inside the same second used to collide on the file name, and `VACUUM INTO` refuses to write over
+  an existing file: the manual backup answered "internal error" whenever an automatic one had just run. The
+  stamp now carries milliseconds and falls back to a suffix.
+- `erp_backup_status` answers the question a shopkeeper asks: how old is the newest copy, is the shop stale (no
+  backup, or older than two cadences), what is the retention, and did the mirror take it. A shop with no backup
+  at all reports stale rather than fine.
+- **Two writers on one file.** `busy_timeout=5000` covers SQLite's lock, not two servers each holding their own
+  copy of the shift, the offline queue and the sequence cache. The first process now owns the file through a
+  `<db>.lock` naming its pid; a second refuses to start with "قاعدة البيانات مفتوحة بالفعل في عملية تانية (pid N)"
+  and exits 3. A pid that is no longer alive does not block the next start, so a machine that lost power comes
+  back up without an operator deleting anything. `UNO_ALLOW_SECOND_WRITER=1` is the deliberate escape hatch.
+
+`tests/backup-schedule.test.js` (21 checks) runs real server processes: a backup appears with nobody asking, it
+is whole and holds the shop, retention holds at N, the mirror gets a copy and is pruned with it, status reports
+age/mirror/stale honestly, a manual backup still answers with counts, a second server on the same file is
+refused with the Arabic reason and the flag lets it through, a SIGKILL'd server's stale lock does not block the
+next start, and a shop with no backup reports stale. The knobs are documented in `docs/pos-local/ARCHITECTURE.md`.
+
+Regressions after the change: backup-restore 23, recovery 254, power-cut 60, disk-full 22, concurrency-cases 38,
+pos2-api 113, erp-screens 114, panels-smoke 15, m3-auth 40, role-revoke 20 (alone; it shares a fixed port with
+m3-auth and fails when both run in the same parallel batch, which is a harness collision, not a product fault).
+
+Still open, concretely: no screen yet shows the backup state or offers a one-off backup - the registry's
+"النسخ الاحتياطي والإعدادات" entry is still `exists:false` with no page behind it. Next: that screen (status,
+take one now, verify, restore instructions), then the remaining screen walk.
