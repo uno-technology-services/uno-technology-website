@@ -14,3 +14,11 @@ Header always set X-Frame-Options "SAMEORIGIN"
 Header always set Strict-Transport-Security "max-age=31536000"
 Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://www.googletagservices.com https://adservice.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://zrdbycuasogpzorcsijz.supabase.co wss://zrdbycuasogpzorcsijz.supabase.co https://pagead2.googlesyndication.com; frame-src https://www.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me"
 </IfModule>
+
+# 3) holds.html (offline held sales: Retry/Void) may only be framed by our own origin. Real response headers, not a meta tag.
+<IfModule mod_headers.c>
+<Files "holds.html">
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Content-Security-Policy "frame-ancestors 'self'"
+</Files>
+</IfModule>
