@@ -246,7 +246,9 @@ function stockMove(pid, wh, kind, qty, ref, note, uid, extra) {
     avg = b + qty > 0 ? Math.round((b <= 0 ? cost : (b * a + qty * cost) / (b + qty)) * 10000) / 10000 : cost;
   } else { cost = cost == null ? a : cost; avg = a; }
   const seq = nextSeq('core_stock_seq');
-  const date = extra.move_date || new Date().toISOString().slice(0, 10);
+  /* the shop's day, not UTC's: after 10pm in Cairo a UTC date puts the sale on yesterday's ledger, so a
+     shopkeeper looking at today's movements sees nothing. */
+  const date = extra.move_date || shopDay();
   db.prepare(`insert into core_stock_moves(id,company_id,product_id,warehouse_id,kind,qty,ref,note,created_by,seq,unit_cost,source_type,source_id,doc,reason_code,client_ref,balance_after,avg_after,move_date)
     values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
     .run(uuid(), COMPANY, pid, wh, kind, qty, ref || null, note || null, uid || null, seq,

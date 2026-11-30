@@ -697,3 +697,12 @@ What it proves:
 - No posted entry is lopsided at the end of the day.
 
 Accounts used by hand in the test: `ar_cash_main` and `ar_inventory_goods` roles (there is no `ar_cash` role, which the first run found the hard way).
+
+## Populated screens, and two defects the pixels showed — 01:12
+Shot on a real trading day (drawer opened with 300, three cash sales, a 15 drawer expense, the shift closed 3 short, a purchase of 10 water and 5 rice received and approved), at 390 and 1440: `trial-populated-green`, `trial-red-mismatch`, `trial-corrected-green`, `ledger-populated`.
+
+**The visible cash check was the wrong flag.** The chip read `ties_treasuries` - books against treasuries only. A cash sale lands in a drawer, not a treasury, so on any trading day that flag is red for the wrong reason, while the honest check (`cash_ties`, books against treasuries *plus* what the drawers hold) is green. The chip now uses `cash_ties` and says so: "النقد مطابق للخزائن والدرج". The tip was also only ever talking about the two columns adding up, so a balanced sheet with cash missing said nothing; it now leads with the check that is failing ("الميزان متوازن، لكن النقد مش مطابق: في فرق 3.00 بين الحساب والخزائن والدرج. راجع حركة نقد بلا مستند.").
+
+**A sale was landing on yesterday's ledger.** `postStockMove` dated moves from `new Date().toISOString()`, which is the UTC date. After 10pm in Cairo that is the previous day, so a sale made tonight wrote its stock movement to yesterday: the stock ledger showed 2 movements and "الصادر 0.00" for a day with three sales in it. Moves are now dated with the shop day (`shopDay()`), the same day the sale, its payment and its journal entry already use. The same screen after the fix: 4 movements, out 58.50, in 250.00.
+
+Verified in pixels, both widths: the red state shows the cash chip in red with 57.00 while debit/credit and inventory stay green and the tip names the 3.00 gap; the corrected state shows all three chips green with the tip saying cash and stock agree; the ledger shows the day's movements with the out figure populated. Regressions after the change: shop-day-tie 20, trial-tie 17, erp-inventory 22, e2e-full-cycle 43, returns-drawer 35, manual-trails 30, reports-depth 22, day-with-jobs 22, pos2-api 113, erp-reports-live 11, hardening 44, all green.

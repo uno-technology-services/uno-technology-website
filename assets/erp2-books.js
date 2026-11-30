@@ -2225,7 +2225,9 @@
   function tbChecks(d) {
     var items = [
       [!!d.balanced, T('المدين يساوي الدائن', 'Debit equals credit')],
-      [!!d.ties_treasuries, T('الخزائن مطابقة لشاشة الخزائن', 'Treasury accounts match the Treasuries screen')],
+      /* the honest cash check: the books against the treasuries AND what the drawers hold. The treasury-only
+         flag reads red the moment a cash sale lands in a drawer, which is every trading day. */
+      [!!d.cash_ties, T('النقد مطابق للخزائن والدرج', 'Cash matches treasuries and drawers') + ' · ' + m(d.cash_gl)],
       [!!d.ties_inventory, T('حساب المخزون مطابق لحركات المخزن', 'Inventory account matches the stock ledger') + ' · ' + m(d.stock_value)]
     ];
     return '<section class="u2tb-checks">' + items.map(function (it) {
@@ -2239,13 +2241,27 @@
     var ok = Math.abs(diff) < 0.01 && d.balanced !== false;
     return '<section class="u2d-tip">' +
       '<span class="u2d-tip-bot" data-bot aria-hidden="true"></span>' +
-      '<div class="u2d-tip-txt"><b>' + esc(T('مساعد أونو', 'Uno assistant')) + '</b><p>' + esc(ok
-        ? T('الميزان متوازن: المدين والدائن ' + m(d.total_dr) + ' على ' + dateUnit(d.as_of) + '.',
-            'The books balance: debit and credit are both ' + m(d.total_dr) + ' as of ' + dateUnit(d.as_of) + '.')
-        : T('في فرق ' + m(Math.abs(diff)) + ' بين المدين والدائن. راجع قيد قبل ما تعتمد الميزان.',
-            'There is a ' + m(Math.abs(diff)) + ' gap between debit and credit. Check the entry before you sign this off.')) + '</p></div>' +
+      '<div class="u2d-tip-txt"><b>' + esc(T('مساعد أونو', 'Uno assistant')) + '</b><p>' + esc(tipText(d, ok, diff)) + '</p></div>' +
       '<button type="button" class="u2d-tip-act" data-act="u2tb-export">' + esc(T('صدّر الميزان', 'Export the sheet')) + '</button>' +
     '</section>';
+  }
+
+  /* the tip has to speak about the check that is failing, not only about the two columns adding up: a balanced
+     sheet with cash missing from a drawer is still a day that needs someone to look. */
+  function tipText(d, ok, diff) {
+    if (!ok) return T('في فرق ' + m(Math.abs(diff)) + ' بين المدين والدائن. راجع قيد قبل ما تعتمد الميزان.',
+      'There is a ' + m(Math.abs(diff)) + ' gap between debit and credit. Check the entry before you sign this off.');
+    if (d.cash_ties === false) {
+      var gap = U.util.round(Number(d.cash_gl || 0) - (Number(d.treasury_cash || 0) + Number(d.drawer_cash || 0)), 2);
+      return T('الميزان متوازن، لكن النقد مش مطابق: في فرق ' + m(Math.abs(gap)) + ' بين الحساب والخزائن والدرج. راجع حركة نقد بلا مستند.',
+        'The sheet balances, but cash does not: a ' + m(Math.abs(gap)) + ' gap between the account, the treasuries and the drawers. Look for a cash movement with no document.');
+    }
+    if (d.ties_inventory === false) {
+      return T('الميزان متوازن، لكن حساب المخزون مش مطابق لحركات المخزن (' + m(d.stock_value) + '). راجع حركة مخزون لم تُرحّل.',
+        'The sheet balances, but the inventory account does not match the stock ledger (' + m(d.stock_value) + '). Look for a stock movement that was never posted.');
+    }
+    return T('الميزان متوازن والنقد والمخزون مطابقين: المدين والدائن ' + m(d.total_dr) + ' على ' + dateUnit(d.as_of) + '.',
+      'The sheet balances and cash and stock agree: debit and credit are both ' + m(d.total_dr) + ' as of ' + dateUnit(d.as_of) + '.');
   }
 
   function tbStrip(d) {
