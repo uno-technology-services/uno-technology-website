@@ -68,7 +68,7 @@ function prodAsk(v){
 function ask(v){
   var cfg=window.UNO_CFG;
   msg("b typing","\u2026");var tp0=$("#ch-b").lastChild;
-  return prodAsk(v).then(function(pr){if(pr){tp0.remove();HIST.push({r:"u",t:v},{r:"b",t:pr.a.replace(/<[^>]*>/g," ")});msg("b",pr.a+'<div class="lk"><a href="store.html">'+(h.lang==="en"?"Open the store":"افتح المتجر")+"</a></div>");return null}return kbAsk(v,cfg)}).then(function(a){if(a===null&&!tp0.parentNode)return;tp0.remove();if(a){HIST.push({r:"u",t:v},{r:"b",t:a});msg("b",esc(a).replace(/\n/g,"<br>"));return}ask2(v)});
+  return prodAsk(v).then(function(pr){if(pr){tp0.remove();HIST.push({r:"u",t:v},{r:"b",t:pr.a.replace(/<[^>]*>/g," ")});msg("b",pr.a+'<div class="lk"><a href="store2-home.html">'+(h.lang==="en"?"Open the store":"افتح المتجر")+"</a></div>");return null}return kbAsk(v,cfg)}).then(function(a){if(a===null&&!tp0.parentNode)return;tp0.remove();if(a){HIST.push({r:"u",t:v},{r:"b",t:a});msg("b",esc(a).replace(/\n/g,"<br>"));return}ask2(v)});
 }
 function ask2(v){
   var cfg=window.UNO_CFG;msg("b typing","\u2026");var tp=$("#ch-b").lastChild,done=false;
