@@ -696,34 +696,43 @@ RPC.erp_stock_ledger = (ctx, p) => {
   const from = asDay(p.from, 'من تاريخ'), to = asDay(p.to, 'إلى تاريخ'), wh = nn(p.warehouse_id), pr = nn(p.product_id);
   const grp = nn(p.source_group) || 'all', q = String(p.q || '').trim().toLowerCase();
   const pg = Math.max(Number(p.page) || 1, 1), ps = Math.min(Math.max(Number(p.page_size) || 50, 1), 200);
-  let rows = db.prepare('select * from core_stock_moves order by seq desc').all().filter((m) => {
-    if (from && m.move_date < from) return false;
-    if (to && m.move_date > to) return false;
-    if (wh && m.warehouse_id !== wh) return false;
-    if (pr && m.product_id !== pr) return false;
-    if (grp === 'in' && !(m.qty > 0)) return false;
-    if (grp === 'out' && !(m.qty < 0)) return false;
-    if (grp === 'purchase' && m.kind !== 'purchase') return false;
-    if (grp === 'sale' && m.kind !== 'sale') return false;
-    if (grp === 'transfer' && !String(m.kind).startsWith('transfer')) return false;
-    if (grp === 'adjust' && !['adjust', 'opening'].includes(m.kind)) return false;
-    if (q) {
-      const name = (db.prepare('select name_ar,name_en from products where id=?').get(m.product_id) || {});
-      const hay = [m.doc, m.ref, name.name_ar, name.name_en].filter(Boolean).join(' ').toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-  const count = rows.length, totIn = rows.filter((m) => m.qty > 0), totOut = rows.filter((m) => m.qty < 0);
-  const page = rows.slice((pg - 1) * ps, pg * ps).map((m) => ({
+  /* Filter, count, total and page in SQL. The stock ledger is the biggest table in the shop: pulling
+     every movement into memory to filter it in JS cost ~1s at 100k rows and grows without bound,
+     and the old name search ran one products lookup per row. */
+  const where = [], args = [];
+  if (from) { where.push('m.move_date >= ?'); args.push(from); }
+  if (to) { where.push('m.move_date <= ?'); args.push(to); }
+  if (wh) { where.push('m.warehouse_id = ?'); args.push(wh); }
+  if (pr) { where.push('m.product_id = ?'); args.push(pr); }
+  if (grp === 'in') where.push('m.qty > 0');
+  else if (grp === 'out') where.push('m.qty < 0');
+  else if (grp === 'purchase') where.push("m.kind = 'purchase'");
+  else if (grp === 'sale') where.push("m.kind = 'sale'");
+  else if (grp === 'transfer') where.push("m.kind like 'transfer%'");
+  else if (grp === 'adjust') where.push("m.kind in ('adjust','opening')");
+  if (q) {
+    const like = '%' + q + '%';
+    where.push("(lower(coalesce(m.doc,'')) like ? or lower(coalesce(m.ref,'')) like ? or lower(coalesce(p.name_ar,'')) like ? or lower(coalesce(p.name_en,'')) like ?)");
+    args.push(like, like, like, like);
+  }
+  const w = where.length ? ' where ' + where.join(' and ') : '';
+  const agg = db.prepare('select count(*) n,'
+    + ' coalesce(sum(case when m.qty > 0 then m.qty else 0 end),0) inq,'
+    + ' coalesce(sum(case when m.qty < 0 then -m.qty else 0 end),0) outq,'
+    + ' coalesce(sum(case when m.qty > 0 then m.qty * coalesce(m.unit_cost,0) else 0 end),0) inv,'
+    + ' coalesce(sum(case when m.qty < 0 then -m.qty * coalesce(m.unit_cost,0) else 0 end),0) outv'
+    + ' from core_stock_moves m left join products p on p.id = m.product_id' + w).get(...args);
+  const rows = db.prepare('select m.* from core_stock_moves m left join products p on p.id = m.product_id'
+    + w + ' order by m.seq desc limit ? offset ?').all(...args, ps, (pg - 1) * ps);
+  const count = Number(agg.n) || 0;
+  const page = rows.map((m) => ({
     id: m.id, doc: m.doc || m.ref, date: m.move_date, warehouse_id: m.warehouse_id, product_id: m.product_id,
     qty: r4(m.qty), unit_cost: cost ? r4(m.unit_cost) : undefined, value: cost ? r2(m.qty * (m.unit_cost || 0)) : undefined,
     source_type: m.source_type, source_id: m.source_id, reason_code: m.reason_code, note: m.note,
     balance_after: r4(m.balance_after), created_by: m.created_by }));
   return { rows: page, count, page: pg, page_size: ps,
-    totals: { count, in_qty: r4(totIn.reduce((s, m) => s + m.qty, 0)), out_qty: r4(-totOut.reduce((s, m) => s + m.qty, 0)),
-      in_value: cost ? r2(totIn.reduce((s, m) => s + m.qty * (m.unit_cost || 0), 0)) : undefined,
-      out_value: cost ? r2(-totOut.reduce((s, m) => s + m.qty * (m.unit_cost || 0), 0)) : undefined } };
+    totals: { count, in_qty: r4(agg.inq), out_qty: r4(agg.outq),
+      in_value: cost ? r2(agg.inv) : undefined, out_value: cost ? r2(agg.outv) : undefined } };
 };
 RPC.erp_stock_move = (ctx, p) => tx(() => {
   if (!(hasPerm(ctx, 'inventory.adjust_manual') || hasPerm(ctx, 'core'))) raise('ليس لديك صلاحية تعديل المخزون');

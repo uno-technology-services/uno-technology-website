@@ -127,6 +127,7 @@ CREATE TABLE IF NOT EXISTS core_stock_moves(
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
 CREATE UNIQUE INDEX IF NOT EXISTS core_stock_moves_cref ON core_stock_moves(company_id, client_ref) WHERE client_ref IS NOT NULL;
 CREATE INDEX IF NOT EXISTS core_stock_moves_pw ON core_stock_moves(product_id, warehouse_id, seq);
+CREATE INDEX IF NOT EXISTS core_stock_moves_wh_date ON core_stock_moves(warehouse_id, move_date, seq);
 
 CREATE TABLE IF NOT EXISTS core_hold_carts(
   id TEXT PRIMARY KEY, company_id TEXT, branch_id TEXT, name TEXT,

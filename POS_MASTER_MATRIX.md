@@ -478,3 +478,35 @@ All 46 remaining places in 11 client files now use one shared `SHOPDAY()` helper
 
 New suite `tests/panels-smoke.test.js`, 15/15 (real browser, real backend): the older admin panel, the staff home and jobs screens, the storefront, the till shift screen and the ERP invoices screen all load with no uncaught error and render readable content; the helper answers with the Cairo day and converts a 23:30 UTC timestamp to the next Cairo day; and an invoice created a moment earlier appears on the invoices screen.
 Browser regression after the sweep: ERP screens 114, offline cycle 12, reports live 11, double submit 8, drop connection 17.
+
+## Large data — 00:20
+`tests/bench-large-data.test.js` builds a shop with years of history on a fresh database and times the screens a real user opens: 50,000 invoices (100,000 lines, 50,000 payments), 100,000 stock movements across 2,000 products in one warehouse, plus the seeded chart of accounts and demo catalogue. Every case carries a ceiling, so a regression turns the suite red instead of passing quietly.
+
+Measured on that database (admin, local SQLite):
+
+| Screen | Time | Ceiling |
+| --- | --- | --- |
+| Till: open screen settings | 11 ms | 400 ms |
+| Screen meta (stock and purchase screens) | 142 ms | 2500 ms |
+| Till: item search by name | 4 ms | 400 ms |
+| Till: shift open | 3 ms | 600 ms |
+| Till: sell one item (invoice + lines + payment + stock + journal) | 32 ms | 900 ms |
+| Till: drawer expected | 3 ms | 400 ms |
+| Daily sales, 14 days | 19 ms | 1500 ms |
+| Trial balance | 23 ms | 1500 ms |
+| Profit and loss, month | 3 ms | 1500 ms |
+| Item profitability, 30 days | 118 ms | 2000 ms |
+| Stock ledger, page 1 | 52 ms | 800 ms |
+| Stock ledger, one item | 3 ms | 400 ms |
+| Stock ledger, search by item name | 218 ms | 800 ms |
+| Stock ledger, deep page (page 250 at 200/page) | 290 ms | 800 ms |
+| Stock summary | 250 ms | 1200 ms |
+| Purchases list, month | 2 ms | 1200 ms |
+| Journal list, month | 4 ms | 1200 ms |
+
+Correctness on the same database: the daily sales report still adds up to the invoices behind it, and the trial balance is still balanced.
+
+### Fixed: the stock ledger read the whole table — 00:20
+The ledger was the one screen that did not scale. It loaded every movement in the shop into memory (`select * from core_stock_moves order by seq desc`), filtered in JavaScript, then sliced the page out of the array, and its name search ran a separate products lookup per row. On the bench database that was 996 ms for page 1 at 100,000 movements, and it grows with the shop's history: a few years of trading would put it into seconds and hold the whole ledger in memory for every request.
+
+Now the filters, the count, the in/out totals and the page all run in SQL with the search joined to products, plus an index for the common warehouse-and-date view (`core_stock_moves_wh_date`). Same answers, page 1 went from 996 ms to 52 ms, and the deep page and the name search stay under 300 ms. `erp-inventory` 22/22, `staff-api` 77/77 and `concurrency-cases` 38/38 still green after the change.
