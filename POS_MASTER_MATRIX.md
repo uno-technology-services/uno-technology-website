@@ -68,3 +68,8 @@ Replay safety (purchase, receipt, payment, sale idem), over-receive and overpay 
 short treasury refusal, payment before approval refusal, one entry per document, parent-account
 and zero-value and memo-less manual entries refused, draft discard, closed-period refusal for both
 manual entries and POS sales, and rollback leaves no half-written row or stock movement.
+
+## M2 follow-ups (10:06)
+- Customer display: already implemented in the M2 bundle (go('display') opens pos.html#display, BroadcastChannel cart feed, renderDisplay). No work needed; the earlier note was stale.
+- pos2-pay return trip: fine. The sale clears the pos2 cart and "new"/"back" return to pos.html, and the till shell does not persist a cart in live mode, so no stale lines come back.
+- Keyboard shortcut added: Alt+S opens the open-shift sheet when no shift is open and the shift-close sheet when one is, plus a line in the F1 help sheet. Verified in the browser both ways.

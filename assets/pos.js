@@ -1101,6 +1101,12 @@ function initKeyboard() {
       F9: () => openDrawerNoSale(),
       F10: () => reprintLast()
     };
+    /* Alt+S: open or close the shift without hunting for the pill (M2 follow-up) */
+    if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      if (state.shift && state.shift.status === 'open') openShiftClose(); else openSheet('open-shift');
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') { e.preventDefault(); reprintLast(); return; }
     if (map[e.key]) { e.preventDefault(); map[e.key](); return; }
 
@@ -2794,6 +2800,7 @@ SHEETS.help = function () {
     ['F9', T('فتح الدرج', 'Open drawer')], ['F10', T('إعادة طباعة', 'Reprint')],
     ['/', T('تركيز البحث', 'Focus search')], ['Enter', T('تأكيد', 'Confirm')],
     ['+ / −', T('كمية السطر', 'Line quantity')], ['Del', T('حذف السطر', 'Delete line')],
+    ['Alt+S', T('فتح / إغلاق الوردية', 'Open / close shift')],
     ['Esc', T('إغلاق', 'Close')]
   ];
   const role = ROLES[(state.shift && state.shift.cashierRole) || 'cashier'];
