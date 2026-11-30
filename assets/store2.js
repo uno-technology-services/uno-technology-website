@@ -260,7 +260,9 @@
     var nav = (U.err ? '<p class="err" id="s2err" role="alert" tabindex="-1">' + esc(U.err) + '</p>' : '') + '<div class="sn">' + (U.step > 0 ? '<button class="ghost" data-a="back">' + L('رجوع', 'Back') + '</button>' : '<a class="ghost lk" href="' + href('cart') + '">' + L('للسلة', 'To cart') + '</a>') + (U.step < 3 ? '<button class="add" data-a="next">' + L('التالي', 'Next') + '</button>' : '<button class="add" data-a="place"' + (U.busy ? ' disabled' : '') + '>' + (U.busy ? L('جاري الإرسال', 'Sending') : L('تأكيد الطلب', 'Confirm order')) + '</button>') + '</div>';
     return h + st + '<div class="cartpage"><section class="box">' + body + nav + '</section>' + summary('', true) + '</div>' + foot() + '</div>';
   }
+  function goTrack() { var el = root.querySelector('[data-f="trackNo"]'); var tv = el ? el.value.trim() : ''; if (/^\d{1,12}$/.test(tv)) location.href = href('confirm', { order: tv }); }
   function confirmV() {
+    if (!D.order) return '<div class="wrap"><div class="card" style="padding:18px;max-width:520px;margin:24px auto"><h1 style="margin:0 0 10px">' + L('تتبع طلبك', 'Track your order') + '</h1><form data-tf="track"><label class="fld"><span>' + L('رقم الطلب', 'Order number') + '</span><input inputmode="numeric" data-f="trackNo" value="" autocomplete="off"></label><div class="row" style="margin-top:10px"><button class="add cta" type="submit" data-a="track">' + L('تتبع', 'Track') + '</button></div></form></div>' + foot() + '</div>';
     var h = '<div class="wrap"><div class="ok-wrap"><div class="okc" aria-hidden="true"><span class="ring"></span>' + ic('chk') + '</div><h1>' + L('تم استلام طلبك', 'Your order is received') + dtag() + '</h1>';
     if (D.order) h += '<p class="note" style="font-size:14px">' + L('رقم الطلب', 'Order number') + ': <b class="num">' + esc(D.order) + '</b></p>';
     if (D.track && D.track.status) {
@@ -345,6 +347,7 @@
     if (a === 'lang') { lang = lang === 'ar' ? 'en' : 'ar'; wr('uno-lang', lang); }
     else if (a === 'theme') { theme = theme === 'dark' ? 'light' : 'dark'; wr('uno-theme', theme); }
     else if (a === 'retry') { loadPage(); return; }
+    else if (a === 'track') { e.preventDefault(); goTrack(); return; }
     else if (a === 'tip') U.tip = !U.tip;
     else if (a === 'panel') { U.panel = U.panel === v ? '' : v; if (v) U.retSel = '[data-a="panel"][data-v="' + v + '"]'; U.retIdx = Array.prototype.indexOf.call(root.querySelectorAll(U.retSel), b); }
     else if (a === 'fav') { toggle(FAV, id); saveFav(); if (page === 'favorites') loadPage(); }
@@ -390,6 +393,7 @@
     else return;
     render(); window.scrollTo(0, y); if (again) loadPage();
   });
+  root.addEventListener('submit', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-tf') === 'track') { e.preventDefault(); goTrack(); } });
   root.addEventListener('input', function (e) {
     var t = e.target, f = t.getAttribute && t.getAttribute('data-f'); if (!f) return;
     if (f === 'q') U.q = t.value; else if (f === 'minPrice' || f === 'maxPrice') U.f[f] = t.value; else if (f === 'coupon') U.coupon = t.value; else if (t.tagName === 'INPUT' && Object.prototype.hasOwnProperty.call(U.form, f)) U.form[f] = t.value;
