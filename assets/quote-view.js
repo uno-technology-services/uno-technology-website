@@ -1,4 +1,4 @@
-/* quote-view v1: reads ?t=<token>, calls quote_public_get (anon), renders the quote with textContent only. Never sends anything. */
+/* quote-view v2 (error msg bilingual + Arabic wording): reads ?t=<token>, calls quote_public_get (anon), renders the quote with textContent only. Never sends anything. */
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
@@ -6,7 +6,7 @@
   var T = {
     ar: { title: 'عرض سعر', no: 'رقم العرض', cust: 'العميل', valid: 'صالح حتى', status: 'الحالة', item: 'البند', qty: 'الكمية', price: 'السعر', amt: 'المبلغ',
       sub: 'الإجمالي قبل الخصم', disc: 'الخصم', vat: 'ضريبة القيمة المضافة', total: 'الإجمالي', print: 'طباعة / حفظ PDF', wa: 'مشاركة واتساب', cur: 'ج.م',
-      st: { draft: 'مسودة', sent: 'مُرسل', accepted: 'مقبول', rejected: 'مرفوض', expired: 'منتهي' }, bad: 'هذا الرابط غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا من الشركة.', load: 'جارٍ التحميل…', foot: 'عرض السعر للاطلاع ولا يُعد فاتورة.', share: 'عرض سعر من ' },
+      st: { draft: 'مسودة', sent: 'مُرسل', accepted: 'مقبول', rejected: 'مرفوض', expired: 'منتهي' }, bad: 'الرابط ده مش صحيح أو صلاحيته انتهت. كلّم الشركة اللي بعتهولك واطلب منهم رابط جديد.', load: 'جارٍ التحميل…', foot: 'عرض السعر للاطلاع ولا يُعد فاتورة.', share: 'عرض سعر من ' },
     en: { title: 'Quotation', no: 'Quote no.', cust: 'Customer', valid: 'Valid until', status: 'Status', item: 'Item', qty: 'Qty', price: 'Price', amt: 'Amount',
       sub: 'Subtotal', disc: 'Discount', vat: 'VAT', total: 'Total', print: 'Print / Save PDF', wa: 'Share on WhatsApp', cur: 'EGP',
       st: { draft: 'Draft', sent: 'Sent', accepted: 'Accepted', rejected: 'Rejected', expired: 'Expired' }, bad: 'This link is invalid or has expired. Ask the company for a new one.', load: 'Loading…', foot: 'This quotation is not an invoice.', share: 'Quotation from ' }
@@ -17,7 +17,7 @@
   function money(n) { return Number(n || 0).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + D.cur; }
   function num(n) { return Number(n).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US'); }
   var root = $('#qw');
-  function fail() { root.textContent = ''; root.appendChild(el('div', 'msg', D.bad)); }
+  function fail() { root.textContent = ''; var m = el('div', 'msg'); m.appendChild(el('div', '', D.bad)); var ob = (lang === 'ar' ? T.en : T.ar).bad; var o = el('div', '', ob); o.style.cssText = 'margin-top:10px;font-size:13px;color:var(--mut);direction:' + (lang === 'ar' ? 'ltr' : 'rtl'); m.appendChild(o); root.appendChild(m); }
   var tok = (new URLSearchParams(location.search).get('t') || '').toLowerCase();
   if (!/^[0-9a-f]{64}$/.test(tok) || !window.UNO_CFG || !window.fetch) return fail();
   root.appendChild(el('div', 'msg', D.load));
