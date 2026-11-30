@@ -47,7 +47,10 @@ Validation baseline: offline render 8/8, functional 12/12 (prototype-level; beco
 | Manual journal (draft -> approve/discard) | done (0114 API) |
 | ERP dashboard cards | no "غير متاح الآن" left; real numbers verified in the browser |
 
-Notes: auto_post_enabled is ON for the local demo build (prod default is off); an opening
-journal for the seeded stock keeps the trial balance tied to the stock ledger.
-Gap: POS cash sits in the shift drawer, not a treasury, so the cash GL only ties the
-treasuries after shift cash is moved to one (pos_cash_move/shift_close hooks not ported yet).
+Notes: auto_post_enabled is ON for the local demo build. Prod's default is OFF, so this is a
+conscious switch at rollout: on prod these screens show zeros until someone turns posting on.
+An opening journal for the seeded stock keeps the trial balance tied to the stock ledger.
+POS drawer hooks are in (9:52): drawer moves post to cash / suspense / custody by type, shift
+close posts the shortage or surplus. The drawer is NOT a treasury, same as upstream, so the
+"cash GL ties treasuries" diagnostic only holds while no drawer cash is outstanding; the
+treasury screens show only real treasury money.

@@ -124,6 +124,22 @@ const rpc = async (tok, name, p) => {
     const tb3 = await rpc(adm, 'erp_trial_balance');
     ok('trial balance balanced after the return', tb3.d.balanced === true, tb3.d);
 
+    /* drawer cash move and shift close post their own entries */
+    const mv = await rpc(cash, 'pos_cash_move', { type: 'pay_out', amount: 20, reason: 'مصروف بسيط', idem: 'acc-cm-1' });
+    ok('drawer pay-out accepted', mv.s === 200 && mv.d.voucher, mv.d);
+    const jl3 = await rpc(adm, 'erp_journal_list', { range: 'all', source: 'treasury' });
+    ok('drawer move posts a treasury-group entry', jl3.d.rows.some((r) => r.lines.some((l) => l.acct === '110902' && l.dr === 20)
+      && r.lines.some((l) => l.acct === '110101' && l.cr === 20)), jl3.d.rows.map((r) => r.no));
+    const exp2 = await rpc(cash, 'pos_shift_expected');
+    const expCash = exp2.d.expected != null ? exp2.d.expected : exp2.d.expected_cash;
+    const cl = await rpc(cash, 'pos_shift_close', { counted: Number(expCash) - 5, note: 'فرق بسيط' });
+    ok('shift closes with a 5 shortage', cl.s === 200 && cl.d.diff === -5, cl.d);
+    const jl4 = await rpc(adm, 'erp_journal_list', { range: 'all', source: 'treasury' });
+    ok('shift shortage posts Dr cash shortage / Cr cash', jl4.d.rows.some((r) => r.lines.some((l) => l.acct === '500704' && l.dr === 5)
+      && r.lines.some((l) => l.acct === '110101' && l.cr === 5)), jl4.d.rows.map((r) => r.no));
+    const tb4 = await rpc(adm, 'erp_trial_balance');
+    ok('trial balance balanced after drawer moves', tb4.d.balanced === true, tb4.d);
+
     /* manual journal entry: draft then approve */
     const man = await rpc(adm, 'rpc_journal_manual_create', { memo_ar: 'قيد افتتاحي', entry_date: new Date().toISOString().slice(0, 10),
       lines: [{ account_code: '110101', debit: 10 }, { account_code: '3001', credit: 10 }] });

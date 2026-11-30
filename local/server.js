@@ -219,6 +219,7 @@ RPC.pos_shift_close = (ctx, p) => tx(() => {
   const sc = db.prepare("select count(*) v from core_sales_docs where shift_id=? and status in ('issued','paid')").get(s.id).v;
   db.prepare("update core_shifts set closed_at=?,status='closed',expected_cash=?,counted_cash=?,diff=?,sales_total=?,sales_count=?,note=? where id=?")
     .run(now(), expected, counted, diff, st, sc, note || null, s.id);
+  accounting.hookShiftClose(s.id, diff);
   audit(ctx, 'pos_shift_close', 'shift', s.id, { expected, counted, diff });
   return { shift_id: s.id, expected, counted, diff, sales: st, count: sc };
 });
@@ -245,6 +246,7 @@ RPC.pos_cash_move = (ctx, p) => tx(() => {
   if (type === 'expense')
     db.prepare("insert into core_expenses(id,category,description,amount,method) values(?,?,?,?,'cash')")
       .run(uuid(), 'POS', reason + ' (' + voucher + ')', amount);
+  accounting.hookCashMove(id);
   audit(ctx, 'pos_cash_move', 'cash_move', voucher, { type, amount, reason });
   return { id, voucher, expected: posExpected(s.id) };
 });

@@ -215,6 +215,25 @@ module.exports = function install(a) {
         ? [{ role: cash, debit: r2(amt), doc_ref: no, description_ar: 'قبض ' + no }, { role: 'ar_suspense', credit: r2(amt), doc_ref: no, description_ar: party || no }]
         : [{ role: 'ar_sundries', debit: r2(amt), doc_ref: no, description_ar: party || no }, { role: cash, credit: r2(amt), doc_ref: no, description_ar: 'صرف ' + no }] });
   }
+  function hookCashMove(id) {
+    const m = one('select * from core_cash_moves where id=?', id);
+    if (!m || !autoPost()) return;
+    const dr = { expense: 'ar_sundries', pay_in: 'ar_cash_main', pay_out: 'ar_suspense', safe_drop: 'ar_cash_custody' }[m.type];
+    const cr = m.type === 'pay_in' ? 'ar_suspense' : 'ar_cash_main';
+    const ref = m.voucher_no || '';
+    accPostEntry({ entry_date: today(), entry_kind: 'cash_move', source_type: 'cash_move', source_id: id,
+      memo_ar: 'حركة درج ' + ref + ' ' + (m.reason || ''),
+      lines: [{ role: dr, debit: r2(m.amount), doc_ref: ref, description_ar: m.reason || 'حركة درج' },
+        { role: cr, credit: r2(m.amount), doc_ref: ref, description_ar: m.reason || 'حركة درج' }] });
+  }
+  function hookShiftClose(shiftId, diff) {
+    const d = r2(diff || 0);
+    if (!autoPost() || d === 0) return;
+    accPostEntry({ entry_date: today(), entry_kind: 'shift_diff', source_type: 'shift_close', source_id: shiftId,
+      memo_ar: d < 0 ? 'عجز نقدية وردية' : 'زيادة نقدية وردية',
+      lines: [{ role: d < 0 ? 'ar_cash_shortage' : 'ar_cash_main', debit: Math.abs(d), description_ar: 'فرق جرد الدرج' },
+        { role: d < 0 ? 'ar_cash_main' : 'ar_count_surplus', credit: Math.abs(d), description_ar: 'فرق جرد الدرج' }] });
+  }
   function hookExpense(expId) {
     const x = one('select * from core_expenses where id=?', expId);
     if (!x || !autoPost()) return;
@@ -225,5 +244,5 @@ module.exports = function install(a) {
   }
 
   return { accPeriodFor, accRole, accPostEntry, accFinalizeEntry, autoPost, r4, today, all, one, run,
-    hookSale, hookReceipt, hookReturn, hookPurchaseReceipt, hookPurchaseApprove, hookSupplierPayment, hookTransfer, hookVoucher, hookExpense, cashRole };
+    hookSale, hookReceipt, hookReturn, hookPurchaseReceipt, hookPurchaseApprove, hookSupplierPayment, hookTransfer, hookVoucher, hookExpense, hookCashMove, hookShiftClose, cashRole };
 };
