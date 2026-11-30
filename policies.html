@@ -23,8 +23,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function draw(){var t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  t1.textContent=t.h;t2.textContent=t.s;bk.textContent=t.bk;lg.textContent=t.lg;
  if(!data){ps.innerHTML='<p>'+esc(t.err)+'</p>';return}
- var items=['returns','shipping','warranty','terms'].filter(function(k){return data[k]}).map(function(k){var p=data[k];return{id:k,title:p.title[lang]||p.title.ar,body:p.body[lang]||p.body.ar,ph:!!p.placeholder}});
- if(!data.terms)items.push({id:'terms',title:t.terms,body:t.tt,ph:true});
+ var items=['returns','shipping','warranty','terms'].filter(function(k){return data[k]}).map(function(k){var p=data[k];return{id:k,title:p.title[lang]||p.title.ar,body:p.placeholder!==false?(lang==='en'?'This policy is being prepared and will be published here soon.':'هذه السياسة قيد الإعداد وسيتم نشرها هنا قريبًا.'):(p.body[lang]||p.body.ar),ph:false}});
+ if(!data.terms)items.push({id:'terms',title:t.terms,body:t.tt,ph:false});
  nv.innerHTML=items.map(function(i){return'<a href="#'+i.id+'">'+esc(i.title)+'</a>'}).join('');
  ps.innerHTML=items.map(function(i){return'<section id="'+i.id+'"><h2>'+esc(i.title)+(i.ph?'<span class="ph">'+esc(t.ph)+'</span>':'')+'</h2><p>'+esc(i.body).replace(/\n/g,'<br>')+'</p></section>'}).join('');
  if(location.hash){var e=document.getElementById(location.hash.slice(1));e&&e.scrollIntoView()}}
