@@ -378,7 +378,7 @@ async function main() {
   const emptyFor = {
     'accounting.pnl': { rpc: 'erp_pnl', body: { range: 'all', from: '2020-01-01', to: '2020-01-31', basis: 'accrual', currency: 'EGP', sales: 0, cogs: 0, gross: 0, gross_pct: 0, expenses: [], total_expenses: 0, net: 0, net_pct: 0 }, expect: 'الأرباح والخسائر' },
     'accounting.vat': { rpc: 'erp_vat_report', body: { from: '2020-01-01', to: '2020-01-31', range: 'all', sales_base: 0, output: 0, input: 0, net: 0 }, expect: 'ضريبة القيمة المضافة' },
-    'accounting.chart': { rpc: 'erp_chart_list', body: { rows: [] }, expect: 'لم يُجهَّز بعد' },
+    'accounting.chart': { rpc: 'erp_chart_list', body: { rows: [] }, expect: '0 حساب' }, /* override UI: empty list + footer count */
     'accounting.fiscal': { rpc: 'erp_fiscal_years_list', body: { rows: [] }, expect: 'لا توجد سنوات مالية بعد' }
   };
   for (const sid of Object.keys(emptyFor)) {
@@ -464,6 +464,43 @@ async function main() {
   }, null, { timeout: 25000 });
   ok('login: admin signs in through the form and the ERP mounts', (await pl.$('.uerp .page .page-title, .uerp .page .u2d-h1, .uerp .page h1')) !== null, 'no title after mount');
   noUncaught('login', pl);
+
+  /* ================= mobile (390px) visual pass on the screens this task owns live ================= */
+  const ctxM = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ar-EG', isMobile: true, hasTouch: true });
+  await ctxM.addInitScript((s) => { try { localStorage.setItem('uno_sess', JSON.stringify(s)); } catch (e) {} },
+    { access_token: admSess.access_token, refresh_token: admSess.refresh_token,
+      expires_at: Math.floor(Date.now() / 1000) + 3500, email: admSess.user.email, uid: admSess.user.id, signed_at: Date.now() });
+  await ctxM.route('**/*', (route) => {
+    const h = new URL(route.request().url()).hostname;
+    if (h === '127.0.0.1' || h === 'localhost') return route.continue();
+    return route.abort();
+  });
+  const pm = await ctxM.newPage(); watch(pm);
+  for (const sid of ['purchasing.new', 'purchasing.invoice?id=' + invA, 'purchasing.supplier?id=sup-demo1', 'accounting.fiscal', 'purchasing.invoices', 'accounting.treasuries']) {
+    const parts = sid.split('?');
+    await gotoScreen(pm, parts[0], parts[1] ? Object.fromEntries(new URLSearchParams(parts[1])) : undefined);
+    await shot(pm, 'm.' + parts[0]);
+  }
+  /* horizontal overflow check: no element wider than the viewport on my live screens */
+  for (const sid of ['purchasing.new', 'purchasing.invoice?id=' + invA, 'purchasing.supplier?id=sup-demo1', 'accounting.fiscal']) {
+    const parts = sid.split('?');
+    await gotoScreen(pm, parts[0], parts[1] ? Object.fromEntries(new URLSearchParams(parts[1])) : undefined);
+    const wide = await pm.evaluate(() => {
+      const bad = [];
+      document.querySelectorAll('.uerp .page *').forEach((el) => { /* screen content only; the shell sidebar is off-canvas by design */
+        const r = el.getBoundingClientRect();
+        const inScroller = (() => { for (let p = el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll') return true; } return false; })();
+        if (r.width > 0 && (r.right > 391 || r.left < -1) && !inScroller) {
+          const t = (el.className && el.className.baseVal === undefined ? String(el.className) : el.tagName);
+          if (bad.length < 5) bad.push(t + '@' + Math.round(r.right));
+        }
+      });
+      return bad;
+    });
+    ok('mobile 390: no horizontal overflow on ' + parts[0], wide.length === 0, wide.join(', '));
+  }
+  noUncaught('mobile', pm);
+  await ctxM.close();
 
   /* ================= teardown ================= */
   await ctxA.close(); await ctxC.close(); await ctxL.close();
