@@ -428,3 +428,16 @@ Also proved, all green:
 - A manager approval token cannot be spent twice, cannot be spent on a second sale, is refused past its five minutes, and cannot be used by a different person; retrying the same sale is still one sale.
 - A user row changed under an open session (renamed) keeps the same rights and gains none; a role change in the database takes effect on the open session.
 Regression: role revoke 20, manual trails 30, m3-auth 40, staff perms 17, staff api 77, staff e2e 63, staff cross-review 19, staff dupes 22, pos2-api 113, full cycle 43, local edge 10, day with jobs 22, concurrency 38, recovery 254, reports depth 22, accounting 47/24, expense 15, inventory 22, receivables 18, hardening 44, ERP screens 114, offline cycle 12.
+
+## Returns and voids through the drawer — 00:01
+New suite `tests/returns-drawer.test.js`, 35/35 in both configurations.
+- A cashier is refused at the return function; the manager takes a partial return and the refund comes out of the operator's own drawer in cash, to the piaster.
+- The stock comes back once; the same return sent twice is one return, the drawer does not move twice and the stock does not come back twice (one return row, one return line).
+- Closing out the invoice from a second drawer: the refund leaves the drawer of whoever handled it, not the first one.
+- Returning more than was sold is refused; an invoice past the 14-day window is refused with `WINDOW` and goes through with the manager approval token.
+- Voiding a paid cash invoice: the money returns to the drawer it came from, the invoice is marked cancelled, a second void is refused, and an invoice that already has returns cannot be voided (only returned).
+- The drawer matches its own movements to the piaster; the books balance; no posted entry is lopsided; the returns account (400201) carries the refunds; the stock ledger still matches the inventory account.
+
+### What I checked and found, honestly
+I suspected void was unreachable because no seeded role carries `pos_void`. It is reachable: `hasPerm` already treats `core` as every permission, so the admin path worked all along, and a manager gets there with the approval token (the intended two-person rule). To stay faithful to the upstream text I made both functions say `pos_void or core` / `pos_return or core` explicitly, and made the admin's nine till keys explicit in the seed and in a guarded grant migration for databases created before them. No behaviour changed; nothing was broken.
+Regression: pos2-api 113, full cycle 43, hardening 44, accounting 47, reports depth 22, staff perms 17, security pass 42.

@@ -80,4 +80,6 @@ INSERT OR IGNORE INTO perm_registry(role,perm) VALUES
  ('manager','purchases.view'),('manager','purchases.create'),('manager','purchases.receive'),
  ('manager','accounting.view'),('manager','treasury.pay'),('manager','accounting.voucher'),
  ('admin','receivables.view'),('admin','receivables.collect'),
- ('manager','receivables.view'),('manager','receivables.collect');
+ ('manager','receivables.view'),('manager','receivables.collect'),
+ ('admin','pos_sell'),('admin','pos_discount'),('admin','pos_return'),('admin','pos_return_noinv'),('admin','pos_void'),
+ ('admin','pos_credit'),('admin','pos_cash_move'),('admin','pos_close_shift'),('admin','pos_report');

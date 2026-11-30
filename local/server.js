@@ -51,6 +51,14 @@ db.exec(fs.readFileSync(path.join(ROOT, 'staff_schema.sql'), 'utf8'));
   }
 }
 db.exec(fs.readFileSync(path.join(ROOT, 'staff_seed.sql'), 'utf8'));
+/* Upstream 0102 grants the admin the nine till keys. A database created before that line existed here
+   has no pos_void at all, which made the void function unreachable for everyone. Add what is missing. */
+{
+  const nine = ['pos_sell', 'pos_discount', 'pos_return', 'pos_return_noinv', 'pos_void', 'pos_credit', 'pos_cash_move', 'pos_close_shift', 'pos_report'];
+  const have = new Set(db.prepare("select perm from perm_registry where role='admin'").all().map((r) => r.perm));
+  const add = db.prepare("insert or ignore into perm_registry(role,perm) values('admin',?)");
+  for (const k of nine) if (!have.has(k)) add.run(k);
+}
 /* signing out has to mean the token in the world stops working, not that the phone forgets it */
 db.exec('create table if not exists auth_revoked(jti text primary key, user_id text, expires_at integer)');
 
@@ -421,7 +429,7 @@ RPC.pos_sale = (ctx, p) => tx((xid) => {
   return { id: docId, number: issued.num, total, paid, due: Math.max(due, 0), change };
 });
 RPC.pos_return = (ctx, p) => tx((xid) => {
-  if (!hasPerm(ctx, 'pos_return')) raise('ليس لديك صلاحية المرتجعات');
+  if (!(hasPerm(ctx, 'pos_return') || hasPerm(ctx, 'core'))) raise('ليس لديك صلاحية المرتجعات');
   const idem = nn(p.idem);
   if (idem) {
     const r = db.prepare('select * from core_returns where idem_key=? and company_id=?').get(idem, COMPANY);
@@ -493,7 +501,7 @@ RPC.pos_return = (ctx, p) => tx((xid) => {
   return { id: retId, number: num, total: tot, refund_cash: cashRefund, credit_note: cn, due_reduced: dueRed, method: pm };
 });
 RPC.pos_void = (ctx, p) => tx((xid) => {
-  if (!hasPerm(ctx, 'pos_void')) raise('ليس لديك صلاحية إلغاء الفاتورة');
+  if (!(hasPerm(ctx, 'pos_void') || hasPerm(ctx, 'core'))) raise('ليس لديك صلاحية إلغاء الفاتورة');
   const reason = String(p.reason || '').trim().slice(0, 200);
   if (!reason) raise('اكتب سبب الإلغاء');
   const mode = String(p.refund_mode || 'cash').toLowerCase();
