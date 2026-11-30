@@ -400,3 +400,13 @@ New suite `tests/role-revoke.test.js`, 20/20 (real backend, both configurations)
 ### Defect found and fixed: stopping someone changed nothing
 `ctxOf` looked up the role without reading `admin_roles.active`, and the sign-in path never checked it either, so a person removed from the staff list kept every right for as long as their phone held a token, could sign in again with their old password, and could keep refreshing forever. Proved against the old code: a stopped cashier rang `INV-00002` and a stopped manager kept the manager-only action. The role row's `active` flag is now checked on every request, at sign-in and at refresh; a stopped refresh clears that user's sessions; the refusal is written to the audit trail once per person per five minutes; and the client ends the session with reason `account_disabled` and says "الحساب موقوف، راجع المدير" rather than a wrong-password message.
 Regression: m3-auth 40/40 (both flags), role revoke 20/20 (both flags), staff perms 17, staff api 77, pos2-api 113, full cycle 43, local edge 10, day with jobs 22, concurrency 38, recovery 254, hardening 44.
+
+## Hand-made money and stock movements leave one balanced trail — 23:56
+New suite `tests/manual-trails.test.js`, 30/30 in both configurations.
+- Cash in and cash out by hand: the drawer's expected amount follows each one, one movement row each, and the same request sent twice is one movement with the drawer unchanged.
+- Opening stock entered by hand: one ledger movement, the level rises by exactly the entered quantity once, and a repeat writes nothing.
+- A downward adjustment: the level falls by exactly the amount, and the stock ledger's value moves by the same 800 the inventory account did (+1000 opening, -200 damage).
+- A treasury opened with a starting balance, then a treasury expense: the balance falls once, one treasury movement, a repeat is a replay.
+- A transfer between two treasuries: exactly two legs, one out and one in, a repeat is a replay.
+- At the end: the trial balance is balanced, no posted entry is lopsided, no journal line is orphaned, and the drawer holds exactly the two movements that were made by hand.
+No defect here: the idempotency keys on `pos_cash_move`, `erp_stock_move`, `erp_expense_create` and `erp_treasury_transfer` all hold, and the hooks post one balanced entry per movement.
