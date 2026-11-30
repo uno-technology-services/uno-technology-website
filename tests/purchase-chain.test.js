@@ -136,9 +136,61 @@ const q1 = (sql, ...a) => { const d = new DatabaseSync(DB); try { return d.prepa
       rpc(at, 'erp_purchase_pay', { id: po2.d.invoice, amount: t2, treasury_id: tre.id, client_ref: 'pc-2-p', method: 'cash' })]);
     ok('the same payment pressed twice pays once', q1('select count(*) c from core_supplier_payments where purchase_id=?', po2.d.invoice).c === 1, pays.map((x) => [x.s, x.d.replay]));
     ok('the second invoice is paid', q1('select status from core_purchases where id=?', po2.d.invoice).status === 'paid');
+    /* a third invoice arrives only in part, so it is still waiting for goods, not for approval */
+    const payload3 = { supplier_id: 'sup-demo1', warehouse_id: 'wh-1', lines: [{ product_id: 'p-water', qty: 10, unit_cost: 20 }], post: true };
+    const po3 = await rpc(mt, 'erp_purchase_create', { payload: payload3, client_ref: 'pc-3' });
+    const l3 = q('select * from core_purchase_lines where purchase_id=?', po3.d.invoice);
+    const rec3 = await rpc(mt, 'erp_purchase_receive', { id: po3.d.invoice, client_ref: 'pc-3-r', lines: [{ line_id: l3[0].id, received_qty: 4 }] });
+    ok('a part of the third invoice arrives', rec3.s === 200, rec3);
+    ok('the third invoice is only partially received', q1('select status from core_purchases where id=?', po3.d.invoice).status === 'partially_received');
+
+    /* the list's tabs must agree with the workflow: one invoice is one piece of work, in one tab.
+     A fully received bill waits for financial approval; a partially received one still waits for goods. */
+  {
+    const lst = await rpc(at, 'erp_purchase_list', { range: 'all' });
+    const counts = (lst.d && lst.d.counts) || {};
+    const byNo = {};
+    for (const r of (lst.d.rows || [])) byNo[r.no] = r;
+    const recvOnly = Object.values(byNo).filter((r) => r.status === 'received').length;
+    const partial = Object.values(byNo).filter((r) => r.status === 'partially_received').length;
+    ok('the awaiting-approval count is exactly the fully received bills', Number(counts.approval) === recvOnly, { counts, recvOnly });
+    const awaitingList = await rpc(at, 'erp_purchase_list', { range: 'all', status: 'approval' });
+    ok('the awaiting-approval tab lists only fully received bills',
+      (awaitingList.d.rows || []).every((r) => r.status === 'received'), (awaitingList.d.rows || []).map((r) => r.status));
+    ok('a partially received bill is not counted twice (approval tab)', partial === 0 || Number(counts.approval) === recvOnly, { counts, partial });
+    /* a fourth invoice is approved and part paid: it is money we still owe, so it must sit in one tab too */
+    const payload4 = { supplier_id: 'sup-demo1', warehouse_id: 'wh-1', lines: [{ product_id: 'p-water', qty: 10, unit_cost: 40 }], post: true };
+    const po4 = await rpc(mt, 'erp_purchase_create', { payload: payload4, client_ref: 'pc-4' });
+    const l4 = q('select * from core_purchase_lines where purchase_id=?', po4.d.invoice);
+    await rpc(mt, 'erp_purchase_receive', { id: po4.d.invoice, client_ref: 'pc-4-r', lines: [{ line_id: l4[0].id, received_qty: 10 }] });
+    await rpc(at, 'erp_purchase_approve', { id: po4.d.invoice });
+    const t4 = q1('select total from core_purchases where id=?', po4.d.invoice).total;
+    const pay4 = await rpc(at, 'erp_purchase_pay', { id: po4.d.invoice, amount: r2(t4 / 4), treasury_id: tre.id, client_ref: 'pc-4-p', method: 'cash' });
+    ok('a quarter of the fourth invoice is paid', pay4.s === 200, pay4);
+    ok('the fourth invoice is part paid', q1('select status from core_purchases where id=?', po4.d.invoice).status === 'partially_paid');
+    const settlingList = await rpc(at, 'erp_purchase_list', { range: 'all', status: 'settling' });
+    const settlingNos = (settlingList.d.rows || []).map((r) => r.no);
+    ok('a part paid bill sits in the awaiting-settlement tab', settlingNos.includes(po4.d.no), settlingNos);
+    const all4 = await rpc(at, 'erp_purchase_list', { range: 'all' });
+    const c4 = all4.d.counts || {};
+    const tabSum = ['awaiting', 'approval', 'settling', 'paid', 'draft', 'cancelled'].reduce((a, k) => a + Number(c4[k] || 0), 0);
+    ok('every invoice sits in exactly one tab', tabSum === Number(c4.all), { c4, tabSum });
+    const seen = {};
+    for (const tab of ['awaiting', 'approval', 'settling', 'paid', 'draft', 'cancelled']) {
+      const rr = (await rpc(at, 'erp_purchase_list', { range: 'all', status: tab })).d.rows || [];
+      for (const r of rr) { seen[r.no] = (seen[r.no] || 0) + 1; }
+    }
+    ok('no invoice appears in two tabs', Object.values(seen).every((v) => v === 1) && Object.keys(seen).length === Number(c4.all), seen);
+
+    const receiptList = await rpc(at, 'erp_purchase_list', { range: 'all', status: 'awaiting' });
+    const receiptNos = (receiptList.d.rows || []).map((r) => r.no);
+    ok('the partially received bill is waiting for goods', partial === 1 && receiptNos.includes(po3.d.no), { partial, receiptNos });
+    ok('the partially received bill is not in the awaiting-approval tab', !(awaitingList.d.rows || []).some((r) => r.no === po3.d.no));
+  }
+
   } catch (e) { fail++; console.log('FAIL suite threw', e && e.message); }
   await stop();
   for (const x of ['', '.secret']) try { fs.unlinkSync(DB + x); } catch (e) {}
-  console.log('\n== purchase chain: ' + pass + ' passed, ' + fail + ' failed ==');
+console.log('\n== purchase chain: ' + pass + ' passed, ' + fail + ' failed ==');
   process.exit(fail ? 1 : 0);
 })();

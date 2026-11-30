@@ -676,6 +676,10 @@ html .uerp .tbl .id-s{ white-space:nowrap; }
   /* the supplier's own name is the row's identity on a phone: it wraps instead of turning into "شر…" */
   html .uerp .tbl .id-cell .id-t{ white-space:normal; overflow:visible; text-overflow:clip;
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.35 }
+  /* the doc cell's second line is "warehouse · supplier" and a long supplier name was clipped to "شر…".
+     On a phone that line is the row's identity, so it wraps as far as the name needs; two lines still cut it. */
+  html .uerp .tbl .u2i-sub, html .uerp .u2i-tbl .u2i-sub{ white-space:normal; overflow:visible; text-overflow:clip;
+    display:block; overflow-wrap:anywhere; line-height:1.35 }
   html .uerp .tbl .id-cell .id-s, html .uerp .tbl td > .id-s{ white-space:normal; overflow:visible; text-overflow:clip;
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.35 }
 }
@@ -740,7 +744,7 @@ html .uerp .tbl .id-s{ white-space:nowrap; }
 .u2i-tbl tbody tr{ cursor:pointer; transition:background-color .14s var(--ease); }
 .u2i-tbl tbody tr:hover td{ background:var(--surface-2); }
 .u2i-tbl .c-doc b{ display:block; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.u2i-tbl .c-sup{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink); font-weight:600; }
+.u2i-tbl .c-sup{ white-space:normal; overflow-wrap:anywhere; color:var(--ink); font-weight:600; line-height:1.4; }
 .u2i-sub{
   display:block; font-size:12px; font-weight:600; color:var(--ink-3); margin-block-start:2px;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
@@ -749,7 +753,10 @@ html .uerp .tbl .id-s{ white-space:nowrap; }
 .u2i-tbl .c-amt, .u2i-tbl .c-rem{ text-align:end; white-space:nowrap; }
 .u2i-tbl th.c-amt, .u2i-tbl th.c-rem{ text-align:end; }
 .u2i-tbl .c-rem.is-due{ color:var(--warn-ink); font-weight:800; }
-.u2i-tbl .c-st{ white-space:nowrap; }
+.u2i-tbl .c-st{ white-space:nowrap; overflow:hidden; }
+/* "received · awaiting approval" is wider than the state column; the chip wraps inside it instead of
+   painting its text over the total next door */
+.u2i-tbl .c-st .u2d-chip{ max-width:100%; white-space:normal; text-align:center; line-height:1.3; vertical-align:middle; }
 .u2i-sm{ display:none; }
 .u2i-foot{ margin:0; padding:10px 12px 12px; font-size:12px; color:var(--ink-3); border-block-start:1px solid var(--line-soft); }
 .u2i-empty{ display:flex; flex-direction:column; align-items:center; gap:9px; padding:34px 16px; color:var(--ink-3); text-align:center; }

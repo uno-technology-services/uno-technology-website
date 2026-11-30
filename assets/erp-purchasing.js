@@ -92,7 +92,8 @@
     var tabs = ui.tabs([
       { id: 'all', label: t('app.all'), count: list.counts.all },
       { id: 'awaiting', label: AR('بانتظار الاستلام', 'Awaiting receipt'), count: list.counts.awaiting },
-      { id: 'approval', label: AR('بانتظار الاعتماد', 'Awaiting approval'), count: list.counts.approval },
+      { id: 'approval', label: AR('مستلمة بانتظار الاعتماد', 'Received, awaiting approval'), count: list.counts.approval },
+      { id: 'settling', label: AR('قيد السداد', 'Awaiting settlement'), count: list.counts.settling },
       { id: 'paid', label: AR('مدفوعة', 'Paid'), count: list.counts.paid },
       { id: 'draft', label: AR('مسودات', 'Drafts'), count: list.counts.draft },
       { id: 'cancelled', label: AR('ملغاة', 'Cancelled'), count: list.counts.cancelled }

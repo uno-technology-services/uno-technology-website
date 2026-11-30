@@ -165,12 +165,19 @@ module.exports = function install(a, acc) {
     });
     const counts = { all: rows.length,
       awaiting: rows.filter((d) => ['awaiting_receipt', 'partially_received'].includes(d.status)).length,
-      approval: rows.filter((d) => ['received', 'partially_received'].includes(d.status)).length,
+      /* only a fully received invoice is waiting for financial approval. A partially received one is still
+         waiting for goods, so it belongs in that tab alone - counting it in both made one invoice look like
+         two pieces of work, and the approval button refuses it anyway ("لا يمكن اعتماد فاتورة غير مستلمة"). */
+      approval: rows.filter((d) => d.status === 'received').length,
+      /* approved and part-paid invoices are money we still owe, so they get their own tab. Without it a bill
+         that was approved and partly settled fell out of every tab and showed up only under "all". */
+      settling: rows.filter((d) => ['approved', 'partially_paid'].includes(d.status)).length,
       paid: rows.filter((d) => d.status === 'paid').length,
       draft: rows.filter((d) => d.status === 'draft').length,
       cancelled: rows.filter((d) => d.status === 'cancelled').length };
     const f = rows.filter((d) => st === 'all' || (st === 'awaiting' && ['awaiting_receipt', 'partially_received'].includes(d.status))
-      || (st === 'approval' && ['received', 'partially_received'].includes(d.status)) || d.status === st);
+      || (st === 'approval' && d.status === 'received')
+      || (st === 'settling' && ['approved', 'partially_paid'].includes(d.status)) || d.status === st);
     return { rows: f.map(purRow), counts,
       totals: { total: r2(f.filter((d) => d.status !== 'cancelled').reduce((s, d) => s + d.total, 0)),
         paid: r2(f.filter((d) => d.status !== 'cancelled').reduce((s, d) => s + d.paid, 0)),

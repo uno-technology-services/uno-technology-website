@@ -627,3 +627,22 @@ Not covered: restoring *over* a live database (the documented route is stop, rep
 - Fixed and re-checked with a screenshot: the till's sticky dock no longer touches the last control (page clearance 88px -> 116px against a 67px dock). The print-receipt button now sits fully between the header and the dock and is genuinely clickable: measured top 87 against a header bottom of 63, bottom 137 against a dock top of 777, and `elementFromPoint` at its centre returns the button itself.
 - Fixed and re-checked: the invoices summary tile said "المتبقي للموردين 3,900" next to rows reading 624 and 3,900, because the figure counts approved invoices only. The tile is now "متبقي المعتمدة" with the note "الفواتير المعتمدة فقط", so the scope is in the tile rather than in the reader's head.
 - Still open, cosmetic: on a 390px phone the invoice row's supplier line still truncates a long name ("شر…") inside the card. My two attempts (`.id-s`, then `.id-t` wrapping) did not change it, so the truncation comes from somewhere I have not found yet; the desktop rows show the full name and the card's own header does too.
+
+## Invoices: tabs, counts and the supplier name — 00:50
+Three defects from the screenshot review, each fixed and re-checked against pixels, not against a layout assertion.
+
+### One invoice was counted as two pieces of work
+`erp_purchase_list` counted `received` *and* `partially_received` in `counts.approval`, so a bill whose goods had arrived only in part sat in "awaiting receipt" and "awaiting approval" at once - the screen showed an approval count of 1 next to bills that were received or partly received. The approval button refuses such a bill anyway (`لا يمكن اعتماد فاتورة غير مستلمة`). Now only a fully received bill counts as awaiting approval, and the tab lists only those. Label follows the same rule: the tab reads "مستلمة بانتظار الاعتماد" / "Received, awaiting approval", and the row chip reads "مستلمة · بانتظار الاعتماد".
+
+### A part paid bill appeared in no tab at all
+Fixing the double count exposed the other half: `approved` and `partially_paid` matched no tab, so an approved bill with 3,900 still owed showed up only under "الكل". A new tab, "قيد السداد" / "Awaiting settlement", covers exactly those two states. The six status tabs now partition the list: awaiting receipt (awaiting_receipt, partially_received), awaiting approval (received), awaiting settlement (approved, partially_paid), paid, drafts, cancelled.
+
+### The supplier name
+Root cause of the "شر…" the phone showed: `.u2i-tbl .u2i-sub` carried `white-space:nowrap; text-overflow:ellipsis` at a specificity that beat the earlier `.id-s` / `.id-t` attempts, and the supplier column (`.c-sup`) ellipsized a long legal name on the desktop too (203px of box for 368px of text). Now the sub line wraps as far as the name needs on a phone, and the supplier cell wraps on the desktop instead of cutting the name. Measured after the fix: phone sub `scrollHeight == clientHeight` (80px, four lines, nothing clipped); desktop supplier cell 75px tall, `scrollWidth == clientWidth`, nothing clipped. A long supplier chip also used to paint over the total next door: the state chip now wraps inside its column.
+
+### Regression
+`tests/purchase-chain.test.js`, 50 checks (was 41). Added: a third invoice received in part is "waiting for goods" and is not in the awaiting-approval tab; a fourth invoice approved and a quarter paid is `partially_paid` and sits in the awaiting-settlement tab; the six tab counts sum to the total; and no invoice appears in two tabs. Verified the new checks have teeth by putting the old filter back: four of them fail, then pass again with the fix.
+
+Automated green is not visual acceptance, so both widths were re-shot and read: `/downloads/ui-shots/invoices-partial-rows-mobile.png`, `invoices-partial-rows-desktop.png`, `invoices-tabs-mobile.png`, `invoices-tabs-desktop.png`. Tabs read 3 / 1 / 1 / 1 / 0 / 0 / 0 and sum to 3; the supplier name is whole in every row; no chip overlaps an amount.
+
+Still open on this screen: the phone tab strip wraps to three rows (seven tabs do not fit 390px) - readable, but a horizontal scroller would be tidier.

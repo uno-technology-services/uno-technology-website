@@ -25,7 +25,9 @@
     draft:                { ar: 'مسودة',           en: 'Draft',         tone: 'neutral' },
     awaiting_receipt:     { ar: 'بانتظار الاستلام', en: 'Awaiting receipt', tone: 'warn' },
     partially_received:   { ar: 'استلام جزئي',      en: 'Part received', tone: 'info' },
-    received:             { ar: 'مستلمة',           en: 'Received',      tone: 'info' },
+    /* a received bill is not finished business: it is waiting for the financial approval, which is the tab it
+       sits in and the reason it cannot be paid yet, so the row says both */
+    received:             { ar: 'مستلمة · بانتظار الاعتماد', en: 'Received · awaiting approval', tone: 'info' },
     financially_approved: { ar: 'معتمدة ماليًا',    en: 'Approved',      tone: 'ok' },
     paid:                 { ar: 'مدفوعة',           en: 'Paid',          tone: 'ok' },
     partially_paid:       { ar: 'مدفوعة جزئيًا',    en: 'Part paid',     tone: 'warn' },
@@ -37,6 +39,7 @@
     { id: 'all',       label: { ar: 'الكل', en: 'All' }, key: 'all' },
     { id: 'awaiting',  label: { ar: 'بانتظار الاستلام', en: 'Awaiting receipt' }, key: 'awaiting' },
     { id: 'approval',  label: { ar: 'بانتظار الاعتماد', en: 'Awaiting approval' }, key: 'approval' },
+    { id: 'settling',  label: { ar: 'قيد السداد', en: 'Awaiting settlement' }, key: 'settling' },
     { id: 'paid',      label: { ar: 'مدفوعة', en: 'Paid' }, key: 'paid' },
     { id: 'draft',     label: { ar: 'مسودات', en: 'Drafts' }, key: 'draft' },
     { id: 'cancelled', label: { ar: 'ملغاة', en: 'Cancelled' }, key: 'cancelled' }
