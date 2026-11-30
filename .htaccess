@@ -38,6 +38,8 @@ ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
 RewriteRule ^store/$ /store [R=301,L]
 RewriteRule ^store/(listing|product|cart|checkout|confirm|favorites)/$ /store/$1 [R=301,L]
+RewriteRule ^store/track$ store2-confirm.html [L]
+RewriteRule ^store/(account|orders)$ /account.html [R=301,L]
 RewriteRule ^store$ store2-home.html [L]
 RewriteRule ^store/listing$ store2-listing.html [L]
 RewriteRule ^store/product$ store2-product.html [L]
