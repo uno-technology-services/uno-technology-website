@@ -16,14 +16,18 @@ const OUT = '/downloads/ui-shots';
 let pass = 0, fail = 0;
 const ok = (n, c, x) => { if (c) { pass++; console.log('PASS', n); } else { fail++; console.log('FAIL', n, x == null ? '' : JSON.stringify(x).slice(0, 300)); } };
 
+/* url, label, and - for the ERP shell - the screen id and its heading. The shell quietly falls back to a
+   default screen when a hash names a screen it does not know, so a wrong id used to be screenshotted as if it
+   were the requested screen and every assertion still passed. The id and the heading are both checked now. */
 const VIEWS = [
   ['pos2-shift.html', 'till shift'],
   ['pos.html', 'till'],
   ['staff2-home.html', 'staff home'],
   ['staff2-jobs.html', 'staff jobs'],
-  ['erp.html#erp/purchasing/purchasing.invoices', 'ERP invoices'],
-  ['erp.html#erp/inventory/inventory.stock_ledger', 'ERP stock ledger'],
-  ['erp.html#erp/accounting/accounting.trial_balance', 'ERP trial balance'],
+  ['erp.html#erp/purchasing/purchasing.invoices', 'ERP invoices', 'purchasing.invoices', 'فواتير الموردين'],
+  ['erp.html#erp/purchasing/purchasing.suppliers', 'ERP suppliers', 'purchasing.suppliers', 'الموردون'],
+  ['erp.html#erp/inventory/inventory.ledger', 'ERP stock ledger', 'inventory.ledger', 'حركات المخزون'],
+  ['erp.html#erp/accounting/accounting.trial', 'ERP trial balance', 'accounting.trial', 'ميزان المراجعة'],
   ['erp2-stock.html', 'ERP stock screen'],
   ['store2-home.html', 'storefront']
 ];
@@ -46,7 +50,7 @@ const SIZES = [[390, 844, 'mobile'], [1440, 900, 'desktop']];
       const page = await ctx.newPage();
       const errors = [];
       page.on('pageerror', (e) => errors.push(String((e && e.message) || e)));
-      for (const [url, label] of VIEWS) {
+      for (const [url, label, screenId, heading] of VIEWS) {
         errors.length = 0;
         await page.goto('http://127.0.0.1:' + stat.port + '/' + url, { waitUntil: 'load' });
         await page.waitForTimeout(1600);
@@ -77,6 +81,12 @@ const SIZES = [[390, 844, 'mobile'], [1440, 900, 'desktop']];
           }
           return { vw, docW, wide, widest, len: txt.length, tiny, sample: txt.slice(0, 60) };
         });
+        if (screenId) {
+          const shown = await page.evaluate(() => ({ hash: location.hash, head: (document.querySelector('.uerp h1') || {}).textContent || '', body: document.body.innerText || '' }));
+          ok(mode + ' ' + label + ': the shell stayed on the screen that was asked for', shown.hash.indexOf(screenId) >= 0, { want: screenId, hash: shown.hash });
+          ok(mode + ' ' + label + ': the screen shows its own heading',
+            shown.head.indexOf(heading) >= 0 || (shown.hash.indexOf(screenId) >= 0 && shown.body.indexOf(heading) >= 0), { want: heading, head: shown.head.slice(0, 40) });
+        }
         ok(mode + ' ' + label + ': rendered text', layout.len > 20, layout);
         ok(mode + ' ' + label + ': no uncaught error', errors.filter((e) => !/401|Unauthorized|Failed to fetch|ERR_FAILED/i.test(e)).length === 0, errors.slice(0, 2));
         ok(mode + ' ' + label + ': nothing runs off the side of the screen', layout.docW <= layout.vw + 2 && layout.wide === 0,

@@ -646,3 +646,15 @@ Root cause of the "شر…" the phone showed: `.u2i-tbl .u2i-sub` carried `white
 Automated green is not visual acceptance, so both widths were re-shot and read: `/downloads/ui-shots/invoices-partial-rows-mobile.png`, `invoices-partial-rows-desktop.png`, `invoices-tabs-mobile.png`, `invoices-tabs-desktop.png`. Tabs read 3 / 1 / 1 / 1 / 0 / 0 / 0 and sum to 3; the supplier name is whole in every row; no chip overlaps an amount.
 
 Still open on this screen: the phone tab strip wraps to three rows (seven tabs do not fit 390px) - readable, but a horizontal scroller would be tidier.
+
+## The screenshot suite was photographing one screen nine times — 00:56
+Found while reading the shots for the broader visual pass: `erp-accounting.trial_balance-mobile.png` and `erp-inventory.stock_ledger-mobile.png` were both the invoices screen. The ERP shell routes on `#erp/<module>/<screen>` and, when the hash names a screen it does not know, it quietly falls back to its default screen. The suite used screen ids I had guessed (`inventory.stock_ledger`, `accounting.trial_balance`) instead of the real ones (`inventory.ledger`, `accounting.trial`), so four of the nine "views" were the same invoices screen, each pass asserted text, size and overflow on it, and everything went green.
+
+Fixed in the suite, not just in the ids: every ERP view now carries its screen id and its heading, and after load the check reads `location.hash` and the page heading and fails if the shell moved somewhere else. A wrong id can no longer pass. The real ids came from the modules themselves (`purchasing.invoices`, `purchasing.suppliers`, `inventory.ledger`, `accounting.trial`), and the supplier list was added as a tenth view. `tests/ui-shots.test.js` is now 96 checks (was 72), all green, and the ERP shots show the screens they are named after.
+
+This is the same lesson as the dock overlapping a button: the automated checks passed while the picture was wrong. Which screens are actually verified is now a fact the test asserts, not something inferred from a file name.
+
+## Phone filter strip — 00:56
+Seven invoice filters with their counts do not fit 390px. Wrapping them took three rows and 144px above the list. The strip is now a single row that scrolls sideways (44px tall, snap points, hidden scrollbar, 16px end padding), matching the chip strips the inventory and trial balance screens already use. Measured at 390px: one row, 44px, `scrollWidth` 738 against `clientWidth` 362, and after scrolling to the end the last filter ("ملغاة") is fully visible. The cut chip at the edge is the affordance that there is more.
+
+Still open on this screen: the same single-row treatment has not been applied to the inventory and trial balance chip strips, which scroll but have no snap or end padding.
