@@ -377,7 +377,7 @@
     return box;
   }
 
-  function itemsCard(order) {
+  function itemsCard(order, hidePrices) {
     var card = U.el('div', { class: 'uo-card' });
     var h = U.el('h3', { class: 'uo-card__title' });
     h.textContent = t('pp.items');
@@ -396,14 +396,14 @@
       li.appendChild(body);
       var side = U.el('div', { class: 'uo-line__side' });
       var price = U.el('span', { class: 'uo-line__price' });
-      price.textContent = U.money(it.price * it.qty);
+      price.textContent = hidePrices ? ('× ' + it.qty) : U.money(it.price * it.qty);
       side.appendChild(price);
       li.appendChild(side);
       list.appendChild(li);
     });
     card.appendChild(list);
 
-    if (!(order.totals && Number(order.totals.total) > 0)) return card;
+    if (hidePrices || !(order.totals && Number(order.totals.total) > 0)) return card;
     var totals = U.el('dl', { class: 'uo-totals' });
     totals.appendChild(row(t('co.subtotal'), U.money(order.totals.subtotal)));
     totals.appendChild(row(t('co.shipping'), order.totals.shipping ? U.money(order.totals.shipping) : t('co.rate_free')));
@@ -556,8 +556,8 @@
    * Tracking
    * ------------------------------------------------------------------ */
 
-  function loadOrder(orderNumber, phone) {
-    return U.rpc('store_order_track', {
+  function loadOrder(orderNumber, phone, aftersales) {
+    return U.rpc(aftersales ? 'store_order_aftersales' : 'store_order_track', {
       order_number: orderNumber,
       phone: U.normalizePhone(phone),
       _state: U.query('demo') || undefined
@@ -620,7 +620,7 @@
     container.appendChild(head);
 
     container.appendChild(timeline(order));
-    container.appendChild(itemsCard(order));
+    container.appendChild(itemsCard(order, true));
     container.appendChild(orderMeta(order));
     container.appendChild(helpCard());
 
@@ -690,7 +690,7 @@
 
       var btn = U.$('button[type="submit"] span', form);
       btn.textContent = t('pp.tracking');
-      loadOrder(number, phone).then(function (order) {
+      loadOrder(number, phone, true).then(function (order) {
         btn.textContent = t('pp.returns_load');
         state.order = order;
         renderReturnsStep2(step2, state, parts, form, step1);
@@ -940,7 +940,7 @@
       fieldError(form, 'phone', U.isEgyptianMobile(phone) ? '' : t('common.phone_invalid'));
       if (!number || !U.isEgyptianMobile(phone)) return;
       result.innerHTML = '<div class="uo-card"><div class="uo-skel uo-skel--line"></div><div class="uo-skel uo-skel--line short"></div></div>';
-      loadOrder(number, phone).then(function (order) {
+      loadOrder(number, phone, true).then(function (order) {
         result.innerHTML = '';
         var rows = warrantyState(order);
         var head = U.el('div', { class: 'uo-track-head' });
