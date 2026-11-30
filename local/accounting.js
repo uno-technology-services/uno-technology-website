@@ -234,12 +234,16 @@ module.exports = function install(a) {
       lines: [{ role: d < 0 ? 'ar_cash_shortage' : 'ar_cash_main', debit: Math.abs(d), description_ar: 'فرق جرد الدرج' },
         { role: d < 0 ? 'ar_cash_main' : 'ar_count_surplus', credit: Math.abs(d), description_ar: 'فرق جرد الدرج' }] });
   }
+  const EXP_ROLE = { rent: 'ar_rent', salaries: 'ar_salaries', utilities: 'ar_utilities', transport: 'ar_transport',
+    marketing: 'ar_marketing', maintenance: 'ar_maintenance', telecom: 'ar_telecom', stationery: 'ar_stationery',
+    professional: 'ar_professional_fees', insurance: 'ar_insurance', shipping: 'ar_shipping' };
   function hookExpense(expId) {
     const x = one('select * from core_expenses where id=?', expId);
     if (!x || !autoPost()) return;
+    const role = EXP_ROLE[String(x.category || '').toLowerCase()] || 'ar_sundries';
     accPostEntry({ entry_date: String(x.spent_at || today()).slice(0, 10), entry_kind: 'expense', source_type: 'expense', source_id: expId,
       memo_ar: 'مصروف ' + (x.description || ''),
-      lines: [{ role: 'ar_sundries', debit: r2(x.amount), doc_ref: x.description, description_ar: x.description || 'مصروف' },
+      lines: [{ role, debit: r2(x.amount), doc_ref: x.description, description_ar: x.description || 'مصروف' },
         { role: cashRole(x.method), credit: r2(x.amount), doc_ref: x.description, description_ar: 'دفع مصروف' }] });
   }
 

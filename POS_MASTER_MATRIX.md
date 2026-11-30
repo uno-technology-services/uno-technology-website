@@ -54,3 +54,11 @@ POS drawer hooks are in (9:52): drawer moves post to cash / suspense / custody b
 close posts the shortage or surplus. The drawer is NOT a treasury, same as upstream, so the
 "cash GL ties treasuries" diagnostic only holds while no drawer cash is outstanding; the
 treasury screens show only real treasury money.
+
+## Mobile pass on the new ERP screens (390x844) — 10:00
+Dashboard, purchases, treasuries, journal, trial balance, P&L, VAT, expenses, chart of accounts:
+0 px horizontal overflow, no page errors, real numbers on every card, no "غير متاح الآن" left.
+Deep links work with the two-segment hash (`#erp/accounting/accounting.pnl`); a one-segment hash
+falls back to the dashboard by design.
+Expense categories now post to their own account (rent 500303, salaries 500301, utilities 500304,
+transport 500311, marketing 500401, ...) instead of everything landing in sundries.
