@@ -1,4 +1,8 @@
 /* Uno Staff: sales leads and follow-up. Server enforces ownership and stage rules. */
+/* the shop's calendar day (Africa/Cairo, UNO_TZ override): a UTC date shows yesterday's figures
+   and dates a document to the day before after midnight. Business dates use this; timestamps stay UTC. */
+(function(g){ if (g.SHOPDAY) return; g.SHOPDAY = function (v) { return new Date(v === undefined ? Date.now() : v)
+  .toLocaleDateString('en-CA', { timeZone: g.UNO_TZ || 'Africa/Cairo' }); }; })(typeof window !== 'undefined' ? window : globalThis);
 (function () {
   'use strict';
   var S = window.UNO_SA; if (!S) return;
@@ -15,7 +19,7 @@
   function errmsg(e) { var m = String(e && e.message || e); return navigator.onLine ? m.replace(/^.*?:\s*/, '') : T(['لا يوجد اتصال', 'No connection']); }
   function val(i) { return document.getElementById(i).value.trim(); }
   function dy(x) { return new Date(x + 'T00:00:00').toLocaleDateString(S.lang() === 'en' ? 'en-GB' : 'ar-EG-u-nu-latn', { day: 'numeric', month: 'short' }); }
-  function today() { return new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10); }
+  function today() { return SHOPDAY(new Date(Date.now() + 2 * 3600e3)); }
   function digits(p) { return String(p || '').replace(/\D/g, '').replace(/^0/, '20'); }
   function page(inner, root) {
     S.applyTheme();

@@ -17,6 +17,10 @@
  * Any name without a real transport falls back to mock data and every mock answer
  * carries `mock: true`, which the UI surfaces honestly instead of pretending.
  */
+/* the shop's calendar day (Africa/Cairo, UNO_TZ override): a UTC date shows yesterday's figures
+   and dates a document to the day before after midnight. Business dates use this; timestamps stay UTC. */
+(function(g){ if (g.SHOPDAY) return; g.SHOPDAY = function (v) { return new Date(v === undefined ? Date.now() : v)
+  .toLocaleDateString('en-CA', { timeZone: g.UNO_TZ || 'Africa/Cairo' }); }; })(typeof window !== 'undefined' ? window : globalThis);
 (function (global) {
   'use strict';
 
@@ -186,7 +190,7 @@
       return new Intl.DateTimeFormat(numLocale(), {
         day: 'numeric', month: 'long', year: 'numeric'
       }).format(d);
-    } catch (e) { return d.toISOString().slice(0, 10); }
+    } catch (e) { return SHOPDAY(d); }
   }
 
   function dateTime(iso) {

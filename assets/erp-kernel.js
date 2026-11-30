@@ -12,6 +12,10 @@
  * Data access: RPC only. UnoERP.api.call(name, args) never touches a table
  * directly. With no RPC bridge attached it runs in demo mode (labeled).
  */
+/* the shop's calendar day (Africa/Cairo, UNO_TZ override): a UTC date shows yesterday's figures
+   and dates a document to the day before after midnight. Business dates use this; timestamps stay UTC. */
+(function(g){ if (g.SHOPDAY) return; g.SHOPDAY = function (v) { return new Date(v === undefined ? Date.now() : v)
+  .toLocaleDateString('en-CA', { timeZone: g.UNO_TZ || 'Africa/Cairo' }); }; })(typeof window !== 'undefined' ? window : globalThis);
 (function () {
   'use strict';
 
@@ -85,8 +89,8 @@
   function debounce(fn, ms) {
     var t; return function () { var a = arguments, self = this; clearTimeout(t); t = setTimeout(function () { fn.apply(self, a); }, ms || 180); };
   }
-  function todayISO() { return new Date().toISOString().slice(0, 10); }
-  function addDays(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+  function todayISO() { return SHOPDAY(new Date()); }
+  function addDays(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return SHOPDAY(d); }
   function daysBetween(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000); }
   function download(name, text, mime) {
     var blob = new Blob(['\ufeff' + text], { type: mime || 'text/csv;charset=utf-8' });
@@ -455,7 +459,7 @@
   }
 
   var today = new Date();
-  function iso(d) { return d.toISOString().slice(0, 10); }
+  function iso(d) { return SHOPDAY(d); }
   function shift(n) { var d = new Date(today.getTime()); d.setDate(d.getDate() + n); return iso(d); }
 
   var BRANCHES = [

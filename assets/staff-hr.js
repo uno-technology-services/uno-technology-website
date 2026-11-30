@@ -1,4 +1,8 @@
 /* Uno Staff: attendance, leave, tasks. No GPS. Server enforces rules; this only presents them. */
+/* the shop's calendar day (Africa/Cairo, UNO_TZ override): a UTC date shows yesterday's figures
+   and dates a document to the day before after midnight. Business dates use this; timestamps stay UTC. */
+(function(g){ if (g.SHOPDAY) return; g.SHOPDAY = function (v) { return new Date(v === undefined ? Date.now() : v)
+  .toLocaleDateString('en-CA', { timeZone: g.UNO_TZ || 'Africa/Cairo' }); }; })(typeof window !== 'undefined' ? window : globalThis);
 (function () {
   'use strict';
   var S = window.UNO_SA; if (!S) return;
@@ -11,7 +15,7 @@
   function val(i) { return document.getElementById(i).value.trim(); }
   function tm(x) { return x ? new Date(x).toLocaleTimeString(S.lang() === 'en' ? 'en-GB' : 'ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' }) : '—'; }
   function dy(x) { return new Date(x + 'T00:00:00').toLocaleDateString(S.lang() === 'en' ? 'en-GB' : 'ar-EG-u-nu-latn', { day: 'numeric', month: 'short' }); }
-  function today() { var d = new Date(Date.now() + 2 * 3600e3); return d.toISOString().slice(0, 10); }
+  function today() { var d = new Date(Date.now() + 2 * 3600e3); return SHOPDAY(d); }
   function hr() {
     S.applyTheme();
     S.app.innerHTML = '<div class="wrap">' + S.shellTop() + '<div class="bar"><button class="sm" id="bk">' + T(['رجوع', 'Back']) + '</button><h1>' + T(['حضوري وإجازاتي', 'Attendance and leave']) + '</h1></div><div class="empty">' + T(['جارٍ التحميل...', 'Loading...']) + '</div></div>';

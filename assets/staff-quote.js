@@ -1,6 +1,10 @@
 /* Uno Staff: quote editor. New quote (app.html#newquote, a lead is created behind the scenes) and edit of a saved quote with revisions.
    Uses crm_quote_save4 / list4 / revisions4 (branch aware, 0200) and falls back to save3 / list3 / revisions3 (0199) while 0200 is not applied.
    Lines keep their server lid; cost is never read or shown here. Text is written with textContent or escaped. */
+/* the shop's calendar day (Africa/Cairo, UNO_TZ override): a UTC date shows yesterday's figures
+   and dates a document to the day before after midnight. Business dates use this; timestamps stay UTC. */
+(function(g){ if (g.SHOPDAY) return; g.SHOPDAY = function (v) { return new Date(v === undefined ? Date.now() : v)
+  .toLocaleDateString('en-CA', { timeZone: g.UNO_TZ || 'Africa/Cairo' }); }; })(typeof window !== 'undefined' ? window : globalThis);
 (function () {
   'use strict';
   var S = window.UNO_SA; if (!S) return;
@@ -28,7 +32,7 @@
   function show(o) {
     o = o || {}; css(); S.applyTheme(); saving = false; if (!o.quote) leadRef = null;
     var q = o.quote || null, lead = o.lead || null, edit = !!q, back = o.back || S.home;
-    var valid = q && q.valid_until ? String(q.valid_until).slice(0, 10) : new Date(Date.now() + 2 * 3600e3 + 14 * 864e5).toISOString().slice(0, 10);
+    var valid = q && q.valid_until ? String(q.valid_until).slice(0, 10) : SHOPDAY(new Date(Date.now() + 2 * 3600e3 + 14 * 864e5));
     var g = function (k) { return q ? q[k] : ''; };
     var nm0 = q ? (q.customer_name || '') : (lead ? lead.name || '' : ''), ph0 = q ? (q.customer_phone || '') : (lead ? lead.phone || '' : '');
     S.app.innerHTML = '<div class="wrap nq">' + S.shellTop() + '<div class="bar"><button class="sm" id="nqb">' + esc(T(['رجوع', 'Back'])) + '</button><h1>' + esc(edit ? T(['تعديل عرض سعر', 'Edit quote']) + ' #' + q.no : T(['عرض سعر جديد', 'New quote'])) + '</h1></div>' +
@@ -55,7 +59,7 @@
     // settings: default validity (new only) and terms presets
     rpcv('quote_settings_get2', 'quote_settings_get', {}).then(function (r) {
       var c = (r && r.cfg) || {}, u = $('nqu');
-      if (!edit && c.default_valid_days && u) u.value = new Date(Date.now() + 2 * 3600e3 + c.default_valid_days * 864e5).toISOString().slice(0, 10);
+      if (!edit && c.default_valid_days && u) u.value = SHOPDAY(new Date(Date.now() + 2 * 3600e3 + c.default_valid_days * 864e5));
       var pr = (c.terms_presets || []).filter(function (x) { return x && x.text; }), box = $('nqpr');
       if (box && pr.length) { pr.forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = x.title || x.text.slice(0, 20); b.onclick = function () { var t = $('nqo'); t.value = (t.value ? t.value + '\n' : '') + x.text; }; box.appendChild(b); }); }
     }).catch(function () {});

@@ -472,3 +472,9 @@ The same `toISOString().slice(0,10)` habit still exists in 12 client files, 52 p
 - `assets/admin2.js`, `admin2b.js`, `admin2c.js` (the older admin panel, ~40 of them): the "today" filters, the 14-day chart buckets, the purchase-bill and expense date defaults, and `ymd()`/`ds()` used as range ends. Any of these can show yesterday's data after midnight, and a bill created then is dated yesterday.
 - `assets/erp-inventory.js`, `erp-kernel.js`, `erp2-invoices.js` (one left), `staff-crm.js`, `staff-home.js`, `staff-hr.js`, `staff-quote.js`, `store-core.js`: mostly timestamps and display, but each needs a look to separate a business date from a moment in time.
 Rule for the sweep: a business date (doc_date, bill date, range end, "today" filter, attendance day) uses the shop day; a timestamp keeps UTC.
+
+### The rest of the UTC-date sweep — 00:16
+All 46 remaining places in 11 client files now use one shared `SHOPDAY()` helper (Africa/Cairo, `UNO_TZ` override): `admin2.js`, `admin2b.js`, `admin2c.js` (the older admin panel: today filters, the 14-day chart buckets, purchase-bill and expense date defaults, `ymd()` and `ds()` range ends), plus `erp-inventory.js`, `erp-kernel.js`, `staff-crm.js`, `staff-home.js`, `staff-hr.js`, `staff-quote.js`, `store-core.js`, `app.js`. A timestamp still keeps UTC; only business dates moved.
+
+New suite `tests/panels-smoke.test.js`, 15/15 (real browser, real backend): the older admin panel, the staff home and jobs screens, the storefront, the till shift screen and the ERP invoices screen all load with no uncaught error and render readable content; the helper answers with the Cairo day and converts a 23:30 UTC timestamp to the next Cairo day; and an invoice created a moment earlier appears on the invoices screen.
+Browser regression after the sweep: ERP screens 114, offline cycle 12, reports live 11, double submit 8, drop connection 17.
