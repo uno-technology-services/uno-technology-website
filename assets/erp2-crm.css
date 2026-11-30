@@ -2,7 +2,7 @@
    UNO ERP — erp2-crm.css
    Design layer for the two screens the kernel does not have yet: CRM pipeline
    (erp2-crm.html) and complaints desk (erp2-complaints.html). Same visual
-   language as the kernel skin: warm neutrals, orange accents, Plex Arabic,
+   language as the kernel skin: warm neutrals, orange accents, Alexandria,
    Inter for Latin and digits, logical properties so RTL and LTR share rules.
    Scoped to .ucrm so it cannot touch the kernel or the public site.
    ========================================================================== */
@@ -25,7 +25,7 @@
   --c-sh:0 1px 2px rgba(25,26,30,.05),0 8px 24px -18px rgba(25,26,30,.35);
   min-height:100vh; display:grid; grid-template-columns:248px minmax(0,1fr);
   background:var(--c-bg); color:var(--c-ink);
-  font-family:var(--uno-font,"IBM Plex Sans Arabic",system-ui,sans-serif);
+  font-family:var(--uno-font,"Uno Inter","Uno Alexandria",system-ui,sans-serif);
   font-size:14px; line-height:1.55;
 }
 html[data-theme=dark] .ucrm{
