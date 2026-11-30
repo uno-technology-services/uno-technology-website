@@ -108,3 +108,23 @@ aging applied oldest-first, ties check against core_partners.balance, collection
 into the treasury and Dr cash / Cr customers with the customer as party, over-collection refused in
 Arabic. Tests: tests/erp-receivables.test.js 18/18. Every suite green: 27, 47, 24, 43, 113, 22, 10,
 61, 31, 18.
+
+## Rollout hardening (engineering M8, merged d4e31ab..bb0d6a6) — 22:21
+local/hardening.js + tests/hardening.test.js (44/44) + docs/hardening.md, all behind UNO_HARDEN=1.
+Unset: install() returns inert no-ops, creates no tables, adds no headers or RPCs, so local behaviour is
+byte-identical to d4e31ab. Three server.js hook points added by me (the module never edits server.js):
+(1) install + Object.assign(RPC, hardening.rpcs); (2) send() merges hardening.headersFor() over the base
+headers; (3) hardening.onRequest() short-circuit before the OPTIONS branch.
+Flag on: nosniff, DENY framing, no-referrer, CSP default-src 'none', no-store, HSTS only behind
+X-Forwarded-Proto https; CORS allowlist from UNO_ALLOW_ORIGINS with Vary: Origin and Arabic 403 for a
+browser origin not listed (requests without Origin still served); revoked-token 401 audited as
+revoked_token_used; new RPCs session_revoke and session_revoke_all; permission denials audited.
+Cross-review fixes I made while integrating:
+- the hardening test patched a temp copy of server.js but its cleanup unlinked the real server.js once the
+  hooks were already in place; patched() now detects the integrated server and cleanup never deletes it.
+- signTok was deterministic per second, so two logins in the same second shared a token and revoking one
+  revoked both. Tokens now carry a jti nonce; revocation and session_revoke_all key on it.
+Known limit, left as documented: denial audit classifies by response message text, not by error code.
+Flag on needs UNO_ALLOW_ORIGINS set for browser page testing (e.g. http://127.0.0.1:8901); with the flag
+off the old `*` CORS applies. Every suite re-run green with UNO_HARDEN unset and set: 27, 47, 24, 43, 18,
+113, 22, 10, 61+23, 31, 44.
