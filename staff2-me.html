@@ -197,7 +197,7 @@
     var again = function () { if (SA.me && cfg.render) cfg.render(SA.me, true); };
     SA.onLang = again;
     applyLang(lang, true); applyTheme(document.documentElement.getAttribute('data-theme') || 'light', true);
-    if (window.UnoBot) { var slot = document.getElementById('tipArt'); if (slot) UnoBot.mount(slot, { state: 'happy' }); }
+    if (window.UnoBot) { var slot = document.getElementById('tipArt'); if (slot) { slot.textContent = ''; UnoBot.mount(slot, { state: 'happy' }); } }
     if (!P) { SA.flash('pos2-api.js missing'); return; }
     /* a ?local=1 or ?api=<local url> run is remembered so the page-to-page links keep pointing at the local server (local URLs only) */
     if (/[?&](local|api)=/.test(location.search) && P.isLocal()) { try { localStorage.setItem('uno_cfg_override', JSON.stringify({ url: P.cfg().url, key: P.cfg().key })); } catch (e) {} }
@@ -255,7 +255,6 @@
   });
 })();
 </script>
-<script>(function(){ if (window.UnoBot) { var s = document.getElementById("tipArt"); if (s) UnoBot.mount(s, { state: "happy" }); } })();</script>
 <script src="assets/uno2-a11y.js?v=1" defer></script>
 </body>
 </html>

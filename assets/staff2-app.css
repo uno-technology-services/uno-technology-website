@@ -78,7 +78,7 @@ html[data-theme="dark"] .sa-stage{
 }
 
 /* ---------- scroll body -------------------------------------------------- */
-.sa-body{ flex:1 1 auto; padding:2px 16px 104px; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-content:start; min-width:0 }
+.sa-body{ flex:1 1 auto; padding:2px 16px calc(112px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-content:start; min-width:0 }
 
 /* ---------- shift card --------------------------------------------------- */
 .sa-shift{
@@ -158,12 +158,11 @@ html[data-theme="dark"] .sa-stage{
 
 /* ---------- bottom nav --------------------------------------------------- */
 .sa-nav{
-  position:sticky; bottom:0; z-index:30;
+  position:fixed; inset-inline:0; bottom:0; margin:0 auto; max-width:430px; z-index:30;
   display:grid; grid-template-columns:repeat(4,1fr);
   gap:2px; padding:8px 10px calc(8px + env(safe-area-inset-bottom));
-  background:color-mix(in srgb, var(--uno-surface,#fff) 92%, transparent);
+  background:var(--uno-surface,#fff);
   border-top:1px solid var(--uno-line,rgba(0,0,0,.08));
-  backdrop-filter:blur(12px);
 }
 @media (min-width:900px){ .sa-nav{ position:absolute; inset-inline:0; bottom:0 } }
 .sa-nav button{
@@ -322,3 +321,11 @@ html body, html body *, html body input, html body button, html body textarea, h
 .sa-job-m b,.sa-job-m span{ min-width:0; max-width:100% }
 .sa-shift-act .sa-btn{ min-width:0 }
 .sa-toast:empty{ display:none !important }
+/* narrow phones: keep the greeting and the date readable at 390px */
+@media (max-width:430px){
+  .sa-top{ padding:14px 14px 8px; gap:10px }
+  .sa-top .sa-mark{ display:none }
+  .sa-ic{ width:33px; height:33px; border-radius:11px }
+  .sa-hello b{ font-size:14px }
+  .sa-hello span{ font-size:11.5px; white-space:normal; line-height:1.35; overflow:visible; text-overflow:clip }
+}
