@@ -1,0 +1,19 @@
+# UNO POS — Master Completion Matrix (local build)
+Owner: build program per Hossam directive 2026-11-30 21:03. All LOCAL/OFFLINE. No push/PR/merge/deploy, no real-environment contact without separate approval.
+Stages: Audit → Implementation → Test → Independent Review → Closure.
+
+| # | Module | Audit | Implementation | Test | Review | Closure | Notes |
+|---|--------|-------|----------------|------|--------|---------|-------|
+| M1 | Local DB backend (SQLite + PostgREST/RPC-compatible local server, auth endpoints, seed) | DONE 21:05 | IN PROGRESS | – | – | – | RPC surface: 14 fns (pos_sale, pos_return, pos_shift_open/close/expected, pos_cash_move, pos_hold_save/take, pos_void, pos_item_units, verify_manager_pin, doc_settings_get, print_defaults_get, loyalty_earn_for_sale) + REST subset + auth token/user |
+| M2 | Main cashier screen real logic (pos.html + pos.js) | DONE 21:05 | – | – | – | – | Real cart math exists; demo server in-page; target: run against M1, turn UI-only actions real (discount perms, customer attach, hold, barcode/scale, weight sales) |
+| M3 | Login/auth/roles/permissions (local users, roles, manager PIN) | PARTIAL | – | – | – | – | Live login overlay exists; needs local auth + admin_roles mapping |
+| M4 | Sale cycle + printing (invoice save, payment, change, receipt, printer fallbacks) | – | – | – | – | – | receipt-templates.js, print_defaults, receipt_footer; assorted printers incl. ESC/POS |
+| M5 | Inventory/sales/returns/shifts/EOD/reports linking (pos2-* pages become real) | DONE 21:05 (prototype audit) | – | – | – | – | pos2 pages validated as prototypes (12/12); wire to M1 |
+| M6 | Edge-case tests: power/internet cuts, offline queue replay, idempotency, errors, recovery | – | – | – | – | – | pos-offline.js IndexedDB queue exists; test replay + no double-book |
+| M7 | Mobile UI/UX review + real mobile tests → apps | – | – | – | – | – | Dock bar mobile-only already |
+| M8 | Online POS (after offline truly closed) | – | – | – | – | – | Needs approval gate first |
+| M9 | Dashboards / admin panels | – | – | – | – | – | After M8 |
+| M10 | Super Admin, all packages | – | – | – | – | – | After M9 |
+
+Constraints honored: weight/unit sales (weighted items, scale codes), power/internet cuts (offline queue, idempotency), assorted receipt printers (template + raw paths), Arabic-first RTL, local DB only.
+Validation baseline: offline render 8/8, functional 12/12 (prototype-level; becomes real via M1-M5).
