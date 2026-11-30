@@ -283,7 +283,7 @@
       { key: 'amount', label: AR('المبلغ', 'Amount'), align: 'end', cell: function (r) { return ui.money(r.amount); } }
     ];
     var itemCols = [
-      { key: 'item', label: t('app.item'), cls: 'id-col', cell: function (r) { var p = H.product(r.product_id); return '<div class="id-cell"><div><div class="id-t">' + esc(L(p)) + '</div><div class="id-s num">' + esc(p.sku) + '</div></div></div>'; } },
+      { key: 'item', label: t('app.item'), cls: 'id-col', cell: function (r) { var p = H.product(r.product_id); return '<div class="id-cell"><div><div class="id-t">' + esc(L(p)) + '</div><div class="id-s num">' + esc(p.sku || '') + '</div></div></div>'; } },
       { key: 'last', label: AR('آخر سعر شراء', 'Last purchase price'), align: 'end', cell: function (r) { return '<span class="num">' + esc(fmt.money(r.last_cost)) + '</span>'; } },
       { key: 'date', label: AR('تاريخ آخر شراء', 'Last purchased'), align: 'end', cell: function (r) { return '<span class="num faint">' + esc(fmt.date(r.last_date)) + '</span>'; } },
       { key: 'best', label: AR('الأرخص', 'Cheapest'), align: 'end', cell: function (r) {
@@ -391,7 +391,7 @@
       { key: 'n', label: '#', cls: 'idx-col', w: '34px', cell: function (l) { return '<span class="num faint">' + (lines.indexOf(l) + 1) + '</span>'; } },
       { key: 'item', label: t('app.item'), cls: 'id-col', cell: function (l) {
         var p = H.product(l.product_id);
-        return '<div class="id-cell"><div style="min-width:0"><div class="id-t">' + esc(L(p)) + '</div><div class="id-s num">' + esc(p.sku) + '</div></div></div>';
+        return '<div class="id-cell"><div style="min-width:0"><div class="id-t">' + esc(L(p)) + '</div><div class="id-s num">' + esc(p.sku || '') + '</div></div></div>';
       } },
       { key: 'qty', label: AR('المطلوب', 'Ordered'), align: 'end', cell: function (l) { return '<span class="num">' + esc(fmt.qty(l.qty)) + '</span>'; } },
       { key: 'recv', label: AR('المستلم', 'Received'), align: 'end', cell: function (l) {
@@ -538,7 +538,7 @@
       { key: 'item', label: t('app.item'), cls: 'id-col', cell: function (l) {
         return '<select class="input" style="height:34px;min-width:190px;max-width:260px" data-act="n-line" data-line="' + d.lines.indexOf(l) + '" data-field="product_id">' +
           (U.state.meta.products || []).map(function (p) {
-            return '<option value="' + esc(p.id) + '"' + (p.id === l.product_id ? ' selected' : '') + '>' + esc(p.sku + ' — ' + L(p)) + '</option>';
+            return '<option value="' + esc(p.id) + '"' + (p.id === l.product_id ? ' selected' : '') + '>' + esc((p.sku ? p.sku + ' — ' : '') + L(p)) + '</option>';
           }).join('') + '</select>';
       } },
       { key: 'qty', label: AR('الكمية', 'Qty'), align: 'end', cell: function (l) {
@@ -593,7 +593,7 @@
       '<div class="c12">' + ui.card({ body: ui.sectionTitle(3, AR('ملاحظات', 'Notes')) +
         ui.field({ label: AR('ملاحظة داخلية (اختياري)', 'Internal note (optional)'), type: 'textarea', id: 'n-notes', value: d.notes, rows: 2 }) }) + '</div>' +
       '</div>' +
-      '<div class="sticky-bar"><div class="bar-total"><span class="k">' + esc(t('app.total')) + '</span>' +
+      '<div class="sticky-bar" style="flex-wrap:wrap;row-gap:8px"><div class="bar-total"><span class="k">' + esc(t('app.total')) + '</span>' +
       '<span class="v num">' + esc(fmt.money(tot.total)) + ' ' + cur() + '</span></div><span class="grow"></span>' +
       ui.btn(AR('حفظ كمسودة', 'Save as draft'), { act: 'n-save-draft' }) +
       ui.btn(AR('حفظ وإرسال للاستلام', 'Save & send to receipt'), { act: 'n-save-post', kind: 'primary', icon: 'check' }) + '</div>';
@@ -740,7 +740,9 @@
       .then(function (res) {
         ui.toast(post ? AR('أُنشئت الفاتورة بانتظار الاستلام', 'Invoice created, awaiting receipt') : AR('حُفظت كمسودة', 'Saved as draft'), 'ok');
         U.filters['purchasing.new'] = null;
-        U.go('purchasing.invoice', { id: res.invoice.id });
+        /* the live RPC returns the new id as a string (res.invoice), the demo returned an object */
+        var newId = (res && res.invoice && res.invoice.id) || (res && res.invoice);
+        U.go('purchasing.invoice', { id: newId });
       })
       .catch(function (e) { ui.toast(e.message, 'bad'); });
   }
