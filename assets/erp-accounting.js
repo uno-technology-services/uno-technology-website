@@ -345,9 +345,16 @@
         { label: AR('صادر', 'Out'), value: fmt.money(d.moves.totals.out) }], AR('الأرقام بالجنيه المصري', 'Amounts in EGP')) + '</section>';
   }
 
+  /* One key per open sheet. A second tap while the first request is in flight must not post
+     twice, and a retry after a dropped connection reuses the key so the server recognises it. */
+  var SUB = {};
+  function subKey(scope) { if (!SUB[scope]) SUB[scope] = U.util.uid('ref'); return SUB[scope]; }
+  function subDone(scope) { delete SUB[scope]; }
+
   function sheet(ctx, type) {
     var root = document.querySelector('.uerp');
     if (root.querySelector('[data-ovl="vch"]')) return;
+    subDone('vch');
     var isT = type === 'transfer';
     var opts = U.state.meta.treasuries.map(function (x) { return { value: x.id, label: L(x) }; });
     var body = '<div class="form-grid">' +
@@ -362,10 +369,17 @@
   }
   function submit(ctx, type) {
     var root = document.querySelector('.uerp'), q = function (s) { return root.querySelector(s); };
-    var p = type === 'transfer' ? U.api.call('erp_treasury_transfer', { from_id: q('#v-from').value, to_id: q('#v-to').value, amount: q('#v-amt').value, note: q('#v-note').value, client_ref: U.util.uid('ref') })
-      : U.api.call('erp_voucher_create', { type: type, treasury_id: q('#v-tr').value, party: q('#v-party').value, amount: q('#v-amt').value, note: q('#v-note').value, client_ref: U.util.uid('ref') });
-    p.then(function () { var o = q('[data-ovl="vch"]'); if (o) o.remove(); ui.toast(AR('تم التسجيل', 'Posted'), 'ok'); ctx.reload(); })
-      .catch(function (e) { q('#v-err').innerHTML = ui.banner({ tone: 'bad', icon: 'alert', title: AR('لم يُسجَّل', 'Refused'), text: e.message }); });
+    var btn = root.querySelector('[data-act="a-submit"]');
+    if (btn && btn.getAttribute('aria-busy') === 'true') return;
+    if (btn) { btn.setAttribute('aria-busy', 'true'); btn.disabled = true; }
+    var key = subKey('vch');
+    var p = type === 'transfer' ? U.api.call('erp_treasury_transfer', { from_id: q('#v-from').value, to_id: q('#v-to').value, amount: q('#v-amt').value, note: q('#v-note').value, client_ref: key })
+      : U.api.call('erp_voucher_create', { type: type, treasury_id: q('#v-tr').value, party: q('#v-party').value, amount: q('#v-amt').value, note: q('#v-note').value, client_ref: key });
+    p.then(function () { subDone('vch'); var o = q('[data-ovl="vch"]'); if (o) o.remove(); ui.toast(AR('تم التسجيل', 'Posted'), 'ok'); ctx.reload(); })
+      .catch(function (e) {
+        if (btn) { btn.removeAttribute('aria-busy'); btn.disabled = false; }
+        var box = q('#v-err'); if (box) box.innerHTML = ui.banner({ tone: 'bad', icon: 'alert', title: AR('لم يُسجَّل', 'Refused'), text: e.message });
+      });
   }
 
   var A = {
@@ -426,6 +440,7 @@
   function expSheet() {
     var root = document.querySelector('.uerp');
     if (root.querySelector('[data-ovl="vch"]')) return;
+    subDone('exp');
     var body = '<div class="form-grid">' +
       '<div class="span2">' + ui.field({ label: AR('البند', 'Category'), type: 'select', id: 'x-cat', options: Object.keys(CAT_L).map(function (c) { return { value: c, label: catName(c) }; }) }) + '</div>' +
       '<div class="span2">' + ui.field({ label: AR('البيان / المستلم', 'Description / payee'), type: 'text', id: 'x-payee' }) + '</div>' +
@@ -525,12 +540,17 @@
   var X = Object.assign({}, A, {
     'x-cat': function (ctx, el) { ctx.filters.category = el.getAttribute('data-id'); ctx.reload(); }, 'x-range': function (ctx, el) { ctx.filters.range = el.getAttribute('data-id'); ctx.reload(); },
     'x-new': function () { expSheet(); },
-    'x-submit': function (ctx) {
+    'x-submit': function (ctx, el) {
       var root = document.querySelector('.uerp'), q = function (s) { return root.querySelector(s); };
+      if (el && el.getAttribute('aria-busy') === 'true') return;
+      if (el) { el.setAttribute('aria-busy', 'true'); el.disabled = true; }
       /* the local backend reads `description` (it has no payee field); send both so either side works */
-      U.api.call('erp_expense_create', { category: q('#x-cat').value, payee: q('#x-payee').value, description: q('#x-payee').value, amount: q('#x-amt').value, treasury_id: q('#x-tr').value, with_vat: q('#x-vat').checked, note: q('#x-note').value, client_ref: U.util.uid('ref') })
-        .then(function () { var o = q('[data-ovl="vch"]'); if (o) o.remove(); ui.toast(AR('تم التسجيل', 'Posted'), 'ok'); ctx.reload(); })
-        .catch(function (e) { q('#v-err').innerHTML = ui.banner({ tone: 'bad', icon: 'alert', title: AR('لم يُسجَّل', 'Refused'), text: e.message }); });
+      U.api.call('erp_expense_create', { category: q('#x-cat').value, payee: q('#x-payee').value, description: q('#x-payee').value, amount: q('#x-amt').value, treasury_id: q('#x-tr').value, with_vat: q('#x-vat').checked, note: q('#x-note').value, client_ref: subKey('exp') })
+        .then(function () { subDone('exp'); var o = q('[data-ovl="vch"]'); if (o) o.remove(); ui.toast(AR('تم التسجيل', 'Posted'), 'ok'); ctx.reload(); })
+        .catch(function (e) {
+          if (el) { el.removeAttribute('aria-busy'); el.disabled = false; }
+          var box = q('#v-err'); if (box) box.innerHTML = ui.banner({ tone: 'bad', icon: 'alert', title: AR('لم يُسجَّل', 'Refused'), text: e.message });
+        });
     }
   });
   var J = Object.assign({}, A, { 'j-src': function (ctx, el) { ctx.filters.source = el.getAttribute('data-id'); ctx.reload(); }, 'j-range': function (ctx, el) { ctx.filters.range = el.getAttribute('data-id'); ctx.reload(); }, 'j-open': function (ctx, el) { jSheet(el.getAttribute('data-id')); } });

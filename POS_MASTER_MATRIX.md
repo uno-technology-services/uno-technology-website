@@ -328,3 +328,13 @@ New suite `tests/staff-dupes.test.js`, 22/22, plus five hold cases added to `tes
 ### Defects found and fixed: duplicate writes on a slow phone
 `job_add_part`, `task_create`, `chat_send` and `pos_hold_save` had no idempotency key, so a double tap wrote the part, the task, the customer-visible message or the held cart twice. Each now accepts `p_client_ref` (or `p_idem`), returns the first row on a replay, and the three staff tables plus `core_hold_carts` got a `client_ref` column with a unique index through a pragma-guarded ALTER (existing databases upgrade in place).
 Regression: staff 77/63/19/17, pos2-api 113, full cycle 43, recovery 254, local edge 10, auth 35, hardening 44, accounting 47/24, inventory 22, expense 15, reports 22, receivables 18, offline cycle 12, screens 114.
+
+## Manager double-tapping a sheet, and a dropped submit — 23:25
+New suite `tests/erp-double-submit.test.js`, 8/8 (real browser, real backend).
+- Five taps on "Post" in the receipt voucher sheet post one voucher, the treasury moves once, and exactly one movement row carries the amount.
+- A request dropped at the network layer leaves the sheet open with a message instead of closing it, and the retry posts exactly one voucher.
+- Five taps on "Save & send to receipt" in a new purchase invoice create one invoice.
+- No page errors.
+
+### Defect found and fixed: every tap minted a new idempotency key
+`erp-accounting.js` and `erp-purchasing.js` called `U.util.uid('ref')` inside the submit handler, so each tap produced a different key and the server had no way to see the second as a repeat. Each sheet now keeps one key for as long as it is open (cleared on success, kept on failure so a retry after a dropped connection is recognised), and the submit button is disabled while the request is in flight. erp screens 114/114 after the change.

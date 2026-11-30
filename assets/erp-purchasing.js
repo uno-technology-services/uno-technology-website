@@ -651,13 +651,16 @@
         lines.push({ line_id: i.getAttribute('data-line'), received_qty: v });
       });
       if (bad) { ui.toast(bad, 'bad'); return; }
-      U.api.call('erp_purchase_receive', { id: ctx.params.id, lines: lines, client_ref: U.util.uid('ref') })
+      if (SUB.recvBusy) return;
+      SUB.recvBusy = true;
+      U.api.call('erp_purchase_receive', { id: ctx.params.id, lines: lines, client_ref: subKey('recv-' + ctx.params.id) })
         .then(function () {
+          SUB.recvBusy = false; subDone('recv-' + ctx.params.id);
           ctx.filters.mode = 'view';
           ui.toast(AR('تم استلام البضاعة وتحديث المخزون', 'Goods received and stock updated'), 'ok');
           ctx.reload();
         })
-        .catch(function (e) { ui.toast(e.message, 'bad'); });
+        .catch(function (e) { SUB.recvBusy = false; ui.toast(e.message, 'bad'); });
     },
     'p-approve': function (ctx) {
       U.api.call('erp_purchase_approve', { id: ctx.params.id })
@@ -732,19 +735,27 @@
     'p-pay-supplier': function (ctx) { ui.toast(AR('الدفع من ملف المورد يأتي في المرحلة التالية', 'Supplier-level payment lands in the next pass'), 'warn'); }
   };
 
+  /* one key per attempt: a second tap on "save" while the first request is in flight reuses it */
+  var SUB = {};
+  function subKey(scope) { if (!SUB[scope]) SUB[scope] = U.util.uid('ref'); return SUB[scope]; }
+  function subDone(scope) { delete SUB[scope]; }
+
   function saveNew(ctx, post) {
     var d = ctx.filters.draft;
+    if (SUB.newBusy) return;
+    SUB.newBusy = true;
     if (!d.supplier_id) { ui.toast(AR('اختر المورد أولًا', 'Choose the supplier first'), 'bad'); return; }
     if (!d.lines.length) { ui.toast(AR('أضف صنفًا واحدًا على الأقل', 'Add at least one item'), 'bad'); return; }
-    U.api.call('erp_purchase_create', { payload: Object.assign({}, d, { post: post }), client_ref: U.util.uid('ref') })
+    U.api.call('erp_purchase_create', { payload: Object.assign({}, d, { post: post }), client_ref: subKey('new') })
       .then(function (res) {
+        SUB.newBusy = false; subDone('new');
         ui.toast(post ? AR('أُنشئت الفاتورة بانتظار الاستلام', 'Invoice created, awaiting receipt') : AR('حُفظت كمسودة', 'Saved as draft'), 'ok');
         U.filters['purchasing.new'] = null;
         /* the live RPC returns the new id as a string (res.invoice), the demo returned an object */
         var newId = (res && res.invoice && res.invoice.id) || (res && res.invoice);
         U.go('purchasing.invoice', { id: newId });
       })
-      .catch(function (e) { ui.toast(e.message, 'bad'); });
+      .catch(function (e) { SUB.newBusy = false; ui.toast(e.message, 'bad'); });
   }
 
   /* change handler for the new-invoice form fields */
