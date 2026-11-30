@@ -466,3 +466,9 @@ What changed:
 - The invoices screen and the purchasing range picker compute their date range in the shop's day (`assets/erp2-invoices.js`, `assets/erp-purchasing.js`), so an invoice created at 00:30 is not filtered out of "this month".
 Proved: at 00:04 local a sale books `2026-12-01`, and `erp_pnl range month` answers `2026-12-01..2026-12-01`. Two tests that had encoded the UTC day were corrected to the shop day (accounting edge's closed-period test, reports depth's "one row for today").
 Full regression, both flag states, all green: 24 server suites (1067 checks before tonight's additions, now 1180+) plus the six browser suites: ERP screens 114, offline cycle 12, reports live 11, double submit 8, drop connection 17.
+
+### Remaining UTC-date sweep (next pass, not yet done)
+The same `toISOString().slice(0,10)` habit still exists in 12 client files, 52 places. The two that were actually hiding documents are fixed. The rest, in order of risk:
+- `assets/admin2.js`, `admin2b.js`, `admin2c.js` (the older admin panel, ~40 of them): the "today" filters, the 14-day chart buckets, the purchase-bill and expense date defaults, and `ymd()`/`ds()` used as range ends. Any of these can show yesterday's data after midnight, and a bill created then is dated yesterday.
+- `assets/erp-inventory.js`, `erp-kernel.js`, `erp2-invoices.js` (one left), `staff-crm.js`, `staff-home.js`, `staff-hr.js`, `staff-quote.js`, `store-core.js`: mostly timestamps and display, but each needs a look to separate a business date from a moment in time.
+Rule for the sweep: a business date (doc_date, bill date, range end, "today" filter, attendance day) uses the shop day; a timestamp keeps UTC.
