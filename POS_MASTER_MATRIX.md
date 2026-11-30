@@ -349,3 +349,10 @@ New suite `tests/erp-reports-live.test.js`, 11/11.
 No defect here: the reports reload from the server on every range change and survive the restart.
 
 Also confirmed with `UNO_HARDEN=1`: full cycle 43, concurrency 38, staff dupes 22 all green in the hardened configuration too.
+
+## A shop day with the field team in it — 23:28
+New suite `tests/day-with-jobs.test.js`, 22/22: open shift, cash sale, a job created by the manager and worked by the technician (part pulled from the same stock), financial approval, a treasury expense, the shift closed with the computed drawer, then the books: trial balance balanced, inventory GL ties the stock ledger, stock ledger agrees with cached levels, P&L carries both the sale and the job cost, VAT output equals input plus net, the manager overview answers, and the job shows approved.
+
+### Defect found and fixed: a manual stock move changed the ledger without the books
+`erp_stock_move` (opening balances and adjustments) moved quantity and value in `core_stock_moves` and posted nothing to accounting, so `ties_inventory` came back false and the trial balance flagged a broken tie the moment anyone entered an opening balance by hand. A manual opening/adjustment move now posts its own entry: inventory against opening equity when it goes up, a stock loss against inventory when it goes down. Purchases, sales, returns and transfers keep their own hooks. Proved: the same day now ties inventory after a hand-entered opening balance.
+Regression: inventory 22, accounting 47, edge 24, reports 22, receivables 18, expense 15, concurrency 38, recovery 254, staff dupes 22, pos2-api 113, full cycle 43.

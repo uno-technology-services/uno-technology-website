@@ -699,6 +699,25 @@ RPC.erp_stock_move = (ctx, p) => tx(() => {
   stockMove(pr, wh, kind, qty, null, nn(p.note), ctx.uid, { unit_cost: num(p.unit_cost), source_type: src,
     doc: nn(p.doc), reason_code: nn(p.reason_code), client_ref: ref, move_date: asDay(p.date, 'تاريخ الحركة') });
   const m = db.prepare('select * from core_stock_moves where client_ref=? or id=(select id from core_stock_moves order by seq desc limit 1) order by seq desc limit 1').get(ref || '');
+  /* A manual opening balance or adjustment moves inventory value with no document behind it.
+     Without its own entry the inventory account drifts from the stock ledger and the trial
+     balance reports a broken tie, so the move posts against opening equity (in) or a stock
+     loss (out). Purchases, sales, returns and transfers keep their own hooks. */
+  if (['opening', 'adjust'].includes(kind) && m && typeof accounting.accPostEntry === 'function') {
+    const unit = Number(m.unit_cost || 0) || Number(m.avg_after || 0);
+    const value = r2(Math.abs(Number(m.qty)) * unit);
+    if (value > 0 && (!accounting.autoPost || accounting.autoPost())) {
+      const up = Number(m.qty) > 0;
+      accounting.accPostEntry({ entry_date: String(m.move_date || today()).slice(0, 10), entry_kind: up ? 'stock_opening' : 'stock_adjust',
+        source_type: 'stock_move', source_id: m.id,
+        memo_ar: (up ? 'رصيد مخزون افتتاحي ' : 'تسوية مخزون ') + prod.name_ar,
+        lines: up
+          ? [{ role: 'ar_inventory_goods', debit: value, description_ar: 'مخزون ' + prod.name_ar },
+            { role: 'ar_opening_equity', credit: value, description_ar: 'رصيد افتتاحي ' + prod.name_ar }]
+          : [{ role: 'ar_loss_disposal', debit: value, description_ar: 'تسوية مخزون ' + prod.name_ar },
+            { role: 'ar_inventory_goods', credit: value, description_ar: 'مخزون ' + prod.name_ar }] });
+    }
+  }
   audit(ctx, 'erp_stock_move', 'product', pr, { qty, warehouse: wh, source: src, reason: nn(p.reason_code) });
   return { ok: true, movement: m, balance: { qty: r4(m.balance_after), avg: r4(m.avg_after) } };
 });
