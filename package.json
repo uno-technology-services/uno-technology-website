@@ -1,0 +1,7 @@
+{
+  "name": "uno-website",
+  "private": true,
+  "description": "Uno Technology Services static site. No build step; tests only.",
+  "devDependencies": { "@playwright/test": "^1.49.0" },
+  "scripts": { "test:smoke": "playwright test tests/smoke.spec.js" }
+}
