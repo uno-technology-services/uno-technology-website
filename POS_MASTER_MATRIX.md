@@ -441,3 +441,16 @@ New suite `tests/returns-drawer.test.js`, 35/35 in both configurations.
 ### What I checked and found, honestly
 I suspected void was unreachable because no seeded role carries `pos_void`. It is reachable: `hasPerm` already treats `core` as every permission, so the admin path worked all along, and a manager gets there with the approval token (the intended two-person rule). To stay faithful to the upstream text I made both functions say `pos_void or core` / `pos_return or core` explicitly, and made the admin's nine till keys explicit in the seed and in a guarded grant migration for databases created before them. No behaviour changed; nothing was broken.
 Regression: pos2-api 113, full cycle 43, hardening 44, accounting 47, reports depth 22, staff perms 17, security pass 42.
+
+## The purchase chain end to end — 00:03
+New suite `tests/purchase-chain.test.js`, 38/38 in both configurations. The two-person rule is exercised for real: the manager buys and receives, the admin approves and pays.
+- The manager creates the purchase invoice; the same order twice is one order; it waits for its goods.
+- Receiving more than ordered is refused; the receipt raises stock by exactly the quantity and the ledger by exactly the goods value; the same receipt twice receives nothing more.
+- The manager cannot give the financial approval or pay it (refused at both).
+- The admin approves: the inventory account takes the goods value once, the receipt wrote its own entry once, and approving again posts nothing.
+- Two payments: the treasury falls by each, the same payment twice pays once, paying more than is left is refused, the invoice ends paid in full with exactly two supplier payments.
+- Books: balanced, no lopsided entry, what we owe suppliers back to zero for this chain, stock ledger still matching the inventory account.
+- Two approvals pressed at the same moment: one succeeds, the other is refused, one entry posted; the same payment pressed twice pays once.
+
+## Open: the day boundary at local midnight — found 00:03
+`tests/day-with-jobs.test.js` was green at 23:49 and fails two checks from local midnight onward: "approval costs the parts against profit" (COGS unchanged) and "inventory GL ties the stock ledger". It reproduces on the code from before this session's changes (checked at b08bc96 and a8c5262), so nothing here caused it. The likely cause is that the server dates its work with `new Date().toISOString()` (UTC) while the shop's day is Cairo local time: between 00:00 and 02:00 local the server still thinks it is the previous day, so an entry lands in the previous month's period while the report asks for the current month. Next pass: pin the server's day to the shop's timezone, re-run, and record it.
