@@ -30,6 +30,7 @@ var H={
  store_coupon_check:function(a){return call("store_coupon_check",{a:a})},
  store_order_create:function(a){return call("store_order_create",{p:a})},
  store_order_track:function(a){return call("store_order_track",{a:a})},
+ store_order_aftersales:function(a){return call("store_order_aftersales",{a:a})},
  store_return_request:function(a){return call("store_return_request",{a:a})},
  store_return_days:function(){return call("store_return_days",{})},
  store_meta:function(){return call("store_meta",{})},
