@@ -2,7 +2,7 @@
    UNO auth shell — auth2-auth.css
    One front face for the sign-in surfaces: POS till, ERP, and the auth2 pages
    (login, OTP, step-up, pause). Depends on uno-tokens.css + uno-type.css for
-   colour tokens and the self-hosted IBM Plex Sans Arabic face; every var has a
+   colour tokens and the self-hosted Alexandria face; every var has a
    literal fallback so the shell still looks right if those are missing.
    Logical properties only, so RTL and LTR share one rule set.
    ========================================================================== */
@@ -25,7 +25,7 @@
   position:fixed; inset:0; z-index:9999; display:grid; place-items:center;
   padding:clamp(14px,3vw,32px);
   background:var(--ua-bg); color:var(--ua-ink);
-  font-family:var(--uno-font,"IBM Plex Sans Arabic",system-ui,sans-serif);
+  font-family:var(--uno-font,"Uno Inter","Uno Alexandria",system-ui,sans-serif);
   font-size:15px; line-height:1.55; overflow:auto;
   -webkit-font-smoothing:antialiased;
 }
