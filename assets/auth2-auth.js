@@ -187,9 +187,22 @@
           .catch(function (e) {
             btn.disabled = false;
             msg.className = 'ua-msg';
-            msg.textContent = ((dict[api.lang()] || dict.ar).errPrefix || '') + (e && e.message ? e.message : '');
+            var lg = api.lang();
+            msg.textContent = ((dict[lg] || dict.ar).errPrefix || '') + (G.UnoAuth && G.UnoAuth.errMsg ? G.UnoAuth.errMsg(e, lg) : (e && e.message ? e.message : ''));
+            if (e && e.code === 'LOCKED' && e.seconds > 0) countdown(e.seconds, lg);
           });
       });
+    }
+    var cdTimer = null;
+    function countdown(sec, lg) {
+      clearInterval(cdTimer);
+      var end = Date.now() + sec * 1000;
+      btn.disabled = true;
+      cdTimer = setInterval(function () {
+        var left = Math.ceil((end - Date.now()) / 1000);
+        if (left <= 0) { clearInterval(cdTimer); btn.disabled = false; msg.textContent = ''; return; }
+        msg.textContent = G.UnoAuth.errMsg({ code: 'LOCKED', seconds: left }, api.lang());
+      }, 1000);
     }
     root.api = api;
     root.q = function (s) { return root.querySelector(s); };
@@ -263,7 +276,19 @@
     return wrap;
   }
 
+  /* Sign-in error text, AR/EN. Latin digits in Arabic text (product rule). */
+  function errMsg(e, lg) {
+    var ar = lg !== 'en', c = e && e.code, n = e && e.seconds, rem = e && e.remaining;
+    function mmss(t) { var m = Math.floor(t / 60), x = t % 60; return m + ':' + (x < 10 ? '0' : '') + x; }
+    if (c === 'LOCKED') return ar ? 'الحساب مقفول مؤقتًا بعد محاولات غلط كتير. جرّب بعد ' + mmss(n || 0) : 'Account temporarily locked after too many wrong attempts. Try again in ' + mmss(n || 0);
+    if (c === 'BAD_CREDENTIALS') return (ar ? 'الحساب أو كلمة المرور غلط.' : 'Wrong account or password.') + (rem != null && rem <= 3 ? (ar ? ' باقي ' + rem + ' محاولات قبل القفل.' : ' ' + rem + ' attempts left before lock.') : '');
+    if (c === 'NETWORK') return ar ? 'مفيش اتصال بالخادم. اتأكد من الشبكة وجرّب تاني.' : 'Cannot reach the server. Check the network and try again.';
+    if (c === 'SESSION_EXPIRED') return ar ? 'انتهت الجلسة. سجّل الدخول تاني.' : 'Your session ended. Please sign in again.';
+    return e && e.message ? e.message : (ar ? 'حصل خطأ' : 'Something went wrong');
+  }
+
   G.UnoAuth = {
+    errMsg: errMsg,
     lang: lang, setLang: setLang, applyLang: applyLang,
     theme: theme, setTheme: setTheme,
     bot: bot, esc: esc, loginShell: loginShell, card: card, otp: otp
