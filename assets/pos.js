@@ -808,6 +808,7 @@ function renderCart() {
   const mbCount = el('mbCount'), mbTotal = el('mbTotal');
   if (mbCount) mbCount.textContent = `${t.lines} ${T('أصناف', 'items')}`;
   if (mbTotal) mbTotal.textContent = `${money(t.total)} ${cur()}`;
+  persistCart();
 }
 
 function renderDock() {
@@ -845,6 +846,7 @@ function addProduct(id, qty, opts) {
   const o = opts || {};
   if (!(state.shift && state.shift.status === 'open')) {
     toast(T('افتح وردية الأول', 'Open a shift first'), 'bad');
+    openSheet('open-shift');
     return;
   }
   if (p.stock <= 0) { toast(T('الصنف ده خلص من المخزون.', 'That item is out of stock.'), 'bad'); return; }
@@ -930,10 +932,50 @@ function setCustomer(id) {
 }
 
 function hasPerm(key) {
-  /* an owner/admin/manager account may do everything a manager can; the server still has the last word */
-  try { const r = window.UnoLive && window.UnoLive.state && window.UnoLive.state.role; if (r === 'manager' || r === 'owner' || r === 'admin') return true; } catch (e) {}
   const role = ROLES[(state.shift && state.shift.cashierRole) || 'cashier'];
   return role.keys.includes(key);
+}
+
+/* ----------------------------------------------------- pos2 screens + cart draft */
+const P2_KEY = 'uno_pos_pay', DRAFT_KEY = 'uno_pos_cart_draft';
+let DRAFT0 = null; try { DRAFT0 = localStorage.getItem(DRAFT_KEY); } catch (e) {} /* read before the first render can overwrite it */
+/* the documented hand-off shape (assets/pos2-api.js): money in EGP, measured quantity in real units (kg) */
+function writePayHandoff() {
+  const c = state.cart, wh = (window.UnoLive && window.UnoLive.state && window.UnoLive.state.wh) || null;
+  const cust = c.customerId ? state.customers.find((x) => x.id === c.customerId) : null;
+  const lines = c.lines.map((l) => {
+    const pr = state.products.find((x) => x.id === l.productId), w = l.qtyKind === 'weight';
+    return { product_id: l.productId, warehouse_id: wh, description: l.ar, qty: w ? l.qty / 1000 : l.qty, unit_price: l.unitPrice / 100, discount: (l.discount || 0) / 100, measured: w, unit: w ? ((pr && pr.unitEn) || 'kg') : '' };
+  });
+  const t = cartTotals(c);
+  const out = { v: 1, lines, discount: t.invoiceDiscount / 100, customer_id: c.customerId || null, customer_name: cust ? cust.ar : null, note: c.note || '', hold_id: null, created_at: Date.now() };
+  try { localStorage.setItem(P2_KEY, JSON.stringify(out)); return true; } catch (e) { return false; }
+}
+function goPos2(screen) {
+  if (screen === 'pay') {
+    if (!(state.shift && state.shift.status === 'open')) { openSheet('open-shift'); return; }
+    if (!state.cart.lines.length) { toast(T('الفاتورة فاضية.', 'The invoice is empty.'), 'bad'); return; }
+    if (!writePayHandoff()) { toast(T('تعذر تجهيز الفاتورة للدفع.', 'Could not hand the cart to the pay screen.'), 'bad'); return; }
+  }
+  persistCart();
+  location.href = 'pos2-' + screen + '.html';
+}
+function persistCart() {
+  try {
+    if (!state.shift || !state.cart.lines.length) { localStorage.removeItem(DRAFT_KEY); return; }
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ shiftId: state.shift.id, at: Date.now(), cart: state.cart }));
+  } catch (e) {}
+}
+function restoreCart() {
+  try {
+    const d = JSON.parse(DRAFT0 || 'null');
+    if (!d || !state.shift || d.shiftId !== state.shift.id || state.cart.lines.length || !d.cart || !d.cart.lines || !d.cart.lines.length) return;
+    const rp = repriceLines(d.cart.lines);
+    if (!rp.lines.length) return;
+    state.cart = Object.assign(emptyCart(), d.cart, { lines: rp.lines });
+    renderAll();
+    toast(T('رجّعنا الفاتورة اللي كانت مفتوحة.', 'Restored the invoice that was open.'), 'ok', 3000);
+  } catch (e) {}
 }
 
 /* ----------------------------------------------------------- 11. Toasts */
@@ -981,6 +1023,7 @@ function openSheet(name, opts) {
 }
 
 function closeSheet() {
+  if (state.ui.sheet === 'receipt') state.ui.reprintN = 0;
   state.ui.sheet = null;
   state.ui.sheetOpts = null;
   el('scrim').classList.remove('is-open');
@@ -1274,6 +1317,7 @@ function seedDemo() {
 function openPayment() {
   if (!(state.shift && state.shift.status === 'open')) {
     toast(T('افتح وردية الأول قبل البيع.', 'Open a shift before selling.'), 'bad');
+    openSheet('open-shift');
     return;
   }
   if (!state.cart.lines.length) { toast(T('الفاتورة فاضية.', 'The invoice is empty.'), 'bad'); return; }
@@ -1558,6 +1602,8 @@ SHEETS.receipt = function (opts) {
     foot: `<button class="btn is-ghost" data-act="close-sheet">${T('إغلاق', 'Close')}</button>
       <div class="grow"></div>
       <button class="btn" data-act="print-receipt">${ico('printer', 16)} ${T('طباعة', 'Print')}</button>
+      <button class="btn" data-act="escpos-export">${T('تصدير ESC/POS', 'ESC/POS export')}</button>
+      <button class="btn" data-act="escpos-raw">${T('طباعة مباشرة', 'Print raw')}</button>
       <button class="btn is-ok" data-act="wa-receipt">${ico('message', 16)} ${T('واتساب', 'WhatsApp')}</button>
       <button class="btn is-primary" data-act="new-sale">${T('فاتورة جديدة', 'New sale')}</button>`
   };
@@ -1597,68 +1643,81 @@ function secondLine(inv) {
   const v = (Number(inv.total) * sc.rate).toFixed(2);
   return `<div class="rc-second" style="text-align:center;font-size:11px;margin:4px 0">${T('تقريبًا بـ', 'About')} ${v} ${sc.code} (${T('سعر يدوي بتاريخ', 'manual rate set on')} ${sc.at})</div>`;
 }
-function receiptHtml0(inv, tplOverride) {
-  rcEnsureCss();
+function rcCtx(inv, tplOverride, reprint) {
   const cust = inv.customer_id ? state.customers.find((c) => c.id === inv.customer_id) : null;
-  return window.UnoReceipt.render(inv, {
+  return {
     tpl: tplOverride || rcTpl(), lang: LANG,
     cfg: rcDoc().cfg,
     co: { nameAr: CFG.company.nameAr, nameEn: CFG.company.nameEn, taxNo: rcDoc().tax, phone: rcDoc().phone, addrAr: 'فرشوط · قنا', addrEn: 'Farshout · Qena' },
     money, nf, method: methodName, dt: fmtDateTime(inv.created_at),
     session: (state.shift && state.shift.label && inv.shift_id === state.shift.id) ? state.shift.label : '',
     cashier: ROLES[(state.shift && state.shift.cashierRole) || 'cashier'][LANG], customer: cust ? cust[LANG] : (inv.customer_name || ''),
-    unitLabel: (l) => uLab(l.product_id)
-  });
+    unitLabel: (l) => uLab(l.product_id),
+    reprint: reprint || undefined
+  };
+}
+function receiptHtml0(inv, tplOverride) {
+  rcEnsureCss();
+  return window.UnoReceipt.render(inv, rcCtx(inv, tplOverride));
 }
 
 function autoPrintOn() { try { return localStorage.getItem('uno_pos_autoprint') === '1'; } catch (e) { return false; } }
 /* prints through a hidden frame, so it works without a pop-up window (needed for auto-print after a sale) */
-function printViaFrame(inv) {
-  rcEnsureCss();
-  const tpl = rcTpl(), t = window.UnoReceipt.TEMPLATES.find((x) => x.id === tpl) || {};
+function printViaFrame(inv, reprint) {
+  /* one standalone document for every template (thermal 58/80 or A4), Alexandria loaded from local files, no pop-up window */
+  if (!inv) return;
   const f = document.createElement('iframe');
   f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;inset-inline-start:-9999px;width:1px;height:1px;border:0';
   document.body.appendChild(f);
   const d = f.contentWindow.document;
   d.open();
-  d.write('<html dir="' + (isRTL() ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><title>' + esc(inv.number) + '</title><style>body{margin:0;font-family:sans-serif;background:#fff;color:#000}' + window.UnoReceipt.CSS + '@page{size:' + (t.w === '210mm' ? 'A4' : (t.w || '80mm') + ' auto') + ';margin:0}</style></head><body>' + receiptHtml(inv) + '</body></html>');
+  d.write(window.UnoReceipt.printDoc(inv, rcCtx(inv, null, reprint), 'assets/'));
   d.close();
   setTimeout(() => {
     try { f.contentWindow.focus(); f.contentWindow.print(); }
     catch (e) { toast(T('الطباعة مش متاحة دلوقتي. الفاتورة اتحفظت.', 'Printing is unavailable. The invoice is saved.'), 'bad'); }
     setTimeout(() => f.remove(), 60000);
-  }, 250);
+  }, 400);
 }
 
 function printReceipt() {
   const inv = state.lastReceipt;
   if (!inv) return;
-  const area = el('printArea');
-  if (area) {
-    area.innerHTML = receiptHtml(inv);
-    rcPage(rcTpl());
-    try { window.print(); } catch (e) { toast(T('الطباعة مش متاحة دلوقتي. الفاتورة اتحفظت.', 'Printing is unavailable. The invoice is saved.'), 'bad'); }
-  } else {
-    const w = window.open('', '_blank', 'width=380,height=700');
-    if (!w) { toast(T('المتصفح منع نافذة الطباعة. اسمح بالنوافذ المنبثقة أو اضغط إعادة الطباعة. الفاتورة اتحفظت.', 'The browser blocked the print window. Allow pop-ups or reprint. The invoice is saved.'), 'bad'); return; }
-    w.document.write(`<html><head><title>${inv.number}</title><style>
-      body{margin:0;font-family:sans-serif}
-      .receipt-wrap{width:80mm;padding:4mm;font-size:11px;color:#000;background:#fff}
-      table{width:100%;border-collapse:collapse} td.r{text-align:end}
-      .r-sep{border-top:1px dashed #999;margin:6px 0}
-      .qr{width:64px;height:64px;margin:6px auto;background:repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/8px 8px}
-      .r-center{text-align:center}
-    </style></head><body>${receiptHtml(inv)}</body></html>`);
-    w.document.close();
-    try { w.focus(); w.print(); } catch (e) { toast(T('الطباعة مش متاحة دلوقتي. الفاتورة اتحفظت.', 'Printing is unavailable. The invoice is saved.'), 'bad'); }
-  }
+  printViaFrame(inv, state.ui.reprintN || undefined);
 }
 
+/* raw ESC/POS bytes for any thermal printer: Arabic goes out as a bitmap so it prints right on every firmware */
+function escposBytes(inv, reprint) {
+  const pd = (window.UNO_PRINTDEF && window.UNO_PRINTDEF.receipt) || {};
+  const o = Object.assign({ arabic: 'raster', raster: window.UnoEscPos.canvasRaster }, pd);
+  return window.UnoEscPos.build(inv, rcCtx(inv, null, reprint), o);
+}
+function escposExport() {
+  const inv = state.lastReceipt || state.invoices[0];
+  if (!inv || !window.UnoEscPos) return;
+  try { window.UnoEscPos.download(escposBytes(inv, state.ui.reprintN || undefined), 'receipt-' + String(inv.number).replace(/[^\w.-]/g, '_') + '.bin'); toast(T('اتصدّر ملف ESC/POS.', 'ESC/POS file exported.'), 'ok'); }
+  catch (e) { toast(T('تعذر تجهيز ملف الطباعة.', 'Could not build the print file.'), 'bad'); }
+}
+function escposRaw() {
+  const inv = state.lastReceipt || state.invoices[0];
+  if (!inv || !window.UnoEscPos) return;
+  let bytes; try { bytes = escposBytes(inv, state.ui.reprintN || undefined); } catch (e) { toast(T('تعذر تجهيز ملف الطباعة.', 'Could not build the print file.'), 'bad'); return; }
+  window.UnoEscPos.sendSerial(bytes).then(() => toast(T('اتبعتت للطابعة.', 'Sent to the printer.'), 'ok'), (e) => toast(T('الطابعة مش متاحة من المتصفح. استخدم تصدير ESC/POS.', 'Direct printing is not available here. Use the ESC/POS export.'), 'bad', 4000));
+}
+
+/* every reprint is counted per invoice and printed with the duplicate marker (copy 2, 3, ...) */
 function reprintLast() {
-  if (!state.lastReceipt && !state.invoices.length) { toast(T('مفيش فاتورة لإعادة طبعها.', 'No receipt to reprint.'), 'bad'); return; }
-  state.lastReceipt = state.lastReceipt || state.invoices[0];
+  const inv = state.lastReceipt || state.invoices[0];
+  if (!inv) { toast(T('مفيش فاتورة لإعادة طبعها.', 'No receipt to reprint.'), 'bad'); return; }
+  state.lastReceipt = inv;
+  let n = 1;
+  try { n = (parseInt(localStorage.getItem('uno_reprint_' + inv.id) || '0', 10) || 0) + 1; localStorage.setItem('uno_reprint_' + inv.id, String(n)); } catch (e) {}
+  state.ui.reprintN = n + 1; /* the first printout is the original; reprint 1 is "copy 2" */
+  state.audit = state.audit || [];
+  state.audit.push({ type: 'reprint', at: Date.now(), invoice: inv.number, n: n + 1 });
   openSheet('receipt');
-  toast(T('إعادة طباعة مسجّلة في سجل التدقيق.', 'Reprint is written to the audit log.'), 'ok', 2200);
+  printViaFrame(inv, n + 1);
+  toast(T('إعادة طباعة رقم ', 'Reprint no. ') + (n + 1) + T(' · مسجّلة', ' · logged'), 'ok', 2200);
 }
 
 /* ------------------------------------------------- 20. Customer display sync */
@@ -2778,6 +2837,13 @@ SHEETS.more = function () {
       ['returns', 'ret', T('استرجاع', 'Returns'), 'F8'],
       ['scan', 'barcode', T('مسح / إدخال باركود', 'Scan / barcode'), 'F6'],
       ['receipt', 'receipt', T('آخر إيصال', 'Last receipt'), 'F10']]],
+    [T('شاشات كاملة', 'Full screens'), [
+      ['pos2-pay', 'receipt', T('شاشة الدفع الكاملة', 'Full payment screen'), ''],
+      ['pos2-held', 'pause', T('الفواتير المعلقة', 'Held invoices'), ''],
+      ['pos2-returns', 'ret', T('المرتجعات', 'Returns'), ''],
+      ['pos2-shift', 'shift', T('الوردية', 'Shift'), ''],
+      ['pos2-eod', 'drawer', T('نهاية اليوم', 'End of day'), ''],
+      ['pos2-price', 'barcode', T('فحص السعر / ملصقات', 'Price check / labels'), '']]],
     [T('العرض والمساعدة', 'Display and help'), [
       ['display', 'display', T('شاشة العميل', 'Customer display'), ''],
       ['help', 'help', T('المساعدة', 'Help'), 'F1']]]
@@ -2844,6 +2910,8 @@ function onAction(act, node) {
     case 'toggle-wa': state.ui.sendWhatsapp = !state.ui.sendWhatsapp; break;
     /* receipt */
     case 'print-receipt': printReceipt(); break;
+    case 'escpos-export': escposExport(); break;
+    case 'escpos-raw': escposRaw(); break;
     case 'wa-receipt': { const iv = state.lastReceipt || state.invoices[0]; if (iv) sendReceiptWa(iv); break; }
     case 'rc-tpl': try { localStorage.setItem('uno_rc_tpl', id); } catch (e) {} refreshSheet(); break;
     case 'new-sale': closeSheet(); renderAll(); break;
@@ -2941,7 +3009,8 @@ function onAction(act, node) {
     case 'go': {
       const target = id;
       if (target === 'display') { window.open(location.pathname + '?lang=' + LANG + '#display', '_blank'); break; }
-      if (target === 'shift') { openShiftClose(); break; }
+      if (target === 'shift') { if (state.shift && state.shift.status === 'open') openShiftClose(); else openSheet('open-shift'); break; }
+      if (target.startsWith('pos2-')) { goPos2(target.slice(5)); break; }
       if (target === 'discount') { openDiscount(); break; }
       if (target === 'customer') { openSheet('customer'); break; }
       if (target === 'receipt') { reprintLast(); break; }
@@ -2951,7 +3020,7 @@ function onAction(act, node) {
     case 'weight': openSheet('weight'); break;
     case 'more': openSheet('more'); break;
     /* settings */
-    case 'theme': state.theme = state.theme === 'dark' ? 'light' : 'dark'; renderAll(); refreshSheet(); save(); break;
+    case 'theme': state.theme = 'light'; break; /* product rule: the till is light (white + orange) only */
     case 'lang': setLang(LANG === 'ar' ? 'en' : 'ar'); break;
     case 'density': state.density = state.density === 'comfortable' ? 'compact' : state.density === 'compact' ? 'large' : 'comfortable';
       document.documentElement.dataset.density = state.density; refreshSheet(); save(); break;
@@ -3074,18 +3143,51 @@ function readParams() {
   return p;
 }
 
+/* ---------------------------------------------- start-up snapshot (offline start) */
+const SNAP_KEY = 'uno_pos_snap_v1';
+function snapSave() {
+  try {
+    const L = window.UnoLive.state || {};
+    localStorage.setItem(SNAP_KEY, JSON.stringify({ at: Date.now(), uid: L.uid, products: state.products, customers: state.customers, shift: state.shift,
+      L: { wh: L.wh, uid: L.uid, role: L.role, email: L.email, keys: L.keys, doc: L.doc, whs: L.whs }, keys: ROLES.cashier.keys, nameAr: ROLES.cashier.nameAr, nameEn: ROLES.cashier.nameEn }));
+  } catch (e) {}
+}
+function snapLoad() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SNAP_KEY) || 'null');
+    if (!d || !d.products || !d.products.length) return false;
+    /* never start another person's session from a saved copy */
+    let sess = null; try { sess = JSON.parse(localStorage.getItem('uno_sess') || 'null'); } catch (e) {}
+    if (!sess || (d.L && d.L.email && sess.email && d.L.email !== sess.email)) return false;
+    state.products = d.products; state.customers = d.customers || []; state.shift = d.shift;
+    Object.assign(window.UnoLive.state, d.L || {});
+    if (d.keys) ROLES.cashier.keys = d.keys;
+    if (d.nameAr) { ROLES.cashier.nameAr = d.nameAr; ROLES.cashier.nameEn = d.nameEn; }
+    window.UNO_OFFLINE_START = true;
+    return true;
+  } catch (e) { return false; }
+}
+
 async function boot() {
   const params = readParams();
   load();
   document.body.style.visibility = 'hidden';
-  try { await window.UnoLive.init(); } catch (e) { document.body.style.visibility = ''; document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">تعذر تحميل البيانات: ' + esc(e.message) + '</p>'; return; }
+  let offlineStart = false;
+  try { await window.UnoLive.init(); snapSave(); }
+  catch (e) {
+    /* power or internet was cut and the till is restarted: start from the last catalog this device saw, sell cash, queue, replay later */
+    if (e && (e.code === 'NETWORK' || navigator.onLine === false) && snapLoad()) { offlineStart = true; state.online = false; }
+    else { document.body.style.visibility = ''; document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">تعذر تحميل البيانات: ' + esc(e.message) + '</p>'; return;  }
+  }
   document.body.style.visibility = '';
+  /* the discount cap the server enforces (core_pos_settings.max_disc_pct), so the till asks for the PIN at the same point */
+  try { const ps = await window.UnoLive.rpc('pos_settings_get'); if (ps && Number(ps.max_disc_pct) >= 0) PERMS['pos.sale.discount'].maxPct = Number(ps.max_disc_pct); } catch (e) {}
   state.lang = LANG;
   /* pos-theme BEGIN: the sign-in screen may have changed the theme after load() ran; re-read it now that sign-in is done */
   try { const _ut = localStorage.getItem('uno-theme'); if (_ut === 'dark' || _ut === 'light') state.theme = _ut; } catch (e) {}
   /* pos-theme END */
   if (params.get('lang') === 'en') state.lang = 'en';
-  if (params.get('theme')) state.theme = params.get('theme');
+  state.theme = 'light';
   if (params.get('density')) state.density = params.get('density');
   if (params.get('online') === '0') state.online = false;
   LANG = state.lang;
@@ -3111,6 +3213,9 @@ async function boot() {
   }
 
   renderAll();
+  restoreCart();
+  if (offlineStart) toast(T('شغال أوفلاين من آخر بيانات محفوظة: الكاش بس، والفواتير هتتبعت لما النت يرجع.', 'Started offline from the last saved catalog: cash only, invoices upload when the network is back.'), 'bad', 6000);
+  if (!(state.shift && state.shift.status === 'open') && !location.hash) setTimeout(() => openSheet('open-shift'), 250);
   initActions();
   initKeyboard();
   initDisplayChannel();
