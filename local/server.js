@@ -812,7 +812,7 @@ const drawerCash = () => r2(db.prepare('select id,status,opening_cash,counted_ca
 const repMod = require('./accounting-reports')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq, drawerCash }, accounting, purchMod);
 const recvMod = require('./receivables')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq }, accounting, purchMod);
 /* staff app RPCs (M6): ports of 0136/0139/0142/0144/0145 plus the local staff-page helpers */
-const staffMod = require('./staff')({ db, r2, uuid, nn, num, raise, hasPerm, nextSeq, audit, COMPANY, tx, stockMove });
+const staffMod = require('./staff')({ db, r2, uuid, nn, num, raise, hasPerm, nextSeq, audit, COMPANY, tx, stockMove, acc: accounting });
 Object.assign(RPC, purchMod.R, repMod.R, recvMod.R, staffMod.R);
 const hardening = require('./hardening').install({ db, r2, uuid, nn, num, raise, hasPerm, audit, COMPANY, tx });
 Object.assign(RPC, hardening.rpcs);

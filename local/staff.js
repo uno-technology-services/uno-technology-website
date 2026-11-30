@@ -4,7 +4,7 @@
    staff_report, chats_*). Error strings are Arabic with an upstream-style CODE: prefix (the repo holds no migration
    text, so wording is local). */
 const crypto = require('crypto');
-module.exports = function install({ db, r2, uuid, nn, num, raise, hasPerm, nextSeq, audit, COMPANY, tx, stockMove }) {
+module.exports = function install({ db, r2, uuid, nn, num, raise, hasPerm, nextSeq, audit, COMPANY, tx, stockMove, acc }) {
   const R = {};
   const all = (q, ...a) => db.prepare(q).all(...a);
   const one = (q, ...a) => db.prepare(q).get(...a);
@@ -131,6 +131,16 @@ module.exports = function install({ db, r2, uuid, nn, num, raise, hasPerm, nextS
         if (stockOf(pt.item_id, wh) < pt.qty - 0.0001) raise('STOCK: الكمية المتاحة لا تكفي للقطعة ' + pt.name);
         stockMove(pt.item_id, wh, 'job_consume', -pt.qty, j.job_no, 'مهمة ' + j.job_no, ctx.uid,
           { source_type: 'job', source_id: j.id, doc: j.job_no, client_ref: 'job-part-' + pt.id, reason_code: 'job_consume' });
+        /* Local addition beyond upstream 0142: the part leaves inventory as a job cost, so the inventory
+           account keeps tying to the stock ledger. Upstream posts the stock move only. */
+        const mv = one("select unit_cost from core_stock_moves where client_ref=?", 'job-part-' + pt.id);
+        const cost = r2(pt.qty * ((mv && mv.unit_cost) || 0));
+        if (acc && cost > 0 && (!acc.autoPost || acc.autoPost())) {
+          acc.accPostEntry({ entry_date: cairoDay(), entry_kind: 'job_parts', source_type: 'job_part', source_id: pt.id,
+            memo_ar: 'قطع مستخدمة في مهمة ' + j.job_no,
+            lines: [{ role: 'ar_cogs_parts', debit: cost, doc_ref: j.job_no, description_ar: 'قطع مهمة ' + j.job_no },
+              { role: 'ar_inventory_goods', credit: cost, doc_ref: j.job_no, description_ar: 'صرف قطع ' + j.job_no }] });
+        }
         run('update staff_job_parts set consumed_at=?, warehouse_id=? where id=?', t, wh, pt.id);
       }
     }

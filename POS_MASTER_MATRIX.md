@@ -230,3 +230,30 @@ Re-checked in a real browser at 390x844 against the local backend as tech@uno.lo
 - no horizontal overflow, no console errors, every RPC 200.
 Screenshot of the bottom of home: /downloads/out/staff2-home-bottom.png.
 All suites green with UNO_HARDEN unset and set: 27, 47, 24, 43, 18, 113, 22, 10, 61+23, 31, 44, 77, 19, 17, 254, 22.
+
+## Staff app end-to-end linkage + error states — 22:45
+tests/staff-e2e.test.js 63/63, one run over the whole cycle on a fresh backend:
+manager creates a job with a three-point checklist and a part taken from stock (p-yogurt, 4), the create is
+idempotent on the client ref, he assigns the technician, the technician checks in (a second check-in the same
+day is refused with ALREADY), the job goes on_the_way then in_progress, a bad transition is refused, every
+checklist item is ticked, the technician is refused when he tries to approve his own job, he sends it to
+pending approval, the manager overview shows exactly one job waiting, stock is untouched until approval,
+the manager approves, stock drops by exactly 4, exactly one job stock move exists, a second approval is
+refused so nothing is deducted twice, the ledger reconciles, the task the manager created shows on the
+technician list and comes back done, the technician's chat reply is stored and the chat moves to waiting,
+a duplicate photo path returns the same id, then the cashier opens a shift and sells two of the same item:
+stock is the job level minus 2, the duplicate sale replays instead of booking twice, trial balance balanced,
+inventory GL ties to stock, cash ties to treasuries plus drawers, the sale shows in the daily report and the
+item in item profitability.
+Then a SIGKILL and restart: the job is still approved, the part still marked consumed, the checklist complete,
+the history intact, attendance, task and chat all survive, stock is unchanged, and a second approval after
+the restart is refused. Error states asserted on top: unknown job id (NOT_FOUND), part with no quantity
+(QTY), part on an unknown item (ITEM), part on an approved job (STATE), empty task title (TITLE), leave with
+reversed dates (DATE), bad attendance range (DATE), empty chat body (BODY), forged token (401).
+Found and fixed while writing it: a job part consumed on approval moved stock but posted no journal, so the
+inventory account stopped tying to the stock ledger (upstream 0142 has the same hole: the stock move is
+inserted with no accounting hook). Local now posts one entry per consumed part on approval, Dr ar_cogs_parts /
+Cr ar_inventory_goods at the move's unit cost, keyed job_part/<part id> so it is idempotent. That is a
+deliberate addition beyond upstream and it is what keeps ties_inventory honest.
+All suites green with UNO_HARDEN unset and set: 27, 47, 24, 43, 18, 113, 22, 10, 61+23, 31, 44, 77, 19, 17,
+63, 254, 22.
