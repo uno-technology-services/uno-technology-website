@@ -40,7 +40,8 @@
   function cur() { return lang === 'en' ? (ST.currency_en || '') : (ST.currency_ar || ''); }
   function fmt(n) { try { return new Intl.NumberFormat(lang === 'ar' ? 'en-EG' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n); } catch (e) { return String(n); } }
   function money(n) { return has(n) && isFinite(n) ? '<span class="num">' + fmt(n) + '</span> <small>' + esc(cur()) + '</small>' : ''; }
-  function href(pg, o) { var q = []; o = o || {}; for (var k in o) if (has(o[k])) q.push(k + '=' + encodeURIComponent(o[k])); if (demo) q.push('demo=1'); return 'store2-' + pg + '.html' + (q.length ? '?' + q.join('&') : ''); }
+  var CP = { home: '/store', listing: '/store/listing', product: '/store/product', cart: '/store/cart', checkout: '/store/checkout', confirm: '/store/confirm', favorites: '/store/favorites' };
+  function href(pg, o) { var q = []; o = o || {}; for (var k in o) if (has(o[k])) q.push(k + '=' + encodeURIComponent(o[k])); if (demo) q.push('demo=1'); return (CP[pg] || '/store') + (q.length ? '?' + q.join('&') : ''); }
   function linkTo(l) { l = String(l || ''); return /^[a-z0-9-]+$/.test(l) ? href(l) : (safe(l) || href('listing')); }
   /* data helpers (all derived from product data) */
   function isNew(x) { return x.is_new === true || (x.created_at && Date.now() - Date.parse(x.created_at) < 30 * 864e5 && Date.now() >= Date.parse(x.created_at)); }
@@ -316,7 +317,7 @@
     var act = document.activeElement, keepF = act && act.getAttribute && act.getAttribute('data-f'), pos = act && act.selectionStart;
     var pg = { home: home, listing: listing, product: product, favorites: favorites, cart: cartV, checkout: checkout, confirm: confirmV }[page]();
     root.className = 's2' + (page === 'product' && D.product ? ' has-buy' : '') + (U.cmp.length ? ' has-cmp' : '');
-    root.innerHTML = '<a class="skip" href="#main">' + L('انتقل إلى المحتوى', 'Skip to content') + '</a>' + head() + '<main id="main" tabindex="-1">' + pg + '</main>' + tabbar() + bot() + compare() + mega() + filterSheet() + quick() + zoomLayer();
+    root.innerHTML = '<a class="skip" href="' + location.pathname + '#main">' + L('انتقل إلى المحتوى', 'Skip to content') + '</a>' + head() + '<main id="main" tabindex="-1">' + pg + '</main>' + tabbar() + bot() + compare() + mega() + filterSheet() + quick() + zoomLayer();
     var d = root.querySelector('dialog.ov');
     root.querySelectorAll('dialog.ov').forEach(function (x) { try { x.showModal(); } catch (e) { x.setAttribute('open', ''); } });
     document.body.classList.toggle('s2-lock', !!d);
