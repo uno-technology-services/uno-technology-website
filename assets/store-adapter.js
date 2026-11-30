@@ -83,7 +83,7 @@
     shipping: function (gov) {
       return rpc('store_shipping_rates', { governorate: gov }).then(function (r) {
         if (!r || !r.available) return { options: [] };
-        return { options: (r.rates || []).map(function (x) { return { id: x.id, name_ar: x.name_ar, name_en: x.name_en, price: Number(x.price), eta_ar: x.eta_min_days != null ? x.eta_min_days + '-' + x.eta_max_days + ' أيام' : '', eta_en: x.eta_min_days != null ? x.eta_min_days + '-' + x.eta_max_days + ' days' : '' }; }) };
+        return { options: (r.rates || []).map(function (x) { return { id: x.id, name_ar: x.name_ar, name_en: x.name_en, price: Number(x.price), eta_ar: '', eta_en: '' }; }) };
       });
     },
     coupon: function (code) {
@@ -98,7 +98,7 @@
         delivery: { method: 'home', governorate: p.address && p.address.governorate, city: p.address && p.address.city, address: p.address && p.address.line },
         payment: { method: p.payment_id || 'cod' }, coupon: p.coupon || '', lang: p.lang || 'ar'
       };
-      return rpc('store_order_create', body).then(function (r) { return r && r.ok ? { ok: true, order_no: r.number } : { ok: false, error: 'order_failed' }; })
+      return rpc('store_order_create', body).then(function (r) { if (r && r.ok) { try { sessionStorage.setItem('uno_last_order', JSON.stringify({ no: String(r.number), totals: r.totals || null, items: r.items || [], t: Date.now() })); } catch (e) {} return { ok: true, order_no: r.number }; } return { ok: false, error: 'order_failed' }; })
         .catch(function (e) { var m = e && e.message ? String(e.message) : ''; return { ok: false, error: KNOWN_ERR.some(function (k) { return m.indexOf(k) === 0; }) ? m : 'order_failed' }; });
     }
   };
