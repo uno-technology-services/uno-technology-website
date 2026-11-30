@@ -525,13 +525,18 @@ What holds after every cut, checked against the file itself rather than the app'
 SQLite's default wait for a busy file is zero, so with a backup copy, a report export or a second till pointed at the same database, a sale failed the instant the file was held: measured 500 "internal error" with no wait. Two changes: the server now sets `busy_timeout=5000`, and a lock that outlasts the wait returns `409 BUSY` with the shop's retry words instead of a 500. Proved: with another writer holding the file for 400 ms the sale waits and posts one invoice (441 ms total); with a 6.5 s hold it is refused as BUSY, nothing is half-posted, and the retry posts exactly one invoice.
 The rollback journal is kept on purpose: WAL needs shared memory, which a shop folder on a network share does not have.
 
-### Residual gaps, stated plainly
-- Disk full and a corrupt or truncated file are not exercised. `synchronous=FULL` (the default) is what covers a power loss during the write itself, and that cannot be simulated from inside the process.
-- Two server processes writing the same file at once is refused by design; only the waiting path is tested here.
-- The till's own recovery when the connection dies (typed data kept, retry posts once) is `erp-drop-connection` (17 checks), not this suite.
+### Correction: what was already covered, and what this suite actually adds
+An earlier note in this file said none of the earlier suites kills the process mid-write. That was wrong. `tests/recovery.test.js` (254 checks) already did: six cash sales killed with SIGKILL at 0, 1, 2, 4, 6 and 9 ms into the request, a deterministic kill of a writer holding `BEGIN IMMEDIATE` with partial invoice rows in it, and three purchase receipts killed mid-flight - each followed by a restart, 14 file-level invariants, `quick_check`, stock-once, replay-once and money checks (trial balance, stock reconcile, cash ties). `concurrency-cases` and `staff-dupes` hard-kill the server too.
 
-### What the other failure-path suites already cover, so it is not counted twice
-`erp-drop-connection` 17 (browser form survives a dropped API, retry posts once), `offline-cycle` 12 (storefront offline), `recovery` 254 (server recovery paths), `erp-double-submit` 8 (double click), `concurrency-cases` 38 (parallel requests on the same document), `staff-dupes` 22, `manual-trails` 30. None of them kills the process mid-write; that was the genuinely uncovered path and it is now covered.
+So the honest split:
+- Already covered before tonight: a sale or a receipt torn by a process kill, a partial transaction rolled back, a replay booking once, stock moving once, the books tying after the kill.
+- Genuinely new here: (1) a second process holding the same file made a sale fail instantly as `500 internal error`, and a long lock did the same - both fixed, neither was reachable by any earlier suite because none of them opened a second writer on the file; (2) the cut is placed deliberately on both sides of the commit (4 of 9 before it, 5 after, every one leaving a journal file behind), so the after-commit-before-reply window is exercised on purpose instead of by luck; (3) a sale the till was told succeeded is still in the books after the cut, with the drawer still counting it - durability of an acknowledged sale, which the earlier suites do not check; (4) the till keeps its session and its open shift across a hard restart; (5) `integrity_check` (full) rather than `quick_check`, plus per-invoice stock-equals-lines and entry-balance scoped to the invoices this suite made; (6) nine kills in a row, each landing on the state the previous recovery left.
+
+### Residual gaps, stated plainly
+- A process kill is not a power loss. SIGKILL leaves the OS page cache and the disk's own cache intact, so this suite proves "no torn state and no lost acknowledged sale when the process dies". It does not prove durability across a physical power cut: that rests on `synchronous=FULL` (the SQLite default here), which is a setting, not evidence about this shop's disk, its cache, or its filesystem. Proving that needs a real power-cut rig or a disk that can be told to drop its cache, neither of which exists here.
+- Disk full and a corrupt or truncated file are not exercised at all. A full disk mid-sale is the most likely real-world version of this and is still untested.
+- Two server processes writing the same file at once is refused by design; only the waiting path is tested.
+- The till's own recovery when the connection dies (typed data kept, retry posts once) is `erp-drop-connection` (17 checks), not this suite.
 
 Regression after these changes: inventory 22, staff-api 77, concurrency 38, manual trails 30, security 42, e2e 43, recovery 254, local edge 10, hardening 44, auth 40, day with jobs 22, returns 35, purchase chain 38, role revoke 20, and the browser suites offline cycle 12, double submit 8. All green.
 
