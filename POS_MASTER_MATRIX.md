@@ -22,4 +22,6 @@ Validation baseline: offline render 8/8, functional 12/12 (prototype-level; beco
 - Login: PASS (M3 fix 4d8845e verified headless: .ua shell visible, no workaround). Auth + token + user OK.
 - Boot: PASS. 16 demo products render with Arabic names + (تجريبي) tags, weighted cheese shows kg stock, stock badges, VAT 14% totals, invoice counter FAR-1042, cashier chip, categories, settings RPCs all 200.
 - Fixed during baseline: admin_roles missing `active` column (pos-live selects role,active); untracked local db wal/shm from git.
-- Next: UI-driven shift-open -> sale -> pay -> change -> receipt, then M2/M5 bundle integration on arrival.
+- M5 integrated (c0d63f7, pos2-api 113/113). M2 backend requests applied (qty_step kg, payload object, pos_settings_get).
+- FULL SALE CYCLE PASSES THROUGH THE REAL UI against the local backend: login -> shift -> 2x rice -> pay cash exact -> success sheet (INV-00001, 76.00, نقدي) -> receipt preview (INV-00002, 7.50, VAT 6.58+0.92, phone 01505946321, 14-day return line). DB verified: INV-00001/2 status paid, stock decremented (rice 100->98), reprint_count 0.
+- Defects found in M2-owned pos.js: (1) no entry to open the FIRST shift (shift pill only closes; the open-shift sheet is reachable only from the close sheet footer); (2) receipt preview pane renders on a black background (should be neutral) and crops the totals until scrolled.
