@@ -264,6 +264,13 @@
       var keys = ['received', 'preparing', 'shipped', 'delivered'], ts = [L('تم استلام الطلب', 'Order received'), L('قيد التجهيز', 'Preparing'), L('تم الشحن', 'Shipped'), L('تم التسليم', 'Delivered')], at = Math.max(0, keys.indexOf(D.track.status));
       h += '<ol class="tl">' + ts.map(function (x, i) { return '<li class="' + (i === at ? 'now' : '') + '"><span class="dot"></span><b>' + esc(x) + '</b></li>'; }).join('') + '</ol>';
     }
+    var lo = null; try { lo = JSON.parse(sessionStorage.getItem('uno_last_order') || 'null'); } catch (e) { lo = null; }
+    if (lo && String(lo.no) === String(D.order) && lo.totals) {
+      h += '<div class="card" style="padding:14px;text-align:start;margin:10px 0">' + (lo.items || []).map(function (i) { return '<div class="row" style="justify-content:space-between"><span>' + esc(i.name_ar) + ' x' + esc(i.qty) + '</span><span>' + money(Number(i.price) * Number(i.qty)) + '</span></div>'; }).join('') +
+        '<hr><div class="row" style="justify-content:space-between"><span>' + L('المجموع', 'Subtotal') + '</span><span>' + money(Number(lo.totals.subtotal)) + '</span></div>' +
+        '<div class="row" style="justify-content:space-between"><span>' + L('الشحن', 'Shipping') + '</span><span>' + money(Number(lo.totals.shipping)) + '</span></div>' +
+        '<div class="row" style="justify-content:space-between"><b>' + L('الإجمالي', 'Total') + '</b><b>' + money(Number(lo.totals.total)) + '</b></div></div>';
+    }
     return h + '<div class="row" style="justify-content:center"><a class="add cta" href="' + href('listing') + '">' + L('متابعة التسوق', 'Continue shopping') + '</a></div></div>' + foot() + '</div>';
   }
   /* overlays */
@@ -303,7 +310,7 @@
   }
   function render() {
     var h = document.documentElement; document.title = ({ home: L('الرئيسية', 'Home'), listing: L('المتجر', 'Store'), product: L('المنتج', 'Product'), favorites: L('المفضلة', 'Favorites'), cart: L('السلة', 'Cart'), checkout: L('إتمام الطلب', 'Checkout'), confirm: L('تأكيد الطلب', 'Order confirmation') }[page] || document.title) + ' · ' + L('أونو', 'Uno'); h.lang = lang; h.dir = lang === 'en' ? 'ltr' : 'rtl'; h.setAttribute('data-theme', theme);
-    if (!A) { root.className = 's2'; root.innerHTML = '<main><div class="wrap">' + empty(L('المتجر غير متصل', 'Store not connected'), L('بيانات المتجر غير متاحة الآن.', 'Store data is not available right now.')) + foot() + '</div></main>'; return; }
+    if (!A) { root.className = 's2'; root.innerHTML = '<main><div class="wrap">' + (function () { var on = null; try { on = new URLSearchParams(location.search).get('order'); } catch (e) { on = null; } var rt = '<a class="add cta" href="' + esc(location.href) + '">' + L('إعادة المحاولة', 'Try again') + '</a>'; if (on && /^\d{1,12}$/.test(on)) return empty(L('تم استلام طلبك', 'Your order is received'), L('رقم الطلب: ', 'Order number: ') + on + ' . ' + L('تعذر تحميل بقية البيانات الآن.', 'The rest of the page could not load right now.'), rt); return empty(L('المتجر غير متصل', 'Store not connected'), L('بيانات المتجر غير متاحة الآن.', 'Store data is not available right now.'), rt); })() + foot() + '</div></main>'; return; }
     var act = document.activeElement, keepF = act && act.getAttribute && act.getAttribute('data-f'), pos = act && act.selectionStart;
     var pg = { home: home, listing: listing, product: product, favorites: favorites, cart: cartV, checkout: checkout, confirm: confirmV }[page]();
     root.className = 's2' + (page === 'product' && D.product ? ' has-buy' : '') + (U.cmp.length ? ' has-cmp' : '');
@@ -398,7 +405,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (U.panel || U.zoom)) { U.panel = ''; U.zoom = false; render(); } });
   /* boot */
   render();
-  ensure().then(function () { A = window.UNO_STORE; return loadCommon(); }).then(function () {
+  ensure().then(function () { A = window.UNO_STORE; return loadCommon().catch(function () { return new Promise(function (r) { setTimeout(r, 700); }).then(loadCommon); }); }).then(function () {
     var om = demo && /^(mega|filter|qv|cmp|zoom)$/.exec(qs.get('open') || '');
     if (!om) return;
     if (om[0] === 'zoom') U.zoom = true; else U.panel = om[0];
