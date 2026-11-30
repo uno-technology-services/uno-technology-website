@@ -100,7 +100,7 @@ html[data-theme=dark] .s2 .opt[aria-pressed=true]{background:rgba(246,90,0,.16)}
 html[data-theme=dark] .s2 .tb[aria-current=page]{color:#FF8A3D}
 .s2 .tb .bd{top:0;inset-inline-end:calc(50% - 22px)}
 .s2 .bot{position:fixed;inset-inline-start:12px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:24;width:46px;height:46px;border-radius:50%;border:2px solid var(--or);background:var(--sf) center/cover no-repeat;box-shadow:var(--uno-glow,0 8px 20px -8px rgba(246,90,0,.6))}
-.s2.has-buy .bot{bottom:calc(142px + env(safe-area-inset-bottom))}
+.s2.has-buy .bot,.s2.has-buy .tip{display:none}
 .s2 .tip{position:fixed;inset-inline:12px;bottom:calc(144px + env(safe-area-inset-bottom));z-index:30;background:var(--sf);border:1px solid var(--ln2);border-radius:16px;padding:12px 14px;box-shadow:var(--uno-sh-3,0 20px 40px -20px rgba(0,0,0,.4));line-height:1.7;font-size:13.5px}
 .s2 .tip[hidden]{display:none}
 .s2 .foot{margin-top:28px;padding:20px 0;border-top:1px solid var(--ln);display:flex;justify-content:center}
@@ -350,3 +350,8 @@ html[data-theme=dark] .s2 .fld input[aria-invalid=true],html[data-theme=dark] .s
 .s2 .slide.sll .ht{color:var(--orink)}
 .s2 .slide.sll p{color:var(--tx2)}
 html[data-theme=dark] .s2 .slide.sll{background:linear-gradient(120deg,var(--sf) 0%,var(--uno-orange-soft,rgba(246,90,0,.16)) 55%,rgba(246,90,0,.4));color:var(--tx)}
+.s2 .fld .bad{border-color:#E5484D!important;box-shadow:0 0 0 3px rgba(229,72,77,.15)}
+.s2 .bootload{display:flex;flex-direction:column;align-items:center;gap:14px;padding:90px 20px;color:var(--mu)}
+.s2 .bootload .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--ln,#ECE8E1);border-top-color:var(--or);animation:s2spin 1s linear infinite}
+@keyframes s2spin{to{transform:rotate(360deg)}}
+.s2 main{padding-bottom:96px}
