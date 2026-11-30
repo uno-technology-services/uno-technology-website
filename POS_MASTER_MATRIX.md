@@ -188,3 +188,35 @@ and card, one cash return through a manager drawer, daily counts/gross/split/bas
 equal the rows, sort order, cashier refused on both, empty range returns zeros.
 Note for the till: a manager refund needs the manager's own open drawer with cash in it (recorded policy
 from 0121, not a bug).
+
+## Staff app permission matrix per role — 22:37
+Tests/staff-perms.test.js 17/17. Every staff RPC called as admin (core), manager, cashier and technician
+against a fresh local backend. allow = 200, deny = Arabic FORBIDDEN. Upstream rule source: 0136 jobs.assign /
+jobs.approve and _job_can, 0139 hr.self / hr.manage, 0142 parts, 0144 photos, 0145 manager overview.
+
+  rpc                 admin                 manager               cashier               tech
+  jobs_list           allow                 allow                 allow                 allow
+  job_get             allow                 allow                 deny                  deny
+  job_create          allow                 allow                 deny                  deny
+  job_assign          allow                 allow                 deny                  deny
+  job_check           allow                 allow                 deny                  allow
+  job_photo_add       allow                 allow                 deny                  allow
+  job_add_part        allow                 allow                 deny                  allow
+  hr_today            allow                 allow                 allow                 allow
+  hr_checkin          allow                 allow                 allow                 allow
+  hr_attendance_list  allow                 allow                 deny                  deny
+  hr_leave_request    allow                 allow                 allow                 allow
+  hr_leave_list       allow                 allow                 allow                 allow
+  task_create         allow                 allow                 deny                  deny
+  tasks_list          allow                 allow                 allow                 allow
+  mgr_overview        allow                 allow                 deny                  deny
+  staff_me            allow                 allow                 allow                 allow
+  staff_report        allow                 allow                 allow                 allow
+  chats_list          allow                 allow                 deny                  allow
+
+Reading: job_check, job_photo_add and job_add_part show allow for the technician because the matrix calls them
+on a job assigned to him (sj-demo-3 is unassigned and is denied to him, which is the _job_can rule). The
+cashier has no jobs permission at all, so every job RPC and the manager overview are denied, and he still
+gets an empty list rather than an error. Chats are local-only: chats.reply is granted to technician and
+manager, so the cashier cannot read or answer them. hr_self is granted to cashier and technician, so
+attendance and leave are open to them while hr_attendance_list (hr.manage) is not.
