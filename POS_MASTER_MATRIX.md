@@ -365,3 +365,24 @@ New suite `tests/erp-drop-connection.test.js`, 17/17 (real browser, request abor
 
 ### Defect found and fixed: a stray change after the draft was cleared
 After a purchase invoice saved, the draft is cleared, but the document-level change listener and the line handler still ran against it, so an edit landing in that window threw `Cannot read properties of undefined (reading 'lines')` in the page. Both now return quietly when there is no draft. erp screens 114/114 and double submit 8/8 after the change.
+
+## Full regression, normal and hardened — 23:47
+Every suite in the repo run twice: once as a shop runs it, once with `UNO_HARDEN=1` (server refuses sloppy input instead of repairing it). Same result in both configurations, nothing skipped.
+
+Server and data suites (19):
+| suite | passed | suite | passed |
+| --- | --- | --- | --- |
+| full cycle | 43 | hardening | 44 |
+| accounting | 47 | local edge | 10 |
+| accounting edge | 24 | auth | 35 |
+| expense | 15 | pos2-api | 113 |
+| inventory | 22 | recovery | 254 |
+| receivables | 18 | reports depth | 22 |
+| staff api | 77 | staff e2e | 63 |
+| staff cross-review | 19 | staff perms | 17 |
+| concurrency cases | 38 | staff dupes | 22 |
+| day with jobs | 22 | | |
+
+Browser suites against a live backend (6): ERP screens 114, offline cycle 12, double submit 8, reports live 11, drop connection 17.
+
+**1067 checks green with the flag off, the same 1067 green with it on.** No flake appeared in either pass; the browser suites were re-run alone after the first parallel attempt hit its time limit, and each passed on its own.
