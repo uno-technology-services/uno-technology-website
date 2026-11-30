@@ -301,11 +301,13 @@
      TREASURIES — the cash room
      ====================================================================== */
   var KINDS = {
-    receipt:      { ar: 'قبض', en: 'Receipt', tone: 'ok' },
-    payment:      { ar: 'صرف', en: 'Payment', tone: 'warn' },
-    expense:      { ar: 'مصروف', en: 'Expense', tone: 'warn' },
-    transfer_in:  { ar: 'تحويل وارد', en: 'Transfer in', tone: 'info' },
-    transfer_out: { ar: 'تحويل صادر', en: 'Transfer out', tone: 'info' }
+    receipt:         { ar: 'قبض', en: 'Receipt', tone: 'ok' },
+    payment:         { ar: 'صرف', en: 'Payment', tone: 'warn' },
+    expense:         { ar: 'مصروف', en: 'Expense', tone: 'warn' },
+    transfer_in:     { ar: 'تحويل وارد', en: 'Transfer in', tone: 'info' },
+    transfer_out:    { ar: 'تحويل صادر', en: 'Transfer out', tone: 'info' },
+    opening:         { ar: 'رصيد افتتاحي', en: 'Opening', tone: 'neutral' },
+    supplier_payment:{ ar: 'سداد مورد', en: 'Supplier payment', tone: 'warn' }
   };
   function kindOf(k) { return KINDS[k] || { ar: k || '—', en: k || '—', tone: 'neutral' }; }
   function tName(id) {

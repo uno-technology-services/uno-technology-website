@@ -1024,10 +1024,11 @@ html .uerp .u2t-state-f{ display:flex; gap:18px; flex-wrap:wrap; padding:10px 16
 @media (max-width:560px){
   html .uerp .u2t-state-h{ display:none }
   html .uerp .u2t-row{ grid-template-columns:minmax(0,1fr) minmax(0,.9fr); grid-template-areas:"doc amt" "party bal"; row-gap:2px; height:auto; padding:10px 14px }
-  html .uerp .u2t-r-doc{ grid-area:doc }
-  html .uerp .u2t-r-amt{ grid-area:amt }
-  html .uerp .u2t-r-party{ grid-area:party }
-  html .uerp .u2t-r-bal{ grid-area:bal; font-size:12px }
+  html .uerp .u2t-r-doc{ grid-area:doc; display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; min-width:0 }
+  html .uerp .u2t-r-doc b{ min-width:0; overflow:hidden; text-overflow:ellipsis }
+  html .uerp .u2t-r-amt{ grid-area:amt; justify-self:end; white-space:nowrap }
+  html .uerp .u2t-r-party{ grid-area:party; min-width:0; overflow:hidden; text-overflow:ellipsis }
+  html .uerp .u2t-r-bal{ grid-area:bal; font-size:12px; justify-self:end }
   html .uerp .u2t-r-bal::before{ content:attr(data-l); }
   html .uerp .u2t-hero-v{ font-size:28px }
 }
