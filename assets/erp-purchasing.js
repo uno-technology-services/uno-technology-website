@@ -697,6 +697,7 @@
     },
     'n-line': function (ctx, el) {
       var d = ctx.filters.draft;
+      if (!d || !Array.isArray(d.lines)) return;
       var i = Number(el.getAttribute('data-line'));
       var fld = el.getAttribute('data-field');
       var l = d.lines[i];
@@ -742,6 +743,8 @@
 
   function saveNew(ctx, post) {
     var d = ctx.filters.draft;
+    /* the draft is cleared once the invoice is saved; a stray tap after that has nothing to send */
+    if (!d || !Array.isArray(d.lines)) return;
     if (SUB.newBusy) return;
     SUB.newBusy = true;
     if (!d.supplier_id) { ui.toast(AR('اختر المورد أولًا', 'Choose the supplier first'), 'bad'); return; }
@@ -763,7 +766,7 @@
     var el = e.target;
     if (!el || !el.id) return;
     if (['n-supplier', 'n-paper', 'n-date', 'n-wh', 'n-disc', 'n-notes'].indexOf(el.id) < 0) return;
-    if (U.state.route && U.state.route.screenId === 'purchasing.new' && A['n-field']) {
+    if (U.state.route && U.state.route.screenId === 'purchasing.new' && A['n-field'] && U.filters['purchasing.new']) {
       A['n-field']({ filters: U.filters['purchasing.new'], reload: function () {} }, el);
     }
   }, true);

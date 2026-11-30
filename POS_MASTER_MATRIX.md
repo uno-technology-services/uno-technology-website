@@ -356,3 +356,12 @@ New suite `tests/day-with-jobs.test.js`, 22/22: open shift, cash sale, a job cre
 ### Defect found and fixed: a manual stock move changed the ledger without the books
 `erp_stock_move` (opening balances and adjustments) moved quantity and value in `core_stock_moves` and posted nothing to accounting, so `ties_inventory` came back false and the trial balance flagged a broken tie the moment anyone entered an opening balance by hand. A manual opening/adjustment move now posts its own entry: inventory against opening equity when it goes up, a stock loss against inventory when it goes down. Purchases, sales, returns and transfers keep their own hooks. Proved: the same day now ties inventory after a hand-entered opening balance.
 Regression: inventory 22, accounting 47, edge 24, reports 22, receivables 18, expense 15, concurrency 38, recovery 254, staff dupes 22, pos2-api 113, full cycle 43.
+
+## A form whose connection drops mid-submit — 23:38
+New suite `tests/erp-drop-connection.test.js`, 17/17 (real browser, request aborted at the network layer).
+- New purchase invoice: a dropped save leaves the form open with the supplier, quantity and note still there, the manager is told it did not go through, nothing is created, and the retry creates exactly one invoice.
+- Receive sheet: a dropped submit keeps the counted quantities on screen, moves no stock, and the retry receives the goods and moves stock by the ordered quantity once.
+- Staff screen (staff2-jobs) with the whole API unreachable: it still renders, says something readable instead of a blank page, and throws no errors.
+
+### Defect found and fixed: a stray change after the draft was cleared
+After a purchase invoice saved, the draft is cleared, but the document-level change listener and the line handler still ran against it, so an edit landing in that window threw `Cannot read properties of undefined (reading 'lines')` in the page. Both now return quietly when there is no draft. erp screens 114/114 and double submit 8/8 after the change.
