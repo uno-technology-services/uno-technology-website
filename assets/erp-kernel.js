@@ -1569,7 +1569,7 @@
   --bad-ink:#A32218;--bad-soft:#FDEAE7;--info-ink:#1D4ED8;--info-soft:#EAF0FF;
   --c1:#F65A00;--c2:#1F6F5C;--c3:#3C6E9E;--c4:#B4622A;--c5:#7A5AA8;--c6:#C99A16;--c7:#4B8A3E;--c8:#A8456B;
   --age-1:#0B6B4F;--age-2:#B58200;--age-3:#A32218;--age-4:#7A2A0A;
-  --font:"Noto Sans Arabic","IBM Plex Sans Arabic","Cairo",Inter,system-ui,-apple-system,sans-serif;
+  --font:"Uno Inter","Uno Alexandria","Alexandria",system-ui,-apple-system,sans-serif;
   --font-latin:Inter,"Noto Sans",system-ui,sans-serif;
   --t-display:34px;--t-h1:26px;--t-h2:20px;--t-h3:16.5px;--t-body:15px;--t-sm:13.5px;--t-xs:12px;--t-micro:11px;
   --r-xs:6px;--r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:20px;--r-pill:999px;
