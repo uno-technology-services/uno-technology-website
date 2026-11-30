@@ -257,3 +257,20 @@ Cr ar_inventory_goods at the move's unit cost, keyed job_part/<part id> so it is
 deliberate addition beyond upstream and it is what keeps ties_inventory honest.
 All suites green with UNO_HARDEN unset and set: 27, 47, 24, 43, 18, 113, 22, 10, 61+23, 31, 44, 77, 19, 17,
 63, 254, 22.
+
+## Expense voucher contract + M7 follow-up — 22:56
+erp_expense_create now honours the whole sheet the screen sends: treasury_id (the money leaves that treasury
+and a payment move with an EXP- voucher number, the party and the note is written), with_vat (14% VAT on the
+net, carried as input VAT on the journal), note, payee as the description fallback, and client_ref for
+idempotency. core_expenses gained treasury_id, vat, client_ref, no and note, added on an existing file by a
+pragma-guarded ALTER. hookExpense credits the treasury's own cash role and splits the VAT line, so a voucher
+paid from a treasury no longer credits the wrong place and the trial balance keeps tying. Note on the kind:
+core_treasury_moves only allows the upstream kinds, so the outflow is a 'payment' whose number starts EXP-.
+tests/erp-expense.test.js 15/15: VAT 140 on 1000, treasury down 1140, move carries EXP- and the note, trial
+balance balanced, cash ties, duplicate client_ref replays with the treasury unchanged, an expense above the
+balance and an unknown treasury are refused, zero refused, cashier refused.
+M7 follow-up f914e3f merged; their browser suite is now 114/114 including a 390px mobile pass with overflow
+checks. The four mobile defects they saw in my files are next: raw kind pill on treasury payment rows,
+remaining amount overlapping the status pill on invoices, the top bar title sticking to the last opened
+screen, and ui.steps drawing the last step as a bare number badge.
+All suites green: 27, 47, 24, 43, 18, 113, 22, 10, 61+23, 31, 44, 77, 19, 17, 63, 254, 22, 15, 114.

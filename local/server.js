@@ -18,6 +18,13 @@ if (!db.prepare('select 1 from users limit 1').get())
   db.exec(fs.readFileSync(path.join(ROOT, 'seed.sql'), 'utf8'));
 if (!db.prepare('select 1 from accounts limit 1').get())
   db.exec(fs.readFileSync(path.join(ROOT, 'acct_seed.sql'), 'utf8'));
+/* core_expenses grew treasury_id, vat, client_ref, no and note for the voucher sheet; SQLite needs the
+   columns added on an existing file, so check before altering. */
+{
+  const have = new Set(db.prepare('pragma table_info(core_expenses)').all().map((c) => c.name));
+  const add = [['treasury_id', 'TEXT'], ['vat', 'REAL NOT NULL DEFAULT 0'], ['client_ref', 'TEXT'], ['no', 'TEXT'], ['note', 'TEXT']];
+  for (const [name, type] of add) if (!have.has(name)) db.exec('alter table core_expenses add column ' + name + ' ' + type);
+}
 /* staff app (M6): jobs, parts, photos, HR basics, chats. Both files are idempotent. */
 db.exec(fs.readFileSync(path.join(ROOT, 'staff_schema.sql'), 'utf8'));
 db.exec(fs.readFileSync(path.join(ROOT, 'staff_seed.sql'), 'utf8'));

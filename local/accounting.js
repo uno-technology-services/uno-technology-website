@@ -251,10 +251,18 @@ module.exports = function install(a) {
     const x = one('select * from core_expenses where id=?', expId);
     if (!x || !autoPost()) return;
     const role = EXP_ROLE[String(x.category || '').toLowerCase()] || 'ar_sundries';
+    /* a voucher paid from a treasury credits that treasury's cash role; VAT, when charged, is an input */
+    let creditRole = cashRole(x.method);
+    if (x.treasury_id) {
+      const tk = one('select kind from core_treasuries where id=?', x.treasury_id);
+      if (tk) creditRole = cashRole(tk.kind);
+    }
+    const vat = r2(Number(x.vat) || 0), net = r2(Number(x.amount) || 0);
+    const lines = [{ role, debit: net, doc_ref: x.no || x.description, description_ar: x.description || 'مصروف' }];
+    if (vat > 0) lines.push({ role: 'ar_vat_input', debit: vat, doc_ref: x.no || x.description, description_ar: 'ضريبة مصروف' });
+    lines.push({ role: creditRole, credit: r2(net + vat), doc_ref: x.no || x.description, description_ar: 'دفع مصروف' });
     accPostEntry({ entry_date: String(x.spent_at || today()).slice(0, 10), entry_kind: 'expense', source_type: 'expense', source_id: expId,
-      memo_ar: 'مصروف ' + (x.description || ''),
-      lines: [{ role, debit: r2(x.amount), doc_ref: x.description, description_ar: x.description || 'مصروف' },
-        { role: cashRole(x.method), credit: r2(x.amount), doc_ref: x.description, description_ar: 'دفع مصروف' }] });
+      memo_ar: 'مصروف ' + (x.description || ''), lines });
   }
 
   return { accPeriodFor, accRole, accPostEntry, accFinalizeEntry, autoPost, r4, today, all, one, run,

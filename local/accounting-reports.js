@@ -204,15 +204,31 @@ module.exports = function install(a, acc, purch) {
 
   R.erp_expense_create = (ctx, p) => tx(() => {
     if (!okAccW(ctx, 'accounting.voucher')) raise('ليس لديك صلاحية المصروفات');
-    const amt = num(p.amount), desc = String(nn(p.description) || '').trim().slice(0, 200);
-    if (!(amt > 0)) raise('AMOUNT: المبلغ يجب أن يكون أكبر من صفر');
+    const ref = nn(p.client_ref);
+    if (ref) { const ex = one('select * from core_expenses where client_ref=?', ref); if (ex) return { ok: true, id: ex.id, no: ex.no, replay: true }; }
+    const net = num(p.amount), desc = String(nn(p.description) || nn(p.payee) || '').trim().slice(0, 200);
+    if (!(net > 0)) raise('AMOUNT: المبلغ يجب أن يكون أكبر من صفر');
     if (!desc) raise('DESC: اكتب وصف المصروف');
+    const withVat = p.with_vat === true || p.with_vat === 'true' || p.with_vat === 1;
+    const vat = withVat ? r2(net * 0.14) : 0, total = r2(net + vat);
+    const date = nn(p.date) || today(), tid = nn(p.treasury_id);
+    let no = null;
+    if (tid) {
+      const tre = one('select * from core_treasuries where id=? and active=1', tid);
+      if (!tre) raise('TREASURY: الخزنة غير موجودة');
+      if (treBalance(tid) < total) raise('TREASURY: رصيد الخزنة (' + r2(treBalance(tid)) + ') لا يكفي');
+      no = 'EXP-' + String(a.nextSeq('core_vch_seq')).padStart(5, '0');
+      /* core_treasury_moves only allows the upstream kinds, so the outflow is a payment whose voucher
+         number starts EXP-; the link to the expense row is the voucher number and client_ref. */
+      trePost(tid, -total, 'payment', desc, no, no, nn(p.note), ref ? ref + '-e' : null, date, ctx.uid);
+    }
     const id = uuid();
-    run('insert into core_expenses(id,category,description,amount,spent_at,method) values(?,?,?,?,?,?)',
-      id, nn(p.category) || 'other', desc, r2(amt), nn(p.date) || today(), nn(p.method) || 'cash');
-    audit(ctx, 'erp_expense_create', 'expense', id, { amount: r2(amt), category: nn(p.category) });
+    run('insert into core_expenses(id,category,description,amount,spent_at,method,treasury_id,vat,client_ref,no,note) values(?,?,?,?,?,?,?,?,?,?,?)',
+      id, nn(p.category) || 'other', desc, r2(net), date, nn(p.method) || (tid ? 'treasury' : 'cash'), tid, vat, ref, no,
+      nn(p.note) ? String(p.note).slice(0, 300) : null);
+    audit(ctx, 'erp_expense_create', 'expense', no || id, { amount: r2(net), vat, category: nn(p.category), treasury: tid });
     acc.hookExpense(id);
-    return { ok: true, id };
+    return { ok: true, id, no, vat, total };
   });
 
   R.erp_chart_list = (ctx) => {
