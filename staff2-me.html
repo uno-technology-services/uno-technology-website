@@ -110,6 +110,8 @@
 (function () {
   'use strict';
   var P = window.Pos2, SA = window.SA = {}, lang = 'ar', hooks = {}, I18N = {}, toast = document.getElementById('toast');
+  /* first letter for the avatar chip: drop the Arabic definite article so "المدير العام" shows م, not a bare alef stroke that reads as a Latin I */
+  SA.initial = function (n) { var s = String(n == null ? '' : n).trim().replace(/^\u0627\u0644/, ''); return (s.charAt(0) || '?').toUpperCase(); };
   try { if (localStorage.getItem('uno-lang') === 'en') lang = 'en'; } catch (e) {}
   var COMMON = {
     botName: ['مساعد أونو', 'Uno assistant'],
@@ -224,7 +226,7 @@
   }
   function paint() {
     var m = SA.me; clearInterval(tick);
-    document.getElementById('initials').textContent = (m.name || m.email || '?').charAt(0).toUpperCase();
+    document.getElementById('initials').textContent = SA.initial(m.name || m.email);
     document.getElementById('name').textContent = m.name || m.email; document.getElementById('role').textContent = SA.role(m.role) + ' · ' + m.email;
     var sc = document.getElementById('shiftRows'); sc.textContent = '';
     var a = m.attendance, br = SA.lang() === 'ar' ? m.branch_ar : (m.branch_en || m.branch_ar);

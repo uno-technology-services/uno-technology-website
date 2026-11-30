@@ -121,6 +121,8 @@
 (function () {
   'use strict';
   var P = window.Pos2, SA = window.SA = {}, lang = 'ar', hooks = {}, I18N = {}, toast = document.getElementById('toast');
+  /* first letter for the avatar chip: drop the Arabic definite article so "المدير العام" shows م, not a bare alef stroke that reads as a Latin I */
+  SA.initial = function (n) { var s = String(n == null ? '' : n).trim().replace(/^\u0627\u0644/, ''); return (s.charAt(0) || '?').toUpperCase(); };
   try { if (localStorage.getItem('uno-lang') === 'en') lang = 'en'; } catch (e) {}
   var COMMON = {
     botName: ['مساعد أونو', 'Uno assistant'],
@@ -252,7 +254,7 @@
   function fmt(ms) { var s = Math.floor(Math.max(0, ms) / 1000), p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(Math.floor(s / 3600)) + ':' + p(Math.floor(s % 3600 / 60)) + ':' + p(s % 60); }
   function paint() {
     var m = me(), h = Number(new Date().toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Africa/Cairo' })), nm = (m.name || m.email || '').split(/[\s@]/)[0];
-    document.getElementById('initials').textContent = (m.name || m.email || '?').charAt(0).toUpperCase();
+    document.getElementById('initials').textContent = SA.initial(m.name || m.email);
     document.getElementById('greet').textContent = SA.t(h < 12 ? I.greetAm : I.greetPm) + (nm ? ' ' + nm : '');
     var br = SA.lang() === 'ar' ? m.branch_ar : (m.branch_en || m.branch_ar);
     document.getElementById('todayLine').textContent = new Date().toLocaleDateString(SA.loc(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' }) + (br ? ' · ' + br : '');

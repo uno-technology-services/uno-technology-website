@@ -875,3 +875,24 @@ file. "كل 30 دقيقة", "متوقف" and the `/tmp/bkst-…` paths are test 
 14 copies, no mirror until configured).
 
 `tests/backup-screen-ui.test.js` is now 35 checks.
+
+## Screen walk, batch 2 — three chrome defects, two things that only looked wrong, and a storefront with no data — 01:55
+
+Walked the staff shell and the purchasing/stock stage pages at 390×844 and 1440×900 with a seeded shift (5 sales) and one posted purchase invoice (PUR-00001). The screenshots are `/downloads/ui-shots/walk-*`.
+
+**Fixed.**
+
+1. **The staff avatar chip drew a Latin-looking I.** `staff2-home.html` and `staff2-me.html` set the chip to `charAt(0)` of the staff name. For "المدير العام" that is a bare alef, one vertical stroke, which reads as a Latin I in a chip that also carries Latin codes elsewhere. `SA.initial()` now drops the Arabic definite article first, so the chip shows م. Same helper in both pages.
+2. **The skip link leaked an orange strip along the top edge.** `assets/uno2-a11y.css` parked `.uno-skip` at `top:-64px`, but its box is 68px tall (12px padding, 44px min height, 800-weight text), so 4px of `#C24100` painted across the top of every screen that loads the helper — visible on `erp2-stock.html` as a bar hanging off the edge. Now `top:-120px`. The focused state still lands at `top:8px` inside the viewport, so the keyboard path is unchanged.
+
+**Checked and left alone, because they are deliberate.**
+
+3. **Bottom-nav clearance on the staff home.** The probe found `scrollH 929` against `vh 844` with the nav fixed at 769, which looked like the last card sitting under the nav. It is not: `.sa-body` already reserves `calc(112px + safe-area)` against a 75px nav. Scrolled to the bottom, the assistant card ends 37px above the nav (`walk-staff-home-bottom-mobile.png`). No change.
+4. **Supplier invoices, phone.** The 7 filters do not fit 390px; the row scrolls sideways and the chip cut at the edge is the affordance, and the status chip wraps to two lines inside the state column so the word "الاستلام" survives. Both are written into `erp2-shell.css` under `@media (max-width:560px)` from an earlier pass. A cut glyph still reads as a rendering artifact at first glance; leaving the decision as it stands rather than re-litigating it.
+
+**Open.**
+
+5. **The storefront has no data locally.** `store2-home.html` shows "المتجر غير متصل — بيانات المتجر غير متاحة الآن" with a retry button, then roughly a screen and a half of empty grid on a phone. Whether the storefront should read the local catalog offline is a product decision, not a layout bug, so it is recorded rather than changed. The offline state's empty area is part of the same question.
+6. **Stage chrome differs from the shell.** `erp2-stock.html` carries theme, EN and the logo with a tab rail and no bell or menu, while `erp.html` screens carry bell, EN, title and menu. Fine for stage pages, worth one decision before any of them are treated as the shipped screen.
+
+**Regression.** New `tests/shell-chrome.test.js`, 15 assertions: the avatar chip is one Arabic letter and not the bare alef on both pages; the nav is fixed and the column reserves room; the last card clears the nav when scrolled to the bottom; the skip link paints nothing before focus and lands fully inside the viewport at ≥44px when focused, on both `staff2-home.html` and `erp2-stock.html`. `run-all.js` now discovers 43 files. Green this pass: shell-chrome 15, ui-shots 98, hardening 44, security-pass 42.
