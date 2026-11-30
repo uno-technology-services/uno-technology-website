@@ -302,3 +302,15 @@ New suite `tests/concurrency-cases.test.js`, 33/33, run against a spawned backen
 ### Defect found and fixed: a bad date silently changed a report's period
 SQLite compares dates as text, so `as_of: '2026-02-30'` or `from: 'last week'` filtered nothing and a report answered for a different period than the one on screen. `local/server.js` now has `asDay()` and every date parameter runs through it: trial balance `as_of`, stock balances `as_of`, stock summary / ledger `from`/`to`, stock move and stock count dates, voucher and transfer dates, expense date, purchase date, supplier payment date, purchase list `from`/`to`, receivables collection date. A bad date is now `DATE: التاريخ غير صحيح (...)`.
 Regression after the guard: accounting 47, accounting edge 24, reports depth 22, receivables 18, inventory 22, expense 15, pos2-api 113, local edge 10, auth 35, hardening 44, full cycle 43, recovery 254, staff 77/63/19/17, screens 114.
+
+## Internet cut at the till — 23:15
+New suite `tests/offline-cycle.test.js` (12/12, playwright against a spawned backend and the repo served statically).
+- Connection cut mid-service: a cash sale is kept in IndexedDB with its own idempotency key and an `OFF-<device>-0001` number, and the header drops to the offline state.
+- A page reload while still offline keeps the queued sale.
+- Connection back: the queue empties, the sale books exactly once (shift sales count +1), the cash is counted once, and the warehouse total falls by exactly the quantity sold.
+- A card attempt offline never queues: the till says cash only and the queue stays at zero.
+- No page errors.
+
+### Defect found and fixed: a till sale could book without moving stock
+`pos_sale` only moved stock for a line that carried `warehouse_id`, and the till sends the line without one when no warehouse is selected (UnoLive has no `wh` yet on the pay screen). The sale then looked complete while the ledger never moved, so stock drifted against reality and only surfaced later at a count. `pos_sale` now falls back to the first active warehouse for any stocked line that arrives without one, before the availability check and the stock move. Proved directly: the same sale with and without `warehouse_id` now deducts stock both times (200 -> 198 -> 196 on p-water).
+Regression: concurrency 33, pos2-api 113, full cycle 43, all green after the change.

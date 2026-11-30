@@ -285,6 +285,11 @@ RPC.pos_sale = (ctx, p) => tx((xid) => {
   if (!s) raise('افتح وردية أولًا');
   const items = Array.isArray(p.items) ? p.items : null;
   if (!items || items.length < 1 || items.length > 60) raise('السلة فارغة أو أكبر من الحد');
+  /* a line for a stocked item without a warehouse used to skip the availability check and the
+     stock move entirely, so the ledger drifted while the sale looked fine. The till now falls
+     back to the first active warehouse instead of silently selling stock it never moved. */
+  const defWh = (db.prepare("select id from core_branches where kind='warehouse' and active=1 order by name_ar limit 1").get() || {}).id;
+  if (defWh) for (const it of items) if (nn(it.product_id) && !nn(it.warehouse_id)) it.warehouse_id = defWh;
   let sub = 0, lineDisc = 0;
   for (const it of items) {
     const q = Number(it.qty), pr = Number(it.unit_price);
