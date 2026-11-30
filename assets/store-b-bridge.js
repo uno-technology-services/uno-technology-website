@@ -81,9 +81,9 @@
   }
 
   var lastPhone = '';
-  function track(p) {
+  function track(p, endpoint) {
     lastPhone = p.phone;
-    return R('store_order_track', { order_number: p.order_number, phone: p.phone }).then(function (r) {
+    return R(endpoint || 'store_order_track', { order_number: p.order_number, phone: p.phone }).then(function (r) {
       if (!r || r.ok === false) throw fail('ORDER_NOT_FOUND', r && r.message_ar);
       return { order: mapOrder(r.order, p.phone) };
     });
@@ -91,7 +91,7 @@
 
   function ret(p) { return R('store_return_request', p); }
 
-  U.configure({ rpc: { store_variants_get: variants, store_shipping_rates: shipping, store_order_create: orderCreate, store_order_track: track, store_return_request: ret, store_coupon_check: function (a) { return R('store_coupon_check', a || {}); } } });
+  U.configure({ rpc: { store_variants_get: variants, store_shipping_rates: shipping, store_order_create: orderCreate, store_order_track: track, store_order_aftersales: function (p) { return track(p, 'store_order_aftersales'); }, store_return_request: ret, store_coupon_check: function (a) { return R('store_coupon_check', a || {}); } } });
   U.configure({ returnsSubmit: function (pl) {
     return ret({ order_number: pl.order_number, phone: lastPhone, reason: pl.reason, items: pl.items, notes: pl.details || '' }).then(function (r) {
       if (!r || r.ok === false) throw fail('RETURN_FAILED', r && r.message_ar);
