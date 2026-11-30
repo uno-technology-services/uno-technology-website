@@ -101,7 +101,7 @@
         /* the shared shell is missing: a plain form still has to sign people in */
         overlay = document.createElement('div');
         overlay.className = 'pl-auth';
-        overlay.setAttribute('style', 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#FAF8F5;padding:16px');
+        overlay.setAttribute('style', 'visibility:visible;position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#FAF8F5;padding:16px');
         overlay.innerHTML = '<form style="width:100%;max-width:380px;background:#fff;border:1px solid #ECE8E1;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px">' +
           '<img src="assets/logo-uno-technology.png" alt="Uno" style="height:48px;width:auto;align-self:center">' +
           '<h1 style="margin:0;font-size:20px;text-align:center">UNO POS</h1>' +
