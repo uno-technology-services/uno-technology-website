@@ -1,4 +1,4 @@
-/* store2 v3: storefront UI on a data adapter. The UI never invents data: every field comes from window.UNO_STORE.
+/* store2 v3.1: storefront UI on a data adapter. The UI never invents data: every field comes from window.UNO_STORE.
    Interface (each method may return a value or a Promise):
      settings() -> {currency_ar, currency_en, low_stock, governorates[], payment_methods[], banners[], promo, trust[], brands[], demo}
      categories() -> [{id, name_ar, name_en, children[]}]
@@ -27,7 +27,7 @@
   var A = null, ST = {}, CATS = [], PC = {}, FAV = [], bootErr = false;
   try { FAV = JSON.parse(rd('uno-store-fav') || '[]'); } catch (e) { FAV = []; }
   var U = { sort: 'newest', cat: qs.get('cat') || '', q: qs.get('q') || '', f: { inStock: false, brands: [], minRating: 0, minPrice: null, maxPrice: null }, view: 'grid', gal: 0, variant: '', qty: 1, tab: 0, step: 0, hero: 0, panel: '', qv: '', tip: false, zoom: false, bundle: {}, form: { name: '', phone: '', gov: '', city: '', address: '' }, shipId: '', payId: '', coupon: '', disc: 0, couponMsg: '', ships: [], err: '', busy: false, cmp: [] };
-  var D = { list: [], total: 0, facets: null, product: null, rel: [], bund: [], cart: [], loading: true, error: false, order: null, track: null };
+  var D = { list: [], total: 0, facets: null, product: null, rel: [], bund: [], cart: [], loading: true, error: false, order: null, track: null, trackErr: '', trackPh: '' };
   var I = {
     home: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>', store: '<path d="M4 7h16l-1 4H5zM5 11v9h14v-9M9 20v-5h6v5"/>', fav: '<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',
     cart: '<path d="M3 4h2l2.5 11h10L20 7H6.5M9 20h.01M17 20h.01"/>', acc: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', moon: '<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>', box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',
@@ -78,7 +78,11 @@
     });
     else if (page === 'favorites') job = getMany(FAV).then(function (r) { D.favp = r.filter(Boolean); });
     else if (page === 'cart' || page === 'checkout') job = getMany(D.cart.map(function (c) { return c.id; }));
-    else if (page === 'confirm') { D.order = qs.get('order'); job = D.order && A.track ? p(A.track(D.order)).then(function (r) { D.track = r; }).catch(function () { }) : p(); }
+    else if (page === 'confirm') {
+      D.order = qs.get('order');
+      try { var lo0 = JSON.parse(sessionStorage.getItem('uno_last_order') || 'null'); if (lo0 && String(lo0.no) === String(D.order) && lo0.phone) D.trackPh = lo0.phone; if (!D.trackPh) D.trackPh = sessionStorage.getItem('uno_track_ph') || ''; } catch (e) {}
+      job = D.order && D.trackPh && A.track ? p(A.track(D.order, D.trackPh)).then(function (r) { D.track = r; if (!r) D.trackErr = 'notfound'; }).catch(function () { D.trackErr = 'err'; }) : p();
+    }
     job.then(function () { if (t !== token) return; D.loading = false; render(); }).catch(function () { if (t !== token) return; D.loading = false; D.error = true; render(); });
   }
   /* components */
@@ -263,9 +267,20 @@
     var nav = (U.err ? '<p class="err" id="s2err" role="alert" tabindex="-1">' + esc(U.err) + '</p>' : '') + '<div class="sn">' + (U.step > 0 ? '<button class="ghost" data-a="back">' + L('رجوع', 'Back') + '</button>' : '<a class="ghost lk" href="' + href('cart') + '">' + L('للسلة', 'To cart') + '</a>') + (U.step < 3 ? '<button class="add" data-a="next">' + L('التالي', 'Next') + '</button>' : '<button class="add" data-a="place"' + (U.busy ? ' disabled' : '') + '>' + (U.busy ? L('جاري الإرسال', 'Sending') : L('تأكيد الطلب', 'Confirm order')) + '</button>') + '</div>';
     return h + st + '<div class="cartpage"><section class="box">' + body + nav + '</section>' + summary('', true) + '</div>' + foot() + '</div>';
   }
-  function goTrack() { var el = root.querySelector('[data-f="trackNo"]'); var tv = el ? el.value.trim() : ''; if (/^\d{1,12}$/.test(tv)) location.href = href('confirm', { order: tv }); }
+  function goTrack() {
+    var el = root.querySelector('[data-f="trackNo"]'), pe = root.querySelector('[data-f="trackPh"]');
+    var tv = el ? el.value.trim() : '', pv = pe ? pe.value.trim() : '';
+    if (!/^\d{1,12}$/.test(tv) || pv.replace(/\D/g, '').length < 10) { D.trackErr = 'invalid'; render(); return; }
+    try { sessionStorage.setItem('uno_track_ph', pv); } catch (e) {}
+    location.href = href('confirm', { order: tv });
+  }
   function confirmV() {
-    if (!D.order) return '<div class="wrap"><div class="card" style="padding:18px;max-width:520px;margin:24px auto"><h1 style="margin:0 0 10px">' + L('تتبع طلبك', 'Track your order') + '</h1><form data-tf="track"><label class="fld"><span>' + L('رقم الطلب', 'Order number') + '</span><input inputmode="numeric" data-f="trackNo" value="" autocomplete="off"></label><div class="row" style="margin-top:10px"><button class="add cta" type="submit" data-a="track">' + L('تتبع', 'Track') + '</button></div></form></div>' + foot() + '</div>';
+    if (!D.order || (!D.trackPh && !D.track)) {
+      var terr = D.trackErr === 'invalid' ? L('اكتب رقم الطلب ورقم موبايل صحيح.', 'Enter the order number and a valid phone.')
+        : D.trackErr === 'notfound' ? L('ما لقيناش طلب بالبيانات دي. راجع الرقم والموبايل.', 'No order found with these details. Check the number and phone.')
+        : D.trackErr ? L('حصل خطأ واحنا بنبحث عن الطلب. جرب تاني.', 'Something went wrong while looking up the order. Try again.') : '';
+      return '<div class="wrap"><div class="card" style="padding:18px;max-width:520px;margin:24px auto"><h1 style="margin:0 0 10px">' + L('تتبع طلبك', 'Track your order') + '</h1><form data-tf="track" novalidate><label class="fld"><span>' + L('رقم الطلب', 'Order number') + '</span><input inputmode="numeric" data-f="trackNo" value="' + esc(D.order || '') + '" autocomplete="off"></label><label class="fld"><span>' + L('رقم الموبايل المستخدم في الطلب', 'Phone used on the order') + '</span><input inputmode="tel" dir="ltr" data-f="trackPh" value="" autocomplete="off"></label>' + (terr ? '<p role="alert" style="color:#b3261e;font-size:13px;margin:8px 0 0">' + esc(terr) + '</p>' : '') + '<div class="row" style="margin-top:10px"><button class="add cta" type="submit" data-a="track">' + L('تتبع', 'Track') + '</button></div></form></div>' + foot() + '</div>';
+    }
     var h = '<div class="wrap"><div class="ok-wrap"><div class="okc" aria-hidden="true"><span class="ring"></span>' + ic('chk') + '</div><h1>' + L('تم استلام طلبك', 'Your order is received') + dtag() + '</h1>';
     if (D.order) h += '<p class="note" style="font-size:14px">' + L('رقم الطلب', 'Order number') + ': <b class="num">' + esc(D.order) + '</b></p>';
     if (D.track && D.track.status) {
