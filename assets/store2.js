@@ -59,8 +59,12 @@
   var token = 0;
   function loadScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
   function ensure() {
-    if (window.UNO_STORE) return p();
+    /* ?demo=1 has to win over a linked adapter. store2-home links the staging store-adapter, which sets
+       window.UNO_STORE and then fails against a local server with no store backend, so checking the global
+       first meant the demo adapter never loaded and the storefront sat on "store not connected" even with
+       ?demo=1 in the URL. The demo script keeps its own guard so a real adapter is never overwritten. */
     if (demo) return loadScript('assets/store2-demo.js?v=1');
+    if (window.UNO_STORE) return p();
     return Promise.reject(new Error('no adapter'));
   }
   function loadCommon() {

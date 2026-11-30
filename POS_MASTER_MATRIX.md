@@ -896,3 +896,17 @@ Walked the staff shell and the purchasing/stock stage pages at 390×844 and 1440
 6. **Stage chrome differs from the shell.** `erp2-stock.html` carries theme, EN and the logo with a tab rail and no bell or menu, while `erp.html` screens carry bell, EN, title and menu. Fine for stage pages, worth one decision before any of them are treated as the shipped screen.
 
 **Regression.** New `tests/shell-chrome.test.js`, 15 assertions: the avatar chip is one Arabic letter and not the bare alef on both pages; the nav is fixed and the column reserves room; the last card clears the nav when scrolled to the bottom; the skip link paints nothing before focus and lands fully inside the viewport at ≥44px when focused, on both `staff2-home.html` and `erp2-stock.html`. `run-all.js` now discovers 43 files. Green this pass: shell-chrome 15, ui-shots 98, hardening 44, security-pass 42.
+
+## The demo screens nobody could reach, and two numbers that read as broken — 01:58
+
+The stage pages carry their designed content behind `?demo=1`. The first walk shot them without it, so what I reviewed was the empty state: "—" KPI cards, no table rows, and a storefront stuck on "المتجر غير متصل". Re-shot with the flag, which exposed two real defects.
+
+**Fixed.**
+
+1. **`?demo=1` never worked on the storefront.** `store2-home.html` links the staging `store-adapter.js`, which sets `window.UNO_STORE` and then fails against a local server with no store backend. `store2.js` `ensure()` checked that global before it looked at the demo flag, so the demo adapter never loaded and the page sat on the offline card with about a screen and a half of empty grid. `ensure()` now loads the demo adapter first when `?demo=1` is present, and `store2-demo.js` keeps its guard, narrowed so it only declines to replace a real adapter when the page did not ask for the demo. A plain visit still shows the offline state, so the demo cannot quietly become the live storefront.
+2. **The stock KPI cards printed two dashes.** The card markup was `<b>value</b><i>—</i>` with a hard-coded second line and no delta anywhere in the page's data, so an empty shop read "— / —" and a full one read "3 / —": both look like a value that failed to load. The second line is gone.
+3. **The demo stock moves all had quantity 0.** Three rows reading "وارد 0 / صادر 0 / تحويل 0" makes the screen look broken rather than illustrative. Now 12, 5 and 3, so the incoming, outgoing and transfer chips each have a quantity that matches what they claim.
+
+**Regression.** New `tests/store-demo.test.js`, 6 assertions: `?demo=1` does not show the offline card, paints the shop sections, labels the data as demo, renders more than an empty shell, and throws no page errors; a plain visit still shows the offline state and no demo chip. `run-all.js` now discovers 44 files. Green this pass: store-demo 6, panels-smoke 15, ui-shots 98, plus shell-chrome 15, hardening 44 and security-pass 42 from the batch-2 section above.
+
+**Screens seen with real content this pass.** Stock moves at 390 and 1440 (3 demo rows, KPIs 3/1/1/1, detail panel with reverse and view-document actions). Storefront at 390: hero banner with the demo chip, category tiles, offers row with a -23% badge, five-item bottom nav. The storefront's product images are wireframe placeholders because the demo has no images, which is honest for a prototype.
