@@ -39,7 +39,8 @@ function scryptVerify(pw, stored) {
 function signTok(u) {
   const h = b64u(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
   const p = b64u(JSON.stringify({ sub: u.id, email: u.email, role: 'authenticated', aud: 'authenticated',
-    iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 3600 }));
+    iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 3600,
+    jti: crypto.randomBytes(8).toString('hex') }));
   return h + '.' + p + '.' + crypto.createHmac('sha256', SECRET).update(h + '.' + p).digest('base64url');
 }
 function verifyTok(t) {
@@ -786,8 +787,9 @@ function restGet(table, query, ctx) {
 /* ---------- HTTP ---------- */
 function send(res, status, obj) {
   const b = JSON.stringify(obj);
-  res.writeHead(status, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'apikey,authorization,content-type,prefer', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' });
+  res.writeHead(status, Object.assign({ 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'apikey,authorization,content-type,prefer', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' },
+    hardening.headersFor(res.req, res)));
   res.end(b);
 }
 function readBody(req) {
@@ -799,9 +801,13 @@ const purchMod = require('./accounting-rpc')({ db, r2, uuid, nn, num, raise, has
 const repMod = require('./accounting-reports')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq }, accounting, purchMod);
 const recvMod = require('./receivables')({ db, r2, uuid, nn, num, raise, hasPerm, audit, tx, nextSeq }, accounting, purchMod);
 Object.assign(RPC, purchMod.R, repMod.R, recvMod.R);
+const hardening = require('./hardening').install({ db, r2, uuid, nn, num, raise, hasPerm, audit, COMPANY, tx });
+Object.assign(RPC, hardening.rpcs);
 
 const server = http.createServer(async (req, res) => {
   try {
+    const sc = hardening.onRequest(req);
+    if (sc) { res.writeHead(sc.status, Object.assign({ 'Content-Type': 'application/json' }, sc.headers)); return res.end(JSON.stringify(sc.body)); }
     if (req.method === 'OPTIONS') return send(res, 200, {});
     const u = new URL(req.url, 'http://x');
     if (u.pathname === '/auth/v1/token' && req.method === 'POST') {

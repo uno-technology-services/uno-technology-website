@@ -10,6 +10,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function patched() {
   let s = fs.readFileSync(path.join(LOCAL, 'server.js'), 'utf8');
+  /* integrated into the real server by the integrator: nothing to patch */
+  if (s.includes("require('./hardening')")) return path.join(LOCAL, 'server.js');
   const rep = (a, b) => { if (!s.includes(a)) throw new Error('anchor missing: ' + a); s = s.replace(a, b); };
   rep("Object.assign(RPC, purchMod.R, repMod.R);", "Object.assign(RPC, purchMod.R, repMod.R);\nconst hardening = require('./hardening').install({ db, r2, uuid, nn, num, raise, hasPerm, audit, COMPANY, tx });\nObject.assign(RPC, hardening.rpcs);");
   rep("res.writeHead(status, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*',\n    'Access-Control-Allow-Headers': 'apikey,authorization,content-type,prefer', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' });",
@@ -150,7 +152,7 @@ async function main() {
     ok('on+no allowlist: * on responses + security headers', r.headers.get('access-control-allow-origin') === '*' && r.headers.get('x-frame-options') === 'DENY');
   } finally {
     for (const s of [sOff, sOn, sWild]) if (s) s.kill();
-    try { fs.unlinkSync(file); } catch (e) {}
+    if (file.includes('_hard_test_server_')) { try { fs.unlinkSync(file); } catch (e) {} }  /* never delete the real server.js */
     for (const f of [dbOff, dbOn, dbWild]) for (const e of ['', '-wal', '-shm']) try { fs.unlinkSync(f + e); } catch (x) {}
   }
   console.log(`\n${pass} passed, ${fail} failed`);
