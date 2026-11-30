@@ -601,3 +601,10 @@ This simulates a disk that cannot hold another page, not a drive that fails mid-
 ### What is covered now, and what is not
 Covered: a sale torn by a process kill, a partial transaction rolled back, a replay booking once, an acknowledged sale surviving a kill, the till keeping its session and shift, another process holding the file, a lock outlasting the wait, and a corrupt or truncated file refused without being replaced.
 Not covered: a device that fails mid-write with a hardware I/O error (the page-ceiling path above is the full-disk case), a physical power loss (SIGKILL leaves the OS and disk caches intact; `synchronous=FULL` is a setting, not evidence about this machine's disk), a failing sector that corrupts data without changing the header, and two server processes writing at once (refused by design, only the wait path tested).
+
+## Mobile and desktop screenshots — 00:34
+`tests/ui-shots.test.js` (72 checks) opens nine decisive views at 390x844 and 1440x900 - the till shift screen, the till, staff home, staff jobs, ERP invoices, ERP stock ledger, ERP trial balance, the stock screen and the storefront - and for each one checks that text actually rendered, that no uncaught error fired, that nothing reaches past the side of the screen while being on screen, and that no visible text is under 11px. Screenshots are written to `/downloads/ui-shots/`.
+
+Two things this taught, one about the app and one about the test:
+- The ERP shell already collapses correctly on a phone: the sidebar becomes an off-canvas drawer, the hamburger appears, cards stack, tables become cards. The first version of the check called that an overflow because the closed drawer sits off-screen; a closed drawer is not an overflow, and the check now only counts something that reaches past the edge while being on screen.
+- A real mobile defect, visible in the screenshot: on the till shift screen the sticky bottom bar ("العهدة") covers the last action button ("طباعة إيصال الفتح"). Next pass fixes the page's bottom padding so the last control clears the bar, then re-checks the screenshot.
