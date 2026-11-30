@@ -546,9 +546,11 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { id: ctx.uid, email: ctx.email, role: 'authenticated', aud: 'authenticated' });
     }
     if (u.pathname.startsWith('/rest/v1/rpc/') && req.method === 'POST') {
+      const name = u.pathname.slice('/rest/v1/rpc/'.length);
+      /* anon-granted upstream (0189): staff sign-in email domain, public-readable via function only */
+      if (name === 'auth_email_domain_get') return send(res, 200, 'uno.local');
       const ctx = ctxOf(req);
       if (!ctx) return send(res, 401, { message: 'invalid token' });
-      const name = u.pathname.slice('/rest/v1/rpc/'.length);
       const fn = RPC[name];
       if (!fn) return send(res, 404, { message: 'unknown function' });
       const body = await readBody(req);
