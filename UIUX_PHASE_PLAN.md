@@ -73,3 +73,12 @@ Classification below. Each build lands behind its own commit series with RPC + p
 2. pos2-* is the primary till. pos.html stays temporarily; audit its links and usage before any deletion; no two generations kept without a clear reason. Phase 2 includes the audit; removal is a separate recorded decision after it.
 3. Contracts/tasks/calendar/analytics: classification, planning and documentation only this phase. Nothing built, no new backend.
 4. Western digits (123) everywhere: POS, prices, invoices, quantities, reports (recorded in DESIGN_SYSTEM.md). RTL stays for Arabic text.
+
+## pos.html audit (Dec 1, 6:38pm) - decision 2 follow-up
+
+Finding: pos.html is NOT a retired older till. It is the sale screen itself, and the pos2-* pages are satellite screens around it.
+- Links to pos.html: back/new-sale buttons in pos2-eod, pos2-held, pos2-pay (x3), pos2-price, pos2-returns, pos2-settings, pos2-shift; the staff app FAB (staff-app.js), staff-more.js menu, admin-route.js redirect, core2-registry.js nav (x2). 12 files, plus 12 test suites that open it.
+- pos.html loads pos.css + pos-premium.css + pos2-till.css + pos-fix.css and pos.js (180 KB) + pos2-till.js. The "two generations" are stacked stylesheet layers inside this one screen, not two screens.
+- pos2-login/shift/pay/returns/held/eod/price/settings are pages of the same system (shift, payment result, returns, holds, end of day, price check).
+- Consequence: deleting pos.html would remove the till and break 12 link sources. Nothing is deleted. The consolidation Hossam asked for is: fold pos.css, pos-premium.css, pos-fix.css and pos2-till.css into one till stylesheet on the tokens, keeping pos.html as the till entry and renaming nothing until a redirect plan exists.
+- Open question for Hossam (not urgent): keep the filename pos.html as the permanent till entry (recommended; every link and the staff app depend on it), or rename to pos2-till.html with a redirect.
