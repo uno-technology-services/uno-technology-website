@@ -41,6 +41,9 @@
     openHeld: ['طلبات معلّقة', 'Held orders'],
     openRet: ['مرتجعات غير مُرحّلة', 'Unposted returns'],
     openInv: ['فواتير غير مُسددة', 'Unpaid invoices'],
+    openHeldAmt: ['قيمة المعلّقة', 'Held orders value'],
+    openInvAmt: ['قيمة غير المُسددة', 'Unpaid invoices value'],
+    openRetToday: ['مرتجعات اليوم', 'Returns today'],
     openNote: ['الطلبات المعلّقة لا تُغلق اليوم تلقائيًا: تنتقل إلى وردية الغد أو تُلغى بقرار الكاشير.', 'Held orders do not close with the day: they move to tomorrow\'s shift or are cancelled by the cashier.'],
     chkTitle: ['قبل الإغلاق', 'Before closing'],
     chkHeld: ['طلبات معلّقة', 'Held orders'],
@@ -101,6 +104,13 @@
 
   var S = { ctx: null, rep: null, shift: null, exp: null, closed: null };
 
+  /* The count box is pre-filled with the expected cash so the cashier has a starting point.
+     That value is not a count: only an entry or a denomination tap (data-touched) is. */
+  function setIc(row, ok) { var i = row.querySelector('.eod-chk-ic'); if (i) i.textContent = ok ? '\u2713' : '!'; }
+  function isCounted() {
+    var c = $('counted');
+    return !!(S.shift && c && c.dataset.touched && String(c.value || '').trim() !== '');
+  }
   function setText(id, v) { var el = $(id); if (el) el.textContent = v; }
   function setMoney(id, v, withCur) { var el = $(id); if (el) el.innerHTML = U.money(v) + (withCur === false ? '' : ' <i>' + U.esc(t('cur')) + '</i>'); }
 
@@ -150,13 +160,13 @@
 
     setText('chkHeldV', String(rep.held || 0));
     setText('chkRetV', String(rep.returnsCount || 0));
-    var counted = $('counted') ? String($('counted').value || '').trim() !== '' : false;
+    var counted = isCounted();
     var countedRow = $('chkCounted');
-    if (countedRow) countedRow.classList.toggle('is-warn', !counted);
+    if (countedRow) { countedRow.classList.toggle('is-warn', !counted); setIc(countedRow, counted); }
     setText('chkCountedV', counted ? t('chkYes') : t('chkNo'));
     var varOk = counted && Math.abs(Number(e.expected || 0) - U.parseNum($('counted').value)) < 0.01;
     var reasonRow = $('chkReason');
-    if (reasonRow) reasonRow.classList.toggle('is-warn', !(varOk || String(($('note') || {}).value || '').trim()));
+    if (reasonRow) { reasonRow.classList.toggle('is-warn', !(varOk || String(($('note') || {}).value || '').trim())); setIc(reasonRow, varOk || String(($('note') || {}).value || '').trim()); }
     setText('chkReasonV', varOk ? t('chkYes') : (String(($('note') || {}).value || '').trim() ? t('chkYes') : t('chkNo')));
 
     setMoney('cFloatV', Number(e.opening || 0), false);
@@ -319,14 +329,14 @@
   }
   function renderChecks() {
     var rep = S.rep || {}, e = S.exp || {};
-    var counted = String(($('counted') || {}).value || '').trim() !== '';
+    var counted = isCounted();
     var countedRow = $('chkCounted');
-    if (countedRow) countedRow.classList.toggle('is-warn', !counted);
+    if (countedRow) { countedRow.classList.toggle('is-warn', !counted); setIc(countedRow, counted); }
     setText('chkCountedV', counted ? t('chkYes') : t('chkNo'));
     var varOk = counted && Math.abs(Number(e.expected || 0) - U.parseNum(($('counted') || {}).value)) < 0.01;
     var hasNote = String(($('note') || {}).value || '').trim() !== '';
     var reasonRow = $('chkReason');
-    if (reasonRow) reasonRow.classList.toggle('is-warn', !(varOk || hasNote));
+    if (reasonRow) { reasonRow.classList.toggle('is-warn', !(varOk || hasNote)); setIc(reasonRow, varOk || hasNote); }
     setText('chkReasonV', (varOk || hasNote) ? t('chkYes') : t('chkNo'));
   }
 
