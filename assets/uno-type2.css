@@ -123,3 +123,7 @@ html:not([data-theme=dark]) .wrap.art .acta .btn.alt,html:not([data-theme=dark])
 /* v10: article table of contents contrast and tap size */
 .toc button{color:#B03F00!important;min-height:44px;display:flex!important;align-items:center;box-sizing:border-box}
 html[data-theme=dark] .toc button{color:#FF9E4A!important}
+
+/* gradient CTAs: white text needs the darker orange end to end (the old stops started at #F65A00 / #FF8A3D, 1.7 to 3.5:1) */
+html body :is(.u-btn.is-primary,.u2d-btn-primary,.sh-btn-primary,.btn-pay,.sh-btn-dock){background-image:linear-gradient(135deg,#C24600,#A33B00)!important;color:#fff!important}
+html body :is(.u-btn.is-primary,.u2d-btn-primary,.sh-btn-primary,.btn-pay):hover:not(:disabled){background-image:linear-gradient(135deg,#B14000,#8F3400)!important}

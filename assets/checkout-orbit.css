@@ -3,7 +3,7 @@ html[data-theme=light],html[data-theme=light] .uo-root{--uo-orange:#F65A00;--uo-
 html[data-theme=light] .uo-head{background:rgba(250,249,247,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .uo-btn{min-height:48px;border-radius:14px;transition:transform .12s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
 .uo-btn:active{transform:scale(.97)}
-.uo-btn--primary{background:linear-gradient(135deg,#F65A00 0%,#E35300 100%);color:#fff;border-color:transparent;box-shadow:0 10px 26px -10px rgba(246,90,0,.45)}
+.uo-btn--primary{background:linear-gradient(135deg,#C24600 0%,#A33B00 100%);color:#fff;border-color:transparent;box-shadow:0 10px 26px -10px rgba(246,90,0,.45)}
 .uo-btn--primary:disabled{opacity:.55;box-shadow:none}
 .uo-step,.uo-summary,.uo-line,.uo-pay__opt,.uo-branch,.uo-rate{border-radius:var(--uo-radius)}
 .uo-step,.uo-summary{box-shadow:var(--uo-shadow-sm)}
