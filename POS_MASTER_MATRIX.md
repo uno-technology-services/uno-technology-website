@@ -928,3 +928,9 @@ Swept all nineteen `erp2-*` stage pages at 390 and 1440 with `?demo=1`. All nine
 Each now carries the same `u-pill info` chip beside its title when the page is in demo mode, in the reader's language. The first attempt used a variable named `ar` that only existed inside the nav builder, which broke all three pages into a blank shell — caught by re-shooting rather than by assuming the edit was good, and fixed by asking `lang()` directly.
 
 New `tests/stage-demo-label.test.js`, 77 assertions across the whole set: no page errors, real content under `?demo=1`, any page with table rows carries the demo label, and every page fits the phone width. `run-all.js` now discovers 46 files.
+
+## The float counter had no piaster coins — 02:08
+
+The opening-float table on the shift screen listed seven rows: 200, 100, 50, 20, 10, 5, 1. A Cairo drawer holds 50 and 25 piaster coins, and the till's own change arithmetic runs to two decimals, so a cashier counting a float with small change in it could not enter those coins and the opening total came out short with nothing on screen to say why. Both coins are in the table now, labelled 0.50 and 0.25, and the row arithmetic carries them: four 0.25 coins read 1.00 and the total reads 1.00.
+
+Measured after the change at 390 and 1440: nine rows, values 200 to 0.25, total updating from the coin row, page still fits both widths.

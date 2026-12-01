@@ -136,7 +136,9 @@
   function cur() { return t('cur'); }
 
   var S = { ctx: null, shift: null, exp: null, moves: [], pays: [], rets: [], last: null, yday: null, closed: null, loading: false };
-  var DENOMS = [200, 100, 50, 20, 10, 5, 1];
+  /* notes and coins a Cairo drawer actually holds. The 50 and 25 piaster coins were missing, so a cashier
+     counting a float with change in the till could not enter them and the opening total came out short. */
+  var DENOMS = [200, 100, 50, 20, 10, 5, 1, 0.5, 0.25];
 
   /* ------------------------------------------------------------- rendering */
   function setText(id, v) { var el = $(id); if (el) el.textContent = v; }
@@ -254,7 +256,7 @@
     var body = $('denBody');
     if (!body) return;
     body.innerHTML = DENOMS.map(function (d) {
-      return '<tr><td class="num">' + d + '</td>' +
+      return '<tr><td class="num">' + (d < 1 ? d.toFixed(2) : d) + '</td>' +
         '<td><input class="sh-in num p2-den" data-den="' + d + '" type="text" inputmode="numeric" value="0" aria-label="' + d + '"></td>' +
         '<td class="num" data-denout="' + d + '">0.00</td></tr>';
     }).join('');
