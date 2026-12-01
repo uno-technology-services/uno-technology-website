@@ -34,7 +34,7 @@
   }
   function size(b) {
     if (!b) return '';
-    return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
+    return b >= 1073741824 ? (b / 1073741824).toFixed(b >= 1.07e11 ? 0 : 1) + ' GB' : b >= 1048576 ? Math.round(b / 1048576).toLocaleString('en') + ' MB' : Math.round(b / 1024) + ' KB';
   }
   function hours(ms) { return Math.round((ms / 3600000) * 10) / 10; }
 
@@ -85,12 +85,11 @@
       /* the growth warnings sit after the three facts: they are about the machine running out of room, not
          about whether the newest copy is usable */
       var extra = [];
-      if (codes.indexOf('disk-low') >= 0) extra.push(wmsg('disk-low') + (s.free_bytes != null ? ' (' + size(s.free_bytes) + ')' : '') + T('. خد نسخة، ونضّف نسخ قديمة قبل ما القرص يتملى.', '. Take a copy, and clear old ones before the disk fills.'));
+      if (codes.indexOf('disk-low') >= 0) extra.push(T('المساحة الحرة على قرص النسخ قليلة', 'Free space on the backup disk is low') + (s.free_bytes != null ? ' (' + size(s.free_bytes) + ')' : '') + T('. خد نسخة، ونضّف نسخ قديمة قبل ما القرص يتملى.', '. Take a copy, and clear old ones before the disk fills.'));
       if (codes.indexOf('ceiling') >= 0) extra.push(wmsg('ceiling') + T('. النسخ الأقدم بتتمسح لوحدها، بس راجع المساحة.', '. The oldest copies are removed automatically, but check the space.'));
-      if (!msg && extra.length) msg = extra[0];
-      else if (msg && extra.length) msg = msg + ' ' + extra[0];
+      if (extra.length) msg = (msg ? msg + ' ' : '') + extra.join(' ');
       hint.textContent = msg;
-      hint.className = 'p2-note' + (msg ? ((s.mirror && !s.mirror.in_sync && !s.stale) || (!s.stale && extra.length) ? ' is-bad' : '') : '');
+      hint.className = 'p2-note' + (msg ? ((s.mirror && !s.mirror.in_sync && !s.stale) || (extra.length) ? ' is-bad' : '') : '');
     }
 
     var list = $('bkList');
