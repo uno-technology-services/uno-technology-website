@@ -2520,3 +2520,51 @@ html body .sheet .btn.is-sm { min-height: 44px; }
 @media (max-width: 1023px) { html body .app .rail { max-height: 60px; } html body .app .rail .cat { min-height: 44px; height: 44px; border-radius: 22px; } html body #shiftPill { min-height: 44px; } }
 html body .line .stepper button:active, html body .quick button:active, html body .tile .t-step .t-sb:active { background: var(--uno-surface-3); transform: scale(.96); }
 html body .line .stepper button:focus-visible, html body .quick button:focus-visible, html body .tile .t-step .t-sb:focus-visible, html body #connPill:focus-visible { outline: 2px solid #F65A00; outline-offset: 2px; }
+
+/* ===== phase 3a (UI/UX): till visual hierarchy. CSS only, no markup or logic change.
+   Principles (DESIGN_RESEARCH.md): the product is the hero, price is the loudest number on a tile, orange is for
+   action and selection only, the shift summary is a slim strip not four cards, the cart reads like a receipt. ===== */
+
+/* 1. shift summary: one slim strip */
+html body .app .pos2-kpis:not([hidden]) { display: flex; flex: 0 0 auto; min-height: 64px; gap: 0; margin: 0 16px 10px; padding: 0; background: var(--uno-surface); border: 1px solid var(--uno-line); border-radius: 14px; overflow: hidden; }
+html body .app .pos2-kpis .k2 { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 8px; padding: 8px 14px; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+html body .app .pos2-kpis .k2 + .k2 { border-inline-start: 1px solid var(--uno-line); }
+html body .app .pos2-kpis .k2 .k2-l { font-size: 12px; font-weight: 600; color: var(--uno-text-2); grid-column: 1; }
+html body .app .pos2-kpis .k2 .k2-v { font-size: 18px; font-weight: 800; line-height: 1.3; grid-column: 1 / -1; grid-row: 2; }
+html body .app .pos2-kpis .k2 .k2-d { grid-column: 2; grid-row: 1; background: transparent; padding: 0; font-size: 11.5px; color: var(--uno-text-3); }
+html body .app .pos2-kpis .k2 .k2-spark { display: none; }
+
+/* 2. product tile: neutral thumb, price first, quiet stock */
+html body .app .tile { padding: 10px 10px 12px; border-radius: 16px; border: 1px solid var(--uno-line); background: var(--uno-surface); box-shadow: none; }
+html body .app .tile::after { display: none; }
+html body .app .tile:hover { transform: none; border-color: var(--uno-line-strong); box-shadow: 0 6px 18px -10px rgba(28, 37, 48, .35); }
+html body .app .tile:active { transform: scale(.98); }
+html body .app .tile .mono { height: 64px; border-radius: 11px; background: var(--uno-surface-2); box-shadow: none; color: var(--uno-text-3); }
+html body .app .tile .mono svg { opacity: .55; }
+html body .app .tile .t-name { margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 1.4; min-height: 39px; color: var(--uno-text); }
+html body .app .tile .t-foot { margin-top: 2px; align-items: baseline; gap: 4px; }
+html body .app .tile .t-price { font-size: 20px; font-weight: 800; color: var(--uno-text); letter-spacing: -.01em; }
+html body .app .tile .t-cur { font-size: 12px; font-weight: 600; color: var(--uno-text-2); }
+html body .app .tile .t-stock { padding: 0; background: transparent; border-radius: 0; font-size: 12px; font-weight: 500; color: var(--uno-text-3); }
+html body .app .tile .t-stock.is-low { background: var(--uno-warn-soft); color: var(--uno-warn); padding: 1px 8px; border-radius: 999px; font-weight: 700; }
+html body .app .tile.is-oos .t-stock { background: var(--uno-bad-soft); color: var(--uno-bad-text); padding: 1px 8px; border-radius: 999px; font-weight: 700; }
+html body .app .tile.is-selected { border-color: var(--uno-brand); box-shadow: 0 0 0 2px var(--uno-brand) inset; background: var(--uno-surface); }
+html body .app .tile .t-badge { background: var(--uno-brand); color: var(--uno-on-brand); font-weight: 800; }
+
+/* 3. cart reads like a receipt */
+html body .app .cart-lines .line { padding: 10px 16px; border-bottom: 1px solid var(--uno-line); border-radius: 0; background: transparent; }
+html body .app .cart-lines .line.is-selected { background: var(--uno-surface-2); }
+html body .app .line .l-name { font-size: 15px; font-weight: 600; }
+html body .app .line .l-meta { font-size: 12.5px; color: var(--uno-text-3); }
+html body .app .line .l-total { font-size: 16px; font-weight: 800; }
+html body .app .cart-totals { background: transparent; border: 0; border-top: 1px solid var(--uno-line); padding: 12px 16px 6px; }
+html body .app .tot-row { font-size: 13.5px; color: var(--uno-text-2); }
+html body .app .tot-row.is-grand { color: var(--uno-text); margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--uno-line-strong); }
+html body .app .tot-row.is-grand .v { font-size: 32px; font-weight: 800; }
+
+/* 4. the pay button is the one loud thing on screen: solid orange, ink text, no glow */
+html body .app .btn-pay { height: 68px; border-radius: 16px; background: var(--uno-brand); color: var(--uno-on-brand); box-shadow: none; font-size: 18px; font-weight: 800; }
+html body .app .btn-pay:hover { background: var(--uno-brand-hover, var(--uno-brand)); }
+html body .app .btn-pay .amt { font-size: 24px; font-weight: 800; }
+html body .app .dock-actions button { border-radius: 12px; background: var(--uno-surface); }
+@media (max-width:1023px){ html body .app .pos2-kpis:not([hidden]) { display: none; } }
