@@ -62,7 +62,7 @@ async function scanGradients(p) {
     const pages = (only || fs.readdirSync(ROOT).filter((f) => /^(pos|pos2-|erp|erp2-|staff|staff2-|settings|app|admin|account|holds|returns|warranty|quote)/.test(f) && /\.html$/.test(f))).sort();
     for (const [mode, w, h, m] of [['phone', 390, 844, true], ['desktop', 1440, 900, false]]) {
       const ctx = await b.newContext({ viewport: { width: w, height: h }, locale: 'ar-EG', isMobile: m, hasTouch: m });
-      await ctx.addInitScript((x) => { try { localStorage.setItem('uno_sess', JSON.stringify(x)); } catch (e) {} }, { access_token: adm.access_token, refresh_token: adm.refresh_token, expires_at: Math.floor(Date.now() / 1000) + 3000 });
+      await ctx.addInitScript((x) => { try { localStorage.setItem('uno_sess', JSON.stringify(x)); if (x.dark) { localStorage.setItem('theme', 'dark'); localStorage.setItem('uno-theme', 'dark'); } } catch (e) {} }, { dark: process.env.GC_THEME === 'dark', access_token: adm.access_token, refresh_token: adm.refresh_token, expires_at: Math.floor(Date.now() / 1000) + 3000 });
       const bad = []; let total = 0;
       const one = async (pg) => { const p = await ctx.newPage(); try { await p.goto('http://127.0.0.1:' + stat.port + '/' + pg, { waitUntil: 'load' }); await p.waitForTimeout(1000); const r = await scanGradients(p); total += r.n; r.bad.forEach((x) => bad.push(pg + ' ' + JSON.stringify(x))); } catch (e) {} await p.close(); };
       for (let k = 0; k < pages.length; k += 6) await Promise.all(pages.slice(k, k + 6).map(one));

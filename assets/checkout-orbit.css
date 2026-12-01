@@ -32,7 +32,7 @@ html[data-theme=dark] .uo-sugg__img{background:#2A2521}
 html[data-theme=dark] .uo-sugg__card i{color:#FF8A3D}
 .uo-sugg__card em{position:absolute;inset-block-start:12px;inset-inline-start:12px;font-style:normal;font-size:10px;background:rgba(25,26,30,.78);color:#fff;border-radius:6px;padding:1px 6px}
 @media(max-width:520px){.uo-sugg__row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.uo-sugg__card{padding:6px}}
-html[data-theme=dark] .uo-btn--primary{background:linear-gradient(135deg,#F65A00 0%,#FF7A1F 55%,#FF9E4A 100%)}
+html[data-theme=dark] .uo-btn--primary{background:linear-gradient(135deg,#C24600 0%,#A33B00 100%)}
 html[data-theme=dark] .uo-step__num{background:linear-gradient(135deg,#F65A00,#FF7A1F)}
 
 /* sw180: one label color on brand fills: white, bold */
