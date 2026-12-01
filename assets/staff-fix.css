@@ -1,8 +1,8 @@
 /* staff-fix v1: additive overlay on staff.html (contrast, marks, desktop polish). Remove the two links to roll back. */
-html body .st.hl{background:#C24100;color:#fff}
+html body .st.hl{background:#F65A00;color:#1C2530}
 html body .st.hl b{font-size:24px;font-weight:800;color:#fff}
 html body .st.hl span{color:#fff;font-size:13px;font-weight:600}
-html body .bd{background:#C24100;color:#fff;font-size:13px;font-weight:800;min-width:22px}
+html body .bd{background:#F65A00;color:#1C2530;font-size:13px;font-weight:800;min-width:22px}
 html body .nav .bd{font-size:11px;min-width:18px}
 html body .st span{font-size:13px;color:#4A5360}
 html.dk body .st span{color:#C9C3BB}

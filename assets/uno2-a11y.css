@@ -2,7 +2,7 @@
    44px targets, 16px inputs, 12px text, one focus ring, skip link, reduced motion. Dense layouts keep their grids. */
 :focus-visible{outline:3px solid #C24100;outline-offset:2px}
 html[data-theme=dark] :focus-visible{outline-color:#FF9E4A}
-.uno-skip{position:absolute;inset-inline-start:8px;top:-120px;z-index:10000;background:#C24100;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.uno-skip{position:absolute;inset-inline-start:8px;top:-120px;z-index:10000;background:#F65A00;color:#1C2530;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .uno-skip:focus{top:8px}
 [id=main]:focus{outline:none}
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea{font-size:16px!important}

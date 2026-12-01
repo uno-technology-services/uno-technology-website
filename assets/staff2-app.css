@@ -59,7 +59,7 @@ html[data-theme="dark"] .sa-stage{
 .sa-av{
   width:42px; height:42px; border-radius:14px; flex:0 0 auto;
   display:grid; place-items:center; font-weight:800; font-size:15px;
-  background:var(--uno-orange,#F65A00); color:#fff;
+  background:#F65A00; color:#1C2530;
   box-shadow:0 6px 14px rgba(246,90,0,.28);
 }
 .sa-hello{ min-width:0; flex:1 1 auto }
@@ -74,7 +74,7 @@ html[data-theme="dark"] .sa-stage{
 .sa-ic svg{ width:18px; height:18px }
 .sa-ic .is-dot{
   position:absolute; top:8px; inset-inline-end:8px; width:7px; height:7px; border-radius:99px;
-  background:var(--uno-orange,#F65A00); border:1.5px solid var(--uno-surface,#fff);
+  background:#F65A00; border:1.5px solid var(--uno-surface,#fff);
 }
 
 /* ---------- scroll body -------------------------------------------------- */
@@ -83,8 +83,8 @@ html[data-theme="dark"] .sa-stage{
 /* ---------- shift card --------------------------------------------------- */
 .sa-shift{
   border-radius:20px; padding:16px;
-  color:#fff; position:relative; overflow:hidden;
-  background:linear-gradient(135deg,#F65A00,#C94800 62%,#8F3300);
+  color:#1C2530; position:relative; overflow:hidden;
+  background:#F65A00;
   box-shadow:0 14px 30px rgba(200,72,0,.28);
 }
 .sa-shift::after{
@@ -209,7 +209,7 @@ html[data-theme="dark"] .sa-ic .ic-moon{ display:block }
 .sa-step{ display:flex; align-items:center; gap:10px; padding:9px 0; font-size:12.5px; border-top:1px solid var(--uno-line,rgba(0,0,0,.06)); cursor:pointer }
 .sa-step:first-of-type{ border-top:0 }
 .sa-step input{ appearance:none; width:20px; height:20px; border-radius:7px; border:1.5px solid var(--uno-line-2,rgba(0,0,0,.18)); flex:0 0 auto; margin:0; cursor:pointer; position:relative }
-.sa-step input:checked{ background:var(--uno-orange,#F65A00); border-color:var(--uno-orange,#F65A00) }
+.sa-step input:checked{ background:#F65A00; border-color:#F65A00 }
 .sa-step input:checked::after{ content:"✓"; position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-size:12px; font-weight:800 }
 .sa-step span{ flex:1 1 auto }
 .sa-step.is-done span{ color:var(--uno-text-3,#8A929C); text-decoration:line-through }
@@ -229,7 +229,7 @@ html[data-theme="dark"] .sa-ic .ic-moon{ display:block }
 }
 .sa-cta button{
   width:100%; border:0; border-radius:14px; padding:14px; font:inherit; font-size:14px; font-weight:800; cursor:pointer;
-  background:var(--uno-orange,#F65A00); color:#fff; box-shadow:0 10px 22px rgba(246,90,0,.28);
+  background:#F65A00; color:#1C2530; box-shadow:0 10px 22px rgba(246,90,0,.28);
 }
 .sa-cta button.is-done{ background:rgba(34,160,90,.14); color:#1F8A53; box-shadow:none }
 
@@ -243,7 +243,7 @@ html[data-theme="dark"] .sa-ic .ic-moon{ display:block }
   border:1px solid var(--uno-line,rgba(0,0,0,.08)); background:var(--uno-surface,#fff); color:var(--uno-text-2,#5B6470);
   border-radius:99px; padding:7px 13px; font:inherit; font-size:12px; font-weight:800; white-space:nowrap; cursor:pointer;
 }
-.sa-chip.is-on{ background:var(--uno-orange,#F65A00); border-color:var(--uno-orange,#F65A00); color:#fff }
+.sa-chip.is-on{ background:#F65A00; border-color:#F65A00; color:#1C2530 }
 .sa-group-h{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 2px 0; font-size:12px; font-weight:800; color:var(--uno-text-2,#5B6470) }
 .sa-group-h b{ color:var(--uno-text,#111) }
 .sa-empty{ text-align:center; padding:26px 14px; display:grid; gap:8px; justify-items:center }
@@ -270,12 +270,12 @@ a.sa-job{ text-decoration:none; color:inherit }
 .sa-scan-tools button{ background:rgba(255,255,255,.16); border:0; color:#fff; width:34px; height:34px; border-radius:11px; display:grid; place-items:center; cursor:pointer }
 .sa-manual{ display:flex; flex-wrap:wrap; gap:8px; margin-top:2px }
 .sa-manual input{ flex:1 1 110px; width:auto; min-width:0; font:inherit; font-size:13px; padding:11px 13px; border-radius:12px; border:1px solid var(--uno-line,rgba(0,0,0,.08)); background:var(--uno-surface,#fff); color:inherit }
-.sa-manual button{ border:0; border-radius:12px; padding:11px 14px; flex:0 0 auto; font:inherit; font-size:12.5px; font-weight:800; background:var(--uno-orange,#F65A00); color:#fff; cursor:pointer }
+.sa-manual button{ border:0; border-radius:12px; padding:11px 14px; flex:0 0 auto; font:inherit; font-size:12.5px; font-weight:800; background:#F65A00; color:#1C2530; cursor:pointer }
 .sa-found{ border-radius:18px; border:1px solid var(--uno-line,rgba(0,0,0,.08)); background:var(--uno-surface,#fff); padding:14px; display:grid; gap:10px }
 .sa-found-h{ display:flex; align-items:center; justify-content:space-between; gap:10px }
 .sa-found-h b{ font-size:14px; font-weight:800 }
 .sa-found p{ margin:0; font-size:12px; color:var(--uno-text-2,#5B6470); line-height:1.6 }
-.sa-found .sa-btn{ background:var(--uno-orange,#F65A00); color:#fff; text-align:center; display:block; text-decoration:none; padding:12px; border-radius:12px; font-size:13px }
+.sa-found .sa-btn{ background:#F65A00; color:#1C2530; text-align:center; display:block; text-decoration:none; padding:12px; border-radius:12px; font-size:13px }
 
 /* Uno icon in the app header */
 .sa-mark{ width:30px; height:30px; border-radius:50%; flex:0 0 auto; display:block; object-fit:cover }
@@ -302,7 +302,7 @@ html body, html body *, html body input, html body button, html body textarea, h
 .sa-login .sa-mark{ width:52px; height:52px; justify-self:center }
 .sa-login h2{ margin:0; text-align:center; font-size:17px; font-weight:800 }
 .sa-login input{ font:inherit; font-size:14px; padding:12px 14px; border-radius:12px; border:1px solid var(--uno-line,rgba(0,0,0,.12)); background:var(--uno-surface,#fff); color:inherit; min-width:0 }
-.sa-login .sa-btn{ background:var(--uno-orange,#F65A00); color:#fff; padding:13px; font-size:14px }
+.sa-login .sa-btn{ background:#F65A00; color:#1C2530; padding:13px; font-size:14px }
 .sa-login-e{ margin:0; min-height:1em; font-size:12.5px; color:#A8281F; text-align:center }
 .sa-login-c{ margin:0; font-size:11px; color:var(--uno-text-3,#8A929C); text-align:center; direction:ltr }
 .sa-vid{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
@@ -311,10 +311,10 @@ html body, html body *, html body input, html body button, html body textarea, h
 .sc-msg p{ margin:0 }
 .sc-msg small{ display:block; margin-top:3px; font-size:11px; opacity:.8 }
 .sc-msg.is-cu{ background:var(--uno-surface,#fff); border:1px solid var(--uno-line,rgba(0,0,0,.08)); justify-self:start }
-.sc-msg.is-me{ background:#C24100; color:#fff; justify-self:end }
+.sc-msg.is-me{ background:#F65A00; color:#1C2530; justify-self:end }
 .sc-reply{ display:flex; gap:8px }
 .sc-reply input{ flex:1 1 auto; min-width:0; font:inherit; font-size:13px; padding:11px 13px; border-radius:12px; border:1px solid var(--uno-line,rgba(0,0,0,.12)); background:var(--uno-surface,#fff); color:inherit }
-.sc-reply .sa-btn{ flex:0 0 auto; background:var(--uno-orange,#F65A00); color:#fff }
+.sc-reply .sa-btn{ flex:0 0 auto; background:#F65A00; color:#1C2530 }
 .sa-cta button:disabled{ cursor:default }
 .sc-m .sa-demo{ justify-self:start; margin-inline-start:0; font-size:10px; padding:2px 6px }
 .sa-job{ min-width:0 }

@@ -734,7 +734,7 @@ html[dir=rtl]:not([data-theme=dark]) body[data-page=store] .sthero,html[dir=rtl]
    White text on it is under 4.5:1, so darker #C24600/#A33B00 stops are scoped to app-chrome surfaces
    that need the contrast (erp2/pos2/store checkout family), not the brand site.
    Light mode only. #F65A00 stays for logo, icons, borders and large headings. Dark mode unchanged. */
-html:not([data-theme=dark]){--btn-bg:#F65A00;--btn-bg2:#E35300}
+html:not([data-theme=dark]){--btn-bg:#F65A00;--btn-bg2:#F65A00}
 html:not([data-theme=dark]) .btn,html:not([data-theme=dark]) .cta,html:not([data-theme=dark]) .chip.on,html:not([data-theme=dark]) .chip:hover,html:not([data-theme=dark]) #top-btn,html:not([data-theme=dark]) .ch-h,html:not([data-theme=dark]) .m.u,html:not([data-theme=dark]) .ch-f button,html:not([data-theme=dark]) .ch-sf button,html:not([data-theme=dark]) .hcta,html:not([data-theme=dark]) .oc .ob,html:not([data-theme=dark]) .sth-k,html:not([data-theme=dark]) .pvn,html:not([data-theme=dark]) .steps .n,html:not([data-theme=dark]) #chat .ch-q button:hover,html:not([data-theme=dark]) #chat .m .lk a:hover{background:var(--btn-bg)}
 html:not([data-theme=dark]) .cta .btn{background:#fff;color:var(--btn-bg)}
 html:not([data-theme=dark]) .ban,html:not([data-theme=dark]) .ban.b2{background:linear-gradient(120deg,var(--btn-bg),var(--btn-bg2))}
@@ -761,7 +761,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 
 /* sw174: brand fill #F65A00, white 19px/800 labels on main buttons, hover/pressed steps */
 .btn{font-size:19px;font-weight:800;min-height:52px;padding-inline:26px}
-html:not([data-theme=dark]) .btn:hover{background:#E35300;border-color:#E35300}
+html:not([data-theme=dark]) .btn:hover{background:#FF7A26;border-color:#FF7A26}
 html:not([data-theme=dark]) .btn:active{background:#C94700;border-color:#C94700}
 html:not([data-theme=dark]) .btn.alt{color:#1F2933}
 html:not([data-theme=dark]) .btn.alt:hover{background:#FFF1E8;border-color:#F65A00}

@@ -60,9 +60,9 @@ select{min-height:44px}
 :root{--uno-or-fill:#C24600;--uno-or-fill-h:#A33B00;--uno-ring:#C24600}
 html[data-theme=dark]{--uno-ring:#FF9A4D}
 /* text-bearing orange fills: brand orange stays on logos and large graphics; text on it uses the darker fill (white on #C24600 = 5.04:1) */
-.btn:not(.alt):not(.ghost):not(.is-ghost):not(.is-danger):not(.is-ok):not(:is(.fcta,.cta,.ban) .btn){background:var(--uno-or-fill);color:#fff}
-.btn:not(.alt):not(.ghost):not(.is-ghost):not(.is-danger):not(.is-ok):not(:is(.fcta,.cta,.ban) .btn):hover{background:var(--uno-or-fill-h);color:#fff}
-.us-pg button[aria-current=page]{background:var(--uno-or-fill);border-color:var(--uno-or-fill)}
+.btn:not(.alt):not(.ghost):not(.is-ghost):not(.is-danger):not(.is-ok):not(:is(.fcta,.cta,.ban) .btn){background:#F65A00;color:#1C2530}
+.btn:not(.alt):not(.ghost):not(.is-ghost):not(.is-danger):not(.is-ok):not(:is(.fcta,.cta,.ban) .btn):hover{background:#FF7A26;color:#1C2530}
+.us-pg button[aria-current=page]{background:#F65A00;border-color:#F65A00;color:#1C2530}
 html:not([data-theme=dark]) .btn.alt,
 html:not([data-theme=dark]) .cta .btn,
 html:not([data-theme=dark]) nav a.act,
@@ -97,20 +97,20 @@ a:has(>img[src*="banner-"]){display:inline-block;min-height:44px}
 html:not([data-theme=dark]) .uo-chip--sec,html:not([data-theme=dark]) .uo-chip--secure{color:#15803D}
 main.us input[type=checkbox]{-webkit-appearance:none;appearance:none;width:44px;height:44px;margin:0 -8px;display:inline-grid;place-items:center;background:transparent;border:0;cursor:pointer;flex:none}
 main.us input[type=checkbox]::before{content:"";width:22px;height:22px;border-radius:6px;border:2px solid #8a8f98;background:var(--bg,#fff);box-sizing:border-box;transition:background .15s,border-color .15s}
-main.us input[type=checkbox]:checked::before{background:#C24600 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;border-color:#C24600}
+main.us input[type=checkbox]:checked::before{background:#F65A00 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%231C2530' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;border-color:#F65A00}
 .uo-sugg__card em{background:#191A1E}
 
 /* v7: bare "Alexandria" alias (checkout headings fell back to DejaVu), dark-theme fills, narrow nav targets, band button */
 @font-face{font-family:'Alexandria';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/alexandria-var-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 @font-face{font-family:'Alexandria';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/alexandria-var-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
-html[data-theme=dark] .hcta,html[data-theme=dark] .steps .n{background:#C24600;color:#fff}
+html[data-theme=dark] .hcta,html[data-theme=dark] .steps .n{background:#F65A00;color:#1C2530}
 .fcta .btn:not(.ghost),.fcta .btn:not(.ghost) *{background:#fff;color:#B03F00!important}
 .fcta .btn:not(.ghost) *{background:transparent}
 nav a{min-width:44px;justify-content:center}
 .us-tbtn{min-height:44px!important}
 /* v8: contrast on blog kicker and account buttons */
-.sth-k,html:not([data-theme=dark]) .sth-k{background:#C24600!important}
-.acc .go,.acc button.go{background:#C24600;color:#fff}
+.sth-k,html:not([data-theme=dark]) .sth-k{background:#F65A00!important;color:#1C2530!important}
+.acc .go,.acc button.go{background:#F65A00;color:#1C2530}
 .acc .go *{color:#fff}
 .acc .go.alt,.acc button.go.alt{background:transparent;color:#B03F00;border-color:#B03F00}
 .acc .go.alt *{color:#B03F00}
@@ -124,6 +124,18 @@ html:not([data-theme=dark]) .wrap.art .acta .btn.alt,html:not([data-theme=dark])
 .toc button{color:#B03F00!important;min-height:44px;display:flex!important;align-items:center;box-sizing:border-box}
 html[data-theme=dark] .toc button{color:#FF9E4A!important}
 
-/* gradient CTAs: white text needs the darker orange end to end (the old stops started at #F65A00 / #FF8A3D, 1.7 to 3.5:1) */
-html body :is(.u-btn.is-primary,.u2d-btn-primary,.sh-btn-primary,.btn-pay,.sh-btn-dock){background-image:linear-gradient(135deg,#C24600,#A33B00)!important;color:#fff!important}
-html body :is(.u-btn.is-primary,.u2d-btn-primary,.sh-btn-primary,.btn-pay):hover:not(:disabled){background-image:linear-gradient(135deg,#B14000,#8F3400)!important}
+/* primary CTAs: brand orange #F65A00 fill with dark ink (Hossam, option 3, Dec 1): flat, no darker stops */
+html body :is(.u-btn.is-primary,.u2d-btn-primary,.sh-btn-primary,.btn-pay,.sh-btn-dock){background-image:none!important;background-color:#F65A00!important;color:#1C2530!important}
+html body :is(.u-btn.is-primary,.u2d-btn-primary,.sh-btn-primary,.btn-pay):hover:not(:disabled){background-image:none!important;background-color:#FF7A26!important}
+
+/* Orange fill = dark ink, everywhere (Hossam, option 3, Dec 1): fill #F65A00, text and icons inside it #1C2530
+   (4.7:1; #1F2933 measured 4.48:1, just under AA, so the ink is one step darker). Descendants inherit the ink. */
+:is(.uno-skip,.add.cta,.uo-btn--primary,.us-btn.pri,.sh-av,.ua-btn,.u2-av,.sa-av,.sc-badge,.tour-pill,.cat-count,.sa-manual button,.pvn,.sth-k,.rv>.n,#partAdd,#cashierInit,.go,.us-pg button[aria-current=page]),
+:is(.uno-skip,.add.cta,.uo-btn--primary,.us-btn.pri,.ua-btn,.sa-manual button,.go) *{color:#1C2530!important}
+.uno-skip,.sc-badge,.tour-pill,.cat-count{background-color:#F65A00}
+/* public site: same rule for the orange buttons, chips, banners and the chat header and user bubbles */
+html:not([data-theme=dark]) :is(.btn:not(.alt):not(.ghost):not(.is-ghost),.chip.on,.hcta,#top-btn,.ch-h,.ch-h *,.m.u,.ch-f button,.ch-sf button,.hs-s,.oc .ob,.steps .n,.cta:not(.fcta),.cta h2,.cta p,.ban,.ban *,.hs-s *){color:#1C2530!important}
+html:not([data-theme=dark]) :is(.cta,.fcta) .btn{color:#B03F00!important}
+.cta h2::after{background:#1C2530}
+.sa-shift,.sa-shift *{color:#1C2530!important}.sa-shift::after{background:rgba(255,255,255,.28)}
+html:not([data-theme=dark]) .cta .soc{color:#1C2530!important;border-color:#1C2530}

@@ -1,4 +1,4 @@
-html:not([data-theme=dark]){--btn-bg:#F65A00;--btn-bg2:#E35300}
+html:not([data-theme=dark]){--btn-bg:#F65A00;--btn-bg2:#F65A00}
 /* Uno shared chat base styles: the chat rules of style.css, for pages without the site stylesheet. */
 #chat,#chat-fab,#vc,#callov{--o:#F65A00;--od:#C94700;--ol:#FFF1E8;--ink:#1F2933;--mut:#5B6670;--ln:#F0E4DB;--bg:#fff;--bg2:#FFFAF6;--od-strong:#A83C00;--wa-deep:#0F7A3D;--r-sm:10px;--r-md:16px;--r-lg:22px;--shadow:0 10px 30px rgba(20,20,30,.08)}
 html[data-theme=dark] #chat,html[data-theme=dark] #chat-fab,html[data-theme=dark] #vc,html[data-theme=dark] #callov{--od:#FF8A42;--ink:#F3F4F6;--mut:#A9B0B8;--ln:#2E343C;--bg:#14171B;--bg2:#1A1E23;--ol:#2B1B10;--od-strong:#FFB07A;--wa-deep:#128C4A}
