@@ -920,3 +920,11 @@ Three parking spots above the bottom tab bar (104, 168 and 232px). On every scro
 Measured, not assumed: at the end of home, cart and checkout the bubble is on screen with no text under it, and at the top of every page it covers nothing. Mid-page on a dense list it hides, which is the only way a fixed circle can promise it never sits on a shopper's words.
 
 New `tests/store-bubble.test.js`, 24 assertions across home, cart, checkout and listing at 390x844: the bubble is drawn, sits above the tab bar, the page reserves at least 180px, it covers no text at the top and at the end of the page, and it is back on screen at the end. `run-all.js` now discovers 45 files.
+
+## Three stage pages showed demo rows with no demo label — 02:07
+
+Swept all nineteen `erp2-*` stage pages at 390 and 1440 with `?demo=1`. All nineteen render their designed content, none overflow sideways, none throw a page error. But three of them rendered demo rows without saying so: CRM pipeline (5 deals), complaints (4 cases), fiscal years (3 periods) had no demo chip anywhere, against the rule that demo data is always flagged.
+
+Each now carries the same `u-pill info` chip beside its title when the page is in demo mode, in the reader's language. The first attempt used a variable named `ar` that only existed inside the nav builder, which broke all three pages into a blank shell — caught by re-shooting rather than by assuming the edit was good, and fixed by asking `lang()` directly.
+
+New `tests/stage-demo-label.test.js`, 77 assertions across the whole set: no page errors, real content under `?demo=1`, any page with table rows carries the demo label, and every page fits the phone width. `run-all.js` now discovers 46 files.
