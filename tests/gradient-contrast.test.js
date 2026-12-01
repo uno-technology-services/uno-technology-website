@@ -28,8 +28,12 @@ async function scanGradients(p) {
     }, i);
     if (info.covered || info.er[2] < 2 || info.er[1] < 0 || info.er[1] + info.er[3] > 4000) continue;
     await p.evaluate((i) => document.querySelector('[data-gcid="' + i + '"]').setAttribute('data-gc', '1'), i); await p.waitForTimeout(80);
-    const vp = p.viewportSize(); const x0 = Math.max(0, Math.floor(info.er[0])), y0 = Math.max(0, Math.floor(info.er[1]));
-    const wd = Math.min(vp.width - x0, Math.ceil(info.er[2])), ht = Math.min(vp.height - y0, Math.ceil(info.er[3]));
+    /* re-read the geometry right before the shot: under parallel page load a late font swap can relayout
+       between the first read and the screenshot, and a stale clip samples page background (cr ~1 flake). */
+    const fresh = await p.evaluate((i) => { const e = document.querySelector('[data-gcid="' + i + '"]'); if (!e) return { gone: true }; const r = document.createRange(); r.selectNodeContents(e); const tr = r.getBoundingClientRect(); const er = e.getBoundingClientRect(); const top = document.elementFromPoint(er.x + er.width / 2, er.y + er.height / 2); return { covered: !(top && (e === top || e.contains(top))), er: [er.x, er.y, er.width, er.height], tr: [tr.x, tr.y, tr.width, tr.height] }; }, i);
+    if (fresh.gone || fresh.covered) continue;
+    const vp = p.viewportSize(); const x0 = Math.max(0, Math.floor(fresh.er[0])), y0 = Math.max(0, Math.floor(fresh.er[1]));
+    const wd = Math.min(vp.width - x0, Math.ceil(fresh.er[2])), ht = Math.min(vp.height - y0, Math.ceil(fresh.er[3]));
     let buf = null; try { buf = await p.screenshot({ clip: { x: x0, y: y0, width: wd, height: ht } }); } catch (e) {}
     await p.evaluate((i) => document.querySelector('[data-gcid="' + i + '"]').removeAttribute('data-gc'), i);
     if (!buf) continue;
@@ -42,7 +46,7 @@ async function scanGradients(p) {
       if (rw < 1 || rh < 1) return null; const d = g.getImageData(rx, ry, rw, rh).data; let worst = 99;
       for (let q = 0; q < d.length; q += 4) { const lp = lum(d[q], d[q + 1], d[q + 2]); const v = (Math.max(lt, lp) + 0.05) / (Math.min(lt, lp) + 0.05); if (v < worst) worst = v; }
       return worst;
-    }, [buf.toString('base64'), info.color, info.tr[0], info.tr[1], info.tr[2], info.tr[3], x0, y0]);
+    }, [buf.toString('base64'), info.color, fresh.tr[0], fresh.tr[1], fresh.tr[2], fresh.tr[3], x0, y0]);
     if (cr == null) continue;
     const big = info.px >= 24 || (info.px >= 18.66 && info.w >= 700);
     if (cr < (big ? 3 : 4.5)) bad.push({ k: info.k, bi: info.bi, t: info.t, cr: +cr.toFixed(2), color: info.color, px: info.px });
