@@ -2508,3 +2508,15 @@ html body .cat,html body .cat .cat-count,html body .tile .t-cur,html body .tile 
 @media(max-width:640px){
   html body #rail[data-more="1"]{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 26px);mask-image:linear-gradient(to right,transparent 0,#000 26px)}
 }
+
+/* ==== phase 2b (UI/UX): touch targets and states. CSS only: no markup, no logic. Ink #1C2530 on orange stays. ==== */
+html body .line .stepper button { width: 44px; height: 44px; border-radius: 10px; }
+html body .line .stepper .q { min-width: 32px; font-size: 15px; }
+html body .tile .t-step .t-sb { width: 44px; height: 44px; }
+html body #connPill { min-height: 44px; }
+html body .quick button { min-height: 44px; }
+html body .sheet-head .x { width: 44px; height: 44px; }
+html body .sheet .btn.is-sm { min-height: 44px; }
+@media (max-width: 1023px) { html body .app .rail { max-height: 60px; } html body .app .rail .cat { min-height: 44px; height: 44px; border-radius: 22px; } html body #shiftPill { min-height: 44px; } }
+html body .line .stepper button:active, html body .quick button:active, html body .tile .t-step .t-sb:active { background: var(--uno-surface-3); transform: scale(.96); }
+html body .line .stepper button:focus-visible, html body .quick button:focus-visible, html body .tile .t-step .t-sb:focus-visible, html body #connPill:focus-visible { outline: 2px solid #F65A00; outline-offset: 2px; }
