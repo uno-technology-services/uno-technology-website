@@ -1224,6 +1224,17 @@ const recvMod = require('./receivables')({ db, r2, uuid, nn, num, raise, hasPerm
 /* staff app RPCs (M6): ports of 0136/0139/0142/0144/0145 plus the local staff-page helpers */
 const staffMod = require('./staff')({ db, r2, uuid, nn, num, raise, hasPerm, nextSeq, audit, COMPANY, tx, stockMove, acc: accounting });
 Object.assign(RPC, purchMod.R, repMod.R, recvMod.R, staffMod.R);
+/* storefront orders: the shopper-facing create/track run anonymously (allowlisted in the dispatcher),
+   the admin list/cancel stay behind inventory perms */
+const storeMod = require('./store')({ db, r2, uuid, nn, raise, hasPerm, audit, tx, nextDocNumber, stockMove, COMPANY, rateHit });
+Object.assign(RPC, storeMod.R);
+/* the flat local shipping rate lives on the POS settings row; NULL keeps checkout closed until set */
+{
+  const have = new Set(db.prepare('pragma table_info(core_pos_settings)').all().map((c) => c.name));
+  if (!have.has('store_flat_shipping')) db.exec('alter table core_pos_settings add column store_flat_shipping REAL');
+  /* demo seed: a flat 50 EGP home-delivery rate so checkout works locally; the shop changes it in settings */
+  db.prepare('update core_pos_settings set store_flat_shipping=50 where company_id=? and store_flat_shipping is null').run(COMPANY);
+}
 const hardening = require('./hardening').install({ db, r2, uuid, nn, num, raise, hasPerm, audit, COMPANY, tx });
 Object.assign(RPC, hardening.rpcs);
 /* The staff home strip (sales today, invoices, drawer cash) and the manager overview read two reports the local
@@ -1357,8 +1368,12 @@ const server = http.createServer(async (req, res) => {
       const name = u.pathname.slice('/rest/v1/rpc/'.length);
       /* anon-granted upstream (0189): staff sign-in email domain, public-readable via function only */
       if (name === 'auth_email_domain_get') return send(res, 200, 'uno.local');
-      const ctx = ctxOf(req);
-      if (!ctx) return send(res, 401, { message: 'invalid token' });
+      /* the storefront's shopper is anonymous: only the store read/order functions run without a
+         session, each still rate-limited and validated inside; everything else wants a token */
+      const ANON_STORE = { store_search: 1, store_shipping_rates: 1, store_coupon_check: 1, store_order_create: 1, store_order_track: 1, store_variants_get: 1 };
+      let ctx = ctxOf(req);
+      if (!ctx && !ANON_STORE[name]) return send(res, 401, { message: 'invalid token' });
+      if (!ctx) ctx = { uid: null, email: null, role: 'anon', perms: new Set() };
       const fn = RPC[name];
       if (!fn) return send(res, 404, { message: 'unknown function' });
       const body = await readBody(req);

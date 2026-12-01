@@ -166,3 +166,15 @@ INSERT OR IGNORE INTO seq(name,value) VALUES ('core_inv_seq',0),('core_quo_seq',
 CREATE TABLE IF NOT EXISTS core_offline_log(
   idem TEXT PRIMARY KEY, offline_no TEXT, queued_at TEXT, total REAL, device_id TEXT, status TEXT NOT NULL DEFAULT 'pending',
   error TEXT, reported_by TEXT, reported_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
+
+/* the public storefront's orders: anonymous shoppers, server-priced lines, one order per client key */
+CREATE TABLE IF NOT EXISTS store_orders(
+  id TEXT PRIMARY KEY, number TEXT UNIQUE, status TEXT NOT NULL DEFAULT 'new',
+  customer_name TEXT, customer_phone TEXT, governorate TEXT, city TEXT, address TEXT,
+  ship_method TEXT, pay_method TEXT, coupon TEXT,
+  subtotal REAL NOT NULL, shipping REAL NOT NULL DEFAULT 0, discount REAL NOT NULL DEFAULT 0, total REAL NOT NULL,
+  idem_key TEXT UNIQUE, company_id TEXT NOT NULL, user_id TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
+CREATE TABLE IF NOT EXISTS store_order_lines(
+  id TEXT PRIMARY KEY, order_id TEXT NOT NULL REFERENCES store_orders(id),
+  product_id TEXT, name TEXT, qty REAL NOT NULL, unit_price REAL NOT NULL, amount REAL NOT NULL);
