@@ -99,7 +99,7 @@
     </div>
 
     <div class="sa-cta">
-      <button type="button" id="cta" disabled></button>
+      <button type="button" id="cta" disabled hidden></button>
     </div>
 
     <div class="sa-toast" id="toast" role="status" aria-live="polite"></div>
@@ -287,7 +287,7 @@
     else if (j.status === 'waiting_parts' && (mine || can('jobs.assign'))) { to = 'in_progress'; lbl = I.ctaResume; dis = false; }
     else if (j.status === 'pending_approval') { if (can('jobs.approve')) { to = 'approved'; lbl = I.ctaApprove; dis = false; } else lbl = I.ctaWait; }
     else if (j.status === 'approved' && can('jobs.approve')) { to = 'closed'; lbl = I.ctaClose; dis = false; }
-    cta.textContent = SA.t(lbl); cta.disabled = dis; cta.classList.toggle('is-done', dis); cta.onclick = to ? function () { setStatus(to, cta); } : null;
+    cta.hidden = false; cta.textContent = SA.t(lbl); cta.disabled = dis; cta.classList.toggle('is-done', dis); cta.onclick = to ? function () { setStatus(to, cta); } : null;
     var ac = document.getElementById('acts'); ac.textContent = '';
     var add = function (to2, l) { var b = SA.el('button', 'sa-chip', SA.t(l)); b.type = 'button'; b.onclick = function () { setStatus(to2, b); }; ac.appendChild(b); };
     if (j.status === 'assigned' && (mine || can('jobs.assign'))) add('on_the_way', I.aWay);
