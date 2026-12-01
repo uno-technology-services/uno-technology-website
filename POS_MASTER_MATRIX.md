@@ -936,3 +936,15 @@ The opening-float table on the shift screen listed seven rows: 200, 100, 50, 20,
 Measured after the change at 390 and 1440: nine rows, values 200 to 0.25, total updating from the coin row, page still fits both widths.
 
 **Correction, 02:09.** The bundle-65 shots did not show the table they described: one was the open pane at "خطوة 1 من 2" (a single float field with 0/500/1000/2000 chips) and the other the top of the close pane, with the denomination table below the fold. The table lives on the **close** pane, under the counted-cash field and the expected/counted/difference row, in the card that also holds the closing note. Pixels now on file: `walk-shift-denom-table-mobile.png` (nine rows, 200 down to 0.25, الإجمالي 0.00) and `walk-shift-denom-025-mobile.png` (4 entered against 0.25, amount 1.00, الإجمالي 1.00, and the difference above reading -529.00 against an expected 530.00). The open pane has no denomination table at all.
+
+## Backup statuses hold apart; retention holds on purpose — 02:10
+
+Probed the backup RPCs against a live local server with an unwritable mirror (`UNO_BACKUP_MIRROR` inside a read-only directory, `UNO_BACKUP_KEEP=2`). Test configuration, not deployed defaults.
+
+- **Fresh, verified and mirrored are three different answers.** Immediately after `erp_backup`: `stale:false`, `newest` set, `verified:null`. Only after `erp_backup_verify` with the file's `name` (the name `status` and `list` return works as-is) does `verified` fill in with `ok:true`, `integrity:'ok'`, counts and `unbalanced_entries:0`. A recent copy therefore never reads as a verified one.
+- **A failing mirror is its own status.** With the mirror unwritable the backup still lands and still verifies; the failure shows as `mirror.in_sync:false` with `last_error:'EACCES'` while `stale` stays false. The backup RPC's own `ok` stays true; the mirror carries its own `ok:false`.
+- **Retention deliberately holds when the mirror fails.** `writeBackup` only prunes when the copy is whole and the mirror landed. With `keep=2` and a broken mirror, five backups stayed on disk. That is the safe rule, not a bug: deleting older copies because the newest is questionable would trade good backups for a bad one.
+
+The trade-off worth naming: a mirror that keeps failing means the backup folder grows without a ceiling, and a full disk is what stops the next backup. The state is visible rather than silent (`mirror.last_error`, and the settings screen reads these RPCs), but nothing caps the growth or warns before the disk fills. That is the angle to test next.
+
+Two misreads of mine corrected before they reached a report: I first read the mirror sub-object as the backup's own `ok:false`, and called the five retained files a retention failure. Both were my probe printing the wrong node, not product defects.
