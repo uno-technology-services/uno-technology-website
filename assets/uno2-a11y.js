@@ -1,5 +1,7 @@
 /* uno2-a11y: small additive enhancer for POS, ERP, staff and auth prototypes. No data, no network, no eval.
-   1) skip link first in the page, 2) a main landmark where the page has none, 3) a one-language document title. */
+   1) skip link first in the page, 2) a main landmark where the page has none, 3) a one-language document title,
+   4) the erp2 sidebar nav is taller than a 900px desktop window, so the active item can sit below the fold;
+      keep it inside the nav's own visible scroll area after every render. */
 (function () {
   'use strict';
   var lang = function () { return document.documentElement.lang === 'en' ? 'en' : 'ar'; };
@@ -32,7 +34,20 @@
     var t = document.title || '', parts = t.split(/\s[·|—-]\s/);
     if (parts.length > 1) { var ar = /[\u0600-\u06FF]/; var pick = parts.filter(function (p) { return lang() === 'ar' ? ar.test(p) : !ar.test(p); })[0]; if (pick && pick !== t) document.title = pick; }
   }
-  function run() { skip(); main(); title(); }
+  function navOn() {
+    var on = document.querySelector('.u-nav a.is-on');
+    if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { on.scrollIntoView(); } }
+  }
+  function run() { skip(); main(); title(); navOn(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 0); }); else setTimeout(run, 0);
   window.addEventListener('load', function () { run(); try { new MutationObserver(function () { var a = document.querySelector('a.uno-skip'); if (a) a.textContent = lang() === 'en' ? 'Skip to content' : 'انتقل إلى المحتوى'; title(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) {} });
+  /* The erp2 pages rebuild the whole shell on every render (language, theme, row pick), which resets the nav's
+     scroll position; without this the active item falls back below the fold on shorter desktop windows. */
+  var navQ = false;
+  try {
+    new MutationObserver(function () {
+      if (navQ || !document.querySelector('.u-nav a.is-on')) return;
+      navQ = true; setTimeout(function () { navQ = false; navOn(); }, 50);
+    }).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
 })();
