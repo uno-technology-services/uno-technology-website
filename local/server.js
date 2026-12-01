@@ -477,12 +477,12 @@ RPC.pos_sale = (ctx, p) => tx((xid) => {
   const total = issued.total;
   if (!(total > 0)) raise('إجمالي الفاتورة صفر');
   const pays = Array.isArray(p.payments) ? p.payments : [];
-  let cash = 0, non = 0;
+  let cash = 0, non = 0, creditAmt = 0;
   for (const e of pays) {
     const m = String(e.method || '').toLowerCase(), a = Number(e.amount);
     if (!['cash', 'card', 'transfer', 'wallet', 'other', 'credit'].includes(m)) raise('طريقة دفع غير معروفة');
     if (!(a > 0)) raise('مبلغ دفع غير صحيح');
-    if (m === 'cash') cash += a; else if (m !== 'credit') non += a;
+    if (m === 'cash') cash += a; else if (m === 'credit') creditAmt += a; else non += a;
   }
   if (non > total + 0.001) raise('المبلغ أكبر من المستحق');
   let change = 0;
@@ -506,6 +506,9 @@ RPC.pos_sale = (ctx, p) => tx((xid) => {
     db.prepare('insert into core_payments(id,doc_id,amount,method,paid_at,ref,created_by,shift_id) values(?,?,?,?,?,?,?,?)')
       .run(uuid(), docId, r2(groups[m].a), m, shopDay(), groups[m].refs.join(',') || null, ctx.uid, s.id);
   const paid = r2(cash + non), due = r2(total - paid);
+  /* a stated credit amount is a promise about the remainder: refuse the sale when it does not
+     match what the server computed, instead of silently booking a different debt */
+  if (creditAmt > 0 && Math.abs(creditAmt - due) > 0.01) raise('مبلغ الآجل لا يطابق المتبقي على الفاتورة', 'CREDIT_MISMATCH');
   if (due > 0.009) {
     if (!partner) raise('البيع الآجل يلزمه عميل مسجل');
     if (!hasPerm(ctx, 'pos_credit')) raise('ليس لديك صلاحية البيع الآجل');
