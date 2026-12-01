@@ -16,7 +16,7 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.css'))) {
   if (m.length) where[f] = m.length; n += m.length;
 }
 ok('physical-direction declarations do not exceed the baseline (' + n + ' <= ' + BASELINE + ')', n <= BASELINE, where);
-const tok = fs.readFileSync(path.join(dir, 'uno-tokens.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const tok = fs.readFileSync(path.join(dir, 'uno-ui.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 ok('shared tokens set zero letter-spacing on the button', /\.uno-btn\{[^}]*letter-spacing:0/.test(tok));
 ok('Arabic body size token is at least 14px', /--uno-ar-small:(\d+)px/.test(tok) && Number(/--uno-ar-small:(\d+)px/.exec(tok)[1]) >= 14);
 ok('Arabic body line height token is at least 1.5', Number(/--uno-lh-ar-body:([\d.]+)/.exec(tok)[1]) >= 1.5);
