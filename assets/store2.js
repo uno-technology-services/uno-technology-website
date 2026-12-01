@@ -148,6 +148,50 @@
       return '<a class="tb" href="' + href(x[1]) + '"' + (x[0] === cur2 ? ' aria-current="page"' : '') + '>' + ic(x[0]) + b + '<span>' + esc(x[2]) + '</span></a>';
     }).join('') + '</nav>';
   }
+  /* The robot is a fixed 46px button, so whatever scrolls beneath it gets covered - on a phone it sat on the
+     payment line under the cart total, the summary heading on checkout and a product card on the home page.
+     It stays as the brand face, but it steps aside when the spot it occupies carries words: after every
+     scroll it looks at what is actually under its centre and hides itself when that is text or a control,
+     then comes back when the spot is empty. */
+  function watchBot() {
+    var b = document.querySelector('.s2 .bot'); if (!b || b.dataset.watched) return; b.dataset.watched = '1';
+    var raf = 0;
+    /* the bubble is fixed, so any spot on a phone can have a card under it. Try the parking spots in order -
+       just above the tab bar first, then higher - and keep the first one whose centre is free of words or
+       controls. Only when every spot is busy does the robot step aside for a moment. */
+    var SPOTS = ['calc(104px + env(safe-area-inset-bottom))', 'calc(168px + env(safe-area-inset-bottom))', 'calc(232px + env(safe-area-inset-bottom))'];
+    function busyAt(x, y) {
+      var under = null;
+      (document.elementsFromPoint ? document.elementsFromPoint(x, y) : [document.elementFromPoint(x, y)]).some(function (e) {
+        if (!e || e.closest('.bot') || e.closest('.tip')) return false;
+        under = e; return true;
+      });
+      if (!under) return false;
+      var own = [].slice.call(under.childNodes).some(function (n) { return n.nodeType === 3 && n.textContent.trim().length > 1; });
+      return own || /^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|IMG|svg)$/i.test(under.tagName) ||
+        (under.closest && !!under.closest('a,button,label,input'));
+    }
+    function look() {
+      raf = 0;
+      var r = b.getBoundingClientRect();
+      if (!r.width) return;
+      var cx = r.left + r.width / 2, free = false;
+      for (var i = 0; i < SPOTS.length; i++) {
+        b.style.bottom = SPOTS[i];
+        var rr = b.getBoundingClientRect();
+        /* sample the whole circle, not just its centre: a label clipped at the edge still counts as covered */
+        var pts = [[cx, rr.top + rr.height / 2], [rr.left + 9, rr.top + rr.height / 2], [rr.right - 9, rr.top + rr.height / 2],
+          [cx, rr.top + 9], [cx, rr.bottom - 9]];
+        if (!pts.some(function (pt) { return busyAt(pt[0], pt[1]); })) { free = true; break; }
+      }
+      b.classList.toggle('is-away', !free);
+      b.classList.toggle('is-parked', free && i > 0);
+    }
+    function kick() { if (!raf) raf = requestAnimationFrame(look); }
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', kick);
+    kick();
+  }
   function bot() {
     var tip = { home: L('ابدأ من العروض أو من الأقسام. اضغط على أي منتج لتفاصيله.', 'Start with the offers or the categories. Open any product for details.'), listing: L('استخدم التصفية والمقارنة عشان توصل أسرع للمنتج المناسب.', 'Use filters and compare to reach the right product faster.'), product: L('قارن المواصفات وراجع سياسة الاسترجاع قبل ما تشتري.', 'Compare specs and check the returns policy before you buy.'), favorites: L('المفضلة بتفضل معاك لحد ما تشيلها.', 'Favorites stay until you remove them.'), cart: L('راجع الكمية وكود الخصم قبل إتمام الطلب.', 'Check quantity and coupon before checkout.'), checkout: L('راجع العنوان وطريقة الشحن قبل التأكيد.', 'Check the address and shipping before you confirm.'), confirm: L('احتفظ برقم الطلب لتتبعه.', 'Keep the order number to track it.') }[page];
     return '<button class="bot" data-a="tip" style="background-image:url(assets/robot-uno-3d.webp)" aria-label="' + L('نصيحة', 'Tip') + '"></button><div class="tip" role="status"' + (U.tip ? '' : ' hidden') + '>' + esc(tip) + '</div>';
@@ -327,6 +371,7 @@
     var pg = { home: home, listing: listing, product: product, favorites: favorites, cart: cartV, checkout: checkout, confirm: confirmV }[page]();
     root.className = 's2' + (page === 'product' && D.product ? ' has-buy' : '') + (U.cmp.length ? ' has-cmp' : '');
     root.innerHTML = '<a class="skip" href="' + location.pathname + '#main">' + L('انتقل إلى المحتوى', 'Skip to content') + '</a>' + head() + '<main id="main" tabindex="-1">' + pg + '</main>' + tabbar() + bot() + compare() + mega() + filterSheet() + quick() + zoomLayer();
+    watchBot();
     var d = root.querySelector('dialog.ov');
     root.querySelectorAll('dialog.ov').forEach(function (x) { try { x.showModal(); } catch (e) { x.setAttribute('open', ''); } });
     document.body.classList.toggle('s2-lock', !!d);

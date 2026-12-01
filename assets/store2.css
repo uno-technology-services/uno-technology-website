@@ -1,6 +1,6 @@
 /* store2: storefront prototype (listing, product, cart). Demo shapes only. */
 .s2{--bg:var(--uno-bg,#FAF9F7);--sf:var(--uno-surface,#fff);--sf2:var(--uno-surface-2,#F5F3F0);--ln:var(--uno-line,#ECE8E1);--ln2:var(--uno-line-2,#DCD5CA);--tx:var(--uno-text,#191A1E);--tx2:var(--uno-text-2,#5D6168);--or:var(--uno-orange,#F65A00);--orink:#C24100;--ok:#0E7A37;
-  min-height:100vh;background:var(--bg);color:var(--tx);font-family:'Uno Alexandria','Uno Inter',system-ui,sans-serif;font-size:14px;padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+  min-height:100vh;background:var(--bg);color:var(--tx);font-family:'Uno Alexandria','Uno Inter',system-ui,sans-serif;font-size:14px;padding-bottom:calc(210px + env(safe-area-inset-bottom))}
 html[data-theme=dark] .s2{--bg:#121110;--sf:#1B1917;--sf2:#24211E;--ln:#2E2A26;--ln2:#3B3631;--tx:#F3EFEA;--tx2:#C9C3BB;--orink:#FF8A3D;--ok:#6EDC9A}
 .s2 *{box-sizing:border-box}
 .s2 button{font:inherit;color:inherit;cursor:pointer}
@@ -99,7 +99,9 @@ html[data-theme=dark] .s2 .opt[aria-pressed=true]{background:rgba(246,90,0,.16)}
 .s2 .tb[aria-current=page]{color:var(--orink)}
 html[data-theme=dark] .s2 .tb[aria-current=page]{color:#FF8A3D}
 .s2 .tb .bd{top:0;inset-inline-end:calc(50% - 22px)}
-.s2 .bot{position:fixed;inset-inline-start:12px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:24;width:46px;height:46px;border-radius:50%;border:2px solid var(--or);background:var(--sf) center/cover no-repeat;box-shadow:var(--uno-glow,0 8px 20px -8px rgba(246,90,0,.6))}
+.s2 .bot{transition:opacity .16s ease,transform .16s ease}
+.s2 .bot.is-away{opacity:0;transform:scale(.86);pointer-events:none}
+.s2 .bot{position:fixed;inset-inline-start:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:24;width:46px;height:46px;border-radius:50%;border:2px solid var(--or);background:var(--sf) center/cover no-repeat;box-shadow:var(--uno-glow,0 8px 20px -8px rgba(246,90,0,.6))}
 .s2.has-buy .bot,.s2.has-buy .tip{display:none}
 .s2 .tip{position:fixed;inset-inline:12px;bottom:calc(144px + env(safe-area-inset-bottom));z-index:30;background:var(--sf);border:1px solid var(--ln2);border-radius:16px;padding:12px 14px;box-shadow:var(--uno-sh-3,0 20px 40px -20px rgba(0,0,0,.4));line-height:1.7;font-size:13.5px}
 .s2 .tip[hidden]{display:none}

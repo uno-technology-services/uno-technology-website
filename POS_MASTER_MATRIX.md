@@ -910,3 +910,13 @@ The stage pages carry their designed content behind `?demo=1`. The first walk sh
 **Regression.** New `tests/store-demo.test.js`, 6 assertions: `?demo=1` does not show the offline card, paints the shop sections, labels the data as demo, renders more than an empty shell, and throws no page errors; a plain visit still shows the offline state and no demo chip. `run-all.js` now discovers 44 files. Green this pass: store-demo 6, panels-smoke 15, ui-shots 98, plus shell-chrome 15, hardening 44 and security-pass 42 from the batch-2 section above.
 
 **Screens seen with real content this pass.** Stock moves at 390 and 1440 (3 demo rows, KPIs 3/1/1/1, detail panel with reverse and view-document actions). Storefront at 390: hero banner with the demo chip, category tiles, offers row with a -23% badge, five-item bottom nav. The storefront's product images are wireframe placeholders because the demo has no images, which is honest for a prototype.
+
+## The robot parks instead of covering the shop — 02:03
+
+The assistant bubble is a fixed 46px button, so whatever scrolls under it gets covered: on a phone it sat on the payment-methods line under the cart total, on the "ملخص الطلب" heading at checkout, and on a product card at home. It stays, because the robot is the brand face, but it now behaves like a thing that knows where it is.
+
+Three parking spots above the bottom tab bar (104, 168 and 232px). On every scroll and resize the bubble samples five points across its own circle at each spot in turn and takes the first one where nothing under it carries words or is a control. When every spot is busy it steps aside with a short fade and comes back when the shopper reaches the page end, where the reserved padding guarantees an empty band. The page also reserves 210px at the end (was 140px), so the last block clears the bubble and the tab bar.
+
+Measured, not assumed: at the end of home, cart and checkout the bubble is on screen with no text under it, and at the top of every page it covers nothing. Mid-page on a dense list it hides, which is the only way a fixed circle can promise it never sits on a shopper's words.
+
+New `tests/store-bubble.test.js`, 24 assertions across home, cart, checkout and listing at 390x844: the bubble is drawn, sits above the tab bar, the page reserves at least 180px, it covers no text at the top and at the end of the page, and it is back on screen at the end. `run-all.js` now discovers 45 files.
