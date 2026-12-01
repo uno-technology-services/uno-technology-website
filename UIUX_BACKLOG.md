@@ -12,3 +12,14 @@ Phase rule (Hossam, Dec 1): review, fix, test only. This list feeds the separate
 | POS till (pos.html, pos2-*) | Two generations of till screens side by side (pos.html and pos2-*) | Pick one till, retire the other |
 | Cashier read scope | Cashier can read every operator's sales, held carts and cash moves via the table reader (needed by today's screens) | Operator-scoped history for cashiers, manager sees all |
 | Buttons | Flat orange with dark ink everywhere now; hover is a lighter orange only | Define pressed, focus and disabled states once in tokens |
+
+## CRM, customer 360, complaints, support chat (review of Dec 1, 10:50)
+
+| Screen | What is weak | Suggested direction |
+|---|---|---|
+| erp2-crm.html (customers and deals) | Design-complete shell with an honest empty state; no local backend (no crm_* functions), so "new deal", export and the pipeline columns do nothing | Build deals/leads tables and screens with stage drag, owner, value, next step |
+| erp2-complaints.html, erp2-escalations.html, erp2-sla.html | Same: empty-state shells, no backend, SLA rules and escalation have no data model | Complaints table with SLA clock, escalation rules, owner assignment, link to customer and job |
+| erp2-contacts.html, erp2-contracts.html, erp2-tasks.html, erp2-timeline.html, erp2-templates.html, erp2-calendar.html, erp2-analytics.html | Shells (analytics and calendar show demo shapes, labelled) | Decide which are in scope for v1; wire contacts to core_partners first |
+| Customer 360 | Customer data exists (erp_customer_list/get/receipt, receivables) but no single screen joins sales, returns, balance, jobs, chats, complaints | One customer page with tabs and a timeline fed from the existing tables |
+| staff2-chats.html (support chat) | Local model is a shared staff inbox of demo chats, no customer channel connected; every account with chats.reply sees all chats (technician included), while the permission note says own jobs only | Decide whether chats link to jobs and scope by assignment; connect a real customer channel |
+| staff-crm.js / app.html | Production-shaped CRM code calling crm_* functions that the local backend does not have; app.html is dead weight | Retire or rebuild on the local model |
