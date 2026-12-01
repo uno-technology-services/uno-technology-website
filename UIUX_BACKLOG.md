@@ -30,3 +30,8 @@ Phase rule (Hossam, Dec 1): review, fix, test only. This list feeds the separate
 |---|---|---|
 | Store shipping settings (no screen exists) | The flat shipping rate has no admin UI: in live mode checkout is blocked until a rate exists, but only the `store_shipping_set` RPC (manager) can set one | Store settings screen: shipping rate per governorate or flat rate, with the audit trail the RPC already writes |
 | store2 checkout | A price or shipping change between render and submit now returns the fresh figures and the page reloads them; the shopper must re-confirm manually | Inline diff ("what changed") on the review step instead of a plain error line |
+
+## Cleanup after 3b review (QA note on 58d17b1, Dec 2)
+- 58d17b1 adds 12 `!important` declarations in assets/pos-till.css (phase 3b block), more than the three areas first named (disabled pay button, ghost split button, tour pill). Full list: disabled pay button (`.btn-pay[disabled]`, app and mbar scope, and its children); tour pill background/color/::after color; split-payment ghost button (background, color, border, shadow); `.cart-lines .empty` padding; at <=1023px `.app .cart` background and background-image, `.cart::before/::after` display, `.cart .btn-pay:not([disabled])` background; `.mbar .btn-pay:not([disabled])` background and box-shadow.
+- They fight older `!important` rules in pos-fix.css and uno-type2.css (hover colour, tour pill white text).
+- Plan: replace with higher-specificity selectors or remove the older rules, in a separate cleanup commit, after Hossam reviews 3b. Not done before his review (Main's instruction). Must keep tests/till-3b.test.js and the 4 contrast suites green.
