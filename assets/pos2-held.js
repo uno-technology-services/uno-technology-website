@@ -15,7 +15,7 @@
     demo: ['محلي', 'Local'],
     screen: ['الطلبات المعلّقة', 'Held orders'],
     listTitle: ['الطلبات المعلّقة', 'Held orders'],
-    searchPh: ['ابحث برقم الطلب أو اسم العميل', 'Search by order number or customer'],
+    searchPh: ['ابحث برقم الطلب أو العميل', 'Search by order number or customer'],
     searchCta: ['بحث', 'Search'],
     fToday: ['اليوم', 'Today'],
     fYest: ['أمس', 'Yesterday'],

@@ -16,7 +16,7 @@
     branch: ['الفرع الرئيسي', 'Main branch'],
     demo: ['محلي', 'Local'],
     screen: ['فحص السعر', 'Price check'],
-    searchPh: ['امسح الباركود أو اكتب اسم الصنف', 'Scan a barcode or type a product name'],
+    searchPh: ['امسح أو اكتب اسم الصنف', 'Scan or type a product name'],
     searchHint: ['امسح الباركود، أو اكتب أول حروف اسم الصنف. الباركود الوزني يقرأ الوزن من الكود.', 'Scan the barcode or type the start of a product name. A weighing-scale barcode reads the weight from the code.'],
     clearCta: ['مسح', 'Clear'],
     priceLbl: ['السعر', 'Price'],
