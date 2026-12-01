@@ -24,6 +24,9 @@ const scan = () => {
   });
   return bad;
 };
+/* Deterministic sampling: colours are read only after fonts are ready and every running transition or animation is finished,
+   so a button caught mid-fade under load can no longer read as low contrast. */
+const settle = async (p) => { await p.evaluate(async () => { try { await document.fonts.ready; } catch (e) {} for (let i = 0; i < 3; i++) { document.getAnimations().forEach((a) => { try { a.finish(); } catch (x) {} }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); } }); };
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-')), PORT = 19108, API = 'http://127.0.0.1:' + PORT;
   const srv = spawn('node', [path.join(ROOT, 'local', 'server.js')], { env: Object.assign({}, process.env, { UNO_PORT: String(PORT), UNO_DB: path.join(tmp, 'shop.db'), UNO_BACKUP_EVERY_MINUTES: '0' }), stdio: 'ignore' });
@@ -38,11 +41,11 @@ const scan = () => {
       const ctx = await b.newContext({ viewport: { width: w, height: h }, locale: 'ar-EG', isMobile: m, hasTouch: m });
       await ctx.addInitScript((x) => { try { localStorage.setItem('uno_sess', JSON.stringify(x)); } catch (e) {} }, { access_token: adm.access_token, refresh_token: adm.refresh_token, expires_at: Math.floor(Date.now() / 1000) + 3000 });
       const bad = [];
-      const one = async (pg) => { const p = await ctx.newPage(); try { await p.goto('http://127.0.0.1:' + stat.port + '/' + pg, { waitUntil: 'load' }); await p.waitForTimeout(900); (await p.evaluate(scan)).forEach((x) => bad.push(pg + ' ' + JSON.stringify(x))); } catch (e) {} await p.close(); };
+      const one = async (pg) => { const p = await ctx.newPage(); try { await p.goto('http://127.0.0.1:' + stat.port + '/' + pg, { waitUntil: 'load' }); await p.waitForTimeout(900); await settle(p); (await p.evaluate(scan)).forEach((x) => bad.push(pg + ' ' + JSON.stringify(x))); } catch (e) {} await p.close(); };
       for (let k = 0; k < pages.length; k += 12) await Promise.all(pages.slice(k, k + 12).map(one));
       ok(mode + ': buttons on ' + pages.length + ' screens are readable', bad.length === 0, bad);
       const p = await ctx.newPage(); await p.goto('http://127.0.0.1:' + stat.port + '/pos.html', { waitUntil: 'load' }); await p.waitForTimeout(1500);
-      const sk = p.locator('#tour-skip'); await sk.waitFor({ timeout: 4000 }).catch(() => {}); if (await sk.count()) await sk.click().catch(() => {}); await p.waitForTimeout(300); await p.locator('button.tile:not(.is-oos)').first().click(); await p.waitForTimeout(400); await p.locator(m ? '#payBtnM' : '#payBtn').click(); await p.waitForTimeout(800);
+      const sk = p.locator('#tour-skip'); await sk.waitFor({ timeout: 4000 }).catch(() => {}); if (await sk.count()) await sk.click().catch(() => {}); await p.waitForTimeout(300); await p.locator('button.tile:not(.is-oos)').first().click(); await p.waitForTimeout(400); await p.locator(m ? '#payBtnM' : '#payBtn').click(); await p.waitForTimeout(800); await settle(p);
       const r = await p.evaluate(scan); ok(mode + ': pos pay sheet buttons are readable', r.length === 0, r);
       await ctx.close();
     }
