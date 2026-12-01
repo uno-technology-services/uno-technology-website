@@ -56,7 +56,18 @@ if (String(process.env.UNO_ALLOW_SECOND_WRITER || '') !== '1') {
     console.log('uno-pos-local: لقيت قفل قديم من عملية اتقفلت (pid ' + held.pid + ' اتعاد استخدامه)، بكمّل عادي');
   }
   const token = String(process.pid) + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
-  try { fs.writeFileSync(LOCK_FILE, JSON.stringify({ pid: process.pid, ticks: myTicks, token, db: DB_PATH, at: new Date().toISOString() })); } catch (e) {}
+  /* create-exclusive: two servers started in the same instant both read "no lock" above, and a plain write lets
+     both think they own the file. 'wx' lets exactly one create it; the loser re-reads and refuses. */
+  const body = JSON.stringify({ pid: process.pid, ticks: myTicks, token, db: DB_PATH, at: new Date().toISOString() });
+  if (held) { try { fs.unlinkSync(LOCK_FILE); } catch (e) {} }
+  try { fs.writeFileSync(LOCK_FILE, body, { flag: 'wx' }); }
+  catch (e) {
+    const other = readLock();
+    if (other && other.pid && other.pid !== process.pid && alive(other.pid)) {
+      console.log('uno-pos-local: قاعدة البيانات مفتوحة بالفعل في عملية تانية (pid ' + other.pid + '). اقفلها الأول أو شغّل بـ UNO_ALLOW_SECOND_WRITER=1 (خيار متقدم وغير آمن)');
+      process.exit(3);
+    }
+  }
   const dropLock = () => { try { const cur = readLock(); if (cur && cur.token === token) fs.unlinkSync(LOCK_FILE); } catch (e) {} };
   process.on('exit', dropLock);
   process.on('SIGINT', () => process.exit(0));
