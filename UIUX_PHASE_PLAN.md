@@ -64,8 +64,12 @@ Classification below. Each build lands behind its own commit series with RPC + p
 - Decisions and open problems appended to this file; UIUX_BACKLOG.md keeps receiving new opportunities found while redesigning.
 - Parallel specialist agents (visual QA, accessibility) via Main when a milestone needs them; one branch, sequenced commits to avoid conflicts.
 
-## Open decisions for Hossam (collected, asked by Main when a milestone reports)
-1. Support chat scoping rule (above).
-2. Retire pos.html (old till) entirely, or keep reachable?
-3. v1 scope for contracts/tasks/calendar/analytics shells.
-4. Arabic-Indic vs Western digits in the POS (research says pick one per context; current UI uses Western digits with Arabic text).
+## Hossam's decisions (Dec 1, 3:58pm) - settled
+
+1. Support chat scoping: technician sees only chats for jobs assigned to them; manager and admin per their existing permissions. Design and permission rules specified here; the backend change is deferred, no sensitive backend work outside the phase scope.
+   - Rule: a chat gains a job/assignment link. chats.reply on its own no longer lists every chat: the list query filters to chats whose job is assigned to the requester, unless the requester holds a manager-level permission (pos.manager or jobs.assign). Unlinked chats stay visible to manager/admin only.
+   - Data implication (deferred build): chat rows carry job_id nullable; assignment reuses the existing jobs.assign target. No schema or RPC change lands until its build slot in phase 6.
+   - Design implication: staff2-chats.html gets an "assigned to me" default view; the permission note on the screen is rewritten to state the real rule.
+2. pos2-* is the primary till. pos.html stays temporarily; audit its links and usage before any deletion; no two generations kept without a clear reason. Phase 2 includes the audit; removal is a separate recorded decision after it.
+3. Contracts/tasks/calendar/analytics: classification, planning and documentation only this phase. Nothing built, no new backend.
+4. Western digits (123) everywhere: POS, prices, invoices, quantities, reports (recorded in DESIGN_SYSTEM.md). RTL stays for Arabic text.

@@ -15,7 +15,7 @@ Type (Arabic primary, Latin paired):
 - family/ar: "Alexandria", family/latin: "Inter"; every stack ends with the Arabic family so Arabic never falls back unchosen.
 - ar scale (px, line-height): ar/display 34/1.35, ar/h1 28/1.4, ar/h2 23/1.45, ar/h3 19/1.5, ar/body 16/1.65, ar/small 14/1.6 (nothing smaller), ar/caption 14/1.5 ink-500
 - latin scale one step down per role: latin/body 15/1.55 etc.
-- rules: letter-spacing 0 on Arabic always; no italics (emphasis = weight 600 or brand color); digits via Intl.NumberFormat, Western digits default, one system per screen.
+- rules: letter-spacing 0 on Arabic always; no italics (emphasis = weight 600 or brand color); digits: Western (123) everywhere - POS, prices, invoices, quantities, reports (Hossam, Dec 1, final) - formatted with Intl.NumberFormat, never mixed with Arabic-Indic on one screen; RTL stays for Arabic text.
 
 Spacing (4 base): s1 4, s2 8, s3 12, s4 16, s5 24, s6 32, s7 48, s8 64.
 Radius: r-sm 8, r-md 12, r-lg 16, r-pill 999. Elevation: e1 subtle card, e2 drawer/dialog, e3 toast.
