@@ -1017,3 +1017,27 @@ Permission audit: every RPC handler in server.js, accounting-rpc.js, accounting-
 Abnormal scenarios all green: no network (offline-cycle 29s), power loss mid-write (power-cut 60), disk full + damaged file (disk-full 22), duplicate submits (erp-double-submit, staff-dupes), stale session (m3-auth: single-flight refresh, offline keeps session, revoked refresh), bad input (258 raise() validators, local-edge, security-pass 42), concurrent users (concurrency-cases, second-writer 10).
 
 Full regression green at 34fb261: 55 test files, including ui-shots 98, erp-screens 114, pos2-api 113.
+
+## 07:55 round - money-logic depth pass + keyboard/screen-reader pass (6b19380)
+- Money depth review (second pass) over pos_sale, pos_return, pos_void, pos_shift_close, pos_cash_move,
+  pos_hold_save/take and posExpected. One defect found and fixed:
+  pos_sale silently ignored `credit` payment entries whose amount did not match the computed remainder
+  (cash 50 + credit 25 on a 100 bill booked due 75... actually booked due 50 and dropped the stated 25).
+  Now raises CREDIT_MISMATCH when stated credit differs from the server-computed due by more than a piaster.
+  Implicit credit (no credit entry) is unchanged.
+- Verified correct by probes, no fix needed: proportional refund allocation (returns come back net of the
+  bill discount), the sequential-return rounding clamp (10+38+65, discount 10: refunds land exactly on 103),
+  split-payment change comes out of the cash part only and is stored as change_due, debt reduction before
+  cash on credit-sale returns, credit notes park on the customer, weighted items return by fraction,
+  hold save replays on the same client_ref, drawer arithmetic reconciles across all of it.
+- New tests/money-depth.test.js: 31 probes, all green.
+- Keyboard/screen-reader pass (pos.html, pos2-*, staff2-*): placeholder-only fields now get aria-label
+  from the placeholder (countIn, invSearch, hdSearch, q, code, partName, note); glyph-only #partAdd and
+  unlabeled #partQty get Arabic/English aria-labels; pos.html now loads the uno2-a11y floor (skip link,
+  focus rings, 44px targets) like the rest of the app. All in assets/uno2-a11y.js + one script/link tag.
+- New tests/a11y-keyboard.test.js: 70 checks (names, skip link, main landmark, tab walk without traps,
+  focus ring on every stop) across 14 pages, all green. No visual change except the till's a11y floor:
+  pos.html re-shot at 390 and 1440 at 6b19380, both clean.
+- Regression on the touched paths: pos2-api 113, returns-drawer 35, money-depth 31, a11y-keyboard 70.
+- holds.html: unreachable from the shipped navigation and JS (P.holds is the separate pos2-held feature).
+  Per the 07:42 ruling it is dead weight: untouched, listed here.
