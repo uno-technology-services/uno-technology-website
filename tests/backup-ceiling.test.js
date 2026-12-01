@@ -45,6 +45,14 @@ async function boot(port, env) {
     ok('nothing was written by the refused backup', st.count === 0, st.count);
     ok('status shows the disk-low warning', (st.warn || []).some((w) => w.code === 'disk-low'), st.warn);
   } finally { b.srv.kill(); }
+  // 3. fresh install: no backups folder yet, free space must still be known and the floor must still refuse
+  let c = await boot(19053, () => ({ UNO_BACKUP_MIN_FREE_MB: String(10 * 1024 * 1024) }));
+  try {
+    const dirGone = !fs.existsSync(path.join(c.tmp, 'backups'));
+    const st0 = (await c.rpc('erp_backup_status')).d;
+    ok('fresh install (no backups folder) still reports free space', dirGone && typeof st0.free_bytes === 'number' && st0.free_bytes > 0, { dirGone, free: st0.free_bytes });
+    ok('fresh install still warns when below the floor', (st0.warn || []).some((w) => w.code === 'disk-low'), st0.warn);
+  } finally { c.srv.kill(); }
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();

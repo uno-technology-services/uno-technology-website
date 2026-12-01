@@ -968,3 +968,7 @@ Test configuration throughout (3 s cadence, keep 2 / max 4, unwritable /tmp mirr
 | Dead timer / restart | staleness is read from the newest copy's age, so a dead timer shows stale; restart recovers on first tick | tests/backup-silent-stop.test.js (5) |
 | Second writer | refused (exit 3); bypass UNO_ALLOW_SECOND_WRITER is advanced/unsafe, never takes or deletes owner lock; dead pid and reused pid locks replaced; simultaneous start leaves one (lock now create-exclusive) | tests/second-writer.test.js (10) |
 Limit: the "newest verified copy" exception means the ceiling is max+1 in the worst case. SQLITE_FULL coverage remains the page ceiling, not real ENOSPC.
+
+## Fresh install + restore regression — 03:55
+Clean `git clone` of pos-build-local at a7dda69 into /tmp/fresh: all 54 test files green (run in chunks). Then fresh DB, seed, open shift, one cash sale, backup, verify (integrity ok), copy into a second fresh DB dir, boot: trial balance balanced with identical totals (30882.75), stock reconciles, next sale continues numbering (INV-00002), end-of-day shows 2 invoices / 114.00. Screens shot from the restored data at 390 and 1440 wide: settings, pos2-shift, pos2-eod, erp.
+Defect found and fixed: on a fresh install or right after a restore there is no backups folder, so the free-space reading was "unknown" and the disk-low check was skipped until the first copy existed. freeBytes now asks the nearest existing parent (same disk). Test: backup-ceiling.test.js (fails before, passes after; 12 pass).

@@ -952,7 +952,14 @@ let lastMirrorError = '';
 const BACKUP_MAX = Math.max(BACKUP_KEEP, Math.floor(Number(process.env.UNO_BACKUP_MAX) || Math.max(60, BACKUP_KEEP * 4)));
 const BACKUP_MIN_FREE_MB = Math.max(0, Number(process.env.UNO_BACKUP_MIN_FREE_MB) || 64);
 function freeBytes(dir) {
-  try { const st = fs.statfsSync(dir); return Number(st.bavail) * Number(st.bsize); } catch (e) { return null; }
+  /* the backups folder does not exist on a fresh install or right after a restore; ask the nearest folder that does,
+     it is the same disk. Without this the floor check was silently skipped until the first copy existed. */
+  let d = dir;
+  for (let i = 0; i < 8; i++) {
+    try { const st = fs.statfsSync(d); return Number(st.bavail) * Number(st.bsize); } catch (e) {}
+    const up = path.dirname(d); if (up === d) break; d = up;
+  }
+  return null;
 }
 function newestVerifiedName() {
   try { const v = db.prepare('select name from backup_checks where ok=1 order by at desc limit 1').get(); return v ? v.name : null; } catch (e) { return null; }
