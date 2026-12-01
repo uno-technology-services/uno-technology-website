@@ -1041,3 +1041,21 @@ Full regression green at 34fb261: 55 test files, including ui-shots 98, erp-scre
 - Regression on the touched paths: pos2-api 113, returns-drawer 35, money-depth 31, a11y-keyboard 70.
 - holds.html: unreachable from the shipped navigation and JS (P.holds is the separate pos2-held feature).
   Per the 07:42 ruling it is dead weight: untouched, listed here.
+
+## 08:57 round - storefront cart-to-order + admin order screen (405827f)
+- New local backend (local/store.js): store_order_create (anonymous shopper, server prices every line
+  from the live catalog at submit, stock decrements via stockMove, idem_key replay for duplicate submits,
+  per-phone and global rate limits, Arabic error messages with the storefront's KNOWN_ERR prefixes),
+  store_order_track (order number + phone), store_orders_list and store_order_cancel (inventory perms,
+  restock on cancel, double-cancel refused). Anonymous access is an explicit allowlist in the dispatcher;
+  everything else still requires a session.
+- store_flat_shipping on core_pos_settings (pragma-guarded ALTER, demo default 50 EGP, changeable).
+- store-adapter.js sends a per-checkout idem key (sessionStorage), cleared on success.
+- Admin screen store-orders.html: order list with lines and totals, cancel-with-restock button, aria-live
+  feedback, loads the a11y floor. The production-shaped admin orders panel (admin2.js RENDER.ord) expects
+  the production orders/order_items/order_events tables and stays as-is; mapping local orders into it is
+  follow-up.
+- tests/store-orders.test.js: 23 probes (server pricing, stock decrement once, replay, mid-cart price
+  change charges live price, out-of-stock refusal with no side effects, validation messages, track
+  privacy, list/cancel perms, restock, double-cancel). a11y-keyboard covers the new screen (75 checks).
+- Pixels: store-orders-390/1440-405827f.png - two orders, cancelled badge and cancel button, no overflow.

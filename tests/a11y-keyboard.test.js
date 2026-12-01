@@ -13,7 +13,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0;
 const ok = (n, c, x) => { if (c) { pass++; console.log('PASS', n); } else { fail++; console.log('FAIL', n, x == null ? '' : JSON.stringify(x).slice(0, 300)); } };
 const PAGES = ['pos.html', 'pos2-shift.html', 'pos2-pay.html', 'pos2-returns.html', 'pos2-held.html', 'pos2-eod.html', 'pos2-price.html',
-  'staff2-home.html', 'staff2-jobs.html', 'staff2-job.html', 'staff2-chats.html', 'staff2-me.html', 'staff2-report.html', 'staff2-scan.html'];
+  'staff2-home.html', 'staff2-jobs.html', 'staff2-job.html', 'staff2-chats.html', 'staff2-me.html', 'staff2-report.html', 'staff2-scan.html', 'store-orders.html'];
 
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'a11y-'));
@@ -24,6 +24,10 @@ const PAGES = ['pos.html', 'pos2-shift.html', 'pos2-pay.html', 'pos2-returns.htm
     await sleep(1500);
     const adm = await (await fetch(API + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'admin@uno.local', password: 'Admin123!' }) })).json();
     await fetch(API + '/rest/v1/rpc/pos_shift_open', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adm.access_token, apikey: 'test-key' }, body: JSON.stringify({ p: { cash: 500, idem: 'a11y-1' } }) });
+    /* a few store orders so the admin orders screen has rows and cancel buttons to walk */
+    const anonH = { 'Content-Type': 'application/json', apikey: 'test-key', Authorization: 'Bearer test-key' };
+    for (let i = 0; i < 3; i++)
+      await fetch(API + '/rest/v1/rpc/store_order_create', { method: 'POST', headers: anonH, body: JSON.stringify({ p: { idem: 'a11y-so-' + i, items: [{ variant_id: 'p-water', qty: 1 }], customer: { name: 'عميل', phone: '0100123456' + i }, delivery: { method: 'home', governorate: 'القاهرة', city: 'x', address: 'y' }, payment: { method: 'cod' }, coupon: '', lang: 'ar' } }) });
     const cfg = fs.readFileSync(ROOT + '/assets/config.js', 'utf8').replace(/url:"[^"]*"/, 'url:"' + API + '"').replace(/key:"[^"]*"/, 'key:"test-key"');
     const stat = await serve.start(ROOT, { '/assets/config.js': cfg });
     browser = await chromium.launch();
