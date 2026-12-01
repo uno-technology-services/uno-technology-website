@@ -972,3 +972,14 @@ Limit: the "newest verified copy" exception means the ceiling is max+1 in the wo
 ## Fresh install + restore regression — 03:55
 Clean `git clone` of pos-build-local at a7dda69 into /tmp/fresh: all 54 test files green (run in chunks). Then fresh DB, seed, open shift, one cash sale, backup, verify (integrity ok), copy into a second fresh DB dir, boot: trial balance balanced with identical totals (30882.75), stock reconciles, next sale continues numbering (INV-00002), end-of-day shows 2 invoices / 114.00. Screens shot from the restored data at 390 and 1440 wide: settings, pos2-shift, pos2-eod, erp.
 Defect found and fixed: on a fresh install or right after a restore there is no backups folder, so the free-space reading was "unknown" and the disk-low check was skipped until the first copy existed. freeBytes now asks the nearest existing parent (same disk). Test: backup-ceiling.test.js (fails before, passes after; 12 pass).
+
+## Screens sweep, part A — 04:07
+Mechanical sweep of all 79 non-blog pages at 390 wide (no page errors, blank pages or overflow). Root-cause fixes, each with a test that fails without it:
+| Finding | Root cause | Fix | Test |
+|---|---|---|---|
+| core.html in IBM Plex | core2-type.css defined its own Plex faces and --uno-font | loads the shared type layer (Alexandria Arabic, Inter Latin) | font-stack (15) |
+| pos.html kbd / .mono in system monospace | site-wide rule forced monospace on .mono, .num-mono, kbd | interface font + tabular digits; code/pre untouched | font-stack |
+| Staff home strip never shown | local server lacked rpt_overview, rpt_pos_cash | added, same permission as end-of-day, Cairo-day shifts | staff-home-strip (6) |
+| Offline sales page errored; till reports lost | local server lacked pos_offline_review, pos_offline_report | core_offline_log table, upsert by idem, synced never regresses | offline-review (14) |
+| Greeting "admin" | session dropped users.name | user_metadata.full_name on token and /auth/v1/user | offline-review |
+Noted, not built: core.html is unlinked from every shipped page (kept, dead weight); app.html asks for staff_roles (no local table; role chip falls back, 400 on load); admin2 overview reports beyond rpt_overview are not reachable from the staff nav.
