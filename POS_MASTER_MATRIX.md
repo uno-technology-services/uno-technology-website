@@ -948,3 +948,12 @@ Probed the backup RPCs against a live local server with an unwritable mirror (`U
 The trade-off worth naming: a mirror that keeps failing means the backup folder grows without a ceiling, and a full disk is what stops the next backup. The state is visible rather than silent (`mirror.last_error`, and the settings screen reads these RPCs), but nothing caps the growth or warns before the disk fills. That is the angle to test next.
 
 Two misreads of mine corrected before they reached a report: I first read the mirror sub-object as the backup's own `ok:false`, and called the five retained files a retention failure. Both were my probe printing the wrong node, not product defects.
+
+## A ceiling for the failing mirror, a refusal before a full disk — 02:12
+
+Two gaps closed in the backup path, both local and both visible to the owner.
+
+1. **Hard ceiling.** A failing mirror stops pruning on purpose, so nothing used to bound the folder. `UNO_BACKUP_MAX` (default 60, always at least `UNO_BACKUP_KEEP`) now prunes the oldest copies down to the ceiling whatever the mirror is doing, while never deleting the newest copy or the newest verified copy. Measured with `keep=2`, `max=4` and an unwritable mirror: seven backups taken, four left on disk, both `mirror-failing` and `ceiling` in the status warnings.
+2. **Refuse before writing.** `writeBackup` now measures free space with `statfs` and compares it to the database size plus `UNO_BACKUP_MIN_FREE_MB` (default 64). When there is not enough room it returns `ok:false, refused:true, error:'NO_SPACE'` with the free and needed bytes and a plain Arabic message, and writes nothing, instead of failing part-way through a copy. Status carries `free_bytes`, `min_free_bytes` and a `warn` list (`mirror-failing`, `ceiling`, `disk-low`) so the screen reads one field instead of inferring from four.
+
+Still open: the refusal path needs its own live test (the first attempt's second server did not come up), the warning still has to be drawn on the backup screen with pixels, and the silent-stop angle is untouched.

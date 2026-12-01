@@ -934,6 +934,18 @@ const BACKUP_KEEP = Math.max(1, Math.floor(Number(process.env.UNO_BACKUP_KEEP) |
 const BACKUP_MIRROR = process.env.UNO_BACKUP_MIRROR ? path.resolve(process.env.UNO_BACKUP_MIRROR) : '';
 const BACKUP_AUTO = String(process.env.UNO_BACKUP_EVERY_MINUTES || '') !== '0';
 let lastMirrorError = '';
+/* A mirror that keeps failing stops pruning on purpose (see writeBackup), so without a ceiling the backup
+   folder grows until the disk fills and the next backup is the one that dies. The ceiling is deliberately far
+   above UNO_BACKUP_KEEP: it is a last resort, not the retention policy. The newest copy and the newest verified
+   copy are never deleted, whatever the ceiling says. */
+const BACKUP_MAX = Math.max(BACKUP_KEEP, Math.floor(Number(process.env.UNO_BACKUP_MAX) || Math.max(60, BACKUP_KEEP * 4)));
+const BACKUP_MIN_FREE_MB = Math.max(0, Number(process.env.UNO_BACKUP_MIN_FREE_MB) || 64);
+function freeBytes(dir) {
+  try { const st = fs.statfsSync(dir); return Number(st.bavail) * Number(st.bsize); } catch (e) { return null; }
+}
+function newestVerifiedName() {
+  try { const v = db.prepare('select name from backup_checks where ok=1 order by at desc limit 1').get(); return v ? v.name : null; } catch (e) { return null; }
+}
 function backupFiles() {
   try {
     return fs.readdirSync(BACKUP_DIR).filter((f) => /^uno-.*\.db$/.test(f)).map((f) => {
@@ -947,6 +959,18 @@ function writeBackup(reason, ctx) {
   fs.mkdirSync(BACKUP_DIR, { recursive: true });
   /* the stamp carries milliseconds: two backups inside the same second would otherwise collide, and
      VACUUM INTO refuses to write over an existing file */
+  /* refuse before writing rather than fail mid-copy: a half-written backup on a full disk is worse than none */
+  let dbSize = 0;
+  try { dbSize = fs.statSync(DB_PATH).size; } catch (e) { dbSize = 0; }
+  const need = Math.round(dbSize * 1.2) + BACKUP_MIN_FREE_MB * 1024 * 1024;
+  const free = freeBytes(BACKUP_DIR);
+  if (free != null && free < need) {
+    const out = { ok: false, refused: true, error: 'NO_SPACE', free_bytes: free, need_bytes: need,
+      message: 'المساحة الحرة لا تكفي لنسخة كاملة (' + Math.floor(free / 1048576) + ' م.ب متاحة، ' + Math.ceil(need / 1048576) + ' م.ب مطلوبة). امسح نسخ قديمة أو فرّغ مساحة ثم أعد المحاولة.',
+      message_en: 'Not enough free space for a complete copy (' + Math.floor(free / 1048576) + ' MB free, ' + Math.ceil(need / 1048576) + ' MB needed). Free space or remove old copies, then try again.', reason };
+    try { audit(ctx || { uid: null, role: 'system' }, 'erp_backup', 'database', null, { refused: true, free, need, reason }); } catch (e) {}
+    return out;
+  }
   const stamp = new Date(nowMs()).toISOString().replace(/[:.]/g, '-').slice(0, 23);
   let file = path.join(BACKUP_DIR, 'uno-' + stamp + '.db');
   for (let n = 2; fs.existsSync(file); n++) file = path.join(BACKUP_DIR, 'uno-' + stamp + '-' + n + '.db');
@@ -977,10 +1001,16 @@ function writeBackup(reason, ctx) {
      Never prune on a failed run: if this backup is not whole, or the mirror copy did not land, deleting the
      older copies would be trading the only good backups for a bad one. */
   let pruned = [];
+  const out0Name = path.basename(file);
   const all = backupFiles();
   const safeToPrune = integrity === 'ok' && (!BACKUP_MIRROR || mirror.ok);
   if (!safeToPrune) lastMirrorError = BACKUP_MIRROR && !mirror.ok ? String(mirror.error || 'mirror failed') : lastMirrorError;
-  (safeToPrune ? all.slice(BACKUP_KEEP) : []).forEach((f) => {
+  /* hard ceiling, whatever the mirror is doing: the newest copy and the newest verified copy are protected,
+     everything older than BACKUP_MAX goes. Without this a failing mirror grows the folder until the disk fills. */
+  const protectedNames = new Set([out0Name, newestVerifiedName()].filter(Boolean));
+  const overCeiling = all.length > BACKUP_MAX ? all.slice(BACKUP_MAX).filter((f) => !protectedNames.has(f.name)).map((f) => f.name) : [];
+  (safeToPrune ? all.slice(BACKUP_KEEP).map((f) => f.name) : []).concat(overCeiling).forEach((nm) => {
+    const f = { name: nm };
     try { fs.unlinkSync(path.join(BACKUP_DIR, f.name)); pruned.push(f.name); } catch (e) {}
     if (BACKUP_MIRROR) { try { fs.unlinkSync(path.join(BACKUP_MIRROR, f.name)); } catch (e) {} }
   });
@@ -1023,8 +1053,15 @@ RPC.erp_backup_status = (ctx) => {
       if (v) verified = { name: v.name, at: v.at, ok: Number(v.ok) === 1, invoices: v.invoices, entries: v.entries };
     } catch (e) { verified = null; }
   }
+  /* one place that says out loud what is wrong, so the screen does not have to infer it from four fields */
+  const warn = [];
+  if (BACKUP_MIRROR && lastMirrorError) warn.push({ code: 'mirror-failing', message: 'النسخة الثانية (المرآة) بتفشل: ' + lastMirrorError, message_en: 'Mirror copy is failing: ' + lastMirrorError });
+  if (files.length >= BACKUP_MAX) warn.push({ code: 'ceiling', message: 'عدد النسخ وصل الحد الأقصى (' + BACKUP_MAX + ')', message_en: 'Backup count reached the ceiling (' + BACKUP_MAX + ')' });
+  const freeNow = freeBytes(BACKUP_DIR);
+  if (freeNow != null && freeNow < BACKUP_MIN_FREE_MB * 1024 * 1024) warn.push({ code: 'disk-low', message: 'المساحة الحرة أقل من ' + BACKUP_MIN_FREE_MB + ' م.ب', message_en: 'Less than ' + BACKUP_MIN_FREE_MB + ' MB free' });
   return {
     dir: BACKUP_DIR, every_ms: BACKUP_EVERY_MS, keep: BACKUP_KEEP, auto: BACKUP_AUTO,
+    max: BACKUP_MAX, free_bytes: freeNow, min_free_bytes: BACKUP_MIN_FREE_MB * 1024 * 1024, warn,
     verified, checks,
     count: files.length, newest: newest ? { name: newest.name, at: newest.at, size: newest.size, age_ms: ageMs } : null,
     stale, mirror: BACKUP_MIRROR ? { dir: BACKUP_MIRROR, newest: mirrorNewest, in_sync: mirrorInSync, last_error: lastMirrorError || null } : null,
