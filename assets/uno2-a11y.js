@@ -35,8 +35,12 @@
     if (parts.length > 1) { var ar = /[\u0600-\u06FF]/; var pick = parts.filter(function (p) { return lang() === 'ar' ? ar.test(p) : !ar.test(p); })[0]; if (pick && pick !== t) document.title = pick; }
   }
   function navOn() {
-    var on = document.querySelector('.u-nav a.is-on');
-    if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { on.scrollIntoView(); } }
+    var nav = document.querySelector('.u-nav'), on = nav && nav.querySelector('a.is-on');
+    if (!on || !on.scrollIntoView) return;
+    /* only the desktop sidebar, which is a vertical scroller: the mobile nav is a horizontal snap carousel
+       whose clipped edge items are by design, and auto-scrolling it pushes a link past the right screen edge */
+    try { if (getComputedStyle(nav).flexDirection !== 'column') return; } catch (e) { return; }
+    try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { on.scrollIntoView(); }
   }
   function run() { skip(); main(); title(); navOn(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 0); }); else setTimeout(run, 0);
