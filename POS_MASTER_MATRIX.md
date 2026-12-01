@@ -998,3 +998,22 @@ Shot at 390 and 1440 (Playwright, logged in as admin, open shift where noted). T
 | staff.html password eye and staff2-job CTA had no accessible name / showed empty | aria-label; CTA hidden until a job loads | button-names (2) |
 
 Notes, not changed: staff2-* pages render as a 390px phone frame on desktop (design of the staff app). erp2-* inline the stage chrome, and the 19 pages repeat it; the active item is below the fold in the 900px desktop sidebar on long lists (open item for Hossam: is this the shipped chrome). Contrast scan skips gradient fills, so bright-orange gradient CTAs (erp2 "+ جديد") are unmeasured.
+
+## Screen review - gradients, sidebar, permissions, abnormal scenarios - 06:00
+
+Gradient contrast scan now pixel-samples the worst pixel under the text box (tests/gradient-contrast.test.js, light; gradient-contrast-dark.test.js seeds the dark theme). Both gate run-all. Scan skips covered elements (elementFromPoint at center), finishes finite entrance animations, waits out the .boot splash, and re-reads geometry immediately before each shot.
+
+| Defect (root cause) | Fix | Test |
+|---|---|---|
+| White text on gradient CTAs unreadable (returns/warranty .uo-btn--primary, 2.4-2.6:1): the site --btn-bg token rule out-ranks the surface's own stylesheet | checkout-orbit.css .uo-btn--primary given winning specificity with #C24600/#A33B00 stops, light and dark | gradient-contrast (4+4) |
+| erp2 sidebar: active nav item below the fold at 1440x900 on 7 pages (payments 962px, expenses 1008px, fully off-viewport) | uno2-a11y.js scrolls the active link into the nav's visible area after every render (MutationObserver) | erp2-sidebar-fold (1) |
+| That auto-scroll pushed a mobile nav link past the right screen edge (ui-shots red) | scoped to the desktop vertical nav (flexDirection column); the mobile snap carousel is untouched | ui-shots (98) |
+| staff.html "دخول" and pos.html active category "low contrast" readings | both were measurement artefacts (boot splash, pay-sheet scrim covering the control); no page change, scan hardened instead | gradient-contrast |
+
+Site-wide --btn-bg/--btn-bg2 tokens reverted to brand #F65A00/#E35300 (Hossam's Nov 28 ruling, relayed by Main). Darker stops stay scoped to app chrome only (erp2/pos2/store checkout family). Hossam's pick pending on the 3-button comparison (brand+white / darker+white / brand+dark ink).
+
+Permission audit: every RPC handler in server.js, accounting-rpc.js, accounting-reports.js, receivables.js, staff.js is guarded server-side by a perm (hasPerm/invView/costView/okAcc/chatOk), an ownership scope (jobOrRaise canSee, own-user rows), or manager check (isMgr). Registry: admin core; manager jobs.*, hr.*, chats.reply, inventory, purchases, accounting.view, treasury.pay, receivables, pos.*; cashier pos basics + hr.self; technician hr.self + chats.reply (own/assigned jobs only).
+
+Abnormal scenarios all green: no network (offline-cycle 29s), power loss mid-write (power-cut 60), disk full + damaged file (disk-full 22), duplicate submits (erp-double-submit, staff-dupes), stale session (m3-auth: single-flight refresh, offline keeps session, revoked refresh), bad input (258 raise() validators, local-edge, security-pass 42), concurrent users (concurrency-cases, second-writer 10).
+
+Full regression green at 34fb261: 55 test files, including ui-shots 98, erp-screens 114, pos2-api 113.
