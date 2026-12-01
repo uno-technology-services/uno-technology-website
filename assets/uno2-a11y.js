@@ -42,7 +42,24 @@
     try { if (getComputedStyle(nav).flexDirection !== 'column') return; } catch (e) { return; }
     try { on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { on.scrollIntoView(); }
   }
-  function run() { skip(); main(); title(); navOn(); }
+  /* a field whose only name is its placeholder, or a glyph-only button, is invisible to a screen
+     reader: copy the placeholder into aria-label, and name the known icon buttons by their ids */
+  function names() {
+    document.querySelectorAll('input,select,textarea').forEach(function (el) {
+      if (el.type === 'hidden' || el.type === 'file') return;
+      if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')) return;
+      if (el.id && document.querySelector('label[for="' + el.id + '"]')) return;
+      if (el.closest('label')) return;
+      var ph = el.getAttribute('placeholder');
+      if (ph) el.setAttribute('aria-label', ph);
+    });
+    var map = { partQty: ['الكمية', 'Quantity'], partAdd: ['إضافة القطعة', 'Add part'] };
+    Object.keys(map).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.setAttribute('aria-label', lang() === 'en' ? map[id][1] : map[id][0]);
+    });
+  }
+  function run() { skip(); main(); title(); navOn(); names(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 0); }); else setTimeout(run, 0);
   window.addEventListener('load', function () { run(); try { new MutationObserver(function () { var a = document.querySelector('a.uno-skip'); if (a) a.textContent = lang() === 'en' ? 'Skip to content' : 'انتقل إلى المحتوى'; title(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) {} });
   /* The erp2 pages rebuild the whole shell on every render (language, theme, row pick), which resets the nav's
@@ -53,5 +70,7 @@
       if (navQ || !document.querySelector('.u-nav a.is-on')) return;
       navQ = true; setTimeout(function () { navQ = false; navOn(); }, 50);
     }).observe(document.body, { childList: true, subtree: true });
+    /* late i18n passes set placeholders after load; pick them up as labels when they land */
+    new MutationObserver(function () { names(); }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['placeholder'] });
   } catch (e) {}
 })();
