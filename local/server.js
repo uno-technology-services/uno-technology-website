@@ -1154,11 +1154,17 @@ const REST_TABLES = new Set(['categories', 'products', 'core_branches', 'core_pa
   'core_sales_docs', 'core_sales_lines', 'core_payments', 'core_cash_moves', 'core_hold_carts',
   'core_returns', 'core_return_lines', 'core_stock_levels', 'admin_roles', 'currency_rates',
   'currency_settings', 'receipt_footer', 'core_item_settings']);
+const REST_OPEN = new Set(['categories', 'products', 'core_branches', 'currency_rates', 'currency_settings', 'receipt_footer']);
 function restGet(table, query, ctx) {
   if (!REST_TABLES.has(table)) raise('table not allowed', 'NO_TABLE');
+  /* The table reader used to answer every signed-in role. A technician or any account with no shop permission now gets only the
+     catalogue and settings tables, and cost columns only go to a role with report.view_cost or core, exactly like the RPCs. */
+  const shopRole = [...ctx.perms].some((p) => /^(pos|core|inventory|purchases|receivables|accounting|treasury|report)/.test(p));
+  if (!shopRole && !REST_OPEN.has(table)) raise('غير مصرح', 'FORBIDDEN');
   if (table === 'admin_roles' && !hasPerm(ctx, 'core')) {
     if (query.get('user_id') !== 'eq.' + ctx.uid) raise('غير مصرح', 'FORBIDDEN');
   }
+  if (table === 'core_item_settings' && !costView(ctx) && /(^|[^a-z_])cost([^a-z_]|$)/i.test(decodeURIComponent(query.toString()))) raise('غير مصرح', 'FORBIDDEN');
   const cols = new Set(db.prepare('select name from pragma_table_info(?)').all(table).map((r) => r.name));
   let select = '*', order = '', limit = 1000;
   const where = [], args = [];
@@ -1192,6 +1198,7 @@ function restGet(table, query, ctx) {
     + (where.length ? ' where ' + where.join(' and ') : '')
     + (order ? ' order by ' + order : '') + ' limit ' + limit;
   const rows = db.prepare(sql).all(...args);
+  if (table === 'core_item_settings' && !costView(ctx)) for (const r of rows) delete r.cost;
   /* JSONB-ish columns: hand back objects like PostgREST does, not strings */
   if (table === 'core_hold_carts') for (const r of rows) if (typeof r.payload === 'string') { try { r.payload = JSON.parse(r.payload); } catch (e) {} }
   return rows;
@@ -1372,10 +1379,10 @@ const server = http.createServer(async (req, res) => {
          session, each still rate-limited and validated inside; everything else wants a token */
       const ANON_STORE = { store_search: 1, store_shipping_rates: 1, store_coupon_check: 1, store_order_create: 1, store_order_track: 1, store_variants_get: 1 };
       let ctx = ctxOf(req);
-      if (!ctx && !ANON_STORE[name]) return send(res, 401, { message: 'invalid token' });
+      if (!ctx && !Object.prototype.hasOwnProperty.call(ANON_STORE, name)) return send(res, 401, { message: 'invalid token' });
       if (!ctx) ctx = { uid: null, email: null, role: 'anon', perms: new Set() };
-      const fn = RPC[name];
-      if (!fn) return send(res, 404, { message: 'unknown function' });
+      const fn = Object.prototype.hasOwnProperty.call(RPC, name) ? RPC[name] : null;
+      if (typeof fn !== 'function') return send(res, 404, { message: 'unknown function' });
       const body = await readBody(req);
       const arg = (body && typeof body.p === 'object' && body.p !== null) ? body.p : body;
       return send(res, 200, fn(ctx, arg || {}));
