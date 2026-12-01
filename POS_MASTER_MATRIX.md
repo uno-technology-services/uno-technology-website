@@ -983,3 +983,18 @@ Mechanical sweep of all 79 non-blog pages at 390 wide (no page errors, blank pag
 | Offline sales page errored; till reports lost | local server lacked pos_offline_review, pos_offline_report | core_offline_log table, upsert by idem, synced never regresses | offline-review (14) |
 | Greeting "admin" | session dropped users.name | user_metadata.full_name on token and /auth/v1/user | offline-review |
 Noted, not built: core.html is unlinked from every shipped page (kept, dead weight); app.html asks for staff_roles (no local table; role chip falls back, 400 on load); admin2 overview reports beyond rpt_overview are not reachable from the staff nav.
+
+## POS + ERP screen review, part 1 - 05:00
+
+Shot at 390 and 1440 (Playwright, logged in as admin, open shift where noted). Test files named below fail without their fix.
+
+| Defect (root cause) | Fix | Test |
+|---|---|---|
+| pos2-eod: count box pre-filled with expected cash, so "drawer counted" read done before anyone counted; first render left it 0.00; warning glyph static; amount rows reused count-row labels | `isCounted()` needs a real entry; refresh pre-fill until touched; glyph follows state; own i18n keys | eod-checklist (7) |
+| Orange button text 3.45:1 on pos pay sheet (dark text kept on the darkened shared fill) | shared `.btn` fill rule sets its own text colour; CTA bands (.fcta/.cta/.ban) excluded | button-contrast (4) |
+| `uno-stage-fix.css` (contrast, 12px floor) was linked by no page | linked on pos2-*, staff2-*, erp2-*, auth2-reset | button-contrast |
+| pos.html active category white on #F65A00 (3.29:1) | #C24600 | button-contrast |
+| staff2-scan camera button empty on first load | label set on first render | staff-scan-camera (2) |
+| staff.html password eye and staff2-job CTA had no accessible name / showed empty | aria-label; CTA hidden until a job loads | button-names (2) |
+
+Notes, not changed: staff2-* pages render as a 390px phone frame on desktop (design of the staff app). erp2-* inline the stage chrome, and the 19 pages repeat it; the active item is below the fold in the 900px desktop sidebar on long lists (open item for Hossam: is this the shipped chrome). Contrast scan skips gradient fills, so bright-orange gradient CTAs (erp2 "+ جديد") are unmeasured.
