@@ -45,7 +45,7 @@ module.exports = function install(a, acc) {
     const date = asDay(pl.date, 'تاريخ الفاتورة') || today();
     let sub = 0, vat = 0;
     for (const ln of pl.lines) {
-      if (!(num(ln.qty) > 0) || !(num(ln.unit_cost) >= 0)) raise('QTY: كمية أو سعر غير صحيح');
+      if (!(num(ln.qty) > 0) || !(num(ln.unit_cost) >= 0) || !Number.isFinite(num(ln.qty)) || !Number.isFinite(num(ln.unit_cost)) || num(ln.qty) > 1e7 || num(ln.unit_cost) > 1e9) raise('QTY: كمية أو سعر غير صحيح');
       if (nn(ln.product_id) && !one('select 1 v from products where id=?', nn(ln.product_id))) raise('ITEM: صنف غير موجود');
       const net = (num(ln.qty) || 0) * effCost(ln.unit_cost, ln.discount_pct);
       sub += net;

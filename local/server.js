@@ -833,7 +833,10 @@ RPC.erp_stock_move = (ctx, p) => tx(() => {
     const m = db.prepare('select * from core_stock_moves where client_ref=?').get(ref);
     if (m) return { ok: true, replay: true, movement: m, balance: { qty: r4(m.balance_after), avg: r4(m.avg_after) } };
   }
-  if (qty == null || qty === 0) raise('الكمية غير صحيحة', 'QTY');
+  if (qty == null || !Number.isFinite(qty) || r4(qty) === 0) raise('الكمية غير صحيحة', 'QTY');
+  if (Math.abs(qty) > 1e7) raise('الكمية أكبر من الحد المسموح', 'QTY');
+  const unitCost = num(p.unit_cost);
+  if (unitCost != null && (!Number.isFinite(unitCost) || unitCost < 0 || unitCost > 1e9)) raise('التكلفة غير صحيحة', 'COST');
   const prod = db.prepare('select name_ar from products where id=?').get(pr);
   if (!prod) raise('الصنف غير موجود', 'ITEM');
   const branch = db.prepare('select * from core_branches where id=?').get(wh);
@@ -843,7 +846,7 @@ RPC.erp_stock_move = (ctx, p) => tx(() => {
   const set = db.prepare('select allow_negative from core_item_settings where product_id=?').get(pr) || {};
   const bal = stockBal(pr, wh);
   if (qty < 0 && bal + qty < 0 && !set.allow_negative) raise('المتاح من ' + prod.name_ar + ' هو ' + r4(bal) + ' فقط', 'NEGATIVE_STOCK');
-  stockMove(pr, wh, kind, qty, null, nn(p.note), ctx.uid, { unit_cost: num(p.unit_cost), source_type: src,
+  stockMove(pr, wh, kind, qty, null, nn(p.note), ctx.uid, { unit_cost: unitCost, source_type: src,
     doc: nn(p.doc), reason_code: nn(p.reason_code), client_ref: ref, move_date: asDay(p.date, 'تاريخ الحركة') });
   const m = db.prepare('select * from core_stock_moves where client_ref=? or id=(select id from core_stock_moves order by seq desc limit 1) order by seq desc limit 1').get(ref || '');
   /* A manual opening balance or adjustment moves inventory value with no document behind it.
