@@ -34,7 +34,7 @@
   }
   function size(b) {
     if (!b) return '';
-    return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
+    return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
   }
   function hours(ms) { return Math.round((ms / 3600000) * 10) / 10; }
 
@@ -59,6 +59,11 @@
       : T('كل ' + hours(s.every_ms) + ' ساعة', 'every ' + hours(s.every_ms) + ' h');
     setText('bkEvery', s.auto ? everyTxt : T('متوقف', 'off'));
     setText('bkKeep', String(s.keep));
+    setText('bkMax', s.max == null ? '—' : String(s.max));
+    /* the disk number is what turns "backups keep failing" into "the disk is nearly full", so it is on screen
+       next to the count rather than buried in a message */
+    if (s.free_bytes == null) setText('bkFree', T('مش معروف', 'unknown'));
+    else setText('bkFree', size(s.free_bytes) + (s.min_free_bytes ? ' / ' + size(s.min_free_bytes) : ''));
 
     if (!s.mirror) {
       setText('bkMirror', T('لأ — النسخ على نفس فولدر البرنامج', 'none — copies sit in the app folder'));
@@ -71,12 +76,21 @@
     var hint = $('bkHint');
     if (hint) {
       var msg = '';
+      var codes = (s.warn || []).map(function (w) { return w.code; });
+      var wmsg = function (code) { var w = (s.warn || []).filter(function (x) { return x.code === code; })[0]; return w ? (LANG === 'ar' ? w.message : w.message_en) : ''; };
       if (s.stale && !newest) msg = T('مفيش ولا نسخة محفوظة. خد نسخة دلوقتي.', 'No backup exists yet. Take one now.');
       else if (s.stale) msg = T('آخر نسخة قديمة أكتر من ضعف المدة. خد نسخة دلوقتي.', 'The newest copy is older than twice the cadence. Take one now.');
       else if (newest && !s.verified) msg = T('النسخة الأخيرة حديثة، بس لسه مااتحقتش: اضغط «تحقق» عشان تتأكد إنها تنفع للاسترجاع.', 'The newest copy is recent but has not been checked: press Verify to know it can be restored.');
       else if (s.mirror && !s.mirror.in_sync) msg = T('النسخة المحلية اتاخدت، بس النسخة التانية مالحقتش' + (s.mirror.last_error ? ' (' + s.mirror.last_error + ')' : '') + '.', 'The local copy was written, but the second copy did not land' + (s.mirror.last_error ? ' (' + s.mirror.last_error + ')' : '') + '.');
+      /* the growth warnings sit after the three facts: they are about the machine running out of room, not
+         about whether the newest copy is usable */
+      var extra = [];
+      if (codes.indexOf('disk-low') >= 0) extra.push(wmsg('disk-low') + (s.free_bytes != null ? ' (' + size(s.free_bytes) + ')' : '') + T('. خد نسخة، ونضّف نسخ قديمة قبل ما القرص يتملى.', '. Take a copy, and clear old ones before the disk fills.'));
+      if (codes.indexOf('ceiling') >= 0) extra.push(wmsg('ceiling') + T('. النسخ الأقدم بتتمسح لوحدها، بس راجع المساحة.', '. The oldest copies are removed automatically, but check the space.'));
+      if (!msg && extra.length) msg = extra[0];
+      else if (msg && extra.length) msg = msg + ' ' + extra[0];
       hint.textContent = msg;
-      hint.className = 'p2-note' + (msg ? (s.mirror && !s.mirror.in_sync && !s.stale ? ' is-bad' : '') : '');
+      hint.className = 'p2-note' + (msg ? ((s.mirror && !s.mirror.in_sync && !s.stale) || (!s.stale && extra.length) ? ' is-bad' : '') : '');
     }
 
     var list = $('bkList');
@@ -134,6 +148,9 @@
       if (r && r.ok) {
         setText('bkBotTip', T('اتاخدت نسخة سليمة فيها ' + (r.counts && r.counts.invoices || 0) + ' فاتورة.', 'A whole copy was written with ' + (r.counts && r.counts.invoices || 0) + ' invoices.'));
         if (r.mirror && r.mirror.dir && !r.mirror.ok) setText('bkBotTip', T('النسخة المحلية اتاخدت، بس التانية مالحقتش: ' + (r.mirror.error || ''), 'The local copy was written; the second copy failed: ' + (r.mirror.error || '')));
+      } else if (r && r.refused) {
+        /* the server refused before writing: say its reason, not a generic failure */
+        setText('bkBotTip', LANG === 'ar' ? (r.message || '') : (r.message_en || r.message || ''));
       } else {
         setText('bkBotTip', T('النسخة مطلعتش سليمة. راجع المساحة على الجهاز.', 'The copy did not come out whole. Check the disk space.'));
       }
