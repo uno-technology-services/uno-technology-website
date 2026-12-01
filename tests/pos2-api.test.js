@@ -400,13 +400,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   /* ------------------------------------------------------------- day report */
   section('day report (end of day)');
+  /* the day report for the whole shop is a manager's; a cashier's reads cover their own drawer only */
+  const cashRep = await P.day.report();
+  await P.auth.logout(); await P.auth.login('manager@uno.local', 'Manager123!');
   const rep = await P.day.report();
+  ok('cashier day report is narrower than the shop day report', cashRep.count < rep.count && cashRep.gross < rep.gross, [cashRep.count, rep.count]);
+  ok('cashier does not list the manager credit invoices as unpaid', cashRep.unpaid.length < rep.unpaid.length, [cashRep.unpaid.length, rep.unpaid.length]);
   ok('day report counts the day invoices', rep.count >= 3, rep.count);
   ok('gross is the sum of the live invoices', rep.gross > 0, rep.gross);
   eq('net = gross - returns', rep.net, Math.round((rep.gross - rep.returns) * 100) / 100);
   ok('tax comes from the invoices', rep.tax > 0, rep.tax);
   ok('cash/card mix present', rep.mix.cash > 0 && rep.mix.card > 0, rep.mix);
   ok('unpaid credit invoice listed', rep.unpaid.length >= 1, rep.unpaid.length);
+  await P.auth.logout(); await P.auth.login('cashier@uno.local', 'Cashier123!');
   eq('held count is zero after cleanup', rep.held, 0);
   const yesterday = new Date(Date.now() - 86400000);
   const repY = await P.day.report(P.day.ymd(yesterday));

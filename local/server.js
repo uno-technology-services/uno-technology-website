@@ -629,12 +629,12 @@ RPC.pos_hold_save = (ctx, p) => tx(() => {
 });
 RPC.pos_hold_delete = (ctx, body) => tx(() => {
   if (!hasPerm(ctx, 'pos_sell')) raise('ليس لديك صلاحية');
-  db.prepare('delete from core_hold_carts where id=? and company_id=?').run(nn(body.p_id), COMPANY);
+  db.prepare('delete from core_hold_carts where id=? and company_id=?' + (shopFullView(ctx) ? '' : ' and user_id=?')).run(...[nn(body.p_id), COMPANY].concat(shopFullView(ctx) ? [] : [ctx.uid]));
   return { ok: true };
 });
 RPC.pos_hold_take = (ctx, body) => tx(() => {
   if (!hasPerm(ctx, 'pos_sell')) raise('ليس لديك صلاحية');
-  const r = db.prepare('delete from core_hold_carts where id=? and company_id=? returning *').get(nn(body.p_id), COMPANY);
+  const r = db.prepare('delete from core_hold_carts where id=? and company_id=?' + (shopFullView(ctx) ? '' : ' and user_id=?') + ' returning *').get(...[nn(body.p_id), COMPANY].concat(shopFullView(ctx) ? [] : [ctx.uid]));
   if (!r) return { ok: false };
   audit(ctx, 'pos_hold_resume', 'hold', body.p_id, { total: r.total, held_by: r.user_id });
   return { ok: true, payload: JSON.parse(r.payload), customer_id: r.customer_id, total: r.total };
@@ -1154,6 +1154,18 @@ const REST_TABLES = new Set(['categories', 'products', 'core_branches', 'core_pa
   'core_sales_docs', 'core_sales_lines', 'core_payments', 'core_cash_moves', 'core_hold_carts',
   'core_returns', 'core_return_lines', 'core_stock_levels', 'admin_roles', 'currency_rates',
   'currency_settings', 'receipt_footer', 'core_item_settings']);
+const shopFullView = (c) => [...c.perms].some((p) => p === 'core' || p === 'pos.manager' || p === 'pos_report' || /^(accounting|receivables|report)\./.test(p));
+const OWN_SHIFTS = "select id from core_shifts where opened_by=?";
+const SCOPE_OWN = {
+  core_shifts: 'opened_by=?',
+  core_sales_docs: 'shift_id in (' + OWN_SHIFTS + ')',
+  core_sales_lines: 'doc_id in (select id from core_sales_docs where shift_id in (' + OWN_SHIFTS + '))',
+  core_payments: 'created_by=? or shift_id in (' + OWN_SHIFTS + ')',
+  core_cash_moves: 'user_id=? or shift_id in (' + OWN_SHIFTS + ')',
+  core_hold_carts: 'user_id=?',
+  core_returns: 'user_id=? or shift_id in (' + OWN_SHIFTS + ')',
+  core_return_lines: 'return_id in (select id from core_returns where user_id=? or shift_id in (' + OWN_SHIFTS + '))'
+};
 const REST_OPEN = new Set(['categories', 'products', 'core_branches', 'currency_rates', 'currency_settings', 'receipt_footer']);
 function restGet(table, query, ctx) {
   if (!REST_TABLES.has(table)) raise('table not allowed', 'NO_TABLE');
@@ -1194,6 +1206,9 @@ function restGet(table, query, ctx) {
       where.push(k + sym + '?'); args.push(isNaN(Number(val)) ? val : Number(val));
     } else raise('bad operator', 'NO_OP');
   }
+  /* A till operator reads only their own drawer: shifts they opened and what happened in them. Managers, admins and anyone with
+     a report or accounting view keep the whole shop. Same screens, narrower rows. */
+  if (!shopFullView(ctx) && SCOPE_OWN[table]) { where.push('(' + SCOPE_OWN[table] + ')'); for (let i = 0; i < SCOPE_OWN[table].split('?').length - 1; i++) args.push(ctx.uid); }
   const sql = 'select ' + select + ' from ' + table
     + (where.length ? ' where ' + where.join(' and ') : '')
     + (order ? ' order by ' + order : '') + ' limit ' + limit;
