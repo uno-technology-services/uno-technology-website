@@ -2568,3 +2568,72 @@ html body .app .btn-pay:hover { background: var(--uno-brand-hover, var(--uno-bra
 html body .app .btn-pay .amt { font-size: 24px; font-weight: 800; }
 html body .app .dock-actions button { border-radius: 12px; background: var(--uno-surface); }
 @media (max-width:1023px){ html body .app .pos2-kpis:not([hidden]) { display: none; } }
+
+/* ===== phase 3b (UI/UX): top bar, cart header, empty state, pay screen. CSS only, no markup or logic change.
+   Same direction as 3a: neutral surfaces, orange only for the primary action and the selected state. ===== */
+
+/* 1. top bar: status pills are neutral, the tour button is a quiet icon, shift reads as a status not a CTA */
+html body .app .top-meta { gap: 8px; }
+html body .app .top-meta .pill { background: var(--uno-surface); border: 1px solid var(--uno-line); color: var(--uno-text); box-shadow: none; }
+html body .app .top-meta #shiftPill { background: var(--uno-surface); color: var(--uno-text); font-weight: 700; }
+html body .app .top-meta #shiftPill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--uno-ok); margin-inline-end: 6px; flex: 0 0 auto; }
+html body .app .top-meta #shiftPill .shift-dur { color: var(--uno-text-3); font-weight: 500; }
+html body #tourPill.pill, html body .app .top-meta #tourPill { background: transparent !important; border-color: var(--uno-line); color: var(--uno-text-2) !important; order: 9; }
+html body #tourPill::after { color: var(--uno-text-2) !important; font-weight: 600; }
+html body .app .top-meta #clockPill { background: transparent; border-color: transparent; color: var(--uno-text-2); font-weight: 600; }
+html body .app .top-meta .icon-btn { border: 1px solid var(--uno-line); background: var(--uno-surface); color: var(--uno-text-2); border-radius: 12px; }
+
+/* 2. cart header: the invoice number leads, the customer is a chip */
+html body .app .cart-head .inv-no { display: flex; flex-direction: column; gap: 0; line-height: 1.2; }
+html body .app .cart-head .inv-no #invLabel { font-size: 12px; font-weight: 600; color: var(--uno-text-3); }
+html body .app .cart-head .inv-no b { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+html body .app .cart-head .cust { background: var(--uno-surface); border: 1px solid var(--uno-line); color: var(--uno-text); font-weight: 600; border-radius: 999px; }
+
+/* 3. empty cart: calm, centered, one line of guidance */
+html body .app .cart-lines .empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 100%; padding: 24px 28px !important; text-align: center; }
+html body .app .cart-lines .empty .e-ico { width: 104px; height: 104px; margin: 0 auto; filter: none; animation: none; }
+html body .app .cart-lines .empty p { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.6; color: var(--uno-text-2); max-width: 22ch; }
+html body .app .btn-pay[disabled] { background: var(--uno-surface-2); color: var(--uno-text-3); opacity: 1; }
+html body .app .btn-pay[disabled] .amt, html body .app .btn-pay[disabled] .cur { color: var(--uno-text-3); }
+
+/* 4. pay screen */
+html body .sheet .sheet-head h2 { font-size: 22px; font-weight: 800; }
+html body .sheet .due-label { font-size: 13px; font-weight: 600; color: var(--uno-text-3); }
+html body .sheet .due-amount { font-size: 46px; font-weight: 800; line-height: 1.1; color: var(--uno-text); font-variant-numeric: tabular-nums; }
+html body .sheet .due-amount .cur { font-size: 16px; font-weight: 600; color: var(--uno-text-2); margin-inline-start: 6px; }
+html body .sheet .methods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+html body .sheet .method { min-height: 60px; border-radius: 14px; background: var(--uno-surface); border: 1px solid var(--uno-line); color: var(--uno-text); font-weight: 600; }
+html body .sheet .method.is-on { border-color: var(--uno-brand); box-shadow: 0 0 0 2px var(--uno-brand) inset; background: var(--uno-surface); color: var(--uno-text); }
+html body .sheet .method.is-off { background: var(--uno-surface-2); color: var(--uno-text-3); }
+html body .sheet .numpad button { min-height: 56px; border-radius: 14px; background: var(--uno-surface); border: 1px solid var(--uno-line); font-size: 22px; font-weight: 700; color: var(--uno-text); box-shadow: none; }
+html body .sheet .numpad button:active { background: var(--uno-surface-2); }
+html body .sheet .paid-box { background: var(--uno-surface-2); border: 1px solid var(--uno-line); border-radius: 14px; }
+html body .sheet .paid-box .val { font-size: 30px; font-weight: 800; }
+html body .sheet .quick { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+html body .sheet .quick button { border-radius: 12px; background: var(--uno-surface); border: 1px solid var(--uno-line); color: var(--uno-text); font-weight: 700; }
+html body .sheet .quick button.is-exact { grid-column: 1 / -1; border-color: var(--uno-text); color: var(--uno-text); background: var(--uno-surface); }
+html body .sheet .change-box { background: var(--uno-surface); border: 1px solid var(--uno-line); border-radius: 14px; }
+html body .sheet .change-box .val { font-size: 28px; font-weight: 800; }
+html body .sheet .change-box.is-short .val { color: var(--uno-bad-text); }
+html body .sheet .change-box.is-short .lbl { color: var(--uno-text-2); }
+html body .sheet .change-box.is-short { background: var(--uno-surface); border-color: var(--uno-line); }
+html body .sheet .btn.is-sm, html body .sheet .btn.is-sm.uno-ar-sm { background: transparent !important; color: var(--uno-text-2) !important; border: 1px dashed var(--uno-line-strong) !important; box-shadow: none !important; font-weight: 600; }
+html body .sheet .sheet-foot { gap: 10px; }
+html body .sheet .sheet-foot .grow { display: none; }
+html body .sheet .sheet-foot #confirmPay { flex: 1 1 auto; min-height: 60px; border-radius: 16px; font-size: 18px; font-weight: 800; box-shadow: none; background: var(--uno-brand); color: var(--uno-on-brand); }
+html body .sheet .sheet-foot .btn.is-ghost { min-height: 60px; border-radius: 16px; background: transparent; color: var(--uno-text-2); border: 1px solid var(--uno-line); }
+
+/* 5. tablet: denser grid so the till is not two giant columns */
+@media (min-width: 600px) and (max-width: 1023px) { :root { --grid-cols: 3; } html body .app .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+html body .app .btn-pay[disabled], html body .app .btn-pay:disabled { background: var(--uno-surface-2) !important; color: var(--uno-text-3) !important; box-shadow: none !important; opacity: 1 !important; border: 1px solid var(--uno-line); }
+html body .app .btn-pay[disabled] * { color: var(--uno-text-3) !important; }
+@media (max-width: 1279px) { html body .app .pos2-kpis .k2 .k2-d { display: none; } }
+@media (max-width: 1023px) {
+  html body .app .cart { background: var(--uno-surface) !important; background-image: none !important; }
+  html body .app .cart::before, html body .app .cart::after { display: none !important; }
+  html body .app .cart .btn-pay:not([disabled]) { background: var(--uno-brand) !important; }
+}
+html body .btn-pay[disabled], html body .btn-pay:disabled, html body .mbar .btn-pay[disabled] { background: var(--uno-surface-2) !important; color: var(--uno-text-3) !important; box-shadow: none !important; opacity: 1 !important; border: 1px solid var(--uno-line); }
+html body .btn-pay[disabled] * { color: var(--uno-text-3) !important; }
+html body .mbar .btn-pay:not([disabled]) { background: var(--uno-brand) !important; box-shadow: none !important; }
+html body .sheet .quick button { white-space: nowrap; padding-inline: 8px; }
