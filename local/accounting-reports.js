@@ -292,9 +292,9 @@ module.exports = function install(a, acc, purch) {
      the payment split and the average basket. Returns are counted on the day they were made. */
   R.erp_sales_daily = (ctx, p) => {
     if (!okAcc(ctx) && !hasPerm(ctx, 'pos_report')) raise('ليس لديك صلاحية عرض تقارير البيع');
-    const to = nn(p && p.to) || today();
+    const to = asDay(p && p.to, 'إلى تاريخ') || today();
     const days = Math.min(Math.max(Number(p && p.days) || 14, 1), 92);
-    const from = nn(p && p.from) || dayBack(to, days);
+    const from = asDay(p && p.from, 'من تاريخ') || dayBack(to, days);
     const map = new Map();
     const cell = (d) => { if (!map.has(d)) map.set(d, { day: d, invoices: 0, subtotal: 0, discount: 0, vat: 0, total: 0,
       returns: 0, returns_count: 0, cash: 0, card: 0, other: 0, net_sales: 0, basket: 0 }); return map.get(d); };

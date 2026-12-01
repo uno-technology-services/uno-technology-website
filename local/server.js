@@ -341,6 +341,7 @@ const RPC = {};
 RPC.pos_shift_open = (ctx, p) => tx(() => {
   if (!hasPerm(ctx, 'pos')) raise('ليس لديك صلاحية فتح وردية');
   const cash = p.cash != null ? Number(p.cash) : 0;
+  if (!Number.isFinite(cash) || cash > 1e9) raise('مبلغ الافتتاح غير صحيح');
   if (cash < 0) raise('مبلغ الافتتاح لا يمكن أن يكون سالبًا');
   const idem = nn(p.idem);
   if (idem) {
