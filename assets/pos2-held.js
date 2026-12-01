@@ -96,7 +96,7 @@
     setText('sumCount', String(count));
     setText('sumItems', String(Math.round(items)));
     setText('sumValue', U.money(value));
-    setText('dockAmt', U.money(value) + ' <i>' + U.esc(t('cur')) + '</i>');
+    var dock = $('dockAmt'); if (dock) dock.innerHTML = U.esc(U.money(value)) + ' <i>' + U.esc(t('cur')) + '</i>';
     if (!host) return;
     if (!count) {
       host.innerHTML = '<p class="hd-empty is-on" id="empty">' + U.esc(S.rows.length ? t('empty') : t('noHolds')) + '</p>';
