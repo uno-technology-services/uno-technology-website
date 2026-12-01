@@ -1223,6 +1223,43 @@ const staffMod = require('./staff')({ db, r2, uuid, nn, num, raise, hasPerm, nex
 Object.assign(RPC, purchMod.R, repMod.R, recvMod.R, staffMod.R);
 const hardening = require('./hardening').install({ db, r2, uuid, nn, num, raise, hasPerm, audit, COMPANY, tx });
 Object.assign(RPC, hardening.rpcs);
+/* The staff home strip (sales today, invoices, drawer cash) and the manager overview read two reports the local
+   server did not have, so the strip stayed hidden and the onboarding promised it anyway. They are thin views over
+   the same numbers the end-of-day and shift screens already use, with the same permission: a role that cannot see
+   sales gets a refusal and the strip stays hidden, as the page expects. */
+RPC.rpt_overview = (ctx, body) => {
+  const p = (body && body.p) || body || {};
+  const d = RPC.erp_sales_daily(ctx, { from: nn(p.from), to: nn(p.to) });
+  const t = d.totals, rows = d.rows.slice().reverse();
+  const cashIn = r2(rows.reduce((a, x) => a + x.cash, 0)), coll = r2(rows.reduce((a, x) => a + x.cash + x.card + x.other, 0));
+  const open = db.prepare("select count(*) v from core_shifts where closed_at is null").get().v;
+  return { from: d.from, to: d.to, net_sales: t.net_sales, sales_total: t.total, invoices: t.invoices, avg_ticket: t.basket,
+    returns_total: t.returns, returns_count: rows.reduce((a, x) => a + x.returns_count, 0), collected_total: coll, cash_collected: cashIn,
+    open_shifts: open, series: rows.map((x) => ({ date: x.day, sales: x.total, returns: x.returns })) };
+};
+RPC.rpt_pos_cash = (ctx, body) => {
+  if (!(hasPerm(ctx, 'pos_report') || hasPerm(ctx, 'accounting.view') || hasPerm(ctx, 'core'))) raise('ليس لديك صلاحية عرض ورديات الكاشير');
+  const p = (body && body.p) || body || {};
+  const from = nn(p.from) || shopDay(), to = nn(p.to) || from;
+  const g = (id, q) => db.prepare(q).get(id).v || 0;
+  /* a shift belongs to the shop's days (Cairo), not to the UTC date its timestamp starts with */
+  const dayOf = (ts) => shopDay(new Date(String(ts).replace(' ', 'T').replace(/(\d)$/, '$1') + (/[Zz]|[+-]\d\d:?\d\d$/.test(String(ts)) ? '' : 'Z')));
+  const shifts = db.prepare("select * from core_shifts order by opened_at desc").all().filter((r) => dayOf(r.opened_at) <= to && (!r.closed_at || dayOf(r.closed_at) >= from)).map((r) => {
+    const closed = !!r.closed_at;
+    return { id: r.id, opened_by: r.opened_by, opened_at: r.opened_at, closed_at: r.closed_at || null, opening: r.opening_cash,
+      cash_sales: g(r.id, "select coalesce(sum(amount),0) v from core_payments where shift_id=? and method='cash'"),
+      other_sales: g(r.id, "select coalesce(sum(amount),0) v from core_payments where shift_id=? and method<>'cash'"),
+      sales_count: g(r.id, "select count(*) v from core_sales_docs where shift_id=? and status in ('issued','paid')"),
+      pay_in: g(r.id, "select coalesce(sum(amount),0) v from core_cash_moves where shift_id=? and type='pay_in'"),
+      pay_out: g(r.id, "select coalesce(sum(amount),0) v from core_cash_moves where shift_id=? and type<>'pay_in'"),
+      cash_refunds: g(r.id, "select coalesce(sum(refund_cash),0) v from core_returns where shift_id=?"),
+      expected: closed ? r.expected_cash : posExpected(r.id), counted: r.counted_cash, diff: r.diff };
+  });
+  const sum = (k) => r2(shifts.reduce((a, x) => a + Number(x[k] || 0), 0));
+  return { from, to, shifts, totals: { shifts: shifts.length, open: shifts.filter((x) => !x.closed_at).length, cash_sales: sum('cash_sales'),
+    other_sales: sum('other_sales'), sales_count: sum('sales_count'), pay_in: sum('pay_in'), pay_out: sum('pay_out'), cash_refunds: sum('cash_refunds'), diff: sum('diff') } };
+};
+
 
 const server = http.createServer(async (req, res) => {
   try {

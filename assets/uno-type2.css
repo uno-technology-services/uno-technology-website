@@ -35,7 +35,9 @@
 html body,html button,html input,html select,html textarea,html .btn,html .ua,html .uerp,html .erp-login,html .ucrm{
   font-family:var(--uno-font)!important;
 }
-html code,html pre,html kbd,html .mono,html .num-mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace!important}
+html code,html pre{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace!important}
+/* .mono / .num-mono are monogram tiles and figures, kbd is a key hint: the interface font with tabular digits, never a system monospace */
+html kbd,html .mono,html .num-mono{font-family:var(--uno-font)!important;font-variant-numeric:tabular-nums}
 /* Arabic reads better with room between lines; English stays tight */
 html[lang=ar] body{line-height:var(--uno-lh-ar)}
 html[lang=en] body{line-height:var(--uno-lh-en)}
