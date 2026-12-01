@@ -161,3 +161,8 @@ CREATE TABLE IF NOT EXISTS rate_limits(
 -- replaces Postgres sequences core_inv_seq / core_quo_seq / core_ret_seq
 CREATE TABLE IF NOT EXISTS seq(name TEXT PRIMARY KEY, value INTEGER NOT NULL DEFAULT 0);
 INSERT OR IGNORE INTO seq(name,value) VALUES ('core_inv_seq',0),('core_quo_seq',0),('core_ret_seq',0),('core_voucher_seq',0),('core_stock_seq',0);
+
+/* the till reports each offline sale as it queues and again when it syncs or fails; the manager reviews this list */
+CREATE TABLE IF NOT EXISTS core_offline_log(
+  idem TEXT PRIMARY KEY, offline_no TEXT, queued_at TEXT, total REAL, device_id TEXT, status TEXT NOT NULL DEFAULT 'pending',
+  error TEXT, reported_by TEXT, reported_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));

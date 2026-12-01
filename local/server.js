@@ -1227,6 +1227,27 @@ Object.assign(RPC, hardening.rpcs);
    server did not have, so the strip stayed hidden and the onboarding promised it anyway. They are thin views over
    the same numbers the end-of-day and shift screens already use, with the same permission: a role that cannot see
    sales gets a refusal and the strip stays hidden, as the page expects. */
+/* Offline sales review. The till reports each queued sale (pending) and its outcome (synced, failed). A report is
+   an upsert by the sale's idempotency key, and a sale that already synced is never moved back to pending by a late
+   or replayed report. The manager's list joins the document number from the real sale. */
+RPC.pos_offline_report = (ctx, body) => {
+  if (!(hasPerm(ctx, 'pos') || hasPerm(ctx, 'pos_sell'))) raise('ليس لديك صلاحية');
+  const p = (body && body.p) || body || {};
+  const idem = nn(p.idem); if (!idem) raise('CODE:BAD_INPUT: معرّف العملية ناقص');
+  const st = ['pending', 'synced', 'failed'].includes(p.status) ? p.status : 'pending';
+  const cur = db.prepare('select status from core_offline_log where idem=?').get(idem);
+  if (!cur) db.prepare('insert into core_offline_log(idem,offline_no,queued_at,total,device_id,status,error,reported_by) values(?,?,?,?,?,?,?,?)')
+    .run(idem, nn(p.offline_no), nn(p.queued_at), Number(p.total) || 0, nn(p.device_id), st, nn(p.error) ? String(p.error).slice(0, 300) : null, ctx.uid);
+  else if (!(cur.status === 'synced' && st !== 'synced'))
+    db.prepare('update core_offline_log set status=?, error=? where idem=?').run(st, st === 'failed' && nn(p.error) ? String(p.error).slice(0, 300) : null, idem);
+  return { ok: true };
+};
+RPC.pos_offline_review = (ctx) => {
+  if (!(hasPerm(ctx, 'pos.manager') || hasPerm(ctx, 'pos_report') || hasPerm(ctx, 'core'))) raise('ليس لديك صلاحية مراجعة مبيعات الأوفلاين');
+  return db.prepare(`select l.idem, l.offline_no, l.queued_at, l.total, l.device_id, l.status, l.error,
+      (select number from core_sales_docs d where d.idem_key=l.idem limit 1) doc_number
+    from core_offline_log l order by case l.status when 'failed' then 0 when 'pending' then 1 else 2 end, l.queued_at desc limit 200`).all();
+};
 RPC.rpt_overview = (ctx, body) => {
   const p = (body && body.p) || body || {};
   const d = RPC.erp_sales_daily(ctx, { from: nn(p.from), to: nn(p.to) });
@@ -1261,6 +1282,8 @@ RPC.rpt_pos_cash = (ctx, body) => {
 };
 
 
+/* the person's name travels with the session (user_metadata.full_name) so screens greet by name, not by the e-mail's first part */
+const authUser = (u) => Object.assign({ id: u.id, email: u.email, role: 'authenticated', aud: 'authenticated' }, u.name ? { user_metadata: { full_name: u.name } } : {});
 const server = http.createServer(async (req, res) => {
   try {
     const sc = hardening.onRequest(req);
@@ -1290,7 +1313,7 @@ const server = http.createServer(async (req, res) => {
         db.prepare('insert into sessions(refresh_token,user_id,expires_at) values(?,?,?)')
           .run(rt, usr.id, new Date(Date.now() + 30 * 86400000).toISOString());
         return send(res, 200, { access_token: signTok(usr), token_type: 'bearer', expires_in: 3600,
-          refresh_token: rt, user: { id: usr.id, email: usr.email, role: 'authenticated', aud: 'authenticated' } });
+          refresh_token: rt, user: authUser(usr) });
       }
       if (grant === 'refresh_token') {
         const s = db.prepare('select * from sessions where refresh_token=? and expires_at>?').get(nn(body.refresh_token), now());
@@ -1306,7 +1329,7 @@ const server = http.createServer(async (req, res) => {
         db.prepare('insert into sessions(refresh_token,user_id,expires_at) values(?,?,?)')
           .run(rt, usr.id, new Date(Date.now() + 30 * 86400000).toISOString());
         return send(res, 200, { access_token: signTok(usr), token_type: 'bearer', expires_in: 3600,
-          refresh_token: rt, user: { id: usr.id, email: usr.email, role: 'authenticated', aud: 'authenticated' } });
+          refresh_token: rt, user: authUser(usr) });
       }
       return send(res, 400, { error: 'invalid_request', error_description: 'unknown grant_type' });
     }
@@ -1325,7 +1348,7 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/auth/v1/user' && req.method === 'GET') {
       const ctx = ctxOf(req);
       if (!ctx) return send(res, 401, { message: 'invalid token' });
-      return send(res, 200, { id: ctx.uid, email: ctx.email, role: 'authenticated', aud: 'authenticated' });
+      return send(res, 200, authUser(db.prepare('select * from users where id=?').get(ctx.uid) || { id: ctx.uid, email: ctx.email }));
     }
     if (u.pathname.startsWith('/rest/v1/rpc/') && req.method === 'POST') {
       const name = u.pathname.slice('/rest/v1/rpc/'.length);
