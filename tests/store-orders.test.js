@@ -101,6 +101,18 @@ const ORDER = (items, idem, extra) => rpcAnon('store_order_create', Object.assig
     const cancel2 = await rpc(mt, 'store_order_cancel', { id: oid });
     ok('cancelling twice is refused', cancel2.s === 400 && /ملغي/.test(cancel2.d.message || ''), cancel2.d);
     ok('the tracked order shows its cancellation', (await rpcAnon('store_order_track', { order_no: o1.d.number, phone: '01001234567' })).d.status === 'cancelled');
+
+    /* parallel requests: the last units go to exactly as many orders as there are units, the same key books once, a cancel restocks once */
+    run("update core_stock_levels set qty=3 where product_id='p-oil' and warehouse_id='wh-1'");
+    const race = await Promise.all(Array.from({ length: 8 }, (_, i) => ORDER([{ variant_id: 'p-oil', qty: 1 }], 'race-' + i, { customer: { name: 'عميل ' + i, phone: '010012345' + (10 + i) } })));
+    const won = race.filter((r) => r.d && r.d.ok === true).length;
+    ok('8 parallel orders for 3 units book exactly 3', won === 3 && stock('p-oil') === 0, { won, left: stock('p-oil') });
+    ok('the 5 that lost were refused cleanly (no 500)', race.filter((r) => !(r.d && r.d.ok)).every((r) => r.s === 400), race.map((r) => r.s));
+    const same = await Promise.all(Array.from({ length: 6 }, () => ORDER([{ variant_id: 'p-water', qty: 1 }], 'race-same', { customer: { name: 'عميل س', phone: '01009998877' } })));
+    ok('6 parallel submits with one key make one order', new Set(same.map((r) => r.d && r.d.number)).size === 1 && q1("select count(*) c from store_orders where idem_key='race-same'").c === 1, same.map((r) => r.s + ' ' + JSON.stringify(r.d).slice(0, 80)));
+    const w1 = stock('p-water'), rid = same[0].d.id || q1("select id from store_orders where idem_key='race-same'").id;
+    const cs = await Promise.all(Array.from({ length: 5 }, () => rpc(mt, 'store_order_cancel', { id: rid })));
+    ok('5 parallel cancels restock once', cs.filter((r) => r.s === 200).length === 1 && stock('p-water') === w1 + 1, { ok: cs.filter((r) => r.s === 200).length, w1, now: stock('p-water') });
   } finally {
     await stop();
   }
