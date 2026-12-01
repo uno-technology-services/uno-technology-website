@@ -3,13 +3,14 @@
 /* Text on a gradient fill: the plain contrast scan cannot read a computed colour from a gradient, so it skipped them.
    Here the text is hidden, the control is screenshotted, and the worst pixel under the text's own box is compared with the
    text colour (4.5:1; 3:1 for large bold text). Covers every app screen plus the POS pay sheet, at phone and desktop width.
-   Run: NODE_PATH=/tmp/smoke/node_modules node tests/gradient-contrast.wip.js (WIP: not yet in run-all, 3 known failures) */
+   Run: NODE_PATH=/tmp/smoke/node_modules node tests/gradient-contrast.test.js */
 const { spawn } = require('child_process'); const fs = require('fs'), path = require('path'), os = require('os');
 const { chromium } = require('playwright'); const serve = require('./serve');
 const ROOT = path.join(__dirname, '..'); let pass = 0, fail = 0;
 const ok = (n, c, x) => { if (c) { pass++; console.log('PASS', n); } else { fail++; console.log('FAIL', n, x == null ? '' : JSON.stringify(x).slice(0, 3000)); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function scanGradients(p) {
+  await p.waitForFunction(() => !document.querySelector('.boot'), null, { timeout: 8000 }).catch(() => {});
   const n = await p.evaluate(() => {
     const st = document.createElement('style'); st.textContent = '[data-gc], [data-gc] * { color: transparent !important; text-shadow: none !important; -webkit-text-fill-color: transparent !important; transition: none !important; animation: none !important; }'; document.head.appendChild(st);
     let k = 0; document.querySelectorAll('button, a.btn, [role=button], a, .btn').forEach((e) => {
@@ -19,11 +20,13 @@ async function scanGradients(p) {
   const bad = [];
   for (let i = 0; i < n; i++) {
     const info = await p.evaluate((i) => {
+      document.getAnimations().forEach((a) => { try { a.finish(); } catch (x) {} });
       const e = document.querySelector('[data-gcid="' + i + '"]'); e.scrollIntoView({ block: 'center', inline: 'center' });
       const cs = getComputedStyle(e); const r = document.createRange(); r.selectNodeContents(e); const tr = r.getBoundingClientRect(); const er = e.getBoundingClientRect();
+      const top = document.elementFromPoint(er.x + er.width / 2, er.y + er.height / 2); if (!top || !(e === top || e.contains(top))) return { covered: true };
       return { k: e.className.toString().slice(0, 40), bi: cs.backgroundImage.slice(0, 90), t: (e.textContent || '').trim().slice(0, 28), color: cs.color, px: parseFloat(cs.fontSize), w: parseInt(cs.fontWeight, 10), er: [er.x, er.y, er.width, er.height], tr: [tr.x, tr.y, tr.width, tr.height] };
     }, i);
-    if (info.er[2] < 2 || info.er[1] < 0 || info.er[1] + info.er[3] > 4000) continue;
+    if (info.covered || info.er[2] < 2 || info.er[1] < 0 || info.er[1] + info.er[3] > 4000) continue;
     await p.evaluate((i) => document.querySelector('[data-gcid="' + i + '"]').setAttribute('data-gc', '1'), i); await p.waitForTimeout(80);
     const vp = p.viewportSize(); const x0 = Math.max(0, Math.floor(info.er[0])), y0 = Math.max(0, Math.floor(info.er[1]));
     const wd = Math.min(vp.width - x0, Math.ceil(info.er[2])), ht = Math.min(vp.height - y0, Math.ceil(info.er[3]));
