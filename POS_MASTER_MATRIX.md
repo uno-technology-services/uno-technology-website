@@ -957,3 +957,14 @@ Two gaps closed in the backup path, both local and both visible to the owner.
 2. **Refuse before writing.** `writeBackup` now measures free space with `statfs` and compares it to the database size plus `UNO_BACKUP_MIN_FREE_MB` (default 64). When there is not enough room it returns `ok:false, refused:true, error:'NO_SPACE'` with the free and needed bytes and a plain Arabic message, and writes nothing, instead of failing part-way through a copy. Status carries `free_bytes`, `min_free_bytes` and a `warn` list (`mirror-failing`, `ceiling`, `disk-low`) so the screen reads one field instead of inferring from four.
 
 Still open: the refusal path needs its own live test (the first attempt's second server did not come up), the warning still has to be drawn on the backup screen with pixels, and the silent-stop angle is untouched.
+
+## Backup growth, silent stop, second writer — 02:50
+Test configuration throughout (3 s cadence, keep 2 / max 4, unwritable /tmp mirror, tiny or huge min-free), not deployed defaults.
+| Case | Result | Proof |
+|---|---|---|
+| Ceiling with a failing mirror | count stays within max plus the one protected newest-verified copy; warnings mirror-failing + ceiling | tests/backup-ceiling.test.js (10) |
+| Refusal before a full disk | NO_SPACE, nothing written, warning disk-low, Arabic message with free/needed bytes | same |
+| Screen shows ceiling row, free-space row, warning block | phone-width shots reviewed | ui-shots backup-ceil-mobile.png, backup-warn-mobile.png |
+| Dead timer / restart | staleness is read from the newest copy's age, so a dead timer shows stale; restart recovers on first tick | tests/backup-silent-stop.test.js (5) |
+| Second writer | refused (exit 3); bypass UNO_ALLOW_SECOND_WRITER is advanced/unsafe, never takes or deletes owner lock; dead pid and reused pid locks replaced; simultaneous start leaves one (lock now create-exclusive) | tests/second-writer.test.js (10) |
+Limit: the "newest verified copy" exception means the ceiling is max+1 in the worst case. SQLITE_FULL coverage remains the page ceiling, not real ENOSPC.
