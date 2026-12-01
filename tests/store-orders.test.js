@@ -30,7 +30,10 @@ async function rpc(tok, name, p) {
 const q1 = (sql, ...a) => { const d = new DatabaseSync(DB); try { return d.prepare(sql).get(...a); } finally { d.close(); } };
 const run = (sql, ...a) => { const d = new DatabaseSync(DB); try { return d.prepare(sql).run(...a); } finally { d.close(); } };
 const stock = (pid) => q1('select qty from core_stock_levels where product_id=? and warehouse_id=\'wh-1\'', pid).qty;
+/* the total the shopper's page would show right now: catalog prices plus the shop's shipping rate, read straight from the database */
+const shown = (items) => { const ship = q1('select store_flat_shipping v from core_pos_settings').v || 0; return Math.round((items.reduce((a, i) => a + q1('select price from products where id=?', i.variant_id).price * i.qty, 0) + ship) * 100) / 100; };
 const ORDER = (items, idem, extra) => rpcAnon('store_order_create', Object.assign({
+  expected_total: shown(items),
   idem, items,
   customer: { name: 'عميل المتجر', phone: '01001234567' },
   delivery: { method: 'home', governorate: 'القاهرة', city: 'مدينة نصر', address: '١٢ شارع عباس العقاد' },

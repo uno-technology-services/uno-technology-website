@@ -23,3 +23,10 @@ Phase rule (Hossam, Dec 1): review, fix, test only. This list feeds the separate
 | Customer 360 | Customer data exists (erp_customer_list/get/receipt, receivables) but no single screen joins sales, returns, balance, jobs, chats, complaints | One customer page with tabs and a timeline fed from the existing tables |
 | staff2-chats.html (support chat) | Local model is a shared staff inbox of demo chats, no customer channel connected; every account with chats.reply sees all chats (technician included), while the permission note says own jobs only | Decide whether chats link to jobs and scope by assignment; connect a real customer channel |
 | staff-crm.js / app.html | Production-shaped CRM code calling crm_* functions that the local backend does not have; app.html is dead weight | Retire or rebuild on the local model |
+
+## Storefront checkout and shipping (review of Dec 1, 12:00)
+
+| Screen | What is weak | Suggested direction |
+|---|---|---|
+| Store shipping settings (no screen exists) | The flat shipping rate has no admin UI: in live mode checkout is blocked until a rate exists, but only the `store_shipping_set` RPC (manager) can set one | Store settings screen: shipping rate per governorate or flat rate, with the audit trail the RPC already writes |
+| store2 checkout | A price or shipping change between render and submit now returns the fresh figures and the page reloads them; the shopper must re-confirm manually | Inline diff ("what changed") on the review step instead of a plain error line |

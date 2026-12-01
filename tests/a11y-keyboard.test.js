@@ -24,10 +24,17 @@ const PAGES = ['pos.html', 'pos2-shift.html', 'pos2-pay.html', 'pos2-returns.htm
     await sleep(1500);
     const adm = await (await fetch(API + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'admin@uno.local', password: 'Admin123!' }) })).json();
     await fetch(API + '/rest/v1/rpc/pos_shift_open', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adm.access_token, apikey: 'test-key' }, body: JSON.stringify({ p: { cash: 500, idem: 'a11y-1' } }) });
-    /* a few store orders so the admin orders screen has rows and cancel buttons to walk */
+    /* a few store orders so the admin orders screen has rows and cancel buttons to walk.
+       checkout requires the confirmed total: price from the catalog plus the shipping rate */
     const anonH = { 'Content-Type': 'application/json', apikey: 'test-key', Authorization: 'Bearer test-key' };
+    /* the confirmed total: catalog price plus the shipping rate, read from the test database */
+    const { DatabaseSync } = require('node:sqlite');
+    const db = new DatabaseSync(path.join(tmp, 'shop.db'));
+    const unit = db.prepare("select price from products where id='p-water'").get().price;
+    const shipRate = Number(db.prepare("select store_flat_shipping r from core_pos_settings where company_id='local-company'").get().r) || 0;
+    db.close();
     for (let i = 0; i < 3; i++)
-      await fetch(API + '/rest/v1/rpc/store_order_create', { method: 'POST', headers: anonH, body: JSON.stringify({ p: { idem: 'a11y-so-' + i, items: [{ variant_id: 'p-water', qty: 1 }], customer: { name: 'عميل', phone: '0100123456' + i }, delivery: { method: 'home', governorate: 'القاهرة', city: 'x', address: 'y' }, payment: { method: 'cod' }, coupon: '', lang: 'ar' } }) });
+      await fetch(API + '/rest/v1/rpc/store_order_create', { method: 'POST', headers: anonH, body: JSON.stringify({ p: { idem: 'a11y-so-' + i, items: [{ variant_id: 'p-water', qty: 1 }], customer: { name: 'عميل', phone: '0100123456' + i }, delivery: { method: 'home', governorate: 'القاهرة', city: 'x', address: 'y' }, payment: { method: 'cod' }, coupon: '', lang: 'ar', expected_total: Math.round((unit + shipRate) * 100) / 100 } }) });
     const cfg = fs.readFileSync(ROOT + '/assets/config.js', 'utf8').replace(/url:"[^"]*"/, 'url:"' + API + '"').replace(/key:"[^"]*"/, 'key:"test-key"');
     const stat = await serve.start(ROOT, { '/assets/config.js': cfg });
     browser = await chromium.launch();

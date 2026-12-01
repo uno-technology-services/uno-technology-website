@@ -69,6 +69,15 @@ module.exports = function install(deps) {
       rows.push({ pid, qty, price: prod.price, amt, name: prod.name_ar });
     }
     const total = r2(sub + ship);
+    /* the shopper confirms the total they saw. If the catalog price or the shipping moved since, nothing is booked and no stock
+       moves: the server answers with the new figures and a fresh confirmation is needed. A request with no confirmed total is
+       refused, so no order is ever placed at a figure the shopper did not see. */
+    const seenTotal = p.expected_total == null || p.expected_total === '' ? NaN : Number(p.expected_total);
+    if (!Number.isFinite(seenTotal)) raise('أكّد إجمالي الطلب أولًا');
+    if (r2(seenTotal) !== total) {
+      return { ok: false, changed: true, totals: { subtotal: sub, shipping: ship, discount: 0, total },
+        items: rows.map((r) => ({ product_id: r.pid, name: r.name, qty: r.qty, unit_price: r.price, amount: r.amt })) };
+    }
     const number = nextDocNumber('ORD-', 'core_store_order_seq', 'store_orders');
     const id = uuid();
     db.prepare('insert into store_orders(id,number,status,customer_name,customer_phone,governorate,city,address,ship_method,pay_method,coupon,subtotal,shipping,discount,total,idem_key,company_id,user_id) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
@@ -80,6 +89,21 @@ module.exports = function install(deps) {
     }
     audit(ctx || { uid: null, role: 'anon' }, 'store_order_create', 'store_order', number, { total, items: rows.length, phone: phone.slice(0, 4) + '***' });
     return { ok: true, number, totals: { subtotal: sub, shipping: ship, discount: 0, total }, items: lines(id) };
+  });
+
+  /* the flat home-delivery rate the shop has set (or the labelled demo seed in demo mode); no rate means checkout stays closed */
+  R.store_shipping_rates = (ctx, a) => {
+    const v = shipFlat();
+    if (v == null) return { available: false, rates: [] };
+    return { available: true, rates: [{ id: 'flat', name_ar: 'توصيل للمنزل', name_en: 'Home delivery', price: v }] };
+  };
+  R.store_shipping_set = (ctx, p) => tx(() => {
+    if (!hasPerm(ctx, 'inventory.adjust_manual')) raise('ليس لديك صلاحية تعديل الشحن');
+    const v = Number(p.rate);
+    if (p.rate == null || p.rate === '' || !Number.isFinite(v) || v < 0 || v > 10000) raise('سعر الشحن غير صحيح');
+    db.prepare('update core_pos_settings set store_flat_shipping=?, store_flat_shipping_demo=0 where company_id=?').run(r2(v), COMPANY);
+    audit(ctx, 'store_shipping_set', 'settings', COMPANY, { rate: r2(v) });
+    return { ok: true, rate: r2(v) };
   });
 
   R.store_order_track = (ctx, a) => {

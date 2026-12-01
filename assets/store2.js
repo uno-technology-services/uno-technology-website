@@ -437,9 +437,21 @@
     else if (a === 'ship') U.shipId = id; else if (a === 'pay') U.payId = id;
     else if (a === 'place') {
       if (U.busy) return; U.busy = true; U.err = '';
-      var payload = { items: D.cart.map(function (r) { var o = { id: r.id, qty: r.qty }; if (r.variant) o.variant = r.variant; return o; }), customer: { name: U.form.name.trim(), phone: U.form.phone.trim() }, address: { governorate: U.form.gov, city: U.form.city.trim(), line: U.form.address.trim() }, shipping_id: U.shipId, payment_id: U.payId, coupon: U.disc ? U.coupon.trim() : '', lang: lang };
+      var pt = totals();
+      var payload = { items: D.cart.map(function (r) { var o = { id: r.id, qty: r.qty }; if (r.variant) o.variant = r.variant; return o; }), customer: { name: U.form.name.trim(), phone: U.form.phone.trim() }, address: { governorate: U.form.gov, city: U.form.city.trim(), line: U.form.address.trim() }, shipping_id: U.shipId, payment_id: U.payId, coupon: U.disc ? U.coupon.trim() : '', lang: lang, expected_total: has(pt.tot) ? Math.round(pt.tot * 100) / 100 : undefined };
       var fail = function (r) { U.busy = false; U.err = (r && (tx(r, 'error') || (typeof r.error === 'string' ? r.error : ''))) || L('تعذر إتمام الطلب. حاول مرة أخرى.', 'Could not place the order. Please try again.'); render(); };
-      p(A.placeOrder(payload)).then(function (r) { if (r && r.ok) { U.busy = false; p(A.cart.clear()).then(function () { location.href = href('confirm', { order: r.order_no }); }); } else fail(r); }).catch(function () { fail(null); });
+      p(A.placeOrder(payload)).then(function (r) {
+        if (r && r.ok) { U.busy = false; p(A.cart.clear()).then(function () { location.href = href('confirm', { order: r.order_no }); }); return; }
+        if (r && r.changed) {
+          /* a price or the shipping rate moved under the shopper: nothing was booked. Drop the cached
+             products and shipping so the page re-renders the fresh figures before the next confirmation. */
+          D.cart.forEach(function (c) { delete PC[c.id]; });
+          U.busy = false; U.err = (typeof r.error === 'string' && r.error) || L('تغيّر إجمالي الطلب. راجع الطلب وأكّد من جديد.', 'The order total changed. Review the order and confirm again.');
+          shipLoad().then(function () { loadPage(); });
+          return;
+        }
+        fail(r);
+      }).catch(function () { fail(null); });
       render(); return;
     }
     else return;

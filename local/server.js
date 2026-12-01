@@ -1258,8 +1258,14 @@ Object.assign(RPC, storeMod.R);
 {
   const have = new Set(db.prepare('pragma table_info(core_pos_settings)').all().map((c) => c.name));
   if (!have.has('store_flat_shipping')) db.exec('alter table core_pos_settings add column store_flat_shipping REAL');
-  /* demo seed: a flat 50 EGP home-delivery rate so checkout works locally; the shop changes it in settings */
-  db.prepare('update core_pos_settings set store_flat_shipping=50 where company_id=? and store_flat_shipping is null').run(COMPANY);
+  if (!have.has('store_flat_shipping_demo')) { db.exec('alter table core_pos_settings add column store_flat_shipping_demo INTEGER DEFAULT 0'); db.prepare('update core_pos_settings set store_flat_shipping_demo=1 where store_flat_shipping=50').run(); }
+  /* demo mode (the default): a flat 50 EGP home-delivery rate, marked as a demo seed, so checkout works locally.
+     UNO_STORE_MODE=live: no seed, and a rate that was only ever the seed is removed, so an order is refused until the shop sets its own. */
+  if (process.env.UNO_STORE_MODE === 'live') {
+    db.prepare('update core_pos_settings set store_flat_shipping=NULL, store_flat_shipping_demo=0 where company_id=? and store_flat_shipping_demo=1').run(COMPANY);
+  } else {
+    db.prepare('update core_pos_settings set store_flat_shipping=50, store_flat_shipping_demo=1 where company_id=? and store_flat_shipping is null').run(COMPANY);
+  }
 }
 const hardening = require('./hardening').install({ db, r2, uuid, nn, num, raise, hasPerm, audit, COMPANY, tx });
 Object.assign(RPC, hardening.rpcs);
