@@ -60,8 +60,8 @@ select{min-height:44px}
 :root{--uno-or-fill:#C24600;--uno-or-fill-h:#A33B00;--uno-ring:#C24600}
 html[data-theme=dark]{--uno-ring:#FF9A4D}
 /* text-bearing orange fills: brand orange stays on logos and large graphics; text on it uses the darker fill (white on #C24600 = 5.04:1) */
-.btn:not(.alt):not(.ghost):not(.is-ghost):not(.is-danger):not(.is-ok){background:var(--uno-or-fill)}
-.btn:not(.alt):not(.ghost):not(.is-ghost):not(.is-danger):not(.is-ok):hover{background:var(--uno-or-fill-h)}
+.btn:not(.alt):not(.ghost):not(.is-ghost):not(.is-danger):not(.is-ok):not(:is(.fcta,.cta,.ban) .btn){background:var(--uno-or-fill);color:#fff}
+.btn:not(.alt):not(.ghost):not(.is-ghost):not(.is-danger):not(.is-ok):not(:is(.fcta,.cta,.ban) .btn):hover{background:var(--uno-or-fill-h);color:#fff}
 .us-pg button[aria-current=page]{background:var(--uno-or-fill);border-color:var(--uno-or-fill)}
 html:not([data-theme=dark]) .btn.alt,
 html:not([data-theme=dark]) .cta .btn,

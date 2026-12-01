@@ -73,7 +73,7 @@ html body .cat,html body .cat .cat-count,html body .tile .t-cur,html body .tile 
   }
   .app .rail .cat .cat-ico { display: none; }
   .app .rail .cat .cat-count { position: static; font-size: 11px; }
-  .app .rail .cat.is-active { background: #F65A00; color: #fff; border-color: #F65A00; }
+  .app .rail .cat.is-active { background: #C24600; color: #fff; border-color: #C24600; }
   .app .rail .cat.is-active .cat-count { color: #fff; }
   .app .rail .cat.is-active::before { display: none; }
   .app { grid-template-rows: var(--topbar-h, 60px) auto minmax(0, 1fr); }
