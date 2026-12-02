@@ -2651,13 +2651,16 @@ html body .tile .mono.has-img::before { content: none; }
    The cap itself lives in pos.js (at most three, action toasts exempt). Wins over the older sw173/r11
    rules by the html body prefix; no priority flag needed. */
 @media (max-width: 1023px) {
-  html body .toasts { inset-block-end: auto; inset-block-start: calc(var(--topbar-h, 54px) + 8px); inset-inline: 12px; width: auto; }
+  /* phase 5 item 3: hang the stack under the filter chips row (topbar + the chips area, which
+     measures 124px with the category rail and wraps, + an 8px gap), so a toast never covers the
+     search bar, the chips or the category rail; it may only dim the top of the product grid briefly. */
+  html body .toasts { inset-block-end: auto; inset-block-start: calc(var(--topbar-h, 54px) + 124px); inset-inline: 12px; width: auto; }
 }
 /* On small phones the top bar wraps to two rows and the shared rule above resets --topbar-h to auto,
    which silently breaks the calc and drops the stack below the viewport. Anchor under the wrapped bar
-   (44 + 8 + 44 + 16 = 112) plus the same 8px gap. */
+   plus the chips row (measured: the chips end 228px down at 390px wide, plus an 8px gap). */
 @media (max-width: 640px) {
-  html body .toasts { inset-block-start: 120px; }
+  html body .toasts { inset-block-start: 236px; }
 }
 
 /* ===== phase 4c (UI/UX): the mobile bar steps aside while the cart sheet is open. CSS only. =====

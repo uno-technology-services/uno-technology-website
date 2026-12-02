@@ -42,10 +42,15 @@ const PORT = 19212, API = 'http://127.0.0.1:' + PORT;
       const geo = await pg.evaluate(() => {
         const host = document.getElementById('toasts'); if (!host || !host.children.length) return null;
         const r = host.getBoundingClientRect();
-        return { top: Math.round(r.top), midY: Math.round(r.top + r.height / 2), vh: window.innerHeight };
+        const q = document.getElementById('searchInput'), gh = document.querySelector('.stage .grid-head');
+        return { top: Math.round(r.top), midY: Math.round(r.top + r.height / 2), vh: window.innerHeight,
+          searchBot: q ? Math.round(q.getBoundingClientRect().bottom) : null,
+          chipsBot: gh ? Math.round(gh.getBoundingClientRect().bottom) : null };
       });
       if (w < 1024) {
-        ok(nm + ': the stack hangs under the top bar, in the top half of the screen', !!(geo && geo.top >= 0 && geo.top < 140 && geo.midY < geo.vh / 2), geo);
+        ok(nm + ': the stack hangs in the top half of the screen', !!(geo && geo.top >= 0 && geo.midY < geo.vh / 2), geo);
+        /* item 3 (Hossam, Dec 2): never over the search bar or the filter chips */
+        ok(nm + ': the stack clears the search bar and the filter chips row', !!(geo && geo.searchBot != null && geo.chipsBot != null && geo.top >= geo.searchBot - 1 && geo.top >= geo.chipsBot - 1), geo);
       }
       await ctx.close();
     }
