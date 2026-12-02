@@ -50,3 +50,12 @@ CORS with an allowlist: allowed `Origin` is echoed in `Access-Control-Allow-Orig
 
 ## Remains for the real environment (not done here)
 TLS and HSTS at the edge; real JWTs (`jti`, key rotation, short access TTL) and Supabase auth revocation (`auth.admin.signOut`, session tables) instead of this local list; CORS allowlist set at the gateway; rate limiting beyond in-memory; central log shipping and alerting on `perm_denied` bursts; CSP for the HTML pages (this module only covers API JSON); secrets management (the local HMAC secret is hardcoded); penetration test.
+
+## Backlog: catalog 400 fallback matches on PostgREST wording (QA delta note, Dec 2)
+
+The products.image fallback retries when the error status is 400 and the message names
+products.image; the e.code === '42703' branch is effectively dead today because the HTTP layer
+drops the PostgREST body code when it builds the error. If PostgREST changes the missing-column
+message wording, the retry stops firing and a till without the column fails loud instead of
+degrading. Hardening option: carry the response body's code field through on the error object so
+the retry can key on 42703 itself. Non-blocking; noted in the QA delta review 46a94c6..d01db68.
