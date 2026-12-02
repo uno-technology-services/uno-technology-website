@@ -1573,8 +1573,8 @@ function showSuccess(inv) {
     ${inv.change_due ? `<div class="s-sub">${T('الباقي', 'Change')} <b>${money(inv.change_due)}</b></div>` : ''}
     <div class="s-btns">
       <button class="btn is-primary" data-act="succ-new">${T('فاتورة جديدة', 'New sale')}</button>
-      <button class="btn is-ok" data-act="succ-wa">${ico('message', 16)} ${T('إرسال الإيصال', 'Send receipt')}</button>
-      <button class="btn" data-act="succ-print">${ico('printer', 16)} ${T('طباعة', 'Print')}</button>
+      <button class="btn is-ghost" data-act="succ-wa">${ico('message', 16)} ${T('إرسال الإيصال', 'Send receipt')}</button>
+      <button class="btn is-ghost" data-act="succ-print">${ico('printer', 16)} ${T('طباعة', 'Print')}</button>
       <button class="btn is-ghost" data-act="succ-view">${T('عرض الإيصال', 'View receipt')}</button>
     </div>
   </div>`;
