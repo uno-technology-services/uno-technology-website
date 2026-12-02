@@ -2668,3 +2668,19 @@ html body .tile .mono.has-img::before { content: none; }
 @media (max-width: 1023px) {
   html body:has(.cart.is-open) .mbar { display: none; }
 }
+
+/* ===== phase 5 (UI/UX) item 2: the pay sheet's quick-cash row sits within reach on small phones. CSS only. =====
+   The pay sheet stacks its two columns on phones: due, methods and the tall numpad came first and
+   pushed the tender box and quick-cash row under the fold, so QA read the row as cut off. On small
+   phones the columns now dissolve into the sheet body (display: contents) and the pieces are ordered
+   for the cashier's hand: due, methods, tendered, quick cash, change/splits/toggles, numpad last -
+   quick cash is visible without scrolling and everything else scrolls inside the sheet body. */
+@media (max-width: 640px) {
+  html body .sheet .pay-grid, html body .sheet .pay-grid > .pay-col { display: contents; }
+  html body .sheet .pay-grid > .pay-col > * { order: 5; }
+  html body .sheet .pay-grid > .pay-col:first-child > div:first-child { order: 1; }
+  html body .sheet .pay-grid > .pay-col > .methods { order: 2; }
+  html body .sheet .pay-grid > .pay-col > .paid-box { order: 3; }
+  html body .sheet .pay-grid > .pay-col > .quick { order: 4; }
+  html body .sheet .pay-grid > .pay-col > .numpad { order: 9; }
+}
