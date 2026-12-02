@@ -2659,3 +2659,12 @@ html body .tile .mono.has-img::before { content: none; }
 @media (max-width: 640px) {
   html body .toasts { inset-block-start: 120px; }
 }
+
+/* ===== phase 4c (UI/UX): the mobile bar steps aside while the cart sheet is open. CSS only. =====
+   The open sheet carries its own dock with the pay button, but the fixed mobile bar (z-index 36)
+   sat over the sheet (z-index 35) and covered the lower part of the sheet's dock. While the sheet
+   is open the bar now steps aside; closing the sheet brings it back. The :has() relational selector
+   is already used in this file (the splash rule), and no priority flag is needed. */
+@media (max-width: 1023px) {
+  html body:has(.cart.is-open) .mbar { display: none; }
+}
