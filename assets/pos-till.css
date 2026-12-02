@@ -2644,3 +2644,18 @@ html body .sheet .quick button { white-space: nowrap; padding-inline: 8px; }
    the category icon that pos-fix.css paints on .mono::before must not sit on top of the photo.
    Wins by specificity over pos-fix.css (html body .tile .mono::before), no priority flag needed. */
 html body .tile .mono.has-img::before { content: none; }
+
+/* ===== phase 4b (UI/UX): notification stacking on phone and tablet. CSS only, no markup or logic change. =====
+   Toasts piled over the grid and the pay dock. On screens up to 1023px the stack now hangs under the
+   top bar (the phone already did; tablets joined it), so the pay dock and the last grid row stay clear.
+   The cap itself lives in pos.js (at most three, action toasts exempt). Wins over the older sw173/r11
+   rules by the html body prefix; no priority flag needed. */
+@media (max-width: 1023px) {
+  html body .toasts { inset-block-end: auto; inset-block-start: calc(var(--topbar-h, 54px) + 8px); inset-inline: 12px; width: auto; }
+}
+/* On small phones the top bar wraps to two rows and the shared rule above resets --topbar-h to auto,
+   which silently breaks the calc and drops the stack below the viewport. Anchor under the wrapped bar
+   (44 + 8 + 44 + 16 = 112) plus the same 8px gap. */
+@media (max-width: 640px) {
+  html body .toasts { inset-block-start: 120px; }
+}

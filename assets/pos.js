@@ -981,6 +981,14 @@ function restoreCart() {
 /* ----------------------------------------------------------- 11. Toasts */
 function toast(msg, kind, ms, action) {
   const host = el('toasts');
+  /* keep the stack short: at most three visible. A new toast past the cap retires the oldest one
+     that carries no action button, so an undo the cashier may still need is never pulled away. */
+  const MAX_TOASTS = 3;
+  const shown = Array.from(host.children);
+  if (shown.length >= MAX_TOASTS) {
+    const old = shown.find((n) => !n.querySelector('.t-act'));
+    if (old) old.remove();
+  }
   const node = document.createElement('div');
   node.className = 'toast' + (kind ? ' is-' + kind : '');
   node.innerHTML = `<span class="t-ico" aria-hidden="true">${kind === 'ok' ? ico('check', 16) : kind === 'bad' ? ico('alert', 16) : ico('info', 16)}</span>
