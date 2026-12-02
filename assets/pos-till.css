@@ -2638,3 +2638,9 @@ html body .mbar .btn-pay { box-shadow: none; }
 html body .sheet .quick button { white-space: nowrap; padding-inline: 8px; }
 /* touch screens keep :hover after a tap, which left the pay button in the lighter hover orange; on touch the primary action stays the brand orange (uno-type2.css sets the hover fill with !important, so this needs one) */
 @media (hover: none) { html body #appRoot .btn-pay:hover:not(:disabled), html body #mBar .btn-pay:hover:not(:disabled) { background-color: var(--uno-brand) !important; } }
+
+/* ===== phase 4a (UI/UX): product photos on tiles, fallback unchanged. CSS only, no markup or logic change. =====
+   A product with a photo fills the thumb (.has-img, painted by pos2-till.js only after the photo loads);
+   the category icon that pos-fix.css paints on .mono::before must not sit on top of the photo.
+   Wins by specificity over pos-fix.css (html body .tile .mono::before), no priority flag needed. */
+html body .tile .mono.has-img::before { content: none; }
