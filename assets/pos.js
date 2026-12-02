@@ -2902,7 +2902,13 @@ function onAction(act, node) {
       const wp = state.products.find((x) => x.id === id);
       if (wp && wp.weighted && state.shift && state.shift.status === 'open' && wp.stock > 0 && !wp.blocked) {
         state.ui.weightProduct = id; state.ui.weightGrams = 250; state.ui.weightRaw = null; state.ui.weightAmt = ''; openSheet('weight');
-      } else addProduct(id);
+      } else {
+        /* Hossam, Dec 2: a tile already in the cart shows its inline stepper - re-tapping the body
+           must not sneak another unit in. The stepper +/- is the only tap path to change its
+           quantity. Barcode scans do not pass through here, so rapid scanning still adds. */
+        const inCart = state.cart.lines.some((l) => l.productId === id && l.qtyKind === 'unit');
+        if (!inCart) addProduct(id);
+      }
       break;
     }
     case 'tile-inc': addProduct(id, 1, { silent: true }); break;
