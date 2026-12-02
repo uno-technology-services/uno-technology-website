@@ -43,7 +43,7 @@ Hossam accepted 3c (7e81509 + 835ea3e) as the provisional base for the TILL only
 
 | # | Item | Direction |
 |---|---|---|
-| 1 | Real product images on the till + a designed fallback when a product has none | products.image column (pragma-guarded ALTER), the till catalog read carries it, tile shows the photo or keeps the pastel+cube fallback; demo photos are labelled stock (Pexels, sources documented), demo products stay flagged is_demo |
+| 1 | Real product images on the till + a designed fallback when a product has none | products.image column (pragma-guarded ALTER), the till catalog read carries it and tolerates its absence (retries without the column on a 400, so a database without it still loads), tile shows the photo or keeps the pastel+cube fallback; demo photos are labelled stock (Pexels, sources documented), demo products stay flagged is_demo; photos are not precached, the service worker caches each after first view; existing databases get the column but no photos (seed is INSERT OR IGNORE) |
 | 2 | Notification stacking on mobile and tablet | Toasts currently pile over the grid (see the 3c full-d1440 shot); stack them clear of content |
 | 3 | Small-screen scroll: sticky pay button, no content hidden | Tests that every panel scrolls and the pay dock stays reachable at 390 and 768 |
 | 4 | Service worker / cache update test on an installed copy | Prove system files update cleanly on an installed till (the cache-version bump mechanism, v376+) |

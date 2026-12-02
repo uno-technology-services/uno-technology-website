@@ -53,6 +53,9 @@ const PORT = 19210, API = 'http://127.0.0.1:' + PORT;
       const sk = pg.locator('#tour-skip'); if (await sk.count()) await sk.click().catch(() => {});
       await pg.waitForSelector('.tile[data-id="p-milk"]', { timeout: 8000 }).catch(() => {});
       await pg.waitForSelector('.tile[data-id="p-milk"] .mono.has-img', { timeout: 6000 }).catch(() => {});
+      for (const pid of ['p-cheese', 'p-rice', 'p-biscuit', 'p-juice', 'p-croissant']) {
+        await pg.waitForSelector('.tile[data-id="' + pid + '"] .mono.has-img', { timeout: 6000 }).catch(() => {});
+      }
       const milk = await pg.evaluate(() => {
         const mono = document.querySelector('.tile[data-id="p-milk"] .mono');
         if (!mono) return null;
@@ -61,6 +64,16 @@ const PORT = 19210, API = 'http://127.0.0.1:' + PORT;
       });
       ok(nm + ': a product with a photo fills the tile thumb', !!(milk && milk.hasImg && /products\/p-milk\.jpg/.test(milk.bg)), milk);
       ok(nm + ': the photo tile hides the fallback category icon', !!(milk && milk.icon === 'none'), milk && milk.icon);
+      const six = await pg.evaluate(() => {
+        return ['p-milk', 'p-cheese', 'p-rice', 'p-biscuit', 'p-juice', 'p-croissant'].map((id) => {
+          const mono = document.querySelector('.tile[data-id="' + id + '"] .mono');
+          if (!mono) return { id: id, tile: false };
+          const cs = getComputedStyle(mono);
+          return { id: id, tile: true, hasImg: mono.classList.contains('has-img'), own: cs.backgroundImage.indexOf('products/' + id + '.jpg') !== -1 };
+        });
+      });
+      const misplaced = six.filter((r) => !r.tile || !r.hasImg || !r.own);
+      ok(nm + ': each of the six photos lands on its own product tile', misplaced.length === 0, misplaced.length ? misplaced : null);
       const soda = await pg.evaluate(() => {
         const mono = document.querySelector('.tile[data-id="p-soda"] .mono');
         if (!mono) return null;
