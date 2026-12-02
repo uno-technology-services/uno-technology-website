@@ -35,3 +35,15 @@ Phase rule (Hossam, Dec 1): review, fix, test only. This list feeds the separate
 - 58d17b1 adds 12 `!important` declarations in assets/pos-till.css (phase 3b block), more than the three areas first named (disabled pay button, ghost split button, tour pill). Full list: disabled pay button (`.btn-pay[disabled]`, app and mbar scope, and its children); tour pill background/color/::after color; split-payment ghost button (background, color, border, shadow); `.cart-lines .empty` padding; at <=1023px `.app .cart` background and background-image, `.cart::before/::after` display, `.cart .btn-pay:not([disabled])` background; `.mbar .btn-pay:not([disabled])` background and box-shadow.
 - They fight older `!important` rules in pos-fix.css and uno-type2.css (hover colour, tour pill white text).
 - Plan: replace with higher-specificity selectors or remove the older rules, in a separate cleanup commit, after Hossam reviews 3b. Not done before his review (Main's instruction). Must keep tests/till-3b.test.js and the 4 contrast suites green.
+- DONE in 7e81509 (phase 3c, Dec 2): the block went from 12 rules carrying 24 `!important` declarations to 3 rules carrying 4, each with a comment naming the foreign `!important` it beats (tour pill vs pos-fix white text; disabled pay vs uno-type2.css orange fill; touch sticky-hover vs uno-type2.css #FF7A26 hover). uno-type2.css untouched. Covered by tests/till-3c.test.js; full suite 81/81 green on 7e81509.
+
+## Till work after 3c (Hossam, Dec 2 ~3am via Main)
+
+Hossam accepted 3c (7e81509 + 835ea3e) as the provisional base for the TILL only, not a final rollout. His order and rules: each item its own commit, design separate from logic; money, sales and inventory logic frozen; everything local (no push, merge, deploy or rollout to other pages); fail-without-fix test per change; full suite green; independent QA on the exact commit; fresh-context screenshots naming the commit; report per item. M8 hardening held until he asks.
+
+| # | Item | Direction |
+|---|---|---|
+| 1 | Real product images on the till + a designed fallback when a product has none | products.image column (pragma-guarded ALTER), the till catalog read carries it, tile shows the photo or keeps the pastel+cube fallback; demo photos are labelled stock (Pexels, sources documented), demo products stay flagged is_demo |
+| 2 | Notification stacking on mobile and tablet | Toasts currently pile over the grid (see the 3c full-d1440 shot); stack them clear of content |
+| 3 | Small-screen scroll: sticky pay button, no content hidden | Tests that every panel scrolls and the pay dock stays reachable at 390 and 768 |
+| 4 | Service worker / cache update test on an installed copy | Prove system files update cleanly on an installed till (the cache-version bump mechanism, v376+) |
