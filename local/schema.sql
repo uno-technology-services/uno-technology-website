@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS categories(
   id TEXT PRIMARY KEY, name_ar TEXT NOT NULL, name_en TEXT, sort INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS products(
   id TEXT PRIMARY KEY, name_ar TEXT NOT NULL, name_en TEXT, price REAL NOT NULL DEFAULT 0,
-  barcode TEXT, scale_code TEXT, category_id TEXT REFERENCES categories(id),
+  barcode TEXT, scale_code TEXT, category_id TEXT REFERENCES categories(id), image TEXT,
   is_demo INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS core_item_settings(
   product_id TEXT PRIMARY KEY REFERENCES products(id),

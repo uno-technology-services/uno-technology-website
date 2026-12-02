@@ -103,6 +103,12 @@ if (!db.prepare('select 1 from accounts limit 1').get()) {
   const add = [['treasury_id', 'TEXT'], ['vat', 'REAL NOT NULL DEFAULT 0'], ['client_ref', 'TEXT'], ['no', 'TEXT'], ['note', 'TEXT']];
   for (const [name, type] of add) if (!have.has(name)) db.exec('alter table core_expenses add column ' + name + ' ' + type);
 }
+/* products grew an optional photo path: the till tile shows it when the catalogue carries one and keeps
+   the painted fallback otherwise. Existing database files need the column added once. */
+{
+  const have = new Set(db.prepare('pragma table_info(products)').all().map((c) => c.name));
+  if (!have.has('image')) db.exec('alter table products add column image TEXT');
+}
 /* staff app (M6): jobs, parts, photos, HR basics, chats. Both files are idempotent. */
 db.exec(fs.readFileSync(path.join(ROOT, 'staff_schema.sql'), 'utf8'));
 /* the technician's phone loses signal and taps twice: a part, a task and a chat message each
@@ -708,7 +714,7 @@ function productRow(pid, cost) {
   if (!pr) return null;
   const s = db.prepare('select * from core_item_settings where product_id=?').get(pid) || {};
   return { id: pr.id, sku: s.sku || null, ar: pr.name_ar, en: pr.name_en || pr.name_ar, unit: s.unit_code || 'قطعة',
-    cost: cost ? (s.cost || 0) : undefined, price: pr.price, min: s.min_qty || 0, vat: s.vat_rate || 0, allow_negative: !!s.allow_negative };
+    cost: cost ? (s.cost || 0) : undefined, price: pr.price, min: s.min_qty || 0, vat: s.vat_rate || 0, allow_negative: !!s.allow_negative, image: pr.image || null };
 }
 RPC.erp_meta = (ctx) => {
   if (!(invView(ctx) || hasPerm(ctx, 'purchases.view') || hasPerm(ctx, 'accounting.view'))) raise('ليس لديك صلاحية');

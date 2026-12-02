@@ -12,23 +12,23 @@ INSERT OR IGNORE INTO categories(id,name_ar,name_en,sort) VALUES
  ('cat-drinks','مشروبات','Drinks',1),('cat-dairy','ألبان','Dairy',2),('cat-bakery','مخبوزات','Bakery',3),
  ('cat-snacks','سناكس','Snacks',4),('cat-grocery','بقالة','Grocery',5),('cat-household','منظفات','Household',6);
 
-INSERT OR IGNORE INTO products(id,name_ar,name_en,price,barcode,scale_code,category_id,is_demo,active) VALUES
- ('p-water','مياه معدنية 600مل','Water 600ml',10.00,'6221000000011',NULL,'cat-drinks',1,1),
- ('p-soda','كانز صودا 330مل','Soda can 330ml',25.00,'6221000000028',NULL,'cat-drinks',1,1),
- ('p-juice','عصير برتقال 1ل','Orange juice 1L',35.00,'6221000000035',NULL,'cat-drinks',1,1),
- ('p-milk','حليب كامل الدسم 1ل','Full cream milk 1L',42.00,'6221000000042',NULL,'cat-dairy',1,1),
- ('p-yogurt','زبادي 100جم','Yogurt 100g',7.50,'6221000000059',NULL,'cat-dairy',1,1),
- ('p-cheese','جبنة رومي (بالوزن)','Roumi cheese (weighted)',240.00,NULL,'2001','cat-dairy',1,1),
- ('p-bread','عيش بلدي','Baladi bread',3.00,'6221000000066',NULL,'cat-bakery',1,1),
- ('p-croissant','كرواسون','Croissant',15.00,'6221000000073',NULL,'cat-bakery',1,1),
- ('p-chips','شيبسي 40جم','Chips 40g',10.00,'6221000000080',NULL,'cat-snacks',1,1),
- ('p-biscuit','بسكويت شاي','Tea biscuits',12.00,'6221000000097',NULL,'cat-snacks',1,1),
- ('p-rice','أرز 1كجم','Rice 1kg',38.00,'6221000000103',NULL,'cat-grocery',1,1),
- ('p-oil','زيت 700مل','Oil 700ml',65.00,'6221000000110',NULL,'cat-grocery',1,1),
- ('p-sugar','سكر 1كجم','Sugar 1kg',32.00,'6221000000127',NULL,'cat-grocery',1,1),
- ('p-tomato','طماطم (بالوزن)','Tomatoes (weighted)',25.00,NULL,'2002','cat-grocery',1,1),
- ('p-soap','صابون غسيل','Laundry soap',28.00,'6221000000134',NULL,'cat-household',1,1),
- ('p-bleach','مطهر 1ل','Bleach 1L',22.00,'6221000000141',NULL,'cat-household',1,1);
+INSERT OR IGNORE INTO products(id,name_ar,name_en,price,barcode,scale_code,category_id,image,is_demo,active) VALUES
+ ('p-water','مياه معدنية 600مل','Water 600ml',10.00,'6221000000011',NULL,'cat-drinks',NULL,1,1),
+ ('p-soda','كانز صودا 330مل','Soda can 330ml',25.00,'6221000000028',NULL,'cat-drinks',NULL,1,1),
+ ('p-juice','عصير برتقال 1ل','Orange juice 1L',35.00,'6221000000035',NULL,'cat-drinks','assets/products/p-juice.jpg',1,1),
+ ('p-milk','حليب كامل الدسم 1ل','Full cream milk 1L',42.00,'6221000000042',NULL,'cat-dairy','assets/products/p-milk.jpg',1,1),
+ ('p-yogurt','زبادي 100جم','Yogurt 100g',7.50,'6221000000059',NULL,'cat-dairy',NULL,1,1),
+ ('p-cheese','جبنة رومي (بالوزن)','Roumi cheese (weighted)',240.00,NULL,'2001','cat-dairy','assets/products/p-cheese.jpg',1,1),
+ ('p-bread','عيش بلدي','Baladi bread',3.00,'6221000000066',NULL,'cat-bakery',NULL,1,1),
+ ('p-croissant','كرواسون','Croissant',15.00,'6221000000073',NULL,'cat-bakery','assets/products/p-croissant.jpg',1,1),
+ ('p-chips','شيبسي 40جم','Chips 40g',10.00,'6221000000080',NULL,'cat-snacks',NULL,1,1),
+ ('p-biscuit','بسكويت شاي','Tea biscuits',12.00,'6221000000097',NULL,'cat-snacks','assets/products/p-biscuit.jpg',1,1),
+ ('p-rice','أرز 1كجم','Rice 1kg',38.00,'6221000000103',NULL,'cat-grocery','assets/products/p-rice.jpg',1,1),
+ ('p-oil','زيت 700مل','Oil 700ml',65.00,'6221000000110',NULL,'cat-grocery',NULL,1,1),
+ ('p-sugar','سكر 1كجم','Sugar 1kg',32.00,'6221000000127',NULL,'cat-grocery',NULL,1,1),
+ ('p-tomato','طماطم (بالوزن)','Tomatoes (weighted)',25.00,NULL,'2002','cat-grocery',NULL,1,1),
+ ('p-soap','صابون غسيل','Laundry soap',28.00,'6221000000134',NULL,'cat-household',NULL,1,1),
+ ('p-bleach','مطهر 1ل','Bleach 1L',22.00,'6221000000141',NULL,'cat-household',NULL,1,1);
 
 INSERT OR IGNORE INTO core_item_settings(product_id,sold_by,unit_code,qty_step) VALUES
  ('p-cheese','weight','kg',0.25),('p-tomato','weight','kg',0.25);
