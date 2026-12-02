@@ -2578,8 +2578,9 @@ html body .app .top-meta .pill { background: var(--uno-surface); border: 1px sol
 html body .app .top-meta #shiftPill { background: var(--uno-surface); color: var(--uno-text); font-weight: 700; }
 html body .app .top-meta #shiftPill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--uno-ok); margin-inline-end: 6px; flex: 0 0 auto; }
 html body .app .top-meta #shiftPill .shift-dur { color: var(--uno-text-3); font-weight: 500; }
-html body #tourPill.pill, html body .app .top-meta #tourPill { background: transparent !important; border-color: var(--uno-line); color: var(--uno-text-2) !important; order: 9; }
-html body #tourPill::after { color: var(--uno-text-2) !important; font-weight: 600; }
+html body #tourPill.pill, html body .app .top-meta #tourPill { background: transparent; border-color: var(--uno-line); order: 9; }
+/* the older pos-fix rule forces white text with !important, so the color needs one too (the only !important here besides the disabled pay button and touch hover) */
+html body .app .top-meta #tourPill, html body .app .top-meta #tourPill::after { color: var(--uno-text-2) !important; font-weight: 600; }
 html body .app .top-meta #clockPill { background: transparent; border-color: transparent; color: var(--uno-text-2); font-weight: 600; }
 html body .app .top-meta .icon-btn { border: 1px solid var(--uno-line); background: var(--uno-surface); color: var(--uno-text-2); border-radius: 12px; }
 
@@ -2590,7 +2591,7 @@ html body .app .cart-head .inv-no b { font-size: 22px; font-weight: 800; letter-
 html body .app .cart-head .cust { background: var(--uno-surface); border: 1px solid var(--uno-line); color: var(--uno-text); font-weight: 600; border-radius: 999px; }
 
 /* 3. empty cart: calm, centered, one line of guidance */
-html body .app .cart-lines .empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 100%; padding: 24px 28px !important; text-align: center; }
+html body .app .cart-lines .empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 100%; text-align: center; }
 html body .app .cart-lines .empty .e-ico { width: 104px; height: 104px; margin: 0 auto; filter: none; animation: none; }
 html body .app .cart-lines .empty p { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.6; color: var(--uno-text-2); max-width: 22ch; }
 html body .app .btn-pay[disabled] { background: var(--uno-surface-2); color: var(--uno-text-3); opacity: 1; }
@@ -2617,7 +2618,7 @@ html body .sheet .change-box .val { font-size: 28px; font-weight: 800; }
 html body .sheet .change-box.is-short .val { color: var(--uno-bad-text); }
 html body .sheet .change-box.is-short .lbl { color: var(--uno-text-2); }
 html body .sheet .change-box.is-short { background: var(--uno-surface); border-color: var(--uno-line); }
-html body .sheet .btn.is-sm, html body .sheet .btn.is-sm.uno-ar-sm { background: transparent !important; color: var(--uno-text-2) !important; border: 1px dashed var(--uno-line-strong) !important; box-shadow: none !important; font-weight: 600; }
+html body #sheetHost .sheet .btn.is-sm { background: transparent; color: var(--uno-text-2); border: 1px dashed var(--uno-line-strong); box-shadow: none; font-weight: 600; }
 html body .sheet .sheet-foot { gap: 10px; }
 html body .sheet .sheet-foot .grow { display: none; }
 html body .sheet .sheet-foot #confirmPay { flex: 1 1 auto; min-height: 60px; border-radius: 16px; font-size: 18px; font-weight: 800; box-shadow: none; background: var(--uno-brand); color: var(--uno-on-brand); }
@@ -2625,15 +2626,15 @@ html body .sheet .sheet-foot .btn.is-ghost { min-height: 60px; border-radius: 16
 
 /* 5. tablet: denser grid so the till is not two giant columns */
 @media (min-width: 600px) and (max-width: 1023px) { :root { --grid-cols: 3; } html body .app .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-html body .app .btn-pay[disabled], html body .app .btn-pay:disabled { background: var(--uno-surface-2) !important; color: var(--uno-text-3) !important; box-shadow: none !important; opacity: 1 !important; border: 1px solid var(--uno-line); }
-html body .app .btn-pay[disabled] * { color: var(--uno-text-3) !important; }
 @media (max-width: 1279px) { html body .app .pos2-kpis .k2 .k2-d { display: none; } }
 @media (max-width: 1023px) {
-  html body .app .cart { background: var(--uno-surface) !important; background-image: none !important; }
-  html body .app .cart::before, html body .app .cart::after { display: none !important; }
-  html body .app .cart .btn-pay:not([disabled]) { background: var(--uno-brand) !important; }
+  html body .app .cart { background: var(--uno-surface) ; background-image: none ; }
+  html body .app .cart::before, html body .app .cart::after { display: none ; }
 }
-html body .btn-pay[disabled], html body .btn-pay:disabled, html body .mbar .btn-pay[disabled] { background: var(--uno-surface-2) !important; color: var(--uno-text-3) !important; box-shadow: none !important; opacity: 1 !important; border: 1px solid var(--uno-line); }
-html body .btn-pay[disabled] * { color: var(--uno-text-3) !important; }
-html body .mbar .btn-pay:not([disabled]) { background: var(--uno-brand) !important; box-shadow: none !important; }
+/* disabled pay: uno-type2.css forces the orange fill and ink text with !important on every .btn-pay, so these two declarations need it too */
+html body .app .btn-pay[disabled], html body .mbar .btn-pay[disabled] { background-color: var(--uno-surface-2) !important; color: var(--uno-text-3) !important; box-shadow: none; opacity: 1; border: 1px solid var(--uno-line); }
+html body .btn-pay[disabled] .amt, html body .btn-pay[disabled] .cur, html body .btn-pay[disabled] .lbl, html body .btn-pay[disabled] kbd { color: var(--uno-text-3); }
+html body .mbar .btn-pay { box-shadow: none; }
 html body .sheet .quick button { white-space: nowrap; padding-inline: 8px; }
+/* touch screens keep :hover after a tap, which left the pay button in the lighter hover orange; on touch the primary action stays the brand orange (uno-type2.css sets the hover fill with !important, so this needs one) */
+@media (hover: none) { html body #appRoot .btn-pay:hover:not(:disabled), html body #mBar .btn-pay:hover:not(:disabled) { background-color: var(--uno-brand) !important; } }
