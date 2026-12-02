@@ -218,10 +218,12 @@
           get('core_branches?kind=eq.warehouse&active=eq.true&select=id,name_ar&order=created_at.asc&limit=20'),
           get('categories?select=id,name_ar,name_en&order=sort.asc').catch(function () { return get('categories?select=id,name_ar,name_en').catch(function () { return []; }); }),
           get('products?select=id,name_ar,name_en,price,barcode,scale_code,category_id,is_demo,image&active=eq.true&order=name_ar.asc&limit=1000').catch(function (e) {
-            /* a products table that has no image column yet answers 400 (PostgREST 42703): retry without
-               it so the till still loads its catalogue (tiles just keep the designed fallback). Applying
-               the column to production is a separate reviewed migration; any other error still fails loud. */
-            if (e && e.status === 400) return get('products?select=id,name_ar,name_en,price,barcode,scale_code,category_id,is_demo&active=eq.true&order=name_ar.asc&limit=1000');
+            /* a products table that has no image column yet answers 400 with PostgREST code 42703
+               (message names products.image): retry without the column so the till still loads its
+               catalogue (tiles just keep the designed fallback). Any OTHER 400 fails loud - a bad
+               request we do not recognize must not be silently retried. Applying the column to
+               production is a separate reviewed migration. */
+            if (e && e.status === 400 && (e.code === '42703' || /products\.image/.test(e.ar || e.message || ''))) return get('products?select=id,name_ar,name_en,price,barcode,scale_code,category_id,is_demo&active=eq.true&order=name_ar.asc&limit=1000');
             throw e;
           }),
           get('core_stock_levels?select=product_id,warehouse_id,qty'),
