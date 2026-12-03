@@ -1544,7 +1544,9 @@ async function commitSale0(forceCredit) {
     note: state.cart.note || null
   };
   const btn = el('confirmPay');
-  if (btn) { btn.disabled = true; btn.textContent = T('جارٍ الحفظ…', 'Saving…'); }
+  /* motion layer: the pay button shows a spinner while the sale posts, so a slow connection reads as
+     "working", never as "nothing happened". The button is already disabled against double submit. */
+  if (btn) { btn.disabled = true; btn.textContent = T('جارٍ الحفظ…', 'Saving…'); btn.classList.add('um-busy'); }
   try {
     const res = await RPC.call('pos_sale', payload);
     const inv = res.invoice;
@@ -1568,6 +1570,7 @@ async function commitSale0(forceCredit) {
       if (okM) { state.cart.managerToken = state.ui.lastManagerToken || null; openSheet('pay'); return commitSale0(forceCredit); }
     }
     state.ui.payError = LANG === 'ar' ? (e.ar || e.message) : (e.en || e.message);
+    if (btn) btn.classList.remove('um-busy');
     refreshSheet();
     toast(state.ui.payError, 'bad');
   }
@@ -1590,6 +1593,9 @@ function showSuccess(inv) {
     </div>
   </div>`;
   overlay.classList.add('is-open');
+  /* motion layer: one 240ms beat on the paid card, so the eye lands on the number that matters */
+  const paidCard = overlay.querySelector('.success-card');
+  if (paidCard) { paidCard.classList.add('um-done'); setTimeout(() => paidCard.classList.remove('um-done'), 420); }
   if (autoPrintOn()) printViaFrame(inv);
 }
 function closeSuccess() { el('success').classList.remove('is-open'); }

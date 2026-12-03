@@ -133,9 +133,11 @@ html[data-um-motion=off] .um-skel,html[data-um-motion=off] .um-spin{animation:no
 .um-drawer.is-in{transform:none}
 
 /* ---------- button busy / success ---------- */
-.um-busy{position:relative;color:transparent!important;pointer-events:none}
+.um-busy{position:relative;color:transparent!important;-webkit-text-fill-color:transparent!important;pointer-events:none}
+.um-busy>*{opacity:0!important}
 .um-busy::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border-radius:50%;
-  border:2px solid rgba(255,255,255,.35);border-top-color:currentColor;animation:um-spin .8s linear infinite}
+  border:2px solid var(--um-busy-track,rgba(0,0,0,.16));border-top-color:var(--um-busy-ink,var(--uno-text));
+  animation:um-spin .8s linear infinite}
 .um-done{animation:um-done var(--um-dur-3) var(--um-ease-spring)}
 @keyframes um-done{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
 
