@@ -74,3 +74,7 @@
 }
 .ssb-sug.is-none{ font-weight:600; color:var(--uno-text-3); line-height:1.5; }
 html[data-theme=dark] .ssb-word[data-state=watch]{ color:#E9C46A; }
+
+/* ledger: the balance and its bar, stacked and aligned to the numeric end */
+.ssb-led{ display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+.ssb-led .ssb-inline{ width:56px; }

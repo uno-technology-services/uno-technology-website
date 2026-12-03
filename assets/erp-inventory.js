@@ -49,6 +49,16 @@
       (withSku === false ? '' : '<div class="id-s num">' + esc(p.sku || '') + '</div>') + '</div></div>';
   };
 
+  /* the balance a movement left behind, read against the product's own limits: the bar shows what this
+     sale, purchase or adjustment did to the level. Same reading as the till and the balances screen. */
+  H.balAfter = function (m) {
+    var S = window.UnoStock;
+    var num = '<span class="num">' + esc(fmt.qty(m.balance_after)) + '</span>';
+    if (!S) return num;
+    var p = (U.state.meta && U.state.meta.products || []).filter(function (x) { return x.id === m.product_id; })[0] || {};
+    return '<div class="ssb-led">' + num + S.bar(m.balance_after, p.min, p.max, 'ssb-inline') + '</div>';
+  };
+
   H.whName = function (id) {
     var w = (U.state.meta && U.state.meta.warehouses || []).filter(function (x) { return x.id === id; })[0];
     return w ? L(w) : id;
@@ -136,7 +146,7 @@
       { key: 'wh', label: t('app.warehouse'), cell: function (m) { return '<span class="faint">' + esc(H.whName(m.warehouse_id)) + '</span>'; } },
       { key: 'in', label: U.state.lang === 'ar' ? 'وارد' : 'In', align: 'end', cell: function (m) { return m.qty > 0 ? '<span class="num" style="color:var(--ok-ink);font-weight:600">' + esc(fmt.qty(m.qty)) + '</span>' : '<span class="faint">—</span>'; } },
       { key: 'out', label: U.state.lang === 'ar' ? 'صادر' : 'Out', align: 'end', cell: function (m) { return m.qty < 0 ? '<span class="num" style="color:var(--bad-ink);font-weight:600">' + esc(fmt.qty(Math.abs(m.qty))) + '</span>' : '<span class="faint">—</span>'; } },
-      { key: 'bal', label: U.state.lang === 'ar' ? 'الرصيد بعد' : 'Balance after', align: 'end', cell: function (m) { return '<span class="num">' + esc(fmt.qty(m.balance_after)) + '</span>'; } },
+      { key: 'bal', label: U.state.lang === 'ar' ? 'الرصيد بعد' : 'Balance after', align: 'end', cell: function (m) { return H.balAfter(m); } },
       { key: 'cost', label: U.state.lang === 'ar' ? 'تكلفة الوحدة' : 'Unit cost', align: 'end', cell: function (m) { return '<span class="num faint">' + esc(fmt.money(m.unit_cost)) + '</span>'; } },
       { key: 'val', label: U.state.lang === 'ar' ? 'القيمة (ج.م)' : 'Value (EGP)', align: 'end', cell: function (m) { return ui.money(m.value); } },
       { key: 'act', label: '', align: 'end', cls: 'act-col', w: '40px', cell: function () { return '<span class="row-act">' + icon('more', 16) + '</span>'; } }

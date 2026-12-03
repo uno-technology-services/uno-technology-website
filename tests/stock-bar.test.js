@@ -86,4 +86,6 @@ ok('the till catalogue carries the shelf top', /max: s\.max_qty \|\| 0/.test(ser
 ok('the till hands the shelf top to the bar', /UnoStock\.of\(p\.stock, minQ, maxQ\)/.test(js) && /UnoStock\.bar\(p\.stock, minQ, maxQ/.test(js));
 ok('the item screen edits both limits', /id: 'sl-min'/.test(inv) && /id: 'sl-max'/.test(inv) && /save-stock-limits/.test(inv));
 
+ok('the ERP ledger rows carry the bar', /UnoStock\.bar\(r\.balance_after, p\.min, p\.max/.test(fs.readFileSync(path.join(R, 'assets/erp2-books.js'), 'utf8')));
+ok('the stock ledger reads each balance against the product limits', /H\.balAfter = function/.test(inv) && /S\.bar\(m\.balance_after, p\.min, p\.max/.test(inv) && /\.ssb-led/.test(css));
 console.log('== stock bar: ' + pass + ' passed, ' + fail + ' failed ==');

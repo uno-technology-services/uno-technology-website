@@ -2024,3 +2024,7 @@ html .uerp .u2ch-empty p{ margin:0; font-size:13px; font-weight:700 }
 @media (max-width:600px){
   html .uerp .topbar .icon-btn[data-act="toggle-lang"]{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
 }
+
+/* ledger: the balance a movement left, read against the product's own limits (assets/uno-stock.js) */
+html .uerp .u2l-bal .u2l-ssb{ display:block; width:56px; margin-top:4px; margin-inline-start:auto }
+@media (max-width:600px){ html .uerp .u2l-bal .u2l-ssb{ margin-inline:auto } }

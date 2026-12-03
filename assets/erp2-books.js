@@ -1470,7 +1470,8 @@
         '<span class="u2l-wh">' + esc(lWhName(r.warehouse_id)) + '</span>' +
         '<span class="u2l-qty num"><i>' + esc(T('كمية', 'Qty')) + '</i><b class="' + (neg ? 'is-out' : 'is-in') + '">' +
           esc((neg ? '−' : '+') + q(Math.abs(Number(r.qty) || 0))) + '</b></span>' +
-        '<span class="u2l-bal num"><i>' + esc(T('الرصيد', 'Balance')) + '</i><b>' + esc(q(r.balance_after)) + '</b></span>' +
+        '<span class="u2l-bal num"><i>' + esc(T('الرصيد', 'Balance')) + '</i><b>' + esc(q(r.balance_after)) + '</b>' +
+          (window.UnoStock ? window.UnoStock.bar(r.balance_after, p.min, p.max, 'u2l-ssb') : '') + '</span>' +
         '<span class="u2l-val num"><i>' + esc(T('قيمة', 'Value')) + '</i><b>' + esc(m(r.value || 0)) + '</b></span>' +
       '</li>');
     });
