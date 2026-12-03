@@ -2687,3 +2687,124 @@ html body .tile .mono.has-img::before { content: none; }
   html body .sheet .pay-grid > .pay-col > .quick { order: 4; }
   html body .sheet .pay-grid > .pay-col > .numpad { order: 9; }
 }
+
+/* ===== rail 2.0 (motion screen: the till's category rail) =====
+   One pill travels between categories instead of every state drawing its own box. The rail is a
+   position in a list, and the cashier is switching category mid-sale, so the change should read as
+   movement rather than as a repaint. The vertical rail and the horizontal strip below 1024 are two
+   different shapes and get two different treatments; everything here supersedes the older .rail
+   blocks above without deleting them. */
+@media (min-width: 1024px) {
+  .rail{ position: relative; gap: 4px; padding: 10px 8px; scroll-behavior: smooth; }
+  .rail .rail-ind{
+    position: absolute; inset-inline: 8px; top: 0; height: 0; z-index: 0;
+    border-radius: 14px; pointer-events: none;
+    background: var(--uno-brand-soft);
+    border: 1px solid rgba(246,90,0,.26);
+    box-shadow: 0 10px 22px -16px rgba(246,90,0,.65);
+    transition: transform var(--um-dur-4,320ms) var(--um-ease-arrive,cubic-bezier(.22,1,.36,1)),
+                height var(--um-dur-4,320ms) var(--um-ease-arrive,cubic-bezier(.22,1,.36,1));
+  }
+  .rail .cat{
+    position: relative; z-index: 1;
+    min-height: 62px; padding: 10px 6px 9px; border-radius: 14px;
+    border: 1px solid transparent; background: transparent; color: var(--uno-text-2);
+    transition: color var(--um-dur-2,160ms) var(--uno-ease,ease),
+                background-color var(--um-dur-2,160ms) var(--uno-ease,ease);
+  }
+  .rail .cat:hover{ background: var(--uno-surface); color: var(--uno-text); }
+  .rail .cat:active{ transform: none; }           /* the pill carries the press, not the button */
+  .rail .cat.is-active,
+  .rail .cat.is-active:hover{
+    background: transparent; border-color: transparent; box-shadow: none;
+    color: var(--uno-brand-ink);
+  }
+  .rail .cat.is-active::before{ display: none; }  /* the travelling pill replaces the accent bar */
+  .rail .cat .cat-ico{ font-size: 21px; transition: transform var(--um-dur-2,160ms) var(--uno-ease,ease); }
+  .rail .cat.is-active .cat-ico{ transform: scale(1.06); }
+  .rail .cat .cat-tx{ font-size: 11px; font-weight: 700; letter-spacing: -.01em; }
+  .rail .cat .cat-count{
+    position: absolute; inset-block-start: 5px; inset-inline-end: 6px;
+    min-width: 18px; height: 16px; padding: 0 5px; border-radius: 99px;
+    display: grid; place-items: center;
+    font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums;
+    background: var(--uno-surface-2); color: var(--uno-text-3);
+    transition: background-color var(--um-dur-2,160ms) var(--uno-ease,ease),
+                color var(--um-dur-2,160ms) var(--uno-ease,ease);
+  }
+  .rail .cat.is-active .cat-count{ background: var(--uno-brand); color: #fff; }
+
+  /* the rail scrolls on short screens; a soft edge says there is more, and only when there is */
+  .rail:not(.has-back){ -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 14px), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 14px), transparent 100%); }
+  .rail:not(.has-more){ -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 100%); }
+  .rail.has-back.has-more,
+  .rail:not(.has-back):not(.has-more){ -webkit-mask-image: none; mask-image: none; }
+}
+
+/* phone and tablet: the rail is a horizontal strip. The active chip is the one solid brand mark on
+   the screen, so the cashier can find their place in the strip at a glance while scanning. */
+@media (max-width: 1023px) {
+  /* no scroll snapping on this strip: it fights "keep the active chip in view", and a cashier
+     half-way through the list should not be pulled back to a snap point */
+  .rail{ scroll-behavior: smooth; }
+  .rail .rail-ind{ display: none; }
+  .rail .cat{ min-height: 44px; height: 44px; scroll-margin-inline: 10px; }
+  .rail .cat .cat-count{
+    position: static; min-width: 18px; height: 16px; padding: 0 5px; border-radius: 99px;
+    display: grid; place-items: center; font-size: 10px; font-weight: 800;
+    background: var(--uno-surface-2); color: var(--uno-text-3);
+  }
+  .rail .cat.is-active{ background: var(--uno-brand); color: #fff; border-color: transparent; }
+  .rail .cat.is-active .cat-count{ background: rgba(255,255,255,.22); color: #fff; }
+  .rail .cat.is-active .cat-ico{ color: #fff; }
+  .rail .cat.is-active::before{ display: none; }
+  .rail:not(.has-back){ -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%); }
+  .rail:not(.has-more){ -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 100%); }
+  .rail.has-back.has-more,
+  .rail:not(.has-back):not(.has-more){ -webkit-mask-image: none; mask-image: none; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .rail{ scroll-behavior: auto; }
+  .rail .rail-ind{ transition: none; }
+}
+
+/* ===== sheet exit (motion screen 5) =====
+   leaving is quicker than arriving, and the panel settles out in place: a close must not read as
+   an undo of the open. Paired with SHEET_EXIT_MS in pos.js. Kept out of the embedded pos.css layer
+   so that layer stays byte-identical to its source file (tests/till-css.test.js checks that). */
+/* leaving is quicker than arriving, and the panel settles out in place: a close must not
+   read as an undo of the open. Paired with SHEET_EXIT_MS in pos.js. */
+.sheet.is-closing {
+  opacity: 0;
+  transform: translateX(calc(var(--sheet-out, 24px) * .6));
+  pointer-events: none;
+  transition: opacity var(--um-dur-2) linear, transform var(--um-dur-2) var(--um-ease-leave);
+}
+.sheet.is-center.is-closing { transform: scale(.985); }
+
+/* ===== toast paint (motion screen 6) =====
+   the stack is rendered by assets/uno-motion.js into this same host, so the behaviour (three on
+   screen, action toasts kept, the leaving beat) is shared and only the paint lives here. Kept out of
+   the embedded pos.css layer so that layer stays byte-identical to its source (till-css checks it). */
+/* screen 6: the stack is rendered by assets/uno-motion.js into this same host, so the behaviour
+   (three on screen, action toasts kept, the leaving beat) is shared and only the paint lives here. */
+#toasts .um-toast {
+  width: 100%; min-height: 44px; padding: 8px 10px 8px 14px;
+  border-radius: var(--uno-radius);
+  background: var(--uno-surface-3); border: 1px solid var(--uno-line); color: var(--uno-text);
+  font-size: 13px; box-shadow: var(--uno-shadow-sheet);
+}
+#toasts .um-toast[data-tone=ok] { background: var(--uno-ok-soft); border-color: rgba(22, 163, 74, .35); color: var(--uno-ok-text); }
+#toasts .um-toast[data-tone=bad] { background: var(--uno-bad-soft); border-color: rgba(229, 72, 77, .35); color: var(--uno-bad-text); }
+#toasts .um-toast svg { flex: 0 0 auto; }
+#toasts .um-toast button {
+  margin-inline-start: auto; height: 30px; padding-inline: 10px; border-radius: 8px;
+  background: rgba(255, 255, 255, .08); color: inherit; font-size: 12px; font-weight: 700;
+  text-decoration: none; min-height: 30px;
+}
+

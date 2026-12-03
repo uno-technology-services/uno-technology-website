@@ -687,17 +687,75 @@ function renderTopbar() {
   el('searchInput').placeholder = T('ابحث بالاسم أو امسح باركود…', 'Search by name or scan a barcode…');
 }
 
+let railIndY = null;   /* where the active pill sat on the last render, so it can travel rather than jump */
+
 function renderRail() {
   const rail = el('rail');
   rail.innerHTML = DEMO_CATEGORIES.map((c) => {
     const count = c.id === 'all' ? state.products.length : state.products.filter((p) => p.cat === c.id).length;
     return `<button class="cat${state.category === c.id ? ' is-active' : ''}" data-act="cat" data-id="${c.id}"
       aria-pressed="${state.category === c.id}">
-      <span class="cat-count num">${count}</span>
+      <span class="cat-count num" aria-label="${count}">${count}</span>
       <span class="cat-ico" aria-hidden="true">${ico(CAT_ICON[c.id] || 'grid', 20)}</span>
-      <span>${esc(c[LANG])}</span>
+      <span class="cat-tx">${esc(c[LANG])}</span>
     </button>`;
-  }).join('');
+  }).join('') + '<i class="rail-ind" aria-hidden="true"></i>';
+  placeRailIndicator();
+  railKeepActiveInView();
+  railScrollCue();
+}
+
+/* the active category is the cashier's place in the list: it stays inside the visible strip, whether
+   that is a vertical rail on a short screen or the horizontal strip on a phone */
+function railKeepActiveInView() {
+  const rail = el('rail');
+  const active = rail && rail.querySelector('.cat.is-active');
+  if (!rail || !active) return;
+  /* scrollIntoView lets the browser do the RTL arithmetic: in a right-to-left strip scrollLeft runs
+     the other way, and computing the delta by hand put the active chip half off the edge. */
+  /* inline:center, not nearest - a half-visible chip counts as visible to 'nearest', which left the
+     active category cut off at the strip's edge */
+  try { active.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' }); }
+  catch (e) { active.scrollIntoView(false); }
+}
+
+/* One pill travels between categories instead of each one lighting up on its own: the rail reads as a
+   position in a list, which is what a cashier is doing when they switch category mid-sale. */
+function placeRailIndicator() {
+  const rail = el('rail');
+  const ind = rail && rail.querySelector('.rail-ind');
+  const active = rail && rail.querySelector('.cat.is-active');
+  if (!ind || !active) return;
+  /* the pill only exists on the vertical rail; below 1024 the strip marks itself with a solid chip */
+  if (getComputedStyle(rail).flexDirection === 'row') { railIndY = null; return; }
+  const y = active.offsetTop, h = active.offsetHeight;
+  const moved = railIndY !== null && Math.abs(railIndY - y) > 0.5;
+  ind.style.height = h + 'px';
+  if (moved) {
+    ind.style.transition = 'none';
+    ind.style.transform = 'translateY(' + railIndY + 'px)';
+    void ind.offsetHeight;                 /* commit the old position before travelling from it */
+    ind.style.transition = '';
+  }
+  ind.style.transform = 'translateY(' + y + 'px)';
+  railIndY = y;
+}
+
+/* the rail scrolls on short screens: say so at the edge that still has content, and keep the active
+   category in view when the selection changes from elsewhere (a scan, a deep link) */
+function railScrollCue() {
+  const rail = el('rail');
+  if (!rail) return;
+  const row = getComputedStyle(rail).flexDirection === 'row';
+  const more = row
+    ? rail.scrollWidth - rail.clientWidth - Math.abs(rail.scrollLeft)
+    : rail.scrollHeight - rail.clientHeight - Math.abs(rail.scrollTop);
+  rail.classList.toggle('has-more', more > 4);
+  rail.classList.toggle('has-back', (row ? rail.scrollLeft : rail.scrollTop) > 4);
+  if (!rail.dataset.cue) {
+    rail.dataset.cue = '1';
+    rail.addEventListener('scroll', railScrollCue, { passive: true });
+  }
 }
 
 function visibleProducts() {
