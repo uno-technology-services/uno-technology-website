@@ -751,6 +751,15 @@ kbd {
 }
 [dir="rtl"] .sheet { --sheet-out: -24px; }
 .sheet.is-open { transform: none; opacity: 1; pointer-events: auto; }
+/* leaving is quicker than arriving, and the panel settles out in place: a close must not
+   read as an undo of the open. Paired with SHEET_EXIT_MS in pos.js. */
+.sheet.is-closing {
+  opacity: 0;
+  transform: translateX(calc(var(--sheet-out, 24px) * .6));
+  pointer-events: none;
+  transition: opacity var(--um-dur-2) linear, transform var(--um-dur-2) var(--um-ease-leave);
+}
+.sheet.is-center.is-closing { transform: scale(.985); }
 
 .sheet.is-center {
   inset: 0;

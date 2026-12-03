@@ -1030,8 +1030,19 @@ function buzz(ms) {
 /* ------------------------------------------------------ 12. Sheet system */
 const SHEETS = {};   // registered by part 3
 
+/* the sheet system keeps one memory of where the open came from, so closing puts the
+   cursor back on the control that opened it instead of dropping focus on the page */
+let sheetSeq = 0, sheetReturnFocus = null;
+const SHEET_EXIT_MS = 180;   /* mirrors the leaving duration in pos-till.css */
+
+function canAnimateSheets() {
+  if (window.UnoMotion && UnoMotion.reduced) return !UnoMotion.reduced();
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 function openSheet(name, opts) {
   if (name === 'held' && !CFG.demo) loadHolds().then(() => { if (state.ui.sheet === 'held') refreshSheet(); });
+  if (!state.ui.sheet && document.activeElement && document.activeElement.focus) sheetReturnFocus = document.activeElement;
   state.ui.sheet = name;
   state.ui.sheetOpts = opts || {};
   mountSheet();
@@ -1043,10 +1054,25 @@ function openSheet(name, opts) {
 
 function closeSheet() {
   if (state.ui.sheet === 'receipt') state.ui.reprintN = 0;
+  const host = el('sheetHost');
+  const sheet = host.querySelector('.sheet');
+  const seq = ++sheetSeq;
+  const back = sheetReturnFocus;
   state.ui.sheet = null;
   state.ui.sheetOpts = null;
   el('scrim').classList.remove('is-open');
-  el('sheetHost').innerHTML = '';
+  if (sheet && canAnimateSheets()) {
+    /* leaving is quicker than arriving, and the panel settles out in place: a close
+       must not read as an undo of the open */
+    sheet.classList.remove('is-open');
+    sheet.classList.add('is-closing');
+    setTimeout(() => { if (seq === sheetSeq && !state.ui.sheet) host.innerHTML = ''; }, SHEET_EXIT_MS);
+  } else {
+    host.innerHTML = '';
+  }
+  if (back && back.isConnected && document.activeElement !== back) {
+    try { back.focus({ preventScroll: true }); } catch (e) {}
+  }
 }
 
 /* ------------------------------------------------ 12b. Hold to confirm
@@ -1075,6 +1101,7 @@ function mountSheet() {
   if (!def) return;
   const view = def(state.ui.sheetOpts || {});
   if (!view) { closeSheet(); return; }
+  sheetSeq++;
   el('sheetHost').innerHTML = `<section class="sheet${view.center ? ' is-center' : ''}${view.width ? '' : ''}" role="dialog" aria-modal="true"
       aria-labelledby="sheetTitle" ${view.width ? `style="width:min(${view.width}px,100vw)"` : ''}>
     <header class="sheet-head">
