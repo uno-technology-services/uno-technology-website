@@ -121,6 +121,12 @@ db.exec(fs.readFileSync(path.join(ROOT, 'staff_schema.sql'), 'utf8'));
   }
 }
 db.exec(fs.readFileSync(path.join(ROOT, 'staff_seed.sql'), 'utf8'));
+/* the admin sub-assistant: its conversations, its drafts and its idempotency keys (assist.html) */
+db.exec(fs.readFileSync(path.join(ROOT, 'assist_schema.sql'), 'utf8'));
+{
+  /* the assistant is a section of its own in the shell; an existing file has no grant for it yet */
+  for (const role of ['admin', 'manager']) db.prepare("insert or ignore into perm_registry(role,perm) values(?,'assistant.view')").run(role);
+}
 /* Upstream 0102 grants the admin the nine till keys. A database created before that line existed here
    has no pos_void at all, which made the void function unreachable for everyone. Add what is missing. */
 {
@@ -1273,6 +1279,11 @@ Object.assign(RPC, storeMod.R);
     db.prepare('update core_pos_settings set store_flat_shipping=50, store_flat_shipping_demo=1 where company_id=? and store_flat_shipping is null').run(COMPANY);
   }
 }
+/* the admin sub-assistant (assist.html): products with their opening stock, price edits, and
+   quote/invoice drafts. It reuses the same numbering, VAT and stock rules as the till by calling
+   issueDoc, so an invoice the assistant drafts is issued exactly like one from the cashier screen. */
+const assistMod = require('./assist')({ db, r2, uuid, nn, num, raise, hasPerm, audit, COMPANY, tx, stockMove, issueDoc, shopDay });
+Object.assign(RPC, assistMod.R);
 const hardening = require('./hardening').install({ db, r2, uuid, nn, num, raise, hasPerm, audit, COMPANY, tx });
 Object.assign(RPC, hardening.rpcs);
 /* The staff home strip (sales today, invoices, drawer cash) and the manager overview read two reports the local

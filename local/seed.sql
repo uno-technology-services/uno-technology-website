@@ -1,7 +1,7 @@
 -- UNO POS local seed: demo company data for the local build. All products are
 -- flagged is_demo=1. Users/roles/PIN are seeded by server.js (hashed at runtime).
 INSERT OR IGNORE INTO core_company(id,name_ar,name_en,phone,address,tax_id,commercial_reg,is_placeholder)
- VALUES(1,'أونو للخدمات التكنولوجية','Uno Technology Services','01505946321','فرشوط، قنا (بيانات تجريبية)','',NULL,1);
+ VALUES(1,'أونو للخدمات التكنولوجية','Uno Technology Services','01505946321','فرشوط، قنا','',NULL,1);
 INSERT OR IGNORE INTO core_tax_settings(id,vat_rate,vat_enabled,prices_include_vat) VALUES(1,14,1,1);
 
 INSERT OR IGNORE INTO core_branches(id,company_id,kind,name_ar,name_en,code,active) VALUES
