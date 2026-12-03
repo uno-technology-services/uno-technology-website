@@ -45,17 +45,20 @@ try{sl=localStorage.getItem("lang");st=localStorage.getItem("theme")}catch(e){}t
 /* ---------- shell ---------- */
 var PAGE=document.body.dataset.page||"home";
 function socials(cls){return (C.social||[]).filter(function(s){return s.url}).map(function(s){return '<a class="'+cls+'" href="'+esc(safeUrl(s.url))+'" target="_blank" rel="noopener">'+esc(s.name)+'</a>'}).join("")}
+function HX(){return {C:C,B:B,L:L,U:U,esc:esc,intl:intl,h:h,PAGE:PAGE,socials:function(){return socials("")},reveal:reveal,ptnLoad:ptnLoad,normPort:normPort,projRoute:projRoute}}
 function header(){
+  if(window.UNO3_R)return window.UNO3_R.header(HX());
   var N=C.nav, link=function(href,k,pg){return '<a href="'+href+'"'+(PAGE===pg?' class="act"':'')+'>'+B(N[k])+'</a>'};
   return '<header><div class="wrap nav"><a href="index.html" aria-label="'+L({ar:"الرئيسية",en:"Home"})+'"><img src="'+U(C.images.logoHeader)+'" alt="'+U(C.site.name.en)+'"></a><nav>'+
-  link("index.html","about","home_")+link("index.html#services","services","x")+link("tools.html","tools","tools")+'<a href="store2-home.html"'+(PAGE==="store"?' class="act"':"")+'>'+B({ar:"المتجر",en:"Store"})+"</a>"+link("blog.html","blog","blog")+link("team.html","team","team")+link("index.html#contact","contact","x")+
-  '</nav><div class="tools"><a class="hcta" href="index.html#request">'+B({ar:"ابدأ مشروعك",en:"Start a project"})+'</a><a class="icb" href="account.html" id="acct" aria-label="'+L({ar:"حسابي",en:"My account"})+'"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></a><button class="icb" id="theme" type="button" aria-label="'+L({ar:"تبديل الوضع الليلي",en:"Toggle dark mode"})+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg></button><button class="lang" id="lang" type="button" aria-label="Language / اللغة"><span class="ar">English</span><span class="en">\u0627\u0644\u0639\u0631\u0628\u064A\u0629</span></button><button class="icb" id="menu" type="button" aria-label="'+L({ar:"القائمة",en:"Menu"})+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>';
+  link("index.html","about","home_")+link("services.html","services","x")+link("tools.html","tools","tools")+'<a href="store2-home.html"'+(PAGE==="store"?' class="act"':"")+'>'+B({ar:"المتجر",en:"Store"})+"</a>"+link("blog.html","blog","blog")+link("team.html","team","team")+link("contact.html","contact","x")+
+  '</nav><div class="tools"><a class="hcta" href="contact.html#request">'+B({ar:"ابدأ مشروعك",en:"Start a project"})+'</a><a class="icb" href="account.html" id="acct" aria-label="'+L({ar:"حسابي",en:"My account"})+'"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></a><button class="icb" id="theme" type="button" aria-label="'+L({ar:"تبديل الوضع الليلي",en:"Toggle dark mode"})+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg></button><button class="lang" id="lang" type="button" aria-label="Language / اللغة"><span class="ar">English</span><span class="en">\u0627\u0644\u0639\u0631\u0628\u064A\u0629</span></button><button class="icb" id="menu" type="button" aria-label="'+L({ar:"القائمة",en:"Menu"})+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>';
 }
 function footer(){
+  if(window.UNO3_R)return window.UNO3_R.footer(HX());
   var k=C.contact||{},L2=function(h,t){return '<a href="'+h+'">'+B(t)+'</a>'};var L2H=function(h,t,k){return '<a href="'+h+'" data-pol="'+k+'" style="display:none">'+B(t)+'</a>'};
   var ct=[];if(k.phone)ct.push('<a href="tel:'+U(intl(k.phone))+'" dir="ltr">'+esc(k.phone)+'</a>');if(k.whatsapp)ct.push('<a href="https://wa.me/'+U(intl(k.whatsapp).replace("+",""))+'" target="_blank" rel="noopener">WhatsApp</a>');if(k.email)ct.push('<a href="mailto:'+U(k.email)+'" dir="ltr">'+esc(k.email)+'</a>');if(k.address&&(k.address.ar||k.address.en))ct.push('<div class="addr">'+B(k.address)+'</div>');
-  var sv=(C.services||[]).slice(0,7).map(function(x){return '<a href="index.html#services">'+B(x.t)+'</a>'}).join("");
-  var cta='<div class="fcta"><div class="wrap"><div class="fcta-in"><img src="assets/uno-pose-support.webp" alt="'+U(L({ar:"روبوت أونو",en:"Uno robot mascot"}))+'" width="84" height="84" loading="lazy"><div class="fcta-t"><b>'+B({ar:"عندك مشروع أو محتاج مساعدة تقنية؟",en:"Have a project or need tech help?"})+'</b><span>'+B({ar:"كلمنا ونرد عليك في أقرب وقت.",en:"Talk to us and we will get back to you."})+'</span></div><div class="fcta-b"><a class="btn" href="index.html#request">'+B({ar:"ابدأ مشروعك",en:"Start your project"})+'</a>'+(k.whatsapp?'<a class="btn ghost" href="https://wa.me/'+U(intl(k.whatsapp).replace("+",""))+'" target="_blank" rel="noopener">WhatsApp</a>':"")+(k.phone?'<a class="btn ghost" href="tel:'+U(intl(k.phone))+'">'+B({ar:"اتصل بنا",en:"Call us"})+'</a>':"")+'</div></div></div></div>';
+  var sv=(C.services||[]).slice(0,7).map(function(x){return '<a href="services.html">'+B(x.t)+'</a>'}).join("");
+  var cta='<div class="fcta"><div class="wrap"><div class="fcta-in"><img src="assets/uno-pose-support.webp" alt="'+U(L({ar:"روبوت أونو",en:"Uno robot mascot"}))+'" width="84" height="84" loading="lazy"><div class="fcta-t"><b>'+B({ar:"عندك مشروع أو محتاج مساعدة تقنية؟",en:"Have a project or need tech help?"})+'</b><span>'+B({ar:"كلمنا ونرد عليك في أقرب وقت.",en:"Talk to us and we will get back to you."})+'</span></div><div class="fcta-b"><a class="btn" href="contact.html#request">'+B({ar:"ابدأ مشروعك",en:"Start your project"})+'</a>'+(k.whatsapp?'<a class="btn ghost" href="https://wa.me/'+U(intl(k.whatsapp).replace("+",""))+'" target="_blank" rel="noopener">WhatsApp</a>':"")+(k.phone?'<a class="btn ghost" href="tel:'+U(intl(k.phone))+'">'+B({ar:"اتصل بنا",en:"Call us"})+'</a>':"")+'</div></div></div></div>';
   return cta+'<footer class="ft"><div class="wrap"><div class="fcols"><div class="fb"><img src="'+U(C.images.logoMark)+'" alt="أونو للخدمات التكنولوجية" data-alt-ar="أونو للخدمات التكنولوجية" data-alt-en="Uno Technology Services" width="56" height="56"><p>'+B(C.footer.text)+'</p><div class="fsoc">'+socials("fl")+'</div></div>'+
    '<div><h4>'+B({ar:"خدماتنا",en:"Services"})+'</h4>'+sv+'</div>'+
    '<div><h4>'+B({ar:"الموقع",en:"Site"})+'</h4>'+L2("index.html",{ar:"الرئيسية",en:"Home"})+L2("store2-home.html",{ar:"المتجر",en:"Store"})+L2("tools.html",{ar:"أدوات",en:"Tools"})+L2("team.html",{ar:"فريق القيادة",en:"Leadership"})+L2("blog.html",{ar:"المدونة",en:"Blog"})+L2("account.html",{ar:"حسابي",en:"My account"})+L2("privacy.html",{ar:"سياسة الخصوصية",en:"Privacy policy"})+L2H("policies.html",{ar:"سياسات المتجر",en:"Store policies"},"policies")+L2H("returns.html",{ar:"الاسترجاع",en:"Returns"},"returns")+L2H("warranty.html",{ar:"الضمان",en:"Warranty"},"warranty")+L2("order-tracking.html",{ar:"تتبع الطلب",en:"Order tracking"})+'</div>'+
@@ -65,9 +68,9 @@ function footer(){
 function shell(){
   var main=$("#app"); document.body.insertAdjacentHTML("afterbegin",header()); document.body.insertAdjacentHTML("beforeend",footer());
   $("#yr").textContent=new Date().getFullYear();$("#totop").onclick=function(){window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};
-  (function(){
+  if(window.UNO3_R){window.UNO3_R.shellInit(HX());}else (function(){
     var I={home:'<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',svc:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',store:'<path d="M3 4h2l2.5 11h10L20 8H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',tools:'<path d="M14.5 6.5a4 4 0 005 5L21 13l-8 8a2.1 2.1 0 01-3-3l8-8zM14.5 6.5a4 4 0 00-5.500-4l3 3-2 2-3-3a4 4 0 005 5.500"/>',contact:'<path d="M4 4h16v12H9l-5 5z"/>'};
-    var T=[["home","index.html",{ar:"الرئيسية",en:"Home"},"home"],["svc","index.html#services",{ar:"خدماتنا",en:"Services"},"services"],["store","store2-home.html",{ar:"المتجر",en:"Store"},"store"],["tools","tools.html",{ar:"أدوات",en:"Tools"},"tools"],["contact","index.html#contact",{ar:"تواصل",en:"Contact"},"contact"]];
+    var T=[["home","index.html",{ar:"الرئيسية",en:"Home"},"home"],["svc","services.html",{ar:"خدماتنا",en:"Services"},"services"],["store","store2-home.html",{ar:"المتجر",en:"Store"},"store"],["tools","tools.html",{ar:"أدوات",en:"Tools"},"tools"],["contact","contact.html",{ar:"تواصل",en:"Contact"},"contact"]];
     var cur=PAGE==="home"?"home":PAGE==="store"?"store":PAGE==="tools"?"tools":PAGE==="blog"?"":"";
     document.body.insertAdjacentHTML("beforeend",'<nav class="mbar" aria-label="App navigation">'+T.map(function(t){return '<a href="'+t[1]+'" data-k="'+t[3]+'"'+(cur===t[3]?' class="on" aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[t[0]]+'</svg><span>'+B(t[2])+'</span></a>'}).join("")+'</nav>');
     if(PAGE==="home"&&"IntersectionObserver" in window){var bar=$(".mbar"),mark=function(k){bar.querySelectorAll("a").forEach(function(a){var on=a.dataset.k===k;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})};
@@ -90,7 +93,7 @@ function contactItems(){
   if(k.address&&(k.address.ar||k.address.en))o.push('<div class="ci">\uD83D\uDCCD '+B(k.address)+'</div>');
   return o.join("");
 }
-function ctaBtn(){var k=C.contact; if(k.whatsapp)return 'https://wa.me/'+intl(k.whatsapp).replace("+",""); if(k.phone)return 'tel:'+intl(k.phone); return "index.html#contact"}
+function ctaBtn(){var k=C.contact; if(k.whatsapp)return 'https://wa.me/'+intl(k.whatsapp).replace("+",""); if(k.phone)return 'tel:'+intl(k.phone); return "contact.html"}
 
 /* ---------- home ---------- */
 function rtime(p){var t=String((p.body&&(p.body.en||p.body.ar))||"").replace(/<[^>]+>/g," ");var w=t.split(/\s+/).filter(Boolean).length;return Math.max(1,Math.round(w/200))}
@@ -367,13 +370,13 @@ function brain(text){
   function add(sc,r){if(sc>0)cands.push([sc,r])}
   var ch=C.chatbot;
   (ch.faqs||[]).forEach(function(f){add(score(qn,f.kw)?score(qn,f.kw)+0.5:0,{a:f.a,links:f.link?[{t:f.linkText||bi("افتح","Open"),u:f.link}]:[]})});
-  C.services.forEach(function(s){add(score(qn,s.kw||""),{a:ch.serviceAnswer,svc:s,links:[{t:bi("الخدمات","Services"),u:"index.html#services"}]})});
+  C.services.forEach(function(s){add(score(qn,s.kw||""),{a:ch.serviceAnswer,svc:s,links:[{t:bi("الخدمات","Services"),u:"services.html"}]})});
   C.blog.posts.forEach(function(p){if(p.published===false)return;add(score(qn,(p.kw||"")+","+p.title.ar+","+p.title.en)*0.9,{a:ch.articleAnswer,links:[{t:p.title,u:"blog-"+p.slug+".html"}]})});
   C.toolCards.forEach(function(t){add(score(qn,t.kw||""),{a:t.botAnswer||ch.toolAnswer,links:[{t:t.t,u:t.link}]})});
   add(score(qn,ch.contactKw||"")?score(qn,ch.contactKw||"")+0.4:0,{a:{ar:ch.contactAnswer.ar,en:ch.contactAnswer.en},contact:true,links:[]});
   add(score(qn,ch.greetKw||"")*0.6,{a:ch.greeting,links:[]});
   cands.sort(function(a,b){return b[0]-a[0]});
-  return cands.length?cands[0][1]:{a:ch.fallback,links:[{t:bi("تواصل معنا","Contact us"),u:"index.html#contact"},{t:bi("المدونة","Blog"),u:"blog.html"}]};
+  return cands.length?cands[0][1]:{a:ch.fallback,links:[{t:bi("تواصل معنا","Contact us"),u:"contact.html"},{t:bi("المدونة","Blog"),u:"blog.html"}]};
 }
 var chatOpen=false,chatInit=false;
 function chatUI(){
@@ -506,7 +509,7 @@ function micToggle(){var b=$("#ch-mic");if(REC){REC.mr.stop();return}
 
 function welcome(){var S=[{ar:"عايز أبدأ مشروع",en:"I want to start a project"},{ar:"أسأل عن منتج في المتجر",en:"Ask about a store product"},{ar:"محتاج عرض سعر كاميرات",en:"I need a CCTV quote"}];
   $("#ch-b").insertAdjacentHTML("beforeend",'<div class="ch-wel"><img src="assets/uno-avatar-256.webp" alt="'+U(L({ar:"أونو",en:"Uno"}))+'"><b>'+B({ar:"أهلاً بيك في أونو",en:"Welcome to Uno"})+'</b><p>'+B({ar:"أنا أونو، مساعدك الذكي. اسألني عن خدماتنا أو منتجات المتجر أو أي مشكلة تقنية.",en:"I'm Uno, your smart assistant. Ask me about our services, store products or any tech problem."})+'</p><div class="cw-sug">'+S.map(function(q,i){return '<button type="button" data-w="'+i+'">'+B(q)+'</button>'}).join("")+'</div><small>'+B({ar:"المساعد متاح ٢٤ ساعة والرد فوري",en:"The assistant is available 24/7 and replies instantly"})+'</small></div>');
-  $$("#ch-b .cw-sug button").forEach(function(b){b.onclick=function(){var w=+b.dataset.w,t=L(S[w]);user(t);setTimeout(function(){bot(w===0?{a:{ar:"تمام! املا نموذج طلب المشروع وقولنا فكرتك وفريقنا هيرد عليك. ولو حابب تتكلم مع حد دلوقتي، اضغط على الدعم المباشر تحت.",en:"Great! Fill in the project request form with your idea and our team will reply. If you would rather talk to someone now, use live support below."},links:[{t:bi("نموذج طلب مشروع","Project request form"),u:"index.html#request"}]}:brain(t))},300)}})}
+  $$("#ch-b .cw-sug button").forEach(function(b){b.onclick=function(){var w=+b.dataset.w,t=L(S[w]);user(t);setTimeout(function(){bot(w===0?{a:{ar:"تمام! املا نموذج طلب المشروع وقولنا فكرتك وفريقنا هيرد عليك. ولو حابب تتكلم مع حد دلوقتي، اضغط على الدعم المباشر تحت.",en:"Great! Fill in the project request form with your idea and our team will reply. If you would rather talk to someone now, use live support below."},links:[{t:bi("نموذج طلب مشروع","Project request form"),u:"contact.html#request"}]}:brain(t))},300)}})}
 function openChat(greetOnly,topic){
   if(!$("#chat"))return; $("#chat").classList.remove("out");$("#chat").hidden=false; chatOpen=true; $("#chat-fab").setAttribute("aria-expanded","true"); document.body.classList.add("chat-open"); vvFit(); $("#chat-fab").classList.add("hid");
   if(!chatInit){chatInit=true;welcome();quick();}
@@ -534,7 +537,7 @@ function wire(){ptnLoad();
   var T0=$("#theme");
   T0.onclick=function(){setTheme(h.dataset.theme==="dark"?"light":"dark")};
   $("#lang").onclick=function(){setLang(h.lang==="ar"?"en":"ar");[["header .nav>a[href='index.html']",{ar:"الرئيسية",en:"Home"}],["#acct",{ar:"حسابي",en:"My account"}],["#theme",{ar:"تبديل الوضع الليلي",en:"Toggle dark mode"}],["#menu",{ar:"القائمة",en:"Menu"}]].forEach(function(x){var e=document.querySelector(x[0]);if(e)e.setAttribute("aria-label",L(x[1]))});if(projOpen)projRoute();$("#ch-i")&&($("#ch-i").placeholder=L(C.chatbot.placeholder))};
-  var nv=$("nav");$("#menu").onclick=function(){nv.classList.toggle("open")};nv.onclick=function(){nv.classList.remove("open")};
+  var nv=$("nav"),mn=$("#menu");if(nv&&mn){mn.onclick=function(){nv.classList.toggle("open")};nv.onclick=function(){nv.classList.remove("open")}}
   document.body.insertAdjacentHTML("beforeend",'<button id="top-btn" aria-label="Top">\u2191</button>');
   var tb=$("#top-btn");tb.onclick=function(){scrollTo({top:0,behavior:"smooth"})};
   addEventListener("scroll",function(){tb.classList.toggle("show",scrollY>600)});
@@ -584,16 +587,15 @@ function projRoute(){normPort();
    +'<button type="button" class="btn alt" id="pj-share">'+B({ar:"مشاركة",en:"Share"})+'</button></div><p class="rq-st" id="pj-st" role="status"></p></div></div>';
   if(!el){el=document.createElement("div");el.id="proj";document.body.appendChild(el)}
   el.innerHTML=html;document.body.classList.add("proj-open");projOpen=true;
-  $("#pj-x").onclick=function(){if(history.length>1&&/^#project/.test(location.hash)){history.back()}else{location.hash="portfolio"}};
+  $("#pj-x").onclick=function(){if(history.length>1&&/^#project/.test(location.hash)){history.back()}else{history.replaceState(null,"",location.pathname+location.search);projRoute()}};
   el.onclick=function(e){if(e.target===el)$("#pj-x").click()};
   $("#pj-share").onclick=function(){var t=L(pr.t)+" | Uno Technology",st=$("#pj-st");
     if(navigator.share){navigator.share({title:t,url:url}).catch(function(){})}
     else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){st.textContent=lg==="ar"?"تم نسخ الرابط":"Link copied"})}else{st.textContent=url}};
-  $("#pj-req").onclick=function(){var f=$("#rq");history.replaceState(null,"","#request");projRoute();
-    if(f){var s2=f.querySelector("select[name=service]");if(s2&&sv)s2.value=sv.t.en;var ms=f.querySelector("textarea");if(ms&&!ms.value)ms.value=(lg==="ar"?"عايز مشروع مشابه لـ: ":"I'd like a project similar to: ")+L(pr.t);$("#request").scrollIntoView()}};
+  $("#pj-req").onclick=function(){location.href="contact.html?svc="+encodeURIComponent(sv?sv.t.en:"")+"&msg="+encodeURIComponent((lg==="ar"?"عايز مشروع مشابه لـ: ":"I'd like a project similar to: ")+L(pr.t))+"#request"};
   var xb=$("#pj-x");xb&&xb.focus();
 }
-window.addEventListener("hashchange",function(){if(PAGE==="home")projRoute()});
+window.addEventListener("hashchange",function(){if(PAGE==="home"||PAGE==="projects")projRoute()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&projOpen){var b=$("#pj-x");b&&b.click()}});
 
 /* ---------- voice call (browser speech recognition + synthesis + chat function) ---------- */
@@ -700,7 +702,7 @@ function vcAct(a){
   var c=$("#vc-act");if(!c)return;c.innerHTML="";if(!a||!a.type||a.type==="none")return;
   var k=C.contact||{},ph=intl(k.phone||k.whatsapp||""),wa=intl(k.whatsapp||k.phone||"").replace("+",""),b=document.createElement("button");b.type="button";b.className="vc-actb";
   if(a.type==="request"){var sv=(C.services||[]).filter(function(x){return x.t.en===a.service})[0];b.textContent=vcT("افتح نموذج الطلب","Open the request form")+(sv?" · "+L(sv.t):"");
-    b.onclick=function(){vcEnd();setTimeout(function(){if(PAGE!=="home"){location.href="index.html#request";return}var f=$("#rq");if(f){var s2=f.querySelector("select[name=service]");if(s2&&sv)s2.value=sv.t.en;var ms=f.querySelector("textarea");if(ms&&!ms.value&&sv)ms.value=(h.lang==="ar"?"عايز أطلب: ":"I'd like to request: ")+L(sv.t);$("#request").scrollIntoView({behavior:"smooth"})}},350)}}
+    b.onclick=function(){vcEnd();setTimeout(function(){if(PAGE!=="contact"){location.href="contact.html#request";return}var f=$("#rq");if(f){var s2=f.querySelector("select[name=service]");if(s2&&sv)s2.value=sv.t.en;var ms=f.querySelector("textarea");if(ms&&!ms.value&&sv)ms.value=(h.lang==="ar"?"عايز أطلب: ":"I'd like to request: ")+L(sv.t);$("#request").scrollIntoView({behavior:"smooth"})}},350)}}
   else if(a.type==="whatsapp"){b.textContent=vcT("كلمنا على واتساب","Chat on WhatsApp");b.onclick=function(){window.open("https://wa.me/"+wa,"_blank","noopener")}}
   else if(a.type==="call"){b.textContent=vcT("اتصل بينا","Call us");b.onclick=function(){location.href="tel:"+ph}}
   else return;
@@ -870,7 +872,7 @@ function teamPage(){
 }
 function boot(){
   shell(); setLang(q||sl||C.site.defaultLang||"ar");
-  if(PAGE==="home")home(); else if(PAGE==="blog")blog(); else if(PAGE==="tools")tools(); else if(PAGE==="store")store(); else if(PAGE==="account")account(); else if(PAGE==="privacy")privacy(); else if(PAGE==="team")teamPage();
+  if(window.UNO3_R&&window.UNO3_R.pages[PAGE]){window.UNO3_R.pages[PAGE](HX())} else if(PAGE==="home")home(); else if(PAGE==="blog")blog(); else if(PAGE==="tools")tools(); else if(PAGE==="store")store(); else if(PAGE==="account")account(); else if(PAGE==="privacy")privacy(); else if(PAGE==="team")teamPage();
   if(PAGE==="home"||PAGE==="blog"||PAGE==="tools"||PAGE==="store"){var ad=document.createElement("script");ad.src="assets/ads.js?v=20261127j";document.body.appendChild(ad)}
   chatUI(); wire(); (function(){var b=$("#mb-chat");if(b)b.onclick=function(){openChat()}})();
   setTheme(st||"light");
