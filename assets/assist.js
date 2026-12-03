@@ -560,31 +560,29 @@
     return null;
   }
 
+  /* The sheet itself lives in assist-print.js so the page and the CLI that
+     answers WhatsApp requests print the same document. */
+  function ensurePrintCss() {
+    if (document.getElementById('asPrintCss')) return;
+    var st = document.createElement('style');
+    st.id = 'asPrintCss';
+    st.textContent = '@media print{' + UnoAssistPrint.CSS + '}';
+    document.head.appendChild(st);
+  }
+
   function printDoc(docId) {
     var d = findDoc(docId);
     if (!d) return;
     var co = (S.company && S.company.company) || {};
-    var kindAr = d.kind === 'quote' ? t('عرض سعر', 'QUOTATION') : t('فاتورة', 'INVOICE');
-    var rows = (d.lines || []).map(function (l) {
-      return '<tr><td>' + esc(l.description || l.name || '') + '</td><td>' + num(l.qty) + '</td><td>' + money(l.unit_price) + '</td><td>' + money((Number(l.qty) || 0) * (Number(l.unit_price) || 0)) + '</td></tr>';
-    }).join('');
-    var tot = d.totals || {};
-    $('#asPrint').innerHTML =
-      '<div class="ph"><div class="k">' +
-        '<div>' + esc(t('رقم', 'No.')) + ': ' + esc(d.number || t('مسودة', 'draft')) + '</div>' +
-        '<div>' + esc(t('التاريخ', 'Date')) + ': ' + esc(d.date || new Date().toISOString().slice(0, 10)) + '</div>' +
-        '<div>' + esc(t('العميل', 'Customer')) + ': ' + esc(d.customer || '') + (d.phone ? ' · ' + esc(d.phone) : '') + '</div></div>' +
-        '<div class="co"><b>' + esc(co.name_ar || 'أونو للخدمات التكنولوجية') + '</b>' +
-        '<span>' + esc(co.phone || '01505946321') + '</span>' +
-        (co.address ? '<span>' + esc(co.address) + '</span>' : '') +
-        (co.tax_id ? '<span>' + esc(t('الرقم الضريبي', 'Tax no.')) + ': ' + esc(co.tax_id) + '</span>' : '') + '</div></div>' +
-      '<h1>' + esc(kindAr) + '</h1>' +
-      '<table><thead><tr><th>' + esc(t('الصنف', 'Item')) + '</th><th>' + esc(t('الكمية', 'Qty')) + '</th><th>' + esc(t('السعر', 'Price')) + '</th><th>' + esc(t('الإجمالي', 'Amount')) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<div class="tot"><div><span>' + esc(t('قبل الخصم', 'Subtotal')) + '</span><b>' + money(tot.subtotal) + '</b></div>' +
-      (Number(tot.discount) > 0 ? '<div><span>' + esc(t('الخصم', 'Discount')) + '</span><b>- ' + money(tot.discount) + '</b></div>' : '') +
-      '<div><span>' + esc(t('ض.ق.م', 'VAT')) + '</span><b>' + money(tot.tax) + '</b></div>' +
-      '<div class="big"><span>' + esc(t('الإجمالي', 'Total')) + '</span><b>' + money(tot.total) + '</b></div></div>' +
-      '<div class="ft">' + esc(t('صدر من مساعد أونو — أونو للخدمات التكنولوجية', 'Issued from the Uno assistant — Uno Technology Services')) + '</div>';
+    ensurePrintCss();
+    $('#asPrint').innerHTML = UnoAssistPrint.body(d, co, {
+      quote: t('عرض سعر', 'QUOTATION'), invoice: t('فاتورة', 'INVOICE'),
+      no: t('رقم', 'No.'), date: t('التاريخ', 'Date'), customer: t('العميل', 'Customer'),
+      item: t('الصنف', 'Item'), qty: t('الكمية', 'Qty'), price: t('السعر', 'Price'), amount: t('الإجمالي', 'Amount'),
+      subtotal: t('قبل الخصم', 'Subtotal'), discount: t('الخصم', 'Discount'), vat: t('ض.ق.م', 'VAT'), total: t('الإجمالي', 'Total'),
+      taxId: t('الرقم الضريبي', 'Tax no.'),
+      footer: t('صدر من مساعد أونو — أونو للخدمات التكنولوجية', 'Issued from the Uno assistant — Uno Technology Services')
+    });
     document.body.classList.add('as-printing');
     var done = function () { document.body.classList.remove('as-printing'); G.removeEventListener('afterprint', done); };
     G.addEventListener('afterprint', done);

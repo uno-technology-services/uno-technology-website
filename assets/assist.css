@@ -235,17 +235,5 @@ body { background: var(--uno-bg, #FAF9F7); }
   body.as-printing { display: block !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
   body.as-printing > *:not(.as-print) { display: none !important; }
   body.as-printing .as-print { display: block; width: 100%; max-width: 100%; color: #000; background: #fff; font-family: Alexandria, "Segoe UI", sans-serif; }
-  .as-print .ph { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #F65A00; padding-bottom: 10px; }
-  .as-print .ph .co { text-align: end; }
-  .as-print .ph .co b { font-size: 18px; display: block; }
-  .as-print .ph .co span { font-size: 12px; color: #444; display: block; }
-  .as-print .ph .k { font-size: 12px; line-height: 1.8; }
-  .as-print h1 { font-size: 20px; margin: 14px 0 4px; }
-  .as-print table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
-  .as-print th, .as-print td { border-bottom: 1px solid #ddd; padding: 8px; text-align: start; }
-  .as-print th { background: #FAF9F7; font-size: 12px; }
-  .as-print .tot { margin-top: 14px; margin-inline-start: auto; width: 260px; font-size: 13px; }
-  .as-print .tot div { display: flex; justify-content: space-between; padding: 4px 0; }
-  .as-print .tot .big { border-top: 2px solid #F65A00; font-weight: 800; font-size: 15px; margin-top: 4px; padding-top: 6px; }
-  .as-print .ft { margin-top: 26px; font-size: 11px; color: #555; border-top: 1px solid #eee; padding-top: 8px; }
+  /* the sheet rules live in assets/assist-print.js (shared with the CLI) */
 }

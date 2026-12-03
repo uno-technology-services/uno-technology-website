@@ -158,7 +158,16 @@
     var mBar = take(new RegExp('(?:باركود|barcode)\\s*[:=]?\\s*(\\d{6,14})'));
     if (mBar) item.barcode = mBar[1];
 
-    UNIT_WORDS.forEach(function (u) { if (item.unit === 'unit' && take(u[0])) item.unit = u[1]; });
+    /* a unit word only names the unit when it stands alone: in «أرز 1كجم» the
+       كجم belongs to the name, and taking it would leave a dangling "1" */
+    UNIT_WORDS.forEach(function (u) {
+      if (item.unit !== 'unit') return;
+      var m = u[0].exec(f);
+      if (!m) return;
+      if (/\d\s*$/.test(f.slice(0, m.index))) return;
+      used.push([m.index, m.index + m[0].length]);
+      item.unit = u[1];
+    });
 
     var rest = stripRanges(p.base, used);
 
@@ -284,7 +293,7 @@
       var m = CUSTOMER_RE[i].exec(f);
       if (m) {
         var at = m.index + m[0].indexOf(m[1]);
-        customer.name = tidyName(base.slice(at, at + m[1].length));
+        customer.name = tidyName(base.slice(at, at + m[1].length).split(/[:：،,]/)[0]);
         custRange = [m.index, m.index + m[0].length];
         break;
       }
@@ -298,13 +307,21 @@
     if (dPct) discount = { type: 'percent', value: n(dPct[1]) };
     else if (dAmt) discount = { type: 'amount', value: n(dAmt[1]) };
 
-    var rest = base;
-    if (custRange) rest = base.slice(0, custRange[0]) + ' ' + base.slice(custRange[1]);
+    /* «فاتورة لأحمد محمود: أرز 2، زيت 1» - everything before the colon is the
+       header, everything after it is the item list. Without a colon fall back
+       to removing the customer and cutting at the lines marker. */
+    var rest;
+    var colon = /[:：]/.exec(base);
+    if (colon) {
+      rest = base.slice(colon.index + 1);
+    } else {
+      rest = base;
+      if (custRange) rest = base.slice(0, custRange[0]) + ' ' + base.slice(custRange[1]);
+      var cut = LINES_MARK.exec(fold(rest));
+      if (cut) rest = rest.slice(cut.index + cut[0].length);
+    }
     if (phone) rest = rest.replace(phone[0], ' ');
     if (dAmt) rest = rest.replace(dAmt[0], ' ');
-    var cut = LINES_MARK.exec(fold(rest));
-    if (cut) rest = rest.slice(cut.index + cut[0].length);
-    else { var colon = /[:：]/.exec(rest); if (colon) rest = rest.slice(colon.index + 1); }
     splitItems(rest).forEach(function (s) {
       var l = parseLine(s);
       if (!l.name) return;
