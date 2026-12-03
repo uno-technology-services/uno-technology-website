@@ -992,28 +992,27 @@ function restoreCart() {
 /* ----------------------------------------------------------- 11. Toasts */
 function toast(msg, kind, ms, action) {
   const host = el('toasts');
-  /* keep the stack short: at most three visible. A new toast past the cap retires the oldest one
-     that carries no action button, so an undo the cashier may still need is never pulled away. */
-  const MAX_TOASTS = 3;
-  const shown = Array.from(host.children);
-  if (shown.length >= MAX_TOASTS) {
-    const old = shown.find((n) => !n.querySelector('.t-act'));
-    if (old) old.remove();
+  if (!(window.UnoMotion && UnoMotion.toast)) {
+    /* the runtime ships with the page; if it ever fails to load the message still has to land */
+    const n = document.createElement('div');
+    n.className = 'toast' + (kind ? ' is-' + kind : '');
+    n.textContent = msg;
+    host.appendChild(n);
+    setTimeout(() => n.remove(), ms || 3000);
+    return;
   }
-  const node = document.createElement('div');
-  node.className = 'toast' + (kind ? ' is-' + kind : '');
-  node.innerHTML = `<span class="t-ico" aria-hidden="true">${kind === 'ok' ? ico('check', 16) : kind === 'bad' ? ico('alert', 16) : ico('info', 16)}</span>
-    <span>${esc(msg)}</span>`;
-  if (action) {
-    const b = document.createElement('button');
-    b.className = 't-act';
-    b.textContent = action.label;
-    b.onclick = () => { action.fn(); node.remove(); };
-    node.appendChild(b);
-  }
-  host.appendChild(node);
-  const life = ms || (kind === 'bad' ? 4200 : 2400);
-  setTimeout(() => { node.style.opacity = '0'; node.style.transition = 'opacity 160ms linear'; setTimeout(() => node.remove(), 200); }, life);
+  /* Behaviour lives in the shared layer (assets/uno-motion.js): three on screen, action toasts never
+     auto-retired, the leaving beat. The till keeps its own host, so its placement rules still apply,
+     and its own paint in pos-till.css. Lives: 2400ms plain, 4200ms for a failure. */
+  const opts = {
+    text: msg,
+    tone: kind === 'ok' ? 'ok' : kind === 'bad' ? 'bad' : null,
+    icon: true,
+    mount: host,
+    timeout: ms || (kind === 'bad' ? 4200 : 2400)
+  };
+  if (action) { opts.action = action.fn; opts.label = action.label; }
+  return UnoMotion.toast(opts);
 }
 
 function announce(text) {

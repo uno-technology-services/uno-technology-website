@@ -52,7 +52,9 @@
      placement is 'bottom' unless a screen asks for 'top'. The till stacks from the top on the cart
      side, where the thumb and the checkout button live, so the stack has to be able to sit there. */
   var stacks = {};
-  function ensureStack(place) {
+  function ensureStack(place, mount) {
+    /* a screen with its own container (and its own breakpoints) hands it in and keeps its rules */
+    if (mount && mount.nodeType === 1) return mount;
     var key = place === 'top' ? 'top' : 'bottom';
     var host = stacks[key];
     if (host && document.body.contains(host)) return host;
@@ -67,9 +69,17 @@
   }
   function toast(o) {
     o = o || {};
-    var host = ensureStack(o.placement);
-    var plain = host.querySelectorAll('.um-toast:not([data-action])');
-    if (plain.length >= 3) drop(plain[0]);
+    var host = ensureStack(o.placement, o.mount);
+    /* at most three on screen at once. A fourth retires the oldest toast that carries no action,
+       so an undo the cashier may still need is never pulled away - and a stack of nothing but
+       action toasts is left alone rather than thinned. */
+    function live() {
+      return Array.prototype.filter.call(host.children, function (n) { return !n._gone; });
+    }
+    var shown = live();
+    for (var i = 0; i < shown.length && live().length >= 3; i++) {
+      if (!shown[i].hasAttribute('data-action')) drop(shown[i]);
+    }
     var t = document.createElement('div');
     t.className = 'um-toast';
     if (o.tone) t.setAttribute('data-tone', o.tone);
