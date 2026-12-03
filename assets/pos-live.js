@@ -233,7 +233,7 @@
           rpc('print_defaults_get').catch(function () { return null; }),
           /* appended last on purpose: the positions above are read by index all over this file, so a
              new read joins the batch at the end (the reorder point for the stock bar) */
-          get('core_item_settings?select=product_id,min_qty').catch(function () { return []; })
+          get('core_item_settings?select=product_id,min_qty,max_qty').catch(function () { return []; })
         ]);
       }).then(function (r) {
         var role = (r[0][0] && r[0][0].active !== false) ? r[0][0].role : 'cashier'; L.role = role;
@@ -251,7 +251,7 @@
         r[2].forEach(function (c) { DEMO_CATEGORIES.push({ id: c.id, ar: c.name_ar || c.name_en, en: c.name_en || c.name_ar }); });
         var stock = {}; r[4].forEach(function (s) { if (!L.wh || s.warehouse_id === L.wh) stock[s.product_id] = (stock[s.product_id] || 0) + Number(s.qty); });
         var UN = {}; (r[6] || []).forEach(function (u) { UN[u.product_id] = u; });
-        var MIN = {}; (r[9] || []).forEach(function (x) { MIN[x.product_id] = Number(x.min_qty) || 0; });
+        var MIN = {}, MAX = {}; (r[9] || []).forEach(function (x) { MIN[x.product_id] = Number(x.min_qty) || 0; MAX[x.product_id] = Number(x.max_qty) || 0; });
         /* pos-fix v6 BEGIN: category name rides on mono after a bar; pos-fix.js turns it into a tile icon */ var CATN = {}; r[2].forEach(function (c) { CATN[c.id] = (c.name_en || '') + ' ' + (c.name_ar || ''); }); /* pos-fix v6 END */
         state.products = r[3].map(function (p) {
           var u = UN[p.id], ms = !!(u && u.sold_by && u.sold_by !== 'unit'), tag = p.is_demo ? ' (تجريبي)' : '';

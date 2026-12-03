@@ -345,6 +345,35 @@
     }).catch(function (err) { box.innerHTML = ui.banner({ tone: 'bad', icon: 'alert', text: err.message }); });
   }
 
+
+  /* Stock limits: the two numbers the bar reads, edited where the item lives rather than in a global
+     settings screen. The minimum sets the warning colour; the shelf top sets the percentage. A shelf top
+     that is not above the minimum is refused here as well as on the server. */
+  function stockLimitsCard(p) {
+    var ar = U.state.lang === 'ar';
+    return ui.card({ title: ar ? 'حدود المخزون' : 'Stock limits',
+      sub: ar ? 'الحد الأدنى يحدد لون الشريط، وسقف المخزون يحدد نسبته' : 'The reorder point sets the warning colour, the shelf top sets the percentage',
+      body: '<div class="form-grid">' +
+        '<div>' + ui.field({ label: ar ? 'حد إعادة الطلب' : 'Reorder point', type: 'number', id: 'sl-min', value: p.min || 0, step: 'any', min: '0' }) + '</div>' +
+        '<div>' + ui.field({ label: ar ? 'سقف المخزون' : 'Shelf top', type: 'number', id: 'sl-max', value: p.max || 0, step: 'any', min: '0' }) + '</div></div>' +
+        '<div id="sl-error"></div>' +
+        '<div style="margin-top:12px">' + ui.btn(ar ? 'حفظ الحدود' : 'Save limits', { act: 'save-stock-limits', kind: 'primary' }) + '</div>' });
+  }
+
+  function saveStockLimits(ctx) {
+    var ar = U.state.lang === 'ar';
+    var root = document.querySelector('.uerp'), box = root.querySelector('#sl-error');
+    var p = (ctx.data || {}).product || {};
+    var min = Number(root.querySelector('#sl-min').value || 0), max = Number(root.querySelector('#sl-max').value || 0);
+    if (max > 0 && max <= min) {
+      box.innerHTML = ui.banner({ tone: 'bad', icon: 'alert', text: ar ? 'سقف المخزون لازم يكون أكبر من حد إعادة الطلب، وإلا مش هيمسك تعبئة.' : 'The shelf top has to be above the reorder point, otherwise it cannot hold a restock.' });
+      return;
+    }
+    U.api.call('erp_item_settings_set', { product_id: p.id, sku: p.sku, min: min, max: max, cost: p.cost || 0, vat: p.vat || 0, allow_negative: !!p.allow_negative, unit: p.unit })
+      .then(function () { ui.toast(ar ? 'تم حفظ حدود المخزون' : 'Stock limits saved', 'ok'); U.refresh(); })
+      .catch(function (err) { box.innerHTML = ui.banner({ tone: 'bad', icon: 'alert', text: err.message }); });
+  }
+
   function viewItem(ctx, data) {
     var p = data.product;
     var moves = data.movements || [];
@@ -395,6 +424,7 @@
         body: '<div class="kv"><span class="k">' + esc(U.state.lang === 'ar' ? 'الوحدة' : 'Unit') + '</span><span class="v">' + esc(L(U.state.meta.units[p.unit] || { ar: p.unit, en: p.unit })) + '</span></div>' +
           '<div class="kv"><span class="k">' + esc(U.state.lang === 'ar' ? 'سعر البيع' : 'Sale price') + '</span><span class="v num">' + esc(fmt.money(p.price)) + ' ' + cur() + '</span></div>' +
           '<div class="kv"><span class="k">' + esc(U.state.lang === 'ar' ? 'الحد الأدنى' : 'Minimum level') + '</span><span class="v num">' + esc(fmt.qty(p.min)) + '</span></div>' +
+          '<div class="kv"><span class="k">' + esc(U.state.lang === 'ar' ? 'سقف المخزون' : 'Shelf top') + '</span><span class="v num">' + (p.max ? esc(fmt.qty(p.max)) : esc(U.state.lang === 'ar' ? 'غير محدد' : 'Not set')) + '</span></div>' +
           '<div class="kv"><span class="k">' + esc(U.state.lang === 'ar' ? 'ضريبة القيمة المضافة' : 'VAT') + '</span><span class="v num">' + esc(p.vat + '%') + '</span></div>' +
           '<div class="kv"><span class="k">' + esc(U.state.lang === 'ar' ? 'السماح برصيد سالب' : 'Negative stock allowed') + '</span><span class="v">' +
           (p.allow_negative ? esc(U.state.lang === 'ar' ? 'نعم' : 'Yes') : esc(U.state.lang === 'ar' ? 'لا — ممنوع' : 'No — blocked')) + '</span></div>' +
@@ -404,6 +434,7 @@
       '</div>' +
 
       saleModeCard(p, data.sale_mode) +
+      stockLimitsCard(p) +
       ui.card({ title: U.state.lang === 'ar' ? 'آخر الحركات' : 'Recent movements', sub: U.state.lang === 'ar' ? 'أحدث 40 حركة' : 'Latest 40 movements', flush: true,
         body: ui.table({ cols: cols, rows: moves, empty: ui.empty({ title: t('app.empty'), icon: 'layers' }) }) });
   }
@@ -654,6 +685,7 @@
     'clear-asof': function (ctx) { ctx.filters.as_of = ''; ctx.reload(); },
     'open-move': function (ctx) { openMoveSheet(ctx); },
     'save-sale-mode': function (ctx) { saveSaleMode(ctx); },
+    'save-stock-limits': function (ctx) { saveStockLimits(ctx); },
     'submit-move': function (ctx) { submitMove(ctx); },
     'close-sheet': function () { var el = document.querySelector('.uerp [data-ovl="move"]'); if (el) el.remove(); },
     'export-ledger': function (ctx) {

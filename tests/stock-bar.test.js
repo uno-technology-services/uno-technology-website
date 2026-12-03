@@ -59,7 +59,7 @@ const css = fs.readFileSync(path.join(R, 'assets/uno-stock.css'), 'utf8');
 const tillCss = fs.readFileSync(path.join(R, 'assets/pos-till.css'), 'utf8');
 const sw = fs.readFileSync(path.join(R, 'sw.js'), 'utf8');
 ok('the till loads the component before pos.js', html.indexOf('assets/uno-stock.js') > 0 && html.indexOf('assets/uno-stock.js') < html.indexOf('assets/pos.js'));
-ok('the tile reads the product thresholds', /UnoStock\.of\(p\.stock, minQ\)/.test(js) && /UnoStock\.bar\(p\.stock, minQ/.test(js));
+ok('the tile reads the product thresholds', /UnoStock\.of\(p\.stock, minQ, maxQ\)/.test(js) && /UnoStock\.bar\(p\.stock, minQ, maxQ/.test(js));
 ok('the fixed "under 10" rule is gone', !/p\.stock <= 10/.test(js));
 ok('weighted stock is compared in its own unit', /p\.weighted \? \(Number\(p\.min\) \|\| 0\) \* 1000/.test(js));
 ok('the catalogue carries the reorder point', /core_item_settings\?select=product_id,min_qty/.test(live) && /min: MIN\[p\.id\] \|\| 0/.test(live));
@@ -74,4 +74,16 @@ const erp = fs.readFileSync(path.join(R, 'erp.html'), 'utf8');
 const inv = fs.readFileSync(path.join(R, 'assets/erp-inventory.js'), 'utf8');
 ok('the ERP page loads the same reading', erp.includes('assets/uno-stock.js') && erp.includes('assets/uno-stock.css'));
 ok('the balances table uses it instead of a bare pill', /stockCell\(r\)/.test(inv) && !/key: 'status', label: t\('app\.status'\)/.test(inv));
+/* the shelf top is a real field now: schema, item settings, balances and the till all carry it */
+const schema = fs.readFileSync(path.join(R, 'local/schema.sql'), 'utf8');
+const server = fs.readFileSync(path.join(R, 'local/server.js'), 'utf8');
+ok('the catalogue stores a shelf top', /max_qty REAL NOT NULL DEFAULT 0/.test(schema));
+ok('an existing database file gets the column added', /alter table core_item_settings add column max_qty/.test(server));
+ok('the item settings RPC writes the shelf top', /set sku=\?,min_qty=\?,max_qty=\?/.test(server) && /given\(p\.max\)/.test(server));
+ok('a shelf top at or below the reorder point is refused', /max <= min\) raise/.test(server));
+ok('the balances RPC returns the shelf top', /max_qty: s\.max_qty \|\| 0/.test(server));
+ok('the till catalogue carries the shelf top', /max: s\.max_qty \|\| 0/.test(server) && /product_id,min_qty,max_qty/.test(live));
+ok('the till hands the shelf top to the bar', /UnoStock\.of\(p\.stock, minQ, maxQ\)/.test(js) && /UnoStock\.bar\(p\.stock, minQ, maxQ/.test(js));
+ok('the item screen edits both limits', /id: 'sl-min'/.test(inv) && /id: 'sl-max'/.test(inv) && /save-stock-limits/.test(inv));
+
 console.log('== stock bar: ' + pass + ' passed, ' + fail + ' failed ==');
