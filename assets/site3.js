@@ -129,7 +129,7 @@ function reveal(H){H.reveal();setTimeout(function(){[].forEach.call(document.que
 
 /* old in-page links from the single-page days */
 function legacyRedirect(){
-  var hsh=location.hash||"",map={"#services":"services.html","#request":"contact.html#request","#contact":"contact.html","#about":"about.html","#portfolio":"projects.html","#faq":"contact.html#faq","#founder":"team.html"};
+  var hsh=location.hash||"";if(/^#svc-\d+$/.test(hsh)&&H.PAGE==="home"){location.replace("services.html"+hsh);return true}var map={"#services":"services.html","#request":"contact.html#request","#contact":"contact.html","#about":"about.html","#portfolio":"projects.html","#faq":"contact.html#faq","#founder":"team.html"};
   if(/^#project\//.test(hsh)){location.replace("projects.html"+hsh);return true}
   if(map[hsh]){location.replace(map[hsh]);return true}
   return false;
@@ -266,7 +266,7 @@ R.pages.contact=function(H){
   var f=document.getElementById("rq"),cfg=window.UNO_CFG;
   if(preSvc){var sel=f.querySelector("select[name=service]");if(sel)sel.value=preSvc}
   if(preMsg){f.querySelector("textarea").value=preMsg}
-  function txt(){var d=new FormData(f);return L(F.wamsg)+" "+d.get("service")+(d.get("msg")?"\n"+d.get("msg"):"")+"\n"+(d.get("name")||"")+" "+(d.get("phone")||"")}
+  function txt(){var d=new FormData(f);var so=f.querySelector("select[name=service]"),sl=so&&so.selectedOptions[0]?so.selectedOptions[0].textContent:d.get("service");return L(F.wamsg)+" "+sl+(d.get("msg")?"\n"+d.get("msg"):"")+"\n"+(d.get("name")||"")+" "+(d.get("phone")||"")}
   function wa(){var n=intl(k.whatsapp||k.phone).replace("+","");return "https://wa.me/"+n+"?text="+encodeURIComponent(txt())}
   var a=document.getElementById("rq-wa");try{a.href=wa()}catch(e){}a.onclick=function(){a.href=wa()};
   f.onsubmit=function(e){e.preventDefault();var st=document.getElementById("rq-st"),d=new FormData(f);

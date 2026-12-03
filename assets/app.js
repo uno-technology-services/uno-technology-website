@@ -37,7 +37,7 @@ function applyTheme(){
 applyTheme();
 
 /* ---------- lang / theme state ---------- */
-function setLang(l){h.lang=l;h.dir=l==="ar"?"rtl":"ltr";try{$$(".rq option[data-ar]").forEach(function(o){o.textContent=l==="en"?o.dataset.en:o.dataset.ar})}catch(e){}try{localStorage.setItem("lang",l)}catch(e){}; document.title=L(C.site.title); }
+function setLang(l){h.lang=l;h.dir=l==="ar"?"rtl":"ltr";try{$$("option[data-ar]").forEach(function(o){o.textContent=l==="en"?o.dataset.en:o.dataset.ar})}catch(e){}try{localStorage.setItem("lang",l)}catch(e){}; document.title=L(C.site.title); }
 function setTheme(t){h.dataset.theme=t;var b=$("#theme");if(b)b.innerHTML=t==="dark"?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg>';try{localStorage.setItem("theme",t)}catch(e){}}
 var q=(/#en\b/.test(location.hash)||/[?&]lang=en/.test(location.search))?"en":(/[?&]lang=ar/.test(location.search)?"ar":null), sl=null, st=null;
 try{sl=localStorage.getItem("lang");st=localStorage.getItem("theme")}catch(e){}try{if(localStorage.getItem("theme_v")!=="2"){st=null;localStorage.setItem("theme_v","2")}}catch(e){}
@@ -187,7 +187,7 @@ function blog(){
 window.addEventListener("hashchange",function(){if(PAGE==="blog"){blog();reveal()}});
 
 /* ---------- tools ---------- */
-function opts(arr,sel){return arr.map(function(o){var t=o[1].ar===o[1].en?o[1].en:o[1].ar+" / "+o[1].en;return '<option value="'+o[0]+'"'+(o[0]===sel?' selected':'')+'>'+esc(t)+'</option>'}).join("")}
+function opts(arr,sel){return arr.map(function(o){var t=h.lang==="en"?o[1].en:o[1].ar;return '<option value="'+o[0]+'" data-ar="'+esc(o[1].ar)+'" data-en="'+esc(o[1].en)+'"'+(o[0]===sel?' selected':'')+'>'+esc(t)+'</option>'}).join("")}
 function fld(id,lab,optsHtml){return '<label class="fld"><span>'+lab+'</span><select id="'+id+'">'+optsHtml+'</select></label>'}
 function bi(a,e){return {ar:a,en:e}}
 var T={};
@@ -557,8 +557,8 @@ function privacy(){
   var S=[[R("ما الذي نجمعه","What we collect"),R("عند الطلب: الاسم ورقم الموبايل والعنوان والمنتجات. عند إنشاء حساب: البريد الإلكتروني والاسم والموبايل والعناوين المحفوظة. عند إرسال طلب خدمة أو رسالة: البيانات التي تكتبها. محادثات المساعد الذكي على الموقع قد تُحفظ لتحسين الخدمة.","When you order: name, phone, address and items. When you create an account: email, name, phone and saved addresses. When you send a service request or message: what you write. Chats with the site assistant may be saved to improve the service.")],
   [R("كيف نستخدمها","How we use it"),R("لتنفيذ الطلبات والتواصل معك وتتبع الشحنات ودعم العملاء. لا نبيع بياناتك.","To fulfil orders, contact you, track shipments and support customers. We do not sell your data.")],
   [R("التخزين على جهازك","Storage on your device"),R("نحفظ على جهازك اللغة والوضع الداكن وسلة المشتريات وجلسة الدخول واختيارك بخصوص الكوكيز. هذه ضرورية لعمل الموقع.","We keep your language, dark mode, cart, sign-in session and cookie choice on your device. These are needed for the site to work.")],
-  [R("الإعلانات","Advertising"),R("قد يعرض الموقع إعلانات من Google AdSense. لن يتم تحميل الإعلانات إلا بعد موافقتك على إشعار الكوكيز. Google وشركاؤها قد يستخدمون كوكيز لعرض إعلانات. يمكنك رفض الكوكيز وسيعمل الموقع كما هو. لمعرفة المزيد عن كيفية استخدام Google للبيانات ابحث عن سياسة خصوصية Google للإعلانات.","The site may show ads from Google AdSense. Ads load only after you accept the cookie notice. Google and its partners may use cookies to serve ads. You can decline and the site still works. To learn how Google uses data, search for Google's advertising privacy policy.")],
-  [R("خدمات نستعين بها","Services we use"),R("الاستضافة على GitHub Pages وقاعدة البيانات والمصادقة على Supabase، وقد نستخدم شركة شحن لتوصيل طلبك وسنشارك معها بيانات التوصيل فقط.","Hosting on GitHub Pages, database and sign-in on Supabase. We may use a courier to deliver your order and will share only the delivery details with it.")],
+  [R("الإعلانات","Advertising"),R("قد يعرض الموقع إعلانات. لن يتم تحميلها إلا بعد موافقتك على إشعار الكوكيز، وقد تستخدم الجهات المعلنة كوكيز لعرض الإعلانات. يمكنك رفض الكوكيز وسيعمل الموقع كما هو.","The site may show ads. They load only after you accept the cookie notice, and advertisers may use cookies to serve them. You can decline and the site still works the same.")],
+  [R("خدمات نستعين بها","Services we use"),R("نستضيف الموقع عند مزودي استضافة وخدمات سحابية، وتُدار قاعدة البيانات وتسجيل الدخول عبر خدمة آمنة. وقد نستخدم شركة شحن لتوصيل طلبك وسنشارك معها بيانات التوصيل فقط.","We host the site with hosting and cloud providers, and the database and sign-in run on a managed secure service. We may use a courier to deliver your order and will share only the delivery details with it.")],
   [R("حقوقك","Your choices"),R("يمكنك طلب تعديل بياناتك أو حذفها بالتواصل معنا.","You can ask us to correct or delete your data by contacting us.")],
   [R("تواصل معنا","Contact"),R("واتساب وهاتف: 01505946321، فرشوط، قنا، مصر.","WhatsApp and phone: 01505946321, Farshout, Qena, Egypt.")]];
   document.title=R("سياسة الخصوصية | Uno","Privacy policy | Uno");
