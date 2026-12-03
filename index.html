@@ -10,12 +10,23 @@
 <link rel="icon" href="assets/logo-circle.png">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/alexandria-var-arabic.woff2">
 <style>
-#u3splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#fff}
-#u3splash img{width:132px;height:auto}
-#u3splash .u3-splash-ring{width:38px;height:38px;border-radius:50%;border:3px solid #FFF1E8;border-top-color:#F65A00;animation:u3spin 1s linear infinite}
-#u3splash .u3-splash-name{font-family:Alexandria,Inter,system-ui,sans-serif;font-size:14px;font-weight:700;color:#F65A00;letter-spacing:.02em}
-@keyframes u3spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){#u3splash .u3-splash-ring{animation:none}}
+#u3splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fff;transition:opacity .35s ease}
+#u3splash.is-done{opacity:0;pointer-events:none}
+.u3-splash-bot{width:120px;height:auto}
+.u3-splash-head{transform-origin:120px 110px;animation:u3bob 2.4s ease-in-out infinite}
+.u3-splash-eye{transform-box:fill-box;transform-origin:center;animation:u3blink 3.8s infinite}
+.u3-splash-ring{transform-box:fill-box;transform-origin:center;animation:u3ring 1.8s ease-out infinite}
+@keyframes u3bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes u3blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes u3ring{0%{opacity:.7;transform:scale(.6)}80%{opacity:0;transform:scale(2.2)}100%{opacity:0}}
+.u3-splash-name{font-family:Alexandria,Inter,system-ui,sans-serif;font-size:15px;font-weight:700;color:#F65A00;letter-spacing:.02em}
+.u3-splash-bar{width:180px;max-width:60vw;height:6px;border-radius:99px;background:#FFF1E8;overflow:hidden}
+.u3-splash-bar i{display:block;height:100%;width:12%;border-radius:99px;background:#F65A00;transition:width .25s ease}
+.u3-splash-tip{font-family:Alexandria,Inter,system-ui,sans-serif;font-size:12px;color:#B7ADA3}
+#u3splash [data-en]{display:none}
+#u3splash[data-lang=en] [data-en]{display:block}
+#u3splash[data-lang=en] [data-ar]{display:none}
+@media (prefers-reduced-motion:reduce){#u3splash .u3-splash-head,#u3splash .u3-splash-eye,#u3splash .u3-splash-ring{animation:none}#u3splash{transition:none}}
 .u3-seo{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 <link rel="canonical" href="https://unotechnologyservices.com/">
@@ -24,8 +35,9 @@
 <link rel="stylesheet" href="assets/u3.css?v=20261203c"><link rel="stylesheet" href="assets/uno-chat-base.css?v=1"><link rel="stylesheet" href="assets/chat-r1.css?v=5"><link rel="stylesheet" href="assets/u3-chat.css?v=20261203c">
 </head>
 <body class="u3" data-page="home">
-<main id="app"><div id="u3splash" role="status" aria-label="جاري التحميل"><img src="assets/logo-uno-technology.png" alt="أونو للخدمات التكنولوجية" width="132" height="40"><div class="u3-splash-ring" aria-hidden="true"></div><div class="u3-splash-name">أونو للخدمات التكنولوجية</div></div><div class="u3-seo"><h1>أونو للخدمات التكنولوجية</h1><p>برمجيات، شبكات، كاميرات مراقبة، كمبيوتر، نقاط بيع، تصميم وطباعة في جمهورية مصر العربية.</p><p><a href="index.html">Uno</a> · <a href="services.html">Services</a> · <a href="projects.html">Work</a> · <a href="store2-home.html">Store</a> · <a href="tools.html">Tools</a> · <a href="blog.html">Blog</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a></p></div><noscript><style>#u3splash{display:none}.u3-seo{position:static;width:auto;height:auto;clip:auto;overflow:visible;white-space:normal}</style><p style="padding:24px;text-align:center">برمجيات، شبكات، كاميرات مراقبة، كمبيوتر، نقاط بيع، تصميم وطباعة. واتساب 01505946321 / Software, networking, CCTV, computers, POS, design and printing. WhatsApp 01505946321</p></noscript></main>
-<script>setTimeout(function(){var s=document.getElementById('u3splash');if(s&&s.parentNode)s.parentNode.removeChild(s);var q=document.querySelector('.u3-seo');if(q)q.classList.remove('u3-seo')},8000)</script>
+<div id="u3splash" role="status" aria-label="جاري التحميل"><svg class="u3-splash-bot" viewBox="0 0 240 200" width="120" height="100" aria-hidden="true"><g class="u3-splash-head"><line x1="120" y1="24" x2="120" y2="10" stroke="rgba(22,32,43,.34)" stroke-width="2.5" stroke-linecap="round"/><circle class="u3-splash-ring" cx="120" cy="10" r="5" fill="none" stroke="#F65A00" stroke-width="2"/><circle cx="120" cy="10" r="4.5" fill="#F65A00"/><rect x="28" y="22" width="184" height="150" rx="44" fill="#fff" stroke="rgba(16,26,36,.10)" stroke-width="1.5"/><rect x="18" y="78" width="10" height="40" rx="5" fill="#F65A00" opacity=".9"/><rect x="212" y="78" width="10" height="40" rx="5" fill="#F65A00" opacity=".9"/><rect x="44" y="40" width="152" height="112" rx="30" fill="#F2F5F8"/><rect x="44" y="40" width="152" height="112" rx="30" fill="none" stroke="rgba(22,32,43,.34)" stroke-width="1" opacity=".5"/><path d="M78 62h28" fill="none" stroke="#16202B" stroke-width="3.5" stroke-linecap="round" opacity=".85"/><path d="M134 62h28" fill="none" stroke="#16202B" stroke-width="3.5" stroke-linecap="round" opacity=".85"/><g class="u3-splash-eye"><rect x="76" y="74" width="32" height="36" rx="15" fill="#16202B"/><circle cx="92" cy="92" r="7.5" fill="#fff"/></g><g class="u3-splash-eye"><rect x="132" y="74" width="32" height="36" rx="15" fill="#16202B"/><circle cx="148" cy="92" r="7.5" fill="#fff"/></g><circle cx="70" cy="120" r="9" fill="#F65A00" opacity=".55"/><circle cx="170" cy="120" r="9" fill="#F65A00" opacity=".55"/><path d="M100 120q20 16 40 0" fill="none" stroke="#16202B" stroke-width="4" stroke-linecap="round"/></g></svg><div class="u3-splash-name"><span data-ar>أونو للخدمات التكنولوجية</span><span data-en>Uno Technology Services</span></div><div class="u3-splash-bar"><i></i></div><div class="u3-splash-tip"><span data-ar>بنجهز لك الموقع…</span><span data-en>Getting things ready…</span></div></div>
+<script>(function(){var s=document.getElementById('u3splash');if(!s)return;var lang='ar';try{lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('uno_lang')||document.documentElement.lang||'ar'}catch(e){}s.setAttribute('data-lang',lang==='en'?'en':'ar');var bar=s.querySelector('.u3-splash-bar i'),p=12,done=false;var t=setInterval(function(){if(done)return;p+=(88-p)*0.06;bar.style.width=p+'%'},200);function finish(){if(done)return;done=true;clearInterval(t);bar.style.width='100%';s.classList.add('is-done');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);var q=document.querySelector('.u3-seo');if(q)q.classList.remove('u3-seo')},450)}document.addEventListener('u3:render',finish,{once:true});setTimeout(finish,8000)})()</script>
+<main id="app"><div class="u3-seo"><h1>أونو للخدمات التكنولوجية</h1><p>برمجيات، شبكات، كاميرات مراقبة، كمبيوتر، نقاط بيع، تصميم وطباعة في جمهورية مصر العربية.</p><p><a href="index.html">Uno</a> · <a href="services.html">Services</a> · <a href="projects.html">Work</a> · <a href="store2-home.html">Store</a> · <a href="tools.html">Tools</a> · <a href="blog.html">Blog</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a></p></div><noscript><style>#u3splash{display:none}.u3-seo{position:static;width:auto;height:auto;clip:auto;overflow:visible;white-space:normal}</style><p style="padding:24px;text-align:center">برمجيات، شبكات، كاميرات مراقبة، كمبيوتر، نقاط بيع، تصميم وطباعة. واتساب 01505946321 / Software, networking, CCTV, computers, POS, design and printing. WhatsApp 01505946321</p></noscript></main>
 <script src="assets/config.js?v=20261127j"></script>
 <script src="assets/content.js?v=20261203d"></script>
 <script src="assets/site3.js?v=20261203d"></script>
