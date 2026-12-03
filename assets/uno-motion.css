@@ -144,13 +144,17 @@ html[data-um-motion=off] .um-skel,html[data-um-motion=off] .um-spin{animation:no
 /* ---------- one-shot attention: a value that changed ---------- */
 .um-flash{animation:um-flash 720ms var(--um-ease-arrive)}
 @keyframes um-flash{0%{background:var(--uno-orange-soft)}100%{background:transparent}}
+/* one small settle for a single figure that just changed under the user's hand -
+   the change due on the tender pad is the case it exists for */
+.um-pop{display:inline-block;animation:um-pop var(--um-dur-2) var(--um-ease-spring)}
+@keyframes um-pop{0%{transform:scale(.92);opacity:.55}100%{transform:scale(1);opacity:1}}
 
 /* ---------- hold to confirm (destructive) ---------- */
 .um-hold{position:relative;overflow:hidden;isolation:isolate;touch-action:manipulation}
 .um-hold>.um-hold-fill{position:absolute;inset-block:0;inset-inline-start:0;width:calc(var(--um-hold,0) * 100%);
-  background:rgba(229,72,77,.18);z-index:0;pointer-events:none;transition:width 40ms linear}
+  background:currentColor;opacity:.3;z-index:0;pointer-events:none;transition:width 40ms linear}
 .um-hold>.um-hold-label{position:relative;z-index:1}
-.um-hold[data-um-holding=true]{border-color:var(--uno-bad)!important}
+.um-hold[data-um-holding=true]{border-color:var(--uno-bad)!important;outline:2px solid var(--uno-bad);outline-offset:-2px}
 .um-hold-status{font-size:12px;color:var(--uno-text-3);min-height:16px}
 
 /* ---------- bridge: legacy motion names resolve to layer 4 ----------

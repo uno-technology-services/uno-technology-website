@@ -1049,6 +1049,25 @@ function closeSheet() {
   el('sheetHost').innerHTML = '';
 }
 
+/* ------------------------------------------------ 12b. Hold to confirm
+   A destructive control that one tap can commit gets a press-and-hold instead.
+   The action still lives in onAction, so a browser without the motion runtime
+   keeps the plain click: the guard below only bites when the hold was armed. */
+const HOLD_ACTIONS = {
+  'shift-close': () => closeShift()
+};
+function armHold(node) {
+  if (!node || !window.UnoMotion || !UnoMotion.hold) return;
+  const key = node.dataset.hold;
+  node.dataset.umHold = '1';
+  UnoMotion.hold(node, () => { const fn = HOLD_ACTIONS[key]; if (fn) fn(); }, {
+    ms: 900,
+    hint: T('استمر بالضغط…', 'Keep holding…'),
+    idle: T('اضغط مطولاً للتأكيد', 'Hold to confirm'),
+    done: T('تم', 'Done')
+  });
+}
+
 function mountSheet() {
   const name = state.ui.sheet;
   if (!name) return;
@@ -1069,6 +1088,8 @@ function mountSheet() {
     const s = el('sheetHost').querySelector('.sheet');
     if (s) s.classList.add('is-open');
   });
+  const holdNodes = el('sheetHost').querySelectorAll('[data-hold]');
+  for (let i = 0; i < holdNodes.length; i++) armHold(holdNodes[i]);
   if (view.onMount) view.onMount(el('sheetHost'));
 }
 
@@ -1231,13 +1252,24 @@ function handleScan(raw) {
     if (weight && prod.weighted) addProduct(prod.id, weight, { silent: true, exact: true });
     else addProduct(prod.id, undefined, { silent: true });
     const after = state.cart.lines.reduce((a, l) => a + l.qty, 0);
-    if (after !== before) { scanBar(prod); buzz(10); }
+    if (after !== before) {
+      scanBar(prod);
+      buzz(10);
+      /* the scan bar is the receipt for the scan: one sweep when the line moves */
+      const sb = document.getElementById('scanBar');
+      if (sb && window.UnoMotion) UnoMotion.flash(sb);
+    }
     if (state.ui.sheet === 'scan') refreshSheet();
   } else {
     buzz([18, 40, 18]);
     state.ui.scanMiss = code;
     if (state.ui.sheet !== 'scan') openSheet('scan');
     else refreshSheet();
+    /* a miss is the moment the cashier looks up: one sweep on the card that explains it */
+    requestAnimationFrame(() => {
+      const m = document.getElementById('scanMiss');
+      if (m && window.UnoMotion) UnoMotion.flash(m);
+    });
   }
 }
 
@@ -1352,6 +1384,8 @@ function openPayment() {
   state.ui.payError = null;
   state.ui.printReceipt = autoPrintOn();
   state.ui.sendWhatsapp = false;
+  state.ui.payShownChange = undefined;   /* a fresh sheet must not beat on open */
+  state.ui.payWasShort = undefined;
   openSheet('pay');
 }
 
@@ -1394,6 +1428,16 @@ SHEETS.pay = function () {
   const confirmLabel = creditNow
     ? `${T('آجل الباقي', 'Credit the rest')} ${money(s.remaining)}`
     : `${T('تأكيد ودفع', 'Confirm & pay')}`;
+
+  /* The change figure is the one number the cashier watches while typing a tender.
+     When it moves, it says so with one small settle; a flip from "still short" to
+     "enough" gets the same beat. Nothing else on this sheet animates. */
+  const shownChange = short ? s.remaining : s.change;
+  const flip = state.ui.payWasShort !== undefined && state.ui.payWasShort !== short;
+  const moved = state.ui.payShownChange !== undefined && state.ui.payShownChange !== shownChange;
+  const beat = (moved || flip) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? ' um-pop' : '';
+  state.ui.payShownChange = shownChange;
+  state.ui.payWasShort = short;
 
   const NOTES = [500, 1000, 2000, 5000, 10000, 20000];
   const roundUp = Math.ceil(t.total / 500) * 500;
@@ -1441,7 +1485,7 @@ SHEETS.pay = function () {
         </div>
         <div class="change-box${short ? ' is-short' : ''}">
           <span class="lbl">${short ? T('المتبقي', 'Remaining') : T('الباقي للعميل', 'Change due')}</span>
-          <span class="val">${money(short ? s.remaining : s.change)}</span>
+          <span class="val${beat}">${money(short ? s.remaining : s.change)}</span>
         </div>
         ${s.rows.length ? `<div class="splits">
           ${s.rows.map((r, i) => `<div class="split-row">
@@ -2120,7 +2164,7 @@ SHEETS.shift = function () {
         ${!mgr ? '' : !revealed ? `<button class="btn is-block" data-act="shift-reveal" ${counted ? '' : 'disabled'}>${T('احسب الفرق', 'Reveal variance')}</button>`
           : `<button class="btn is-block is-ghost" data-act="shift-hide">${T('إخفاء المتوقع', 'Hide expected')}</button>`}
         ${seesCash() ? `<button class="btn is-block" data-act="print-z">${ico('printer', 16)} ${T('طباعة تقرير Z', 'Print Z report')}</button>` : ''}
-        <div class="hint">${T('الإغلاق يمنع البيع بعد كده لحد ما تفتح وردية جديدة.', 'Closing stops selling until a new shift is opened.')}</div>
+        <div class="hint">${T('الإغلاق يمنع البيع بعد كده لحد ما تفتح وردية جديدة.', 'Closing stops selling until a new shift is opened.')}<br>${T('اضغط مطولاً على زر التأكيد لحد ما يتملى.', 'Press and hold the confirm button until it fills.')}</div>
       </div>
     </div>`;
 
@@ -2130,8 +2174,9 @@ SHEETS.shift = function () {
     body, center: true, width: 820,
     foot: `<button class="btn is-ghost" data-act="close-sheet">${T('رجوع', 'Back')}</button>
       <div class="grow"></div>
-      <button class="btn is-primary is-lg" data-act="shift-close" ${(revealed || !mgr) && counted && !held.loading && !held.error && !held.count ? '' : 'disabled'}>
-        ${T('تأكيد إغلاق الوردية', 'Confirm shift close')}</button>`
+      <button class="btn is-primary is-lg um-hold" data-act="shift-close" data-hold="shift-close" ${(revealed || !mgr) && counted && !held.loading && !held.error && !held.count ? '' : 'disabled'}>
+        <span class="um-hold-fill" aria-hidden="true"></span>
+        <span class="um-hold-label">${T('تأكيد إغلاق الوردية', 'Confirm shift close')}</span></button>`
   };
 };
 
@@ -2561,7 +2606,7 @@ SHEETS.scan = function () {
         <button class="btn is-block" data-act="more">${ico('more', 16)} ${T('خيارات أكتر', 'More options')}</button>
       </div>
     </div>
-    ${miss ? `<div class="card" style="border-color:rgba(229,72,77,.4);background:var(--uno-bad-soft)">
+    ${miss ? `<div class="card" id="scanMiss" style="border-color:rgba(229,72,77,.4);background:var(--uno-bad-soft)">
       <div style="font-weight:700;color:var(--uno-bad-text);margin-bottom:2px">${ico('alert', 16)} ${T('الباركود غير موجود', 'Barcode not found')}</div>
       <div class="num" style="font-size:12px;color:var(--uno-text-2)">${esc(miss)}</div>
       <div class="row wrap" style="margin-top:10px">
@@ -3083,6 +3128,8 @@ function initActions() {
       return;
     }
     const act = node.dataset.act;
+    /* a press-and-hold control commits when the hold completes, not on the click that ends it */
+    if (node.dataset.umHold === '1' && window.UnoMotion && UnoMotion.hold) return;
     /* input-driven actions are handled on input/change, not click */
     if (['ret-search', 'count', 'move-amount', 'move-note', 'cust-search', 'disc-value', 'weight-input', 'weight-amount', 'manual-code'].includes(act)) return;
     if (act === 'ret-restock') return;
