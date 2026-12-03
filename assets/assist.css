@@ -6,6 +6,9 @@
    backgrounds, touch targets 44px, nothing clipped at any width.
    ========================================================================== */
 
+html, body { margin: 0; padding: 0; }
+body { background: var(--uno-bg, #FAF9F7); }
+
 .as-app { height: 100vh; height: 100dvh; min-height: 100vh; overflow: hidden; display: flex; flex-direction: column; background: var(--uno-bg, #FAF9F7); color: var(--uno-text, #191A1E);
   font-family: Alexandria, "Segoe UI", system-ui, -apple-system, sans-serif; }
 .as-app * { box-sizing: border-box; }
@@ -39,11 +42,11 @@
 .as-ghostbtn:hover { border-color: var(--uno-orange, #F65A00); color: var(--uno-orange-ink, #C24300); }
 
 /* -------------------------------------------------------------------- body */
-.as-body { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 0; min-height: 0; overflow: hidden; }
-@media (max-width: 1180px) { .as-body { grid-template-columns: minmax(0, 1fr); } .as-rail { display: none; } }
+.as-body { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) 336px; grid-template-rows: minmax(0, 1fr); gap: 0; min-height: 0; overflow: hidden; }
+@media (max-width: 1180px) { .as-body { display: flex; flex-direction: column; } .as-chat { flex: 1 1 auto; } .as-body > .as-rail { display: none; } }
 
 /* -------------------------------------------------------------------- chat */
-.as-chat { display: flex; flex-direction: column; height: auto; align-self: stretch; min-height: 420px; min-width: 0; overflow: hidden; }
+.as-chat { display: flex; flex-direction: column; height: auto; align-self: stretch; grid-column: 1; min-height: 420px; min-width: 0; overflow: hidden; }
 .as-msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 20px 8px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .as-wrap { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 14px; }
 
@@ -73,7 +76,11 @@
 .as-card-f { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 14px; border-top: 1px solid var(--uno-line, #ECE8E1); background: var(--uno-surface-2, #F5F3F0); }
 .as-card.done .as-card-f { display: none; }
 .as-card.done .as-in, .as-card.done .as-x { background: transparent; border-color: transparent; color: var(--uno-text-2, #5D6168); }
-.as-card.done .as-in:disabled { -webkit-text-fill-color: var(--uno-text-2, #5D6168); opacity: 1; }
+/* a read-only field (issued document) reads as a value, not an empty box */
+.as-app .as-in:disabled { -webkit-text-fill-color: var(--uno-text-2, #5D6168); opacity: 1; text-align: start;
+  appearance: none; -webkit-appearance: none; padding-inline: 0; border-color: transparent; background: transparent; }
+.as-app .as-in.num:disabled { text-align: start; }
+.as-app .as-in:disabled::placeholder { color: transparent; }
 .as-card.done .as-card-h .as-count::after { content: " · تم"; color: var(--uno-ok-ink, #0E7A37); font-weight: 700; }
 
 .as-btn { min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--uno-orange, #F65A00); color: #fff; font-weight: 800; cursor: pointer; }
@@ -202,10 +209,13 @@
   .as-table .lbl { display: block; font-size: 11px; color: var(--uno-text-3, #9BA0A8); margin-bottom: 2px; }
   .as-in.num { max-width: none; }
   .as-tot { font-size: 14px; }
-  .as-cust, .as-docfoot { flex-wrap: wrap; }
-  .as-cust > label:last-child { flex: 1 1 120px; }
+  .as-cust, .as-docfoot { flex-wrap: wrap; gap: 8px; }
+  .as-cust > label, .as-cust > label:last-child { flex: 1 1 100%; }
+  .as-cust .lbl, .as-docfoot .lbl { display: block; font-size: 11px; color: var(--uno-text-3, #9BA0A8); margin-bottom: 2px; }
+  .as-docfoot .as-disc { max-width: none; flex: 1 1 100%; }
   .as-msgs { padding: 14px 12px 4px; }
-  .as-chips { padding: 4px 12px 0; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .as-chat { min-height: 0; }
+  .as-chips { padding: 4px 12px 8px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
   .as-chips::-webkit-scrollbar { display: none; }
   .as-chipb { white-space: nowrap; }
   .as-composer { padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); }

@@ -237,7 +237,7 @@
           '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
         '<div class="as-docfoot">' +
           '<label class="as-disc"><span class="lbl">' + esc(t('خصم', 'Discount')) + '</span>' +
-            '<input class="as-in num" data-k="discount" inputmode="decimal" value="' + (c.discount && c.discount.value ? c.discount.value : '') + '" aria-label="' + esc(t('خصم', 'Discount')) + '"' + dis + '></label>' +
+            '<input class="as-in num" data-k="discount" inputmode="decimal" placeholder="' + esc(t('خصم', 'Discount')) + '" value="' + (c.discount && c.discount.value ? c.discount.value : '') + '" aria-label="' + esc(t('خصم', 'Discount')) + '"' + dis + '></label>' +
           '<select class="as-in" data-k="dtype" aria-label="' + esc(t('نوع الخصم', 'Discount type')) + '"' + dis + '>' +
             '<option value="amount"' + ((c.discount && c.discount.type === 'percent') ? '' : ' selected') + '>' + esc(t('مبلغ', 'Amount')) + '</option>' +
             '<option value="percent"' + ((c.discount && c.discount.type === 'percent') ? ' selected' : '') + '>' + esc(t('نسبة %', 'Percent %')) + '</option>' +
@@ -261,7 +261,10 @@
 
   function resultCard(m, c) {
     var ok = c.ok !== false;
-    var body = '<div class="as-res' + (ok ? '' : ' bad') + '"><div class="ic">' + (ok ? '✓' : '!') + '</div><div class="t"><b>' + esc(c.title || '') + '</b>' +
+    /* once a document is issued its card stops being a draft */
+    var title = c.title || '';
+    if (c.doc && c.doc.number) title = (c.doc.kind === 'quote' ? t('عرض سعر', 'Quote') : t('فاتورة', 'Invoice')) + ' ' + c.doc.number;
+    var body = '<div class="as-res' + (ok ? '' : ' bad') + '"><div class="ic">' + (ok ? '✓' : '!') + '</div><div class="t"><b>' + esc(title) + '</b>' +
       (c.sub ? '<p>' + esc(c.sub) + '</p>' : '') + '</div></div>';
     if (c.rows && c.rows.length) {
       body += '<div style="margin-top:10px;overflow-x:auto"><table class="as-table"><tbody>' +
@@ -524,13 +527,16 @@
         });
         /* the draft card that produced it is now paper: freeze it so the manager
            cannot press issue twice on the same document */
-        S.msgs.forEach(function (x) {
-          if (x.card && x.card.doc && x.card.doc.id === docId) {
-            x.card.doc.number = iss.number;
-            x.card.doc.issued = true;
-            if (x.card.type === 'doc') x.card.status = 'done';
-          }
+        /* freeze the card that produced it, and save that state so a reload
+           does not offer to issue the same document again */
+        var froze = S.msgs.filter(function (x) {
+          if (!(x.card && x.card.doc && x.card.doc.id === docId)) return false;
+          x.card.doc.number = iss.number;
+          x.card.doc.issued = true;
+          if (x.card.type === 'doc') x.card.status = 'done';
+          return true;
         });
+        froze.forEach(function (x) { patchCard(x.id, x.card); });
         refreshActs();
       } catch (e) {
         await addMsg('bot', t('مش قادر أصدر: ', 'Could not issue: ') + errText(e), { type: 'result', ok: false, title: t('الإصدار اترفض', 'Issue refused') });
