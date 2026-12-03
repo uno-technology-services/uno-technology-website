@@ -150,3 +150,22 @@ html[data-um-motion=off] .um-skel,html[data-um-motion=off] .um-spin{animation:no
 .um-hold>.um-hold-label{position:relative;z-index:1}
 .um-hold[data-um-holding=true]{border-color:var(--uno-bad)!important}
 .um-hold-status{font-size:12px;color:var(--uno-text-3);min-height:16px}
+
+/* ---------- bridge: legacy motion names resolve to layer 4 ----------
+   pos-till.css, uno-design.css and auth2-auth.css each defined their own duration and easing names with
+   literal values (280ms sheets next to a 320ms overlay, .12s next to 90ms). Loaded after them, this block
+   makes every existing rule speak one vocabulary without touching a single component. The duplicate
+   literal definitions are deleted in the cleanup commit once the suites confirm no visual change. */
+:root{
+  --um-ease-brand:cubic-bezier(.2,.8,.2,1); /* the ease Uno already used 64 times, kept as the brand curve */
+  --uno-dur-tap:var(--um-dur-1);
+  --uno-dur-ui:var(--um-dur-2);
+  --uno-dur-sheet:var(--um-dur-4);
+  --u-dur-1:var(--um-dur-1);
+  --u-dur-2:var(--um-dur-2);
+  --u-dur-3:var(--um-dur-4);
+  --u-ease:var(--um-ease-brand);
+  --pp-ease:var(--um-ease-brand);
+  --ua-ease:var(--um-ease-brand);
+  --uno-ease-out:var(--um-ease-arrive);
+}

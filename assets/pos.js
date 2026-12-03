@@ -880,6 +880,7 @@ function addProduct(id, qty, opts) {
   buzz(12);
   renderCart(); renderGrid(); renderDock();
   flashTile(id);
+  flashLine(state.selected);   /* motion layer: the cart line the item landed in flashes once */
   announce(`${T('أضيف', 'Added')} ${p[LANG]}${line ? ', ' + T('الإجمالي', 'total') + ' ' + money(cartTotals().total) : ''}`);
   if (o.silent !== true) toast(`${p[LANG]} · ${money(amt)} ${cur()}`, 'ok', 1200);
 }
@@ -889,6 +890,15 @@ function flashTile(id) {
   if (!tile) return;
   tile.animate([{ transform: 'scale(1)' }, { transform: 'scale(.96)' }, { transform: 'scale(1)' }],
     { duration: 180, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+
+/* motion layer (docs/motion/README.md): one flash on the line that changed. Presentation only -
+   no state, no totals, no stock. Falls back to a plain WAAPI flash when the library is not loaded. */
+function flashLine(id) {
+  const row = document.querySelector('#cartLines .line[data-id="' + id + '"]');
+  if (!row) return;
+  if (window.UnoMotion) UnoMotion.flash(row);
+  else row.animate([{ background: 'rgba(246,90,0,.16)' }, { background: 'transparent' }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' });
 }
 
 function changeQty(lineId, d) {
@@ -904,6 +914,7 @@ function changeQty(lineId, d) {
   }
   line.qty = next;
   renderCart(); renderGrid(); renderDock();
+  flashLine(line.id);          /* motion layer: a quantity change reads as a change, not a re-render */
 }
 
 function removeLine(lineId, silent) {
