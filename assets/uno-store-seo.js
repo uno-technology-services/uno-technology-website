@@ -117,7 +117,7 @@
     setText(head, label);
     var url = cleanUrl();
     d.title = label + ' | ' + T('متجر أونو', 'Uno store') + ' — ' + T('أونو للخدمات التكنولوجية', 'Uno Technology Services');
-    metaName('description', T(label + ' في متجر أونو للخدمات التكنولوجية، فرشوط، قنا. منتجات تجريبية للعرض.', label + ' at the Uno Technology Services store, Farshout, Qena. Sample products for display.'));
+    metaName('description', T(label + ' في متجر أونو للخدمات التكنولوجية، جمهورية مصر العربية. منتجات تجريبية للعرض.', label + ' at the Uno Technology Services store, Arab Republic of Egypt. Sample products for display.'));
     setCanonical(url); setHreflang(url);
     metaProp('og:type', 'website'); metaProp('og:title', label); metaProp('og:url', url); metaProp('og:image', abs('assets/og.jpg'));
     metaName('twitter:card', 'summary_large_image'); metaName('twitter:title', label);

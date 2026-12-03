@@ -1293,8 +1293,8 @@ window.UNO={
   "whatsapp": "01505946321",
   "email": "",
   "address": {
-   "ar": "فرشوط، محافظة قنا، مصر",
-   "en": "Farshout, Qena Governorate, Egypt"
+   "ar": "جمهورية مصر العربية",
+   "en": "Arab Republic of Egypt"
   }
  },
  "social": [
@@ -1464,8 +1464,8 @@ window.UNO={
    {
     "kw": "شغالين فين مكان فرع الموقع عنوانكم where are you based area",
     "a": {
-     "ar": "عنواننا: فرشوط، محافظة قنا، مصر.",
-     "en": "Our address: Farshout, Qena Governorate, Egypt."
+     "ar": "عنواننا: جمهورية مصر العربية.",
+     "en": "Our address: Arab Republic of Egypt."
     }
    },
    {
@@ -1542,8 +1542,8 @@ window.UNO={
     "en": "Where are you located?"
    },
    "a": {
-    "ar": "فرشوط، محافظة قنا، مصر.",
-    "en": "Farshout, Qena Governorate, Egypt."
+    "ar": "جمهورية مصر العربية.",
+    "en": "Arab Republic of Egypt."
    }
   },
   {
