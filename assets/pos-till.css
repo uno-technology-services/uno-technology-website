@@ -2734,6 +2734,11 @@ html body .tile .mono.has-img::before { content: none; }
     min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.15;
   }
+  /* long category names used to clip at the rail width (~87px of text at 1490px):
+     allow a second line before the ellipsis so names like إكسسوارات كمبيوتر stay readable */
+  .rail .cat .cat-tx{
+    white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
   .rail .cat.is-active .cat-tx{ font-weight: 750; }
   .rail .cat .cat-count{
     flex: 0 0 auto; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 7px;
