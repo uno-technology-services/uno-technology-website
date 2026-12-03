@@ -644,7 +644,6 @@ function ico(name, size) {
   return `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 }
-const CAT_ICON = { all: 'grid', drinks: 'cup', dairy: 'bottle', bakery: 'bread', snacks: 'snack', grocery: 'bag', household: 'spray' };
 
 /* ------------------------------------------------------------ 9. Rendering */
 function renderAll() {
@@ -691,13 +690,13 @@ let railIndY = null;   /* where the active pill sat on the last render, so it ca
 
 function renderRail() {
   const rail = el('rail');
-  rail.innerHTML = DEMO_CATEGORIES.map((c) => {
+  rail.innerHTML = `<div class="rail-h" aria-hidden="true">${T('الفئات', 'Categories')}</div>`
+    + DEMO_CATEGORIES.map((c) => {
     const count = c.id === 'all' ? state.products.length : state.products.filter((p) => p.cat === c.id).length;
     return `<button class="cat${state.category === c.id ? ' is-active' : ''}" data-act="cat" data-id="${c.id}"
       aria-pressed="${state.category === c.id}">
-      <span class="cat-count num" aria-label="${count}">${count}</span>
-      <span class="cat-ico" aria-hidden="true">${ico(CAT_ICON[c.id] || 'grid', 20)}</span>
       <span class="cat-tx">${esc(c[LANG])}</span>
+      <span class="cat-count num" aria-label="${count}">${count}</span>
     </button>`;
   }).join('') + '<i class="rail-ind" aria-hidden="true"></i>';
   placeRailIndicator();
