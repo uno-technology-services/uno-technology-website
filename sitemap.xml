@@ -20,4 +20,8 @@
 <url><loc>https://unotechnologyservices.com/blog-network-for-office.html</loc></url>
 <url><loc>https://unotechnologyservices.com/team.html</loc><xhtml:link rel="alternate" hreflang="ar" href="https://unotechnologyservices.com/team.html?lang=ar"/><xhtml:link rel="alternate" hreflang="en" href="https://unotechnologyservices.com/team.html?lang=en"/></url>
 <url><loc>https://unotechnologyservices.com/store</loc></url>
+<url><loc>https://unotechnologyservices.com/services.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://unotechnologyservices.com/projects.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://unotechnologyservices.com/about.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+<url><loc>https://unotechnologyservices.com/contact.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
