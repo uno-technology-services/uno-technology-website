@@ -48,25 +48,49 @@
     }
   }
 
-  /* ---------- toasts: one stack, three plain toasts max, action toasts never auto-retire ---------- */
-  var stack = null;
-  function ensureStack() {
-    if (stack && document.body.contains(stack)) return stack;
-    stack = document.createElement('div');
-    stack.className = 'um-toasts';
-    stack.setAttribute('role', 'status');
-    stack.setAttribute('aria-live', 'polite');
-    document.body.appendChild(stack);
-    return stack;
+  /* ---------- toasts: one stack per screen edge, three plain toasts max, action toasts never auto-retire ----------
+     placement is 'bottom' unless a screen asks for 'top'. The till stacks from the top on the cart
+     side, where the thumb and the checkout button live, so the stack has to be able to sit there. */
+  var stacks = {};
+  function ensureStack(place) {
+    var key = place === 'top' ? 'top' : 'bottom';
+    var host = stacks[key];
+    if (host && document.body.contains(host)) return host;
+    host = document.createElement('div');
+    host.className = 'um-toasts';
+    host.setAttribute('data-um-place', key);
+    host.setAttribute('role', 'status');
+    host.setAttribute('aria-live', 'polite');
+    document.body.appendChild(host);
+    stacks[key] = host;
+    return host;
   }
   function toast(o) {
     o = o || {};
-    var host = ensureStack();
+    var host = ensureStack(o.placement);
     var plain = host.querySelectorAll('.um-toast:not([data-action])');
     if (plain.length >= 3) drop(plain[0]);
     var t = document.createElement('div');
     t.className = 'um-toast';
     if (o.tone) t.setAttribute('data-tone', o.tone);
+    if (o.icon) {
+      /* a tone glyph drawn by the runtime: screens that already show a check or an alert on a
+         toast keep it, without any screen handing markup to the layer */
+      var glyph = { ok: 'M3 8.5l3.2 3.2L13 5', bad: 'M8 4v5.5M8 12.2v.1', warn: 'M8 4v5.5M8 12.2v.1' };
+      var ico = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      ico.setAttribute('viewBox', '0 0 16 16');
+      ico.setAttribute('width', '16'); ico.setAttribute('height', '16');
+      ico.setAttribute('aria-hidden', 'true');
+      var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', glyph[o.tone] || glyph.warn);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', 'currentColor');
+      path.setAttribute('stroke-width', '1.7');
+      path.setAttribute('stroke-linecap', 'round');
+      path.setAttribute('stroke-linejoin', 'round');
+      ico.appendChild(path);
+      t.appendChild(ico);
+    }
     var span = document.createElement('span');
     span.textContent = o.text || '';
     t.appendChild(span);

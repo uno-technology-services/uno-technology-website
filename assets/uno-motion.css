@@ -105,6 +105,9 @@ html[data-um-motion=off] .um-skel,html[data-um-motion=off] .um-spin{animation:no
 .um-toast[data-tone=warn]{background:var(--uno-warn-ink)}
 .um-toast button{background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;
   cursor:pointer;min-height:32px;padding-inline:4px}
+/* a screen that stacks from the top (the till, where the thumb and the pay button live) */
+.um-toasts[data-um-place=top]{inset-block-start:max(12px,env(safe-area-inset-top));inset-block-end:auto;
+  flex-direction:column-reverse}
 @media (max-width:600px){.um-toasts{inset-inline:12px;align-items:stretch;max-width:none}}
 
 /* ---------- dialog and sheet ---------- */
