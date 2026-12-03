@@ -1,6 +1,17 @@
 /* erp2-lists: selected row for the list pages (contacts, quotes, products, suppliers, expenses, contracts) */
 .ucrm tbody tr.is-sel td{background:var(--c-orange-soft)}
-.ucrm tbody tr{cursor:pointer}
+.ucrm tbody tr{cursor:pointer;transition:background-color var(--um-dur-2,160ms) var(--um-ease-move,ease),box-shadow var(--um-dur-2,160ms) var(--um-ease-move,ease)}
+/* the details panel answers a row selection in one beat: its content settles, the panel itself
+   stays put, so browsing with the arrow keys never makes the layout move (motion screen: ERP lists) */
+@keyframes erp-panel-beat{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.ucrm .u-drawer{animation:erp-panel-beat var(--um-dur-2,160ms) var(--um-ease-arrive,ease)}
+@media (prefers-reduced-motion: reduce){ .ucrm .u-drawer{animation:none} }
+
+/* a row answers the pointer in one beat, with an accent on its leading edge and no lift, so a
+   six-column table does not shuffle under the eye (motion screen: ERP lists). The hover tint stays
+   erp2-crm.css's orange-soft: this layer adds the accent and the timing, not a new colour. */
+.ucrm tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--c-orange)}
+[dir=rtl] .ucrm tbody tr:hover td:first-child{box-shadow:inset -3px 0 0 var(--c-orange)}
 .ucrm tbody tr:focus-visible{outline:2px solid var(--c-orange); outline-offset:-2px}
 /* brand: the Uno icon in the sidebar header, the full logo only in the sidebar footer */
 .ucrm .u-brand img{height:34px; width:34px; border-radius:50%; object-fit:cover}

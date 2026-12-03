@@ -1,0 +1,3 @@
+/* chat widget on the warm dark family (the base file ships a near-black) */
+html[data-theme=dark] #chat,html[data-theme=dark] #chat-fab,html[data-theme=dark] #vc,html[data-theme=dark] #callov{--bg:#2B241F;--bg2:#241E1A;--ln:#433830;--ink:#F7F0EA;--mut:#C2B4A9}
+html[data-theme=dark] #chat{background:#2B241F}

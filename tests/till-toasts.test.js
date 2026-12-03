@@ -15,7 +15,11 @@ let pass = 0, fail = 0; const ok = (n, c, x) => { if (c) { pass++; console.log('
 const PORT = 19212, API = 'http://127.0.0.1:' + PORT;
 (async () => {
   const src = fs.readFileSync(path.join(ROOT, 'assets', 'pos.js'), 'utf8');
-  ok('toasts are capped in pos.js (MAX_TOASTS, action toasts exempt)', /MAX_TOASTS\s*=\s*3/.test(src) && /\.t-act/.test(src.slice(src.indexOf('MAX_TOASTS'), src.indexOf('MAX_TOASTS') + 600)), null);
+  /* screen 6: the stack itself lives in the shared layer now, so this checks the wiring and the
+     behaviour is proven in the browser below (cap, action toasts, placement) */
+  ok('the till toast delegates to the shared stack', /UnoMotion\.toast\(opts\)/.test(src) && /mount:\s*host/.test(src), null);
+  const lib = fs.readFileSync(path.join(ROOT, 'assets', 'uno-motion.js'), 'utf8');
+  ok('the shared stack retires only a toast that carries no action', /hasAttribute\('data-action'\)/.test(lib) && /live\(\)\.length >= 3/.test(lib), null);
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cto-'));
   const srv = spawn('node', [path.join(ROOT, 'local', 'server.js')], { env: Object.assign({}, process.env, { UNO_PORT: String(PORT), UNO_DB: path.join(tmp, 's.db'), UNO_BACKUP_EVERY_MINUTES: '0' }), stdio: 'ignore' });
@@ -37,7 +41,7 @@ const PORT = 19212, API = 'http://127.0.0.1:' + PORT;
         await pg.locator('.tile[data-id="' + id + '"]').click({ timeout: 4000 }).catch(() => {});
         await pg.waitForTimeout(60);
       }
-      const n = await pg.evaluate(() => document.querySelectorAll('#toasts .toast').length);
+      const n = await pg.evaluate(() => document.querySelectorAll('#toasts .um-toast:not(.is-out)').length);
       ok(nm + ': rapid scanning piles at most three toasts (found ' + n + ')', n > 0 && n <= 3, n);
       const geo = await pg.evaluate(() => {
         const host = document.getElementById('toasts'); if (!host || !host.children.length) return null;
@@ -63,7 +67,7 @@ const PORT = 19212, API = 'http://127.0.0.1:' + PORT;
       toast('اتحذف من الفاتورة', 'ok', 60000, { label: 'تراجع', fn: function () {} });
       for (let i = 0; i < 4; i++) toast('صنف ' + i, 'ok', 60000);
       const host = document.getElementById('toasts');
-      return { total: host.children.length, undoAlive: !!host.querySelector('.t-act') };
+      return { total: host.querySelectorAll('.um-toast:not(.is-out)').length, undoAlive: !!host.querySelector('.um-toast[data-action]') };
     });
     ok('an undo toast survives while plain toasts retire around it', undo.undoAlive && undo.total <= 3, undo);
     await ctx.close();

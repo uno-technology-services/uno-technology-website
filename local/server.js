@@ -109,6 +109,12 @@ if (!db.prepare('select 1 from accounts limit 1').get()) {
   const have = new Set(db.prepare('pragma table_info(products)').all().map((c) => c.name));
   if (!have.has('image')) db.exec('alter table products add column image TEXT');
 }
+/* stock limits grew a shelf top: the Smart Stock Bar needs the product's own top level before it can
+   draw a proportion. Existing database files need the column added once. */
+{
+  const have = new Set(db.prepare('pragma table_info(core_item_settings)').all().map((c) => c.name));
+  if (!have.has('max_qty')) db.exec('alter table core_item_settings add column max_qty REAL NOT NULL DEFAULT 0');
+}
 /* staff app (M6): jobs, parts, photos, HR basics, chats. Both files are idempotent. */
 db.exec(fs.readFileSync(path.join(ROOT, 'staff_schema.sql'), 'utf8'));
 /* the technician's phone loses signal and taps twice: a part, a task and a chat message each
@@ -121,6 +127,12 @@ db.exec(fs.readFileSync(path.join(ROOT, 'staff_schema.sql'), 'utf8'));
   }
 }
 db.exec(fs.readFileSync(path.join(ROOT, 'staff_seed.sql'), 'utf8'));
+/* the admin sub-assistant: its conversations, its drafts and its idempotency keys (assist.html) */
+db.exec(fs.readFileSync(path.join(ROOT, 'assist_schema.sql'), 'utf8'));
+{
+  /* the assistant is a section of its own in the shell; an existing file has no grant for it yet */
+  for (const role of ['admin', 'manager']) db.prepare("insert or ignore into perm_registry(role,perm) values(?,'assistant.view')").run(role);
+}
 /* Upstream 0102 grants the admin the nine till keys. A database created before that line existed here
    has no pos_void at all, which made the void function unreachable for everyone. Add what is missing. */
 {
@@ -714,7 +726,7 @@ function productRow(pid, cost) {
   if (!pr) return null;
   const s = db.prepare('select * from core_item_settings where product_id=?').get(pid) || {};
   return { id: pr.id, sku: s.sku || null, ar: pr.name_ar, en: pr.name_en || pr.name_ar, unit: s.unit_code || 'قطعة',
-    cost: cost ? (s.cost || 0) : undefined, price: pr.price, min: s.min_qty || 0, vat: s.vat_rate || 0, allow_negative: !!s.allow_negative, image: pr.image || null };
+    cost: cost ? (s.cost || 0) : undefined, price: pr.price, min: s.min_qty || 0, max: s.max_qty || 0, vat: s.vat_rate || 0, allow_negative: !!s.allow_negative, image: pr.image || null };
 }
 RPC.erp_meta = (ctx) => {
   if (!(invView(ctx) || hasPerm(ctx, 'purchases.view') || hasPerm(ctx, 'accounting.view'))) raise('ليس لديك صلاحية');
@@ -739,13 +751,13 @@ RPC.erp_stock_balances = (ctx, p) => {
   for (const g of groups) {
     const pr = db.prepare('select * from products where id=?').get(g.product_id);
     if (!pr) continue;
-    const s = db.prepare('select min_qty from core_item_settings where product_id=?').get(g.product_id) || {};
+    const s = db.prepare('select min_qty, max_qty from core_item_settings where product_id=?').get(g.product_id) || {};
     const avg = lastAvg(g.product_id, g.warehouse_id);
     const status = g.qty <= 0 ? 'out' : g.qty <= (s.min_qty || 0) ? 'low' : 'ok';
     rows.push({ warehouse_id: g.warehouse_id, product_id: g.product_id, qty: r4(g.qty),
       avg_cost: cost ? r4(avg) : undefined, cost_value: cost ? r2(g.qty * avg) : undefined,
       retail_value: r2(g.qty * pr.price), margin: cost ? r2(g.qty * pr.price - g.qty * avg) : undefined,
-      status, min_qty: s.min_qty || 0, ar: pr.name_ar, en: pr.name_en || pr.name_ar, sku: (db.prepare('select sku from core_item_settings where product_id=?').get(g.product_id) || {}).sku || null });
+      status, min_qty: s.min_qty || 0, max_qty: s.max_qty || 0, ar: pr.name_ar, en: pr.name_en || pr.name_ar, sku: (db.prepare('select sku from core_item_settings where product_id=?').get(g.product_id) || {}).sku || null });
   }
   if (wh) rows = rows.filter((r) => r.warehouse_id === wh);
   if (q) rows = rows.filter((r) => (r.ar || '').toLowerCase().includes(q) || (r.en || '').toLowerCase().includes(q) || (r.sku || '').toLowerCase().includes(q));
@@ -919,9 +931,15 @@ RPC.erp_item_settings_set = (ctx, p) => tx(() => {
   const pr = nn(p.product_id);
   if (!db.prepare('select 1 from products where id=?').get(pr)) raise('الصنف غير موجود', 'ITEM');
   const ex = db.prepare('select * from core_item_settings where product_id=?').get(pr);
-  const vals = [nn(p.sku), num(p.min) ?? 0, num(p.cost) ?? 0, num(p.vat) ?? 0, p.allow_negative ? 1 : 0, nn(p.unit)];
-  if (ex) db.prepare('update core_item_settings set sku=?,min_qty=?,cost=?,vat_rate=?,allow_negative=?,unit_code=? where product_id=?').run(...vals, pr);
-  else db.prepare('insert into core_item_settings(product_id,sku,min_qty,cost,vat_rate,allow_negative,unit_code) values(?,?,?,?,?,?,?)').run(pr, ...vals);
+  /* the limits: a shelf top has to sit above the reorder point, otherwise it cannot hold a restock and
+     the bar would have nothing honest to fill against. An omitted limit keeps the stored one. */
+  const given = (v) => { const n = num(v); return n === null || !Number.isFinite(n) ? null : Math.max(0, n); };
+  const min = given(p.min) === null ? (ex ? ex.min_qty : 0) : given(p.min);
+  const max = given(p.max) === null ? (ex ? (ex.max_qty || 0) : 0) : given(p.max);
+  if (max > 0 && max <= min) raise('سقف المخزون لازم يكون أكبر من الحد الأدنى', 'MAX_BELOW_MIN');
+  const vals = [nn(p.sku), min, max, num(p.cost) ?? 0, num(p.vat) ?? 0, p.allow_negative ? 1 : 0, nn(p.unit)];
+  if (ex) db.prepare('update core_item_settings set sku=?,min_qty=?,max_qty=?,cost=?,vat_rate=?,allow_negative=?,unit_code=? where product_id=?').run(...vals, pr);
+  else db.prepare('insert into core_item_settings(product_id,sku,min_qty,max_qty,cost,vat_rate,allow_negative,unit_code) values(?,?,?,?,?,?,?,?)').run(pr, ...vals);
   return { ok: true };
 });
 /* M3 request: manager-only PIN change, requires the old PIN (0103 perm rule: pos_void or core). */
@@ -1273,6 +1291,11 @@ Object.assign(RPC, storeMod.R);
     db.prepare('update core_pos_settings set store_flat_shipping=50, store_flat_shipping_demo=1 where company_id=? and store_flat_shipping is null').run(COMPANY);
   }
 }
+/* the admin sub-assistant (assist.html): products with their opening stock, price edits, and
+   quote/invoice drafts. It reuses the same numbering, VAT and stock rules as the till by calling
+   issueDoc, so an invoice the assistant drafts is issued exactly like one from the cashier screen. */
+const assistMod = require('./assist')({ db, r2, uuid, nn, num, raise, hasPerm, audit, COMPANY, tx, stockMove, issueDoc, shopDay });
+Object.assign(RPC, assistMod.R);
 const hardening = require('./hardening').install({ db, r2, uuid, nn, num, raise, hasPerm, audit, COMPANY, tx });
 Object.assign(RPC, hardening.rpcs);
 /* The staff home strip (sales today, invoices, drawer cash) and the manager overview read two reports the local

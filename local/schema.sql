@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS core_item_settings(
   sold_by TEXT NOT NULL DEFAULT 'unit' CHECK(sold_by IN ('unit','weight','length','volume')),
   unit_code TEXT,
   qty_step REAL NOT NULL DEFAULT 1 CHECK(qty_step>0 AND qty_step<=1000),
-  sku TEXT, min_qty REAL NOT NULL DEFAULT 0, cost REAL NOT NULL DEFAULT 0,
+  sku TEXT, min_qty REAL NOT NULL DEFAULT 0, max_qty REAL NOT NULL DEFAULT 0, cost REAL NOT NULL DEFAULT 0,
   vat_rate REAL NOT NULL DEFAULT 0, allow_negative INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT);
 

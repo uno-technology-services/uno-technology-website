@@ -55,3 +55,24 @@ Each contract records: variants/sizes/states, token bindings, mirroring decision
 - Touch targets >= 44px on till and staff flows; focus ring visible on every stop (a11y-keyboard enforces names/rings/traps).
 - Reduced-motion media query honored; animations decorative only.
 - Arabic: min 14px, line-height >= 1.5, zero tracking (new rtl-rules test in phase 1).
+
+## Layer 4 - motion (added Dec 3, phase 1 of the motion system)
+
+Files: `assets/uno-motion.css` + `assets/uno-motion.js`. Full contract and usage: `docs/motion/README.md`.
+
+Tokens: `--um-dur-1..5` (90/160/240/320/480ms), `--um-ease-arrive|leave|move|spring`, `--um-press` .97,
+`--um-lift` -2px, `--um-rise` 8px, `--um-rise-lg` 16px, `--um-inline` (1 in LTR, -1 in RTL).
+
+Component motion contracts:
+- button: press 90ms scale to .97, no hover movement on touch; busy = inline spinner + no double submit;
+  done = single 240ms beat. Focus ring never animates away.
+- field: error appears under the field, no layout jump, colour plus icon plus text.
+- dialog/drawer: enter 320ms arrive; drawer enters from inline-end; scrim 240ms; focus trapped then restored.
+- toast: 160ms enter, 3 plain max, action toasts never auto-retire, stack in inline-end.
+- table row: 160ms background only, never movement under the pointer.
+- loading: skeleton matches final layout; one spinner; determinate progress for anything over 2s.
+- destructive: hold-to-confirm 900ms, cancels on release, keyboard equivalent, status text announced.
+
+Policies: reduced motion and `html[data-um-motion=off]` collapse all durations to 1ms and all distances to 0
+without hiding state. No looping animation on POS or any data screen. Money never animates while typed.
+Motion is never the only signal. New effects are added to the library first, never per screen.

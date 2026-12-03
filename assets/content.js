@@ -227,7 +227,7 @@ window.UNO={
     "en": "See services"
    },
    "img": "assets/uno-pose-laptop.webp",
-   "link": "index.html#services"
+   "link": "services.html"
   },
   {
    "tag": {
@@ -1407,7 +1407,7 @@ window.UNO={
      "ar": "بنقدم برمجيات، شبكات، كاميرات مراقبة، كمبيوتر وصيانة، نقاط بيع، تصميم وطباعة، خدمات سحابية، إلكترونيات، تسويق رقمي ودعم فني.",
      "en": "We offer software, networking, CCTV, computers and repair, POS, design and printing, cloud services, electronics, digital marketing and technical support."
     },
-    "link": "index.html#services",
+    "link": "services.html",
     "linkText": {
      "ar": "كل الخدمات",
      "en": "All services"
@@ -1419,7 +1419,7 @@ window.UNO={
      "ar": "السعر بيتحدد حسب احتياجك ومعاينة المكان، فمنقدرش نقول رقم هنا. كلم فريقنا ونعملك عرض سعر.",
      "en": "Pricing depends on your needs and a site check, so I can't quote a number here. Talk to our team and we will prepare an offer."
     },
-    "link": "index.html#contact",
+    "link": "contact.html",
     "linkText": {
      "ar": "تواصل معنا",
      "en": "Contact us"
