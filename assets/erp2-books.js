@@ -1666,20 +1666,36 @@
     '</section>';
   }
 
-  /* the bar is scaled to the largest holding in the same warehouse, and the tick
-     marks that item's own minimum, so the fill tells you both size and safety */
-  function bGauge(r, gmax) {
-    var min = Number(r.min_qty) || 0;
-    var qty = Number(r.qty) || 0;
-    var status = r.status || (qty <= 0 ? 'out' : (min && qty < min ? 'low' : 'ok'));
-    var top = Math.max(min * 2, 1);
-    var pct = Math.max(0, Math.min(100, qty / top * 100));
-    var markPct = min > 0 ? 50 : -1;
-    return '<div class="u2b-g">' +
-      '<span class="u2b-qty num is-' + esc(status) + '">' + esc(q(qty)) + '</span>' +
-      '<span class="u2b-track"><i class="is-' + esc(status) + '" style="width:' + pct.toFixed(1) + '%"></i>' +
-        (markPct >= 0 ? '<b style="inset-inline-start:' + markPct.toFixed(1) + '%"></b>' : '') + '</span>' +
-    '</div>';
+  /* Smart Stock Bar: the balance reads against the item's own reorder point, through the same
+     assets/uno-stock.js the till uses. The fill spans 0..max (max = twice the minimum when the
+     catalogue has no top level) and the tick is the reorder point, so the colour and the fill answer
+     to the product rather than to a constant. Opening the row gives the numbers and the reorder
+     quantity; an item with no reorder point says so instead of drawing a plausible bar. */
+  function bGauge(r) {
+    var ar = U.state.lang === 'ar', S = window.UnoStock;
+    var min = Number(r.min_qty) || 0, qty = Number(r.qty) || 0;
+    if (!S) {
+      var st0 = qty <= 0 ? 'out' : (min && qty < min ? 'low' : 'ok');
+      return '<div class="u2b-g"><span class="u2b-qty num is-' + esc(st0) + '">' + esc(q(qty)) + '</span></div>';
+    }
+    var st = S.of(qty, min, null);
+    var word = S.word(st.state, !ar);
+    var line = function (k, v) { return '<div class="ssb-line"><span>' + esc(k) + '</span><b class="num">' + esc(v) + '</b></div>'; };
+    var panel = '<div class="ssb-panel">'
+      + line(ar ? 'الرصيد الحالي' : 'On hand', q(qty))
+      + line(ar ? 'حد إعادة الطلب' : 'Reorder point', st.hasBounds ? q(st.min) : (ar ? 'غير محدد' : 'Not set'))
+      + line(ar ? 'سقف المخزون' : 'Shelf top', st.hasBounds ? q(st.max) : (ar ? 'غير محدد' : 'Not set'))
+      + line(ar ? 'الحالة' : 'State', word)
+      + (st.hasBounds
+        ? '<div class="ssb-sug">' + (ar ? 'اطلب ' : 'Order ') + '<b class="num">' + esc(q(st.reorder)) + '</b> ' + (ar ? 'للرجوع للسقف' : 'to refill the shelf') + '</div>'
+        : '<div class="ssb-sug is-none">' + (ar ? 'الصنف ده مفيش له حد أدنى متعرّف، فمفيش اقتراح طلب. حدّده من إعدادات الصنف.' : 'This item has no reorder point set, so there is no reorder suggestion. Set one in the item settings.') + '</div>')
+      + '</div>';
+    return '<details class="u2b-g u2b-gd"><summary class="u2b-gsum">'
+      + '<span class="u2b-qty num is-' + esc(st.state) + '">' + esc(q(qty)) + '</span>'
+      + '<span class="u2b-track' + (st.hasBounds ? '' : ' is-none') + '"><i class="is-' + esc(st.state) + '" style="width:' + st.pct.toFixed(1) + '%"></i>'
+      + (st.hasBounds ? '<b style="inset-inline-start:' + st.minPct.toFixed(1) + '%"></b>' : '') + '</span>'
+      + '<span class="ssb-word" data-state="' + esc(st.state) + '">' + esc(word) + '</span>'
+      + '</summary>' + panel + '</details>';
   }
 
   function bList(d) {
@@ -1713,7 +1729,7 @@
           var status = r.status || (Number(r.qty) <= 0 ? 'out' : 'ok');
           return '<li class="u2b-r">' +
             '<span class="u2b-item"><b>' + esc(U.L(prod) || r.product_id) + '</b><em class="num">' + esc(prod.sku || '') + '</em></span>' +
-            bGauge(r, gmax) +
+            bGauge(r) +
             '<span class="u2b-min num"><i>' + esc(T('الحد', 'Min')) + '</i>' + esc(q(r.min_qty)) + '</span>' +
             '<span class="u2b-avg num"><i>' + esc(T('متوسط', 'Avg')) + '</i>' + esc(m(r.avg_cost)) + '</span>' +
             '<span class="u2b-cv num"><i>' + esc(T('قيمة', 'Value')) + '</i>' + esc(m(r.cost_value)) + '</span>' +

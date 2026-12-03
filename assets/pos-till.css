@@ -2842,42 +2842,8 @@ html body .app .rail .cat.is-active{ color: #fff !important; }
 }
 
 
-/* ===== smart stock bar (Hossam, Dec 3) =====
-   A product's stock as a level, not a number. The fill is qty/max from the product's own settings and
-   the tick is its reorder point, so two products with the same quantity read differently when their
-   thresholds differ. Nothing here invents a scale: a product with no reorder point gets the hatched
-   "unknown" track instead of a plausible-looking percentage. Paint only - the numbers come from
-   assets/uno-stock.js and the stock path itself is untouched. */
-.ssb{
-  display:block; position:relative; height:4px; border-radius:999px;
-  background:var(--uno-surface-3); overflow:hidden;
-}
-.ssb-fill{
-  position:absolute; inset-block:0; inset-inline-start:0; width:var(--ssb-p,0%);
-  border-radius:999px; background:var(--ssb-c,var(--uno-text-3));
-  transition:width var(--um-dur-4,320ms) var(--um-ease-arrive,cubic-bezier(.22,1,.36,1)),
-             background-color var(--um-dur-2,160ms) var(--uno-ease,ease);
-}
-/* the reorder point: the one mark that makes the colours mean something */
-.ssb-tick{
-  position:absolute; inset-block:0; inset-inline-start:var(--ssb-min,0%); width:2px;
-  background:var(--uno-surface); opacity:.85; border-radius:1px;
-}
-.ssb[data-state=ok]{ --ssb-c:var(--uno-ok); }
-.ssb[data-state=watch]{ --ssb-c:#E0A100; }
-.ssb[data-state=low]{ --ssb-c:var(--uno-brand); }
-.ssb[data-state=crit],
-.ssb[data-state=out]{ --ssb-c:var(--uno-bad); }
-/* no reorder point: a hatched track says "we do not know", which is not the same as zero */
-.ssb[data-state=none]{
-  background:repeating-linear-gradient(135deg, var(--uno-line-2) 0 3px, transparent 3px 6px);
-}
-.ssb[data-state=none] .ssb-fill,
-.ssb[data-state=none] .ssb-tick{ display:none; }
-
-/* the tile is a centred flex column, so a block child would collapse to zero width: the bar takes the
-   tile's full width explicitly */
+/* the stock bar's paint lives in assets/uno-stock.css, which the till and the ERP both load. Only the
+   till's own sizing stays here: the tile is a centred flex column, so a block child would collapse to
+   zero width and the bar has to take the tile's width explicitly. */
 .tile .t-ssb{ align-self:stretch; width:100%; margin-top:6px; }
-@media (prefers-reduced-motion: reduce){
-  .ssb-fill{ transition:none; }
-}
+

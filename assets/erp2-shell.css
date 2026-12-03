@@ -1617,6 +1617,19 @@ html .uerp .u2b-track{ position:relative; flex:1 1 auto; height:6px; border-radi
 html .uerp .u2b-track i{ display:block; height:100%; border-radius:99px; background:linear-gradient(135deg,#2E9E6B,#4CC38A) }
 html .uerp .u2b-track i.is-low{ background:linear-gradient(135deg,#E0A100,#F0B62A) }
 html .uerp .u2b-track i.is-out{ background:linear-gradient(135deg,#C4341F,#E4573A) }
+/* the four readings of the Smart Stock Bar, plus the states the old three-colour bar never had */
+html .uerp .u2b-track i.is-watch{ background:linear-gradient(135deg,#D9A400,#F0C24A) }
+html .uerp .u2b-track i.is-crit{ background:linear-gradient(135deg,#C4341F,#E4573A) }
+html .uerp .u2b-track.is-none{ background:repeating-linear-gradient(135deg,var(--line-2) 0 3px,transparent 3px 6px) }
+html .uerp .u2b-qty.is-watch{ color:#8A6400 }
+html .uerp .u2b-qty.is-crit{ color:var(--bad-ink) }
+html .uerp .u2b-qty.is-none{ color:var(--ink-3) }
+html .uerp .u2b-gd{ display:block }
+html .uerp .u2b-gd > summary{ display:flex; align-items:center; gap:10px; min-width:0; list-style:none; cursor:pointer; border-radius:8px }
+html .uerp .u2b-gd > summary::-webkit-details-marker{ display:none }
+html .uerp .u2b-gd > summary:focus-visible{ outline:2px solid var(--brand); outline-offset:2px }
+html .uerp .u2b-gd[open]{ margin-block-end:4px }
+html .uerp .u2b-gd .ssb-panel{ margin-top:8px }
 html .uerp .u2b-track b{ position:absolute; top:-2px; bottom:-2px; width:2px; background:var(--ink-3); opacity:.55 }
 html .uerp .u2b-min, html .uerp .u2b-avg, html .uerp .u2b-cv{ text-align:end; font-size:12.5px; font-weight:700; color:var(--ink-2) }
 html .uerp .u2b-min i, html .uerp .u2b-avg i, html .uerp .u2b-cv i{ display:none; font-style:normal }

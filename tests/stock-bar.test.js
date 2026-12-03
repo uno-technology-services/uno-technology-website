@@ -43,7 +43,8 @@ ok('labels exist in both languages', S.word('low', false) === 'مخزون منخ
 const html = fs.readFileSync(path.join(R, 'pos.html'), 'utf8');
 const js = fs.readFileSync(path.join(R, 'assets/pos.js'), 'utf8');
 const live = fs.readFileSync(path.join(R, 'assets/pos-live.js'), 'utf8');
-const css = fs.readFileSync(path.join(R, 'assets/pos-till.css'), 'utf8');
+const css = fs.readFileSync(path.join(R, 'assets/uno-stock.css'), 'utf8');
+const tillCss = fs.readFileSync(path.join(R, 'assets/pos-till.css'), 'utf8');
 const sw = fs.readFileSync(path.join(R, 'sw.js'), 'utf8');
 ok('the till loads the component before pos.js', html.indexOf('assets/uno-stock.js') > 0 && html.indexOf('assets/uno-stock.js') < html.indexOf('assets/pos.js'));
 ok('the tile reads the product thresholds', /UnoStock\.of\(p\.stock, minQ\)/.test(js) && /UnoStock\.bar\(p\.stock, minQ/.test(js));
@@ -53,5 +54,11 @@ ok('the catalogue carries the reorder point', /core_item_settings\?select=produc
 ok('all four states have a colour', ['ok', 'watch', 'low', 'crit', 'out'].every((s) => css.includes('.ssb[data-state=' + s + ']')));
 ok('the no-bounds track is hatched, not filled', /\.ssb\[data-state=none\]\{[\s\S]{0,200}repeating-linear-gradient/.test(css));
 ok('reduced motion drops the fill transition', /prefers-reduced-motion[\s\S]{0,120}\.ssb-fill\{ transition:none/.test(css));
-ok('the offline shell caches the component', sw.includes('assets/uno-stock.js'));
+ok('the offline shell caches the component and its paint', sw.includes('assets/uno-stock.js') && sw.includes('assets/uno-stock.css'));
+ok('the till sizes the bar inside its tile', /\.tile \.t-ssb\{[^}]*align-self:stretch/.test(tillCss));
+ok('the ERP balances cell opens into its numbers', /\.ssb-cell > summary/.test(css) && /\.ssb-sug\.is-none/.test(css));
+const erp = fs.readFileSync(path.join(R, 'erp.html'), 'utf8');
+const inv = fs.readFileSync(path.join(R, 'assets/erp-inventory.js'), 'utf8');
+ok('the ERP page loads the same reading', erp.includes('assets/uno-stock.js') && erp.includes('assets/uno-stock.css'));
+ok('the balances table uses it instead of a bare pill', /stockCell\(r\)/.test(inv) && !/key: 'status', label: t\('app\.status'\)/.test(inv));
 console.log('== stock bar: ' + pass + ' passed, ' + fail + ' failed ==');

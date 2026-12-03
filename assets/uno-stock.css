@@ -1,0 +1,72 @@
+/* Uno Smart Stock Bar v1: the paint for the reading in assets/uno-stock.js. Shared by the till and the
+   ERP so a bar means the same thing on every screen; loaded by both.
+
+   The fill is qty/max from the product's own settings and the tick is its reorder point, so two
+   products with the same quantity read differently when their thresholds differ. Nothing here invents
+   a scale: a product with no reorder point gets the hatched "unknown" track instead of a percentage. */
+   A product's stock as a level, not a number. The fill is qty/max from the product's own settings and
+   the tick is its reorder point, so two products with the same quantity read differently when their
+   thresholds differ. Nothing here invents a scale: a product with no reorder point gets the hatched
+   "unknown" track instead of a plausible-looking percentage. Paint only - the numbers come from
+   assets/uno-stock.js and the stock path itself is untouched. */
+.ssb{
+  display:block; position:relative; height:4px; border-radius:999px;
+  background:var(--uno-surface-3); overflow:hidden;
+}
+.ssb-fill{
+  position:absolute; inset-block:0; inset-inline-start:0; width:var(--ssb-p,0%);
+  border-radius:999px; background:var(--ssb-c,var(--uno-text-3));
+  transition:width var(--um-dur-4,320ms) var(--um-ease-arrive,cubic-bezier(.22,1,.36,1)),
+             background-color var(--um-dur-2,160ms) var(--uno-ease,ease);
+}
+/* the reorder point: the one mark that makes the colours mean something */
+.ssb-tick{
+  position:absolute; inset-block:0; inset-inline-start:var(--ssb-min,0%); width:2px;
+  background:var(--uno-surface); opacity:.85; border-radius:1px;
+}
+.ssb[data-state=ok]{ --ssb-c:var(--uno-ok); }
+.ssb[data-state=watch]{ --ssb-c:#E0A100; }
+.ssb[data-state=low]{ --ssb-c:var(--uno-brand); }
+.ssb[data-state=crit],
+.ssb[data-state=out]{ --ssb-c:var(--uno-bad); }
+/* no reorder point: a hatched track says "we do not know", which is not the same as zero */
+.ssb[data-state=none]{
+  background:repeating-linear-gradient(135deg, var(--uno-line-2) 0 3px, transparent 3px 6px);
+}
+.ssb[data-state=none] .ssb-fill,
+.ssb[data-state=none] .ssb-tick{ display:none; }
+
+@media (prefers-reduced-motion: reduce){
+  .ssb-fill{ transition:none; }
+}
+/* the ERP balances cell: the bar and its state on the row, the numbers on demand. A details element
+   keeps it inside the row - no positioning arithmetic in RTL, no second code path on a phone. */
+.ssb-cell{ display:block; }
+.ssb-cell > summary{
+  display:flex; align-items:center; gap:8px; cursor:pointer; list-style:none;
+  padding:2px 0; border-radius:6px;
+}
+.ssb-cell > summary::-webkit-details-marker{ display:none; }
+.ssb-cell > summary:focus-visible{ outline:2px solid var(--uno-brand); outline-offset:2px; }
+.ssb-cell .ssb-inline{ width:64px; flex:0 0 auto; }
+.ssb-word{ font-size:11.5px; font-weight:700; color:var(--uno-text-2); white-space:nowrap; }
+.ssb-word[data-state=ok]{ color:var(--uno-ok-ink); }
+.ssb-word[data-state=watch]{ color:#8A6400; }
+.ssb-word[data-state=low]{ color:var(--uno-brand); }
+.ssb-word[data-state=crit],
+.ssb-word[data-state=out]{ color:var(--uno-bad-ink); }
+.ssb-word[data-state=none]{ color:var(--uno-text-3); font-weight:600; }
+.ssb-panel{
+  margin-top:8px; padding:10px 12px; border-radius:10px;
+  background:var(--uno-surface-2); border:1px solid var(--uno-line);
+  min-width:196px;
+}
+.ssb-line{ display:flex; align-items:baseline; justify-content:space-between; gap:14px; font-size:12px; padding:2px 0; }
+.ssb-line span{ color:var(--uno-text-2); }
+.ssb-line b{ font-weight:700; }
+.ssb-sug{
+  margin-top:8px; padding-top:8px; border-top:1px solid var(--uno-line);
+  font-size:12px; font-weight:700; color:var(--uno-brand-ink, var(--uno-brand));
+}
+.ssb-sug.is-none{ font-weight:600; color:var(--uno-text-3); line-height:1.5; }
+html[data-theme=dark] .ssb-word[data-state=watch]{ color:#E9C46A; }

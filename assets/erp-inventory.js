@@ -219,6 +219,28 @@
     });
   }
 
+  /* Smart Stock Bar: the same reading the till uses, opened into its numbers. A details element rather
+     than a floating panel: it stays inside the row, needs no positioning arithmetic in RTL, and works
+     with a keyboard and on a phone without a second code path. */
+  function stockCell(r) {
+    var ar = U.state.lang === 'ar', S = window.UnoStock;
+    if (!S) return '';
+    var st = S.of(r.qty, r.min_qty, r.max_qty);
+    var word = S.word(st.state, !ar);
+    var line = function (k, v) { return '<div class="ssb-line"><span>' + esc(k) + '</span><b class="num">' + esc(v) + '</b></div>'; };
+    var body = line(ar ? 'الرصيد الحالي' : 'On hand', fmt.qty(r.qty))
+      + line(ar ? 'حد إعادة الطلب' : 'Reorder point', st.hasBounds ? fmt.qty(st.min) : (ar ? 'غير محدد' : 'Not set'))
+      + line(ar ? 'سقف المخزون' : 'Shelf top', st.hasBounds ? fmt.qty(st.max) : (ar ? 'غير محدد' : 'Not set'))
+      + line(ar ? 'الحالة' : 'State', word)
+      + (st.hasBounds
+        ? '<div class="ssb-sug">' + (ar ? 'اطلب ' : 'Order ') + '<b class="num">' + esc(fmt.qty(st.reorder)) + '</b> ' + (ar ? 'للرجوع للسقف' : 'to refill the shelf') + '</div>'
+        : '<div class="ssb-sug is-none">' + (ar ? 'الصنف ده مفيش له حدود مخزون متعرّفة، فمفيش اقتراح طلب. حدّد الحد الأدنى من إعدادات الصنف.' : 'No stock thresholds are set for this item, so there is no reorder suggestion. Set a minimum in the item settings.') + '</div>');
+    return '<details class="ssb-cell"><summary aria-label="' + esc(word) + '">'
+      + S.bar(r.qty, r.min_qty, r.max_qty, 'ssb-inline')
+      + '<span class="ssb-word" data-state="' + st.state + '">' + esc(word) + '</span>'
+      + '</summary><div class="ssb-panel">' + body + '</div></details>';
+  }
+
   function viewBalances(ctx, data) {
     var f = ctx.filters, res = data.res;
     var cols = [
@@ -232,11 +254,7 @@
         return '<span class="num">' + esc(fmt.money(r.margin)) + '</span> <span class="faint" style="font-size:11px">' + esc(fmt.pct(pct, 0)) + '</span>';
       } },
       { key: 'min', label: U.state.lang === 'ar' ? 'الحد الأدنى' : 'Min', align: 'end', cell: function (r) { return '<span class="num faint">' + esc(fmt.qty(r.min_qty)) + '</span>'; } },
-      { key: 'status', label: t('app.status'), cell: function (r) {
-        return r.status === 'ok' ? ui.pill(U.state.lang === 'ar' ? 'متوفر' : 'In stock', 'ok')
-          : r.status === 'low' ? ui.pill(U.state.lang === 'ar' ? 'تحت الحد' : 'Low', 'warn')
-          : ui.pill(U.state.lang === 'ar' ? 'نافد' : 'Out', 'bad');
-      } }
+      { key: 'stock', label: U.state.lang === 'ar' ? 'المخزون' : 'Stock', cell: function (r) { return stockCell(r); } }
     ];
 
     return H.header(ctx, {
