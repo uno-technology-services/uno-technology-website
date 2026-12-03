@@ -315,7 +315,8 @@ body{
   .sh-pane{ grid-template-columns:minmax(0,1fr) }
   .sh-rail{ position:static; grid-template-columns:repeat(2, minmax(0,1fr)) }
   .sh-main{ padding:14px 16px 20px }
-  .sh{ padding-bottom:calc(88px + env(safe-area-inset-bottom)) }
+  /* the dock is 67px tall and sits over the page; the last control has to clear it, not touch it */
+  .sh{ padding-bottom:calc(116px + env(safe-area-inset-bottom)) }
   .sh-dock{ display:flex }
   .sh-money-in{ font-size:26px }
   .sh-money-lg .sh-money-in{ font-size:30px }

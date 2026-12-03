@@ -1,0 +1,20 @@
+/* UNO UI layer (phase 1): type, spacing, ink and button-state tokens plus the .uno-btn contract.
+   Self-contained and additive: safe to link on any page, changes nothing until a page uses .uno-btn or these tokens. */
+/* ---- Phase 1 (UI/UX): type, spacing, ink and button state tokens. Additive: nothing above changes value.
+   Orange fills carry ink #1C2530 (approved final Dec 1). Western digits everywhere; Arabic text stays RTL. ---- */
+:root{
+ --uno-on-brand:#1C2530;--uno-brand:#F65A00;--uno-brand-hover:#FF7A1F;--uno-brand-pressed:#E04F00;
+ --uno-focus-ring:0 0 0 2px var(--uno-surface,#fff),0 0 0 4px #F65A00;
+ --uno-s1:4px;--uno-s2:8px;--uno-s3:12px;--uno-s4:16px;--uno-s5:24px;--uno-s6:32px;--uno-s7:48px;--uno-s8:64px;
+ --uno-ar-display:34px;--uno-ar-h1:28px;--uno-ar-h2:23px;--uno-ar-h3:19px;--uno-ar-body:16px;--uno-ar-small:14px;
+ --uno-lh-ar-tight:1.4;--uno-lh-ar-body:1.65;--uno-tap:44px;
+}
+/* Button contract: one definition of default, hover, pressed, focus, disabled. New code uses .uno-btn; legacy buttons migrate by frequency. */
+.uno-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--uno-s2);min-height:var(--uno-tap);padding-inline:var(--uno-s4);border:1px solid transparent;border-radius:var(--uno-r-sm,12px);background:var(--uno-brand);color:var(--uno-on-brand);font:600 var(--uno-ar-small)/var(--uno-lh-ar-tight) inherit;letter-spacing:0;cursor:pointer;transition:background .12s var(--uno-ease,cubic-bezier(.2,.8,.2,1))}
+.uno-btn:hover{background:var(--uno-brand-hover)}
+.uno-btn:active{background:var(--uno-brand-pressed)}
+.uno-btn:focus-visible{outline:none;box-shadow:var(--uno-focus-ring)}
+.uno-btn:disabled,.uno-btn[aria-disabled=true]{background:var(--uno-surface-2,#F5F3F0);color:var(--uno-text-3,#6B7682);cursor:not-allowed}
+.uno-btn--ghost{background:transparent;color:var(--uno-text,#191A1E);border-color:var(--uno-line-2,#DCD5CA)}
+.uno-btn--ghost:hover{background:var(--uno-surface-2,#F5F3F0)}
+.uno-btn--ghost:active{background:var(--uno-surface-3,#EFEBE6)}

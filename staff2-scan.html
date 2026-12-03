@@ -13,8 +13,10 @@
 <link rel="stylesheet" href="assets/staff2-app.css?v=1">
 <link rel="stylesheet" href="assets/uno2-a11y.css?v=1">
 <link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/uno-ui.css?v=1">
 <link rel="stylesheet" href="assets/uno-type.css?v=1">
 <link rel="stylesheet" href="assets/uno-type2.css?v=1">
+<link rel="stylesheet" href="assets/uno-stage-fix.css?v=1">
 </head>
 <body>
 
@@ -39,35 +41,31 @@
       <div class="sa-scan">
         <div class="sa-scan-glow" aria-hidden="true"></div>
         <div class="sa-frame" aria-hidden="true"><i></i><i></i><i></i><i></i><div class="sa-laser"></div></div>
-        <div class="sa-scan-tools">
-          <button type="button" data-act="torch" aria-label="Torch">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 2h6l-1 5H10z"/><path d="M10 7v13a2 2 0 004 0V7"/></svg>
-          </button>
-        </div>
         <div class="sa-scan-hint" data-i="hint">وجّه الكاميرا على باركود أمر الشغل أو الصنف</div>
       </div>
 
       <div class="sa-card">
+        <button type="button" class="sa-chip" id="camBtn" data-act="cam" style="margin-bottom:10px"></button>
         <h3 data-i="manualT">أو اكتب الكود يدويًا</h3>
         <div class="sa-manual">
           <input id="code" class="num" dir="ltr" autocomplete="off" data-ph="codePh" placeholder="WO-318">
           <button type="button" data-act="lookup" data-i="lookup">بحث</button>
         </div>
-        <p style="margin:10px 0 0;font-size:12px;color:var(--uno-text-2,#5B6470)" data-i="note">الكاميرا مش موصولة في النموذج. اكتب WO-318 أو 6221031001234 وشوف النتيجة.</p>
+        <p style="margin:10px 0 0;font-size:12px;color:var(--uno-text-2,#5B6470)" data-i="note"></p>
       </div>
 
       <div class="sa-found" id="found" hidden>
         <div class="sa-found-h">
-          <b id="fTitle">WO-318</b>
-          <span class="sa-st is-now" id="fKind" data-i="kJob">أمر شغل</span>
+          <b id="fTitle"></b>
+          <span class="sa-st is-now" id="fKind"></span>
         </div>
-        <p id="fBody" data-i="fJobBody">تركيب راك · عميل تجريبي 1 · اليوم 10:30</p>
-        <a class="sa-btn" href="staff2-job.html" data-i="openJob">فتح المهمة</a>
+        <p id="fBody"></p>
+        <a class="sa-btn" href="staff2-jobs.html"></a>
       </div>
 
       <div class="sa-found" id="notFound" hidden>
         <div class="sa-found-h"><b data-i="nfT">مفيش حاجة بالكود ده</b></div>
-        <p data-i="nfB">راجع الكود أو امسحه تاني. في النسخة الحقيقية البحث بيقرأ من أوامر الشغل والأصناف.</p>
+        <p data-i="nfB"></p>
       </div>
 
           <div class="sa-tip">
@@ -100,112 +98,161 @@
 </div>
 
 <script src="assets/uno-bot.js?v=20261128g"></script>
+<script src="assets/config.js?v=1"></script>
+<script src="assets/pos2-api.js?v=2"></script>
 <script>
+/* staff2 shared client: session gate, Arabic/English, theme, nav, toast, error text. Server is the authority; nothing here invents data. */
 (function () {
   'use strict';
-  var root = document.getElementById('sa');
-  var toast = document.getElementById('toast');
-  var lang = 'ar';
-  var shown = false;
-
-  var I18N = {
+  var P = window.Pos2, SA = window.SA = {}, lang = 'ar', hooks = {}, I18N = {}, toast = document.getElementById('toast');
+  try { if (localStorage.getItem('uno-lang') === 'en') lang = 'en'; } catch (e) {}
+  var COMMON = {
     botName: ['مساعد أونو', 'Uno assistant'],
-    tip: ['وجّه الكاميرا ناحية الكود. لو مش واضح، قرّب أو شغّل الإضاءة.', 'Point the camera at the code. If it is blurry, move closer or turn on the light.'],
-    title: ['مسح كود', 'Scan a code'],
-    hint: ['وجّه الكاميرا على باركود أمر الشغل أو الصنف', 'Point the camera at a work order or product barcode'],
-    manualT: ['أو اكتب الكود يدويًا', 'Or type the code'],
-    codePh: ['WO-318', 'WO-318'],
-    lookup: ['بحث', 'Find'],
-    note: ['الكاميرا مش موصولة في النموذج. اكتب WO-318 أو 6221031001234 وشوف النتيجة.', 'The camera is not connected in this prototype. Type WO-318 or 6221031001234 to see a result.'],
-    kJob: ['أمر شغل', 'Work order'],
-    kItem: ['صنف', 'Product'],
-    fJobBody: ['تركيب راك · عميل تجريبي 1 · اليوم 10:30', 'Rack install · Demo customer 1 · today 10:30'],
-    fItemBody: ['سلك شاحن Type-C 25W · 320.00 ج.م · 12 قطعة متاحة', 'Type-C 25W charger cable · 320.00 EGP · 12 in stock'],
-    openJob: ['فتح المهمة', 'Open the job'],
-    openItem: ['فتح الصنف', 'Open the product'],
-    nfT: ['مفيش حاجة بالكود ده', 'Nothing matches that code'],
-    nfB: ['راجع الكود أو امسحه تاني. في النسخة الحقيقية البحث بيقرأ من أوامر الشغل والأصناف.', 'Check the code or scan again. In the real build the lookup reads work orders and products.'],
-    navHome: ['الرئيسية', 'Home'],
-    navJobs: ['المهام', 'Jobs'],
-    navScan: ['المسح', 'Scan'],
-    navMe: ['حسابي', 'Me'],
-    tBack: ['نموذج — رجوع', 'Prototype — back'],
-    tTorch: ['نموذج — الكشاف مش موصول', 'Prototype — the torch is not connected'],
-    tEmpty: ['اكتب كود الأول', 'Type a code first'],
-    tTab: ['نموذج — الشاشة دي لسه ما اتبنتش', 'Prototype — that screen is not built yet']
+    navHome: ['الرئيسية', 'Home'], navJobs: ['المهام', 'Jobs'], navScan: ['المسح', 'Scan'], navChats: ['المحادثات', 'Chats'], navMe: ['حسابي', 'Me'],
+    stNow: ['جارية', 'Now'], stNext: ['قادمة', 'Next'], stDone: ['تمّت', 'Done']
   };
-  function t(k) { var p = I18N[k]; return p ? p[lang === 'ar' ? 0 : 1] : k; }
+  var EN = { FORBIDDEN: 'You do not have permission for that', NOT_FOUND: 'Not found', STATE: 'That change is not allowed in the current state', CHECKLIST: 'Finish the checklist first',
+    STOCK: 'Not enough stock for one of the parts', ALREADY: 'Already recorded today', NO_CHECKIN: 'No check-in recorded today', TITLE: 'A title is required', QTY: 'Quantity must be above zero',
+    NAME: 'A part name is required', ITEM: 'Item not found', IMAGE: 'The image is invalid or too large', BODY: 'The message is empty', CODE: 'Type a code first',
+    NETWORK: 'Cannot reach the server', USER: 'Staff member not found', PRIORITY: 'Invalid priority', DATE: 'Invalid date', STATUS: 'Invalid status', PATH: 'Missing photo path', WAREHOUSE: 'No warehouse set up', LOGIN: 'Wrong email or password', NO_SESSION: 'Please sign in' };
+  var ST = { new: ['جديدة', 'New'], assigned: ['معيّنة', 'Assigned'], on_the_way: ['في الطريق', 'On the way'], in_progress: ['جارية', 'In progress'], waiting_parts: ['بانتظار قطع', 'Waiting parts'],
+    pending_approval: ['بانتظار الاعتماد', 'Awaiting approval'], approved: ['معتمدة', 'Approved'], closed: ['مغلقة', 'Closed'], cancelled: ['ملغاة', 'Cancelled'] };
+  var PR = { low: ['منخفضة', 'Low'], normal: ['عادية', 'Normal'], high: ['عالية', 'High'], urgent: ['عاجلة', 'Urgent'] };
+  var ROLE = { admin: ['مدير النظام', 'Administrator'], manager: ['مدير الفرع', 'Branch manager'], cashier: ['كاشير', 'Cashier'], technician: ['فني', 'Technician'] };
+  SA.ST = ST; SA.PR = PR;
+  SA.lang = function () { return lang; };
+  SA.t = function (p) { return p ? p[lang === 'ar' ? 0 : 1] : ''; };
+  SA.role = function (r) { return ROLE[r] ? SA.t(ROLE[r]) : r; };
+  SA.stLabel = function (s) { return ST[s] ? SA.t(ST[s]) : s; };
+  SA.stClass = function (s) { return s === 'on_the_way' || s === 'in_progress' ? 'is-now' : ['approved', 'closed', 'pending_approval'].indexOf(s) >= 0 ? 'is-done' : 'is-next'; };
+  SA.on = function (act, fn) { hooks[act] = fn; };
+  SA.el = function (tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  SA.loc = function () { return lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB'; };
+  var TZ = 'Africa/Cairo';
+  SA.hm = function (iso) { return iso ? new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: TZ }) : '—'; };
+  SA.dm = function (iso) { return iso ? new Date(iso).toLocaleDateString(SA.loc(), { day: 'numeric', month: 'short', timeZone: TZ }) : '—'; };
+  SA.dayOf = function (iso) { return new Date(iso).toLocaleDateString('en-CA', { timeZone: TZ }); };
+  SA.today = function () { return SA.dayOf(Date.now()); };
+  SA.num = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  SA.dur = function (min) { min = Math.max(0, Math.round(min || 0)); var h = Math.floor(min / 60), m = min % 60; return lang === 'ar' ? (h ? h + ' س ' : '') + m + ' د' : (h ? h + 'h ' : '') + m + 'm'; };
+  SA.flash = function (msg) { toast.textContent = msg; toast.classList.add('is-on'); clearTimeout(SA.flash.t); SA.flash.t = setTimeout(function () { toast.classList.remove('is-on'); }, 2800); };
+  SA.err = function (e) { var c = e && e.code; if (lang === 'en' && EN[c]) return EN[c]; return (e && (e.ar || e.message)) || 'error'; };
+  SA.demo = function () { return SA.el('span', 'sa-demo', SA.t(['بيانات تجريبية', 'Demo data'])); };
+  SA.rpc = function (n, a) {
+    return P.rpc(n, a).catch(function (e) { if (e && (e.code === 'NO_SESSION' || e.status === 401)) SA.login(); throw e; });
+  };
+  SA.cfgLine = function () { var c = P.cfg(); return c.url.replace(/^https?:\/\//, '') + (c.local ? '' : ' ⚠'); };
 
-  function flash(msg) {
-    toast.textContent = msg;
-    toast.classList.add('is-on');
-    clearTimeout(flash.t);
-    flash.t = setTimeout(function () { toast.classList.remove('is-on'); }, 2400);
+  SA.login = function () {
+    if (document.getElementById('saLogin')) return;
+    var root = document.getElementById('sa'), box = SA.el('form', 'sa-login'); box.id = 'saLogin';
+    box.appendChild(SA.el('img', 'sa-mark')).src = 'assets/logo-circle.png';
+    var h = SA.el('h2', '', ''), em = SA.el('input'), pw = SA.el('input'), btn = SA.el('button', 'sa-btn'), er = SA.el('p', 'sa-login-e'), cf = SA.el('p', 'sa-login-c num');
+    em.type = 'email'; em.autocomplete = 'username'; em.required = true; em.dir = 'ltr'; pw.type = 'password'; pw.autocomplete = 'current-password'; pw.required = true; pw.dir = 'ltr'; btn.type = 'submit';
+    var paint = function () { h.textContent = SA.t(['تسجيل الدخول', 'Sign in']); em.placeholder = SA.t(['البريد الإلكتروني', 'Email']); pw.placeholder = SA.t(['كلمة المرور', 'Password']); btn.textContent = SA.t(['دخول', 'Sign in']); cf.textContent = SA.cfgLine(); };
+    paint(); SA.onLoginLang = paint;
+    [h, em, pw, er, btn, cf].forEach(function (n) { box.appendChild(n); });
+    box.onsubmit = function (ev) {
+      ev.preventDefault(); btn.disabled = true; er.textContent = '';
+      P.auth.login(em.value.trim(), pw.value).then(function () { location.reload(); }, function (e) { btn.disabled = false; er.textContent = SA.err(e); });
+    };
+    root.appendChild(box); em.focus();
+  };
+
+  function applyLang(next, keep) {
+    lang = next; document.documentElement.lang = next; document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+    if (!keep) { try { localStorage.setItem('uno-lang', next); } catch (e) {} }
+    var ll = document.getElementById('langLabel'); if (ll) ll.textContent = next === 'ar' ? 'EN' : 'ع';
+    [].forEach.call(document.querySelectorAll('[data-i]'), function (n) { var p = I18N[n.getAttribute('data-i')]; if (p) n.textContent = p[next === 'ar' ? 0 : 1]; });
+    [].forEach.call(document.querySelectorAll('[data-ph]'), function (n) { var p = I18N[n.getAttribute('data-ph')]; if (p) n.setAttribute('placeholder', p[next === 'ar' ? 0 : 1]); });
+    if (SA.onLoginLang) SA.onLoginLang();
+    if (SA.onLang) SA.onLang();
   }
-
-  function lookup(silent) {
-    var code = (document.getElementById('code').value || '').trim().toUpperCase();
-    var found = document.getElementById('found');
-    var nf = document.getElementById('notFound');
-    if (!code) { found.hidden = true; nf.hidden = true; shown = false; if (!silent) flash(t('tEmpty')); return; }
-    shown = true;
-    var isJob = code === 'WO-318';
-    var isItem = code === '6221031001234';
-    found.hidden = !(isJob || isItem);
-    nf.hidden = isJob || isItem;
-    if (isJob) {
-      document.getElementById('fTitle').textContent = 'WO-318';
-      document.getElementById('fKind').textContent = t('kJob');
-      document.getElementById('fBody').textContent = t('fJobBody');
-      document.querySelector('#found .sa-btn').textContent = t('openJob');
-      document.querySelector('#found .sa-btn').setAttribute('href', 'staff2-job.html');
-    } else if (isItem) {
-      document.getElementById('fTitle').textContent = '6221031001234';
-      document.getElementById('fKind').textContent = t('kItem');
-      document.getElementById('fBody').textContent = t('fItemBody');
-      document.querySelector('#found .sa-btn').textContent = t('openItem');
-      document.querySelector('#found .sa-btn').setAttribute('href', 'staff2-price.html');
-    }
+  function applyTheme(next, keep) {
+    document.documentElement.setAttribute('data-theme', next);
+    if (!keep) { try { localStorage.setItem('uno-theme', next); } catch (e) {} }
   }
-
-  function applyLang(next) {
-    lang = next;
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
-    document.getElementById('langLabel').textContent = next === 'ar' ? 'EN' : 'ع';
-    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) {
-      var pair = I18N[el.getAttribute('data-i')];
-      if (pair) el.textContent = pair[next === 'ar' ? 0 : 1];
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function (el) {
-      var pair = I18N[el.getAttribute('data-ph')];
-      if (pair) el.setAttribute('placeholder', pair[next === 'ar' ? 0 : 1]);
-    });
-    if (shown) lookup(true);
-  }
-  function applyTheme(next) { document.documentElement.setAttribute('data-theme', next); }
-
-  root.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-act]');
-    if (!b) return;
+  SA.nav = function () {
+    var bs = document.querySelectorAll('.sa-nav button'), map = bs.length === 5 ? ['staff2-home.html', 'staff2-jobs.html', 'staff2-scan.html', 'staff2-chats.html', 'staff2-me.html'] : ['staff2-home.html', 'staff2-jobs.html', 'staff2-scan.html', 'staff2-me.html'];
+    [].forEach.call(bs, function (b, i) { b.setAttribute('data-href', map[i]); });
+  };
+  document.getElementById('sa').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.getAttribute('data-act');
     if (act === 'lang') applyLang(lang === 'ar' ? 'en' : 'ar');
     else if (act === 'theme') applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    else if (act === 'back') flash(t('tBack'));
-    else if (act === 'torch') flash(t('tTorch'));
-    else if (act === 'lookup') lookup(false);
-    else if (act === 'tab') {
-      Array.prototype.forEach.call(document.querySelectorAll('.sa-nav button'), function (x) { x.classList.remove('is-on'); });
-      b.classList.add('is-on');
-      flash(t('tTab'));
-    }
+    else if (act === 'tab') { var h = b.getAttribute('data-href'); if (h && h !== location.pathname.split('/').pop()) location.href = h; }
+    else if (hooks[act]) hooks[act](b, e);
   });
-
-  applyLang('ar');
-  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  /* page entry: SA.start({ i18n, render(me) }) ; render must be safe to call again (language switch) */
+  SA.start = function (cfg) {
+    for (var k in COMMON) I18N[k] = COMMON[k];
+    for (var k2 in (cfg.i18n || {})) I18N[k2] = cfg.i18n[k2];
+    SA.I18N = I18N; SA.nav();
+    var again = function () { if (SA.me && cfg.render) cfg.render(SA.me, true); };
+    SA.onLang = again;
+    applyLang(lang, true); applyTheme(document.documentElement.getAttribute('data-theme') || 'light', true);
+    if (window.UnoBot) { var slot = document.getElementById('tipArt'); if (slot) { slot.textContent = ''; UnoBot.mount(slot, { state: 'happy' }); } }
+    if (!P) { SA.flash('pos2-api.js missing'); return; }
+    /* a ?local=1 or ?api=<local url> run is remembered so the page-to-page links keep pointing at the local server (local URLs only) */
+    if (/[?&](local|api)=/.test(location.search) && P.isLocal()) { try { localStorage.setItem('uno_cfg_override', JSON.stringify({ url: P.cfg().url, key: P.cfg().key })); } catch (e) {} }
+    if (!P.auth.loggedIn()) { SA.login(); return; }
+    SA.rpc('staff_me').then(function (me) { SA.me = me; cfg.render(me, false); }, function (e) { if (!document.getElementById('saLogin')) SA.flash(SA.err(e)); });
+  };
 })();
 </script>
-<script>(function(){ if (window.UnoBot) { var s = document.getElementById("tipArt"); if (s) UnoBot.mount(s, { state: "happy" }); } })();</script>
+<script>
+(function () {
+  'use strict';
+  var res = null, stream = null, det = null, raf = 0;
+  var I = {
+    title: ['مسح كود', 'Scan a code'], hint: ['وجّه الكاميرا على باركود أمر الشغل أو الصنف', 'Point the camera at a work order or product barcode'], manualT: ['أو اكتب الكود يدويًا', 'Or type the code'],
+    codePh: ['JOB-00001 / باركود', 'JOB-00001 / barcode'], lookup: ['بحث', 'Find'], camOn: ['تشغيل الكاميرا', 'Start camera'], camOff: ['إيقاف الكاميرا', 'Stop camera'],
+    note: ['البحث يقرأ من أوامر الشغل المتاحة لك ومن أصناف المخزن (الباركود أو الكود).', 'Lookup reads the work orders you can see and the stock items (barcode or code).'],
+    kJob: ['أمر شغل', 'Work order'], kItem: ['صنف', 'Product'], openJob: ['فتح المهمة', 'Open the job'], nfT: ['مفيش حاجة بالكود ده', 'Nothing matches that code'],
+    nfB: ['راجع الكود أو امسحه تاني.', 'Check the code or scan again.'], tip: ['لو الكود مش واضح، قرّب أو غيّر الإضاءة.', 'If the code is blurry, move closer or change the light.'],
+    tEmpty: ['اكتب كود الأول', 'Type a code first'], noCam: ['الكاميرا أو قراءة الباركود غير متاحة على هذا الجهاز، اكتب الكود يدويًا', 'Camera or barcode reading is not available on this device, type the code'],
+    stock: ['متاح', 'in stock'], egp: ['ج.م', 'EGP']
+  };
+  function paint() {
+    var found = document.getElementById('found'), nf = document.getElementById('notFound');
+    found.hidden = !(res && res.kind !== 'none'); nf.hidden = !(res && res.kind === 'none');
+    if (!res || res.kind === 'none') return;
+    var btn = found.querySelector('.sa-btn'), kind = document.getElementById('fKind');
+    if (res.kind === 'job') {
+      document.getElementById('fTitle').textContent = res.job_no; kind.textContent = SA.t(I.kJob);
+      var b = document.getElementById('fBody'); b.textContent = (res.partner_name ? res.partner_name + ' · ' : '') + res.title + ' · ' + SA.stLabel(res.status) + (res.scheduled_at ? ' · ' + SA.dm(res.scheduled_at) + ' ' + SA.hm(res.scheduled_at) : ''); if (res.is_demo) b.appendChild(SA.demo());
+      btn.hidden = false; btn.textContent = SA.t(I.openJob); btn.href = 'staff2-job.html?id=' + encodeURIComponent(res.id);
+    } else {
+      document.getElementById('fTitle').textContent = res.barcode || res.id; kind.textContent = SA.t(I.kItem);
+      var b2 = document.getElementById('fBody'); b2.textContent = res.name + ' · ' + res.price.toFixed(2) + ' ' + SA.t(I.egp) + ' · ' + SA.num(res.stock) + ' ' + SA.t(I.stock); if (res.is_demo) b2.appendChild(SA.demo());
+      btn.hidden = true;
+    }
+  }
+  function look(code) {
+    code = (code || document.getElementById('code').value || '').trim();
+    if (!code) { res = null; paint(); SA.flash(SA.t(I.tEmpty)); return; }
+    SA.rpc('staff_lookup', { p_code: code }).then(function (r) { res = r; paint(); }, function (e) { SA.flash(SA.err(e)); });
+  }
+  function stop() { cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; var v = document.getElementById('vid'); if (v) v.remove(); document.getElementById('camBtn').textContent = SA.t(I.camOn); }
+  function cam() {
+    if (stream) { stop(); return; }
+    if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { SA.flash(SA.t(I.noCam)); return; }
+    det = det || new window.BarcodeDetector();
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
+      stream = s; var v = document.createElement('video'); v.id = 'vid'; v.className = 'sa-vid'; v.setAttribute('playsinline', ''); v.muted = true; v.srcObject = s; document.querySelector('.sa-scan').insertBefore(v, document.querySelector('.sa-scan-glow')); v.play();
+      document.getElementById('camBtn').textContent = SA.t(I.camOff);
+      var loop = function () { if (!stream) return; det.detect(v).then(function (c) { if (c && c[0] && c[0].rawValue) { document.getElementById('code').value = c[0].rawValue; stop(); look(c[0].rawValue); } else raf = requestAnimationFrame(loop); }, function () { raf = requestAnimationFrame(loop); }); };
+      loop();
+    }, function () { SA.flash(SA.t(I.noCam)); });
+  }
+  SA.on('lookup', function () { look(); });
+  SA.on('cam', cam);
+  SA.on('back', function () { location.href = 'staff2-home.html'; });
+  document.getElementById('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') look(); });
+  SA.start({ i18n: I, render: function (m, again) { if (again) paint(); document.getElementById('camBtn').textContent = SA.t(stream ? I.camOff : I.camOn); } });
+})();
+</script>
 <script src="assets/uno2-a11y.js?v=1" defer></script>
 </body>
 </html>

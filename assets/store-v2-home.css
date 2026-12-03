@@ -9,7 +9,7 @@ html[data-theme=dark] .uh{--uh-bg:#1b1612;--uh-s:#241d17;--uh-bd:#3a2f28;--uh-tx
 .uh-hero p{margin:0 0 20px;color:var(--uh-mu);font-size:16px;line-height:1.8;max-width:46ch}
 .uh-cta{display:flex;flex-wrap:wrap;gap:10px}
 .uh-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:var(--uh-r1);font:inherit;font-weight:700;font-size:16px;text-decoration:none;border:1px solid var(--uh-bd);color:var(--uh-tx);background:var(--uh-bg);cursor:pointer}
-.uh-btn.p{background:#C24600;border-color:#C24600;color:#fff;box-shadow:var(--uh-sh2)}
+.uh-btn.p{background:#F65A00;border-color:#F65A00;color:#1C2530;box-shadow:var(--uh-sh2)}
 .uh-vis{position:relative;display:grid;place-items:center;min-height:240px}
 .uh-orb{position:absolute;width:min(78%,280px);aspect-ratio:1;border-radius:50%;background:var(--uh-g2);opacity:.9;box-shadow:var(--uh-sh3)}
 .uh-pv{position:relative;width:min(70%,240px);aspect-ratio:1;object-fit:contain;border-radius:var(--uh-r2);background:var(--uh-bg);border:1px solid var(--uh-bd);box-shadow:var(--uh-sh3);padding:10px}
@@ -30,7 +30,7 @@ html[data-theme=dark] .uh{--uh-bg:#1b1612;--uh-s:#241d17;--uh-bd:#3a2f28;--uh-tx
 .uh-card .pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
 .uh-card .pr b{font-size:17px;color:var(--uh-tx)}
 .uh-card .pr s{font-size:13px;color:var(--uh-mu)}
-.uh-off{position:absolute;top:10px;inset-inline-start:10px;background:#C24600;color:#fff;border-radius:var(--uh-r3);padding:3px 10px;font-size:12px;font-weight:800}
+.uh-off{position:absolute;top:10px;inset-inline-start:10px;background:#F65A00;color:#1C2530;border-radius:var(--uh-r3);padding:3px 10px;font-size:12px;font-weight:800}
 .uh-dt{position:absolute;top:10px;inset-inline-end:10px;background:#191A1E;color:#fff;border-radius:var(--uh-r3);padding:3px 10px;font-size:12px;font-weight:700}
 .uh a:focus-visible,.uh button:focus-visible{outline:3px solid var(--uh-ring);outline-offset:2px}
 @media(max-width:820px){.uh-hero{grid-template-columns:1fr;padding:22px 18px}.uh-vis{min-height:210px;order:-1}.uh-grid{grid-template-columns:repeat(2,1fr);gap:10px}.uh-btn{flex:1 1 140px}.uh{padding:12px 12px 4px}}

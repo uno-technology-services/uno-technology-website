@@ -671,6 +671,18 @@ html .uerp[data-theme=dark] .u2d-exp-bar i{ background:#9C8C7E; }
    ("بانتظار الاستلا…"). One line, and the late-days note with it. */
 html .uerp .tbl .pill{ white-space:nowrap; }
 html .uerp .tbl .id-s{ white-space:nowrap; }
+/* on a phone the row's second line is the supplier name, and "شر…" is not a name: let it wrap to two lines */
+@media (max-width:620px){
+  /* the supplier's own name is the row's identity on a phone: it wraps instead of turning into "شر…" */
+  html .uerp .tbl .id-cell .id-t{ white-space:normal; overflow:visible; text-overflow:clip;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.35 }
+  /* the doc cell's second line is "warehouse · supplier" and a long supplier name was clipped to "شر…".
+     On a phone that line is the row's identity, so it wraps as far as the name needs; two lines still cut it. */
+  html .uerp .tbl .u2i-sub, html .uerp .u2i-tbl .u2i-sub{ white-space:normal; overflow:visible; text-overflow:clip;
+    display:block; overflow-wrap:anywhere; line-height:1.35 }
+  html .uerp .tbl .id-cell .id-s, html .uerp .tbl td > .id-s{ white-space:normal; overflow:visible; text-overflow:clip;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.35 }
+}
 
 /* --------------------------------------------------- supplier invoices */
 .u2i-sum{
@@ -732,7 +744,7 @@ html .uerp .tbl .id-s{ white-space:nowrap; }
 .u2i-tbl tbody tr{ cursor:pointer; transition:background-color .14s var(--ease); }
 .u2i-tbl tbody tr:hover td{ background:var(--surface-2); }
 .u2i-tbl .c-doc b{ display:block; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.u2i-tbl .c-sup{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink); font-weight:600; }
+.u2i-tbl .c-sup{ white-space:normal; overflow-wrap:anywhere; color:var(--ink); font-weight:600; line-height:1.4; }
 .u2i-sub{
   display:block; font-size:12px; font-weight:600; color:var(--ink-3); margin-block-start:2px;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
@@ -741,7 +753,10 @@ html .uerp .tbl .id-s{ white-space:nowrap; }
 .u2i-tbl .c-amt, .u2i-tbl .c-rem{ text-align:end; white-space:nowrap; }
 .u2i-tbl th.c-amt, .u2i-tbl th.c-rem{ text-align:end; }
 .u2i-tbl .c-rem.is-due{ color:var(--warn-ink); font-weight:800; }
-.u2i-tbl .c-st{ white-space:nowrap; }
+.u2i-tbl .c-st{ white-space:nowrap; overflow:hidden; }
+/* "received · awaiting approval" is wider than the state column; the chip wraps inside it instead of
+   painting its text over the total next door */
+.u2i-tbl .c-st .u2d-chip{ max-width:100%; white-space:normal; text-align:center; line-height:1.3; vertical-align:middle; }
 .u2i-sm{ display:none; }
 .u2i-foot{ margin:0; padding:10px 12px 12px; font-size:12px; color:var(--ink-3); border-block-start:1px solid var(--line-soft); }
 .u2i-empty{ display:flex; flex-direction:column; align-items:center; gap:9px; padding:34px 16px; color:var(--ink-3); text-align:center; }
@@ -766,9 +781,24 @@ html .uerp .tbl .id-s{ white-space:nowrap; }
      still owed. The gross total lives on the invoice itself. */
   .u2i-tbl .w-date, .u2i-tbl .c-date,
   .u2i-tbl .w-amt, .u2i-tbl .c-amt{ display:none; }
-  .u2i-tbl .w-doc{ width:46%; } .u2i-tbl .w-st{ width:24%; }
-  .u2i-tbl .w-rem{ width:30%; }
-  .u2i-tabs{ flex-wrap:wrap; overflow:visible; }
+  .u2i-tbl .w-doc{ width:42%; } .u2i-tbl .w-st{ width:26%; }
+  .u2i-tbl .w-rem{ width:32%; }
+  /* the pill was wider than its column and painted over the amount owed */
+  .u2i-tbl .c-st{ overflow:hidden }
+  /* the pill may wrap onto two lines here rather than lose the word that says
+     whether the invoice is paid, part paid or late */
+  .u2i-tbl .c-st .u2d-chip{
+    display:inline-block; max-width:100%; white-space:normal; text-align:center;
+    line-height:1.25; font-size:11px; padding:3px 7px; vertical-align:middle;
+  }
+  .u2i-tbl .c-rem{ font-size:11.5px; padding-inline-start:4px }
+  /* seven filters with their counts never fit a 390px phone: wrapping them took three rows and 144px of the
+     screen before the list began. One row that scrolls sideways is the compact treatment; the chip that is cut
+     at the edge is what tells the shopkeeper there is more to the left. */
+  .u2i-tabs{ flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x proximity;
+    overscroll-behavior-x:contain; scrollbar-width:none; padding-inline-end:16px; }
+  .u2i-tabs::-webkit-scrollbar{ display:none; }
+  .u2i-tab{ flex:0 0 auto; scroll-snap-align:start; }
   .u2i-tbl th, .u2i-tbl td{ padding:9px 8px; }
   .u2i-tbl{ font-size:12px; }
   .u2i-ranges{ display:none; }
@@ -1024,10 +1054,11 @@ html .uerp .u2t-state-f{ display:flex; gap:18px; flex-wrap:wrap; padding:10px 16
 @media (max-width:560px){
   html .uerp .u2t-state-h{ display:none }
   html .uerp .u2t-row{ grid-template-columns:minmax(0,1fr) minmax(0,.9fr); grid-template-areas:"doc amt" "party bal"; row-gap:2px; height:auto; padding:10px 14px }
-  html .uerp .u2t-r-doc{ grid-area:doc }
-  html .uerp .u2t-r-amt{ grid-area:amt }
-  html .uerp .u2t-r-party{ grid-area:party }
-  html .uerp .u2t-r-bal{ grid-area:bal; font-size:12px }
+  html .uerp .u2t-r-doc{ grid-area:doc; display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; min-width:0 }
+  html .uerp .u2t-r-doc b{ min-width:0; overflow:hidden; text-overflow:ellipsis }
+  html .uerp .u2t-r-amt{ grid-area:amt; justify-self:end; white-space:nowrap }
+  html .uerp .u2t-r-party{ grid-area:party; min-width:0; overflow:hidden; text-overflow:ellipsis }
+  html .uerp .u2t-r-bal{ grid-area:bal; font-size:12px; justify-self:end }
   html .uerp .u2t-r-bal::before{ content:attr(data-l); }
   html .uerp .u2t-hero-v{ font-size:28px }
 }
@@ -1411,7 +1442,11 @@ html .uerp .u2l-sg{
   padding:0 11px; height:34px; border-radius:9px; cursor:pointer; white-space:nowrap;
 }
 html .uerp .u2l-sg.is-on{ background:var(--surface); color:var(--ink); box-shadow:var(--u2-s1) }
-html .uerp .u2l-chips{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; max-width:100%; min-width:0 }
+/* the same treatment as the invoice filters: one row that scrolls sideways, snap points so a chip lands
+   flush, and end padding so the last one is not cut against the edge */
+html .uerp .u2l-chips{ display:flex; gap:6px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; max-width:100%; min-width:0;
+  scroll-snap-type:x proximity; overscroll-behavior-x:contain; padding-inline-end:16px }
+html .uerp .u2l-chips > *{ flex:0 0 auto; scroll-snap-align:start }
 html .uerp .u2l-chips::-webkit-scrollbar{ display:none }
 html .uerp .u2l-chip{
   border:1px solid var(--line); background:var(--surface); color:var(--ink-2); font:inherit;
@@ -1727,6 +1762,12 @@ html .uerp .u2tb-date{ display:flex; align-items:center; gap:8px; height:44px; p
 html .uerp .u2tb-date > span{ font-size:12px; font-weight:800; color:var(--ink-3); white-space:nowrap }
 html .uerp .u2tb-date input{ border:0; background:transparent; font:inherit; font-size:13px; font-weight:700; color:var(--ink);
   outline:none; direction:ltr; min-width:118px }
+html .uerp .u2tb-echo{ font-size:12px; font-weight:800; color:var(--ink-2); white-space:nowrap;
+  unicode-bidi:isolate; display:inline-block }
+html .uerp .u2-dateu{ white-space:nowrap; display:inline-block; unicode-bidi:isolate }
+html .uerp .u2-dateu bdi{ white-space:nowrap }
+@media (max-width:560px){ html .uerp .u2tb-date{ height:auto; min-height:44px; flex-wrap:wrap; padding:6px 10px; gap:4px 8px }
+  html .uerp .u2tb-date input{ min-width:104px } }
 html .uerp .u2tb-checks{ display:flex; flex-wrap:wrap; gap:8px }
 html .uerp .u2tb-check{ display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 12px; border-radius:99px;
   font-size:12px; font-weight:800; border:1px solid var(--line); background:var(--surface); color:var(--ink-2) }

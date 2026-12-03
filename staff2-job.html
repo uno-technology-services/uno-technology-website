@@ -13,8 +13,10 @@
 <link rel="stylesheet" href="assets/staff2-app.css?v=1">
 <link rel="stylesheet" href="assets/uno2-a11y.css?v=1">
 <link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/uno-ui.css?v=1">
 <link rel="stylesheet" href="assets/uno-type.css?v=1">
 <link rel="stylesheet" href="assets/uno-type2.css?v=1">
+<link rel="stylesheet" href="assets/uno-stage-fix.css?v=1">
 </head>
 <body>
 
@@ -39,62 +41,66 @@
       <section class="sa-hero">
         <div class="sa-hero-h">
           <div>
-            <b data-i="cust">عميل تجريبي 1</b>
-            <span data-i="jobType">تركيب راك · أمر شغل WO-318</span>
+            <b id="cust"></b>
+            <span id="jobType"></span>
           </div>
-          <span class="sa-st is-now" data-i="stNow">جارية</span>
+          <span class="sa-st" id="jobSt"></span>
         </div>
 
-        <div class="sa-row" data-act="map">
-          <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8V12l3 1.8"/></svg></i>
-          <span data-i="slot">10:30 — 12:00 · اليوم</span><em data-i="inMin">بعد ٦ دقائق</em>
-        </div>
-        <div class="sa-row" data-act="map">
-          <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></i>
-          <span data-i="addr">عنوان تجريبي</span><em data-i="mapBtn">الاتجاهات</em>
-        </div>
-        <div class="sa-row" data-act="call">
-          <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v3a2 2 0 01-2 2A16.5 16.5 0 014.5 5.5a2 2 0 012-2z"/></svg></i>
-          <span class="num" dir="ltr">0100 000 0000</span><em data-i="callBtn">اتصال</em>
+        <div id="heroRows"></div>
+      </section>
+
+      <section class="sa-card">
+        <h3 data-i="stepsT"></h3>
+        <div id="steps"></div>
+      </section>
+
+      <section class="sa-card" id="partsCard">
+        <h3 data-i="partsT"></h3>
+        <div id="parts"></div>
+        <div class="sa-manual" id="partForm" style="margin-top:10px">
+          <input id="partName" list="partList" autocomplete="off" data-ph="partPh">
+          <datalist id="partList"></datalist>
+          <input id="partQty" class="num" type="number" min="0.01" step="any" value="1" inputmode="decimal" style="flex:0 0 74px" dir="ltr">
+          <button type="button" id="partAdd">+</button>
         </div>
       </section>
 
       <section class="sa-card">
-        <h3 data-i="stepsT">خطوات المهمة</h3>
-        <label class="sa-step"><input type="checkbox" data-step><span data-i="s1">تسجيل الوصول في الموقع</span></label>
-        <label class="sa-step"><input type="checkbox" data-step><span data-i="s2">استلام القطعة من المخزن</span></label>
-        <label class="sa-step"><input type="checkbox" data-step><span data-i="s3">تركيب الراك وترتيب الكابلات</span></label>
-        <label class="sa-step"><input type="checkbox" data-step><span data-i="s4">اختبار الشبكة وتوقيع العميل</span></label>
+        <h3 data-i="photosT"></h3>
+        <div class="sa-pgrid" id="photoGrid"></div>
+        <label class="sa-chip sa-add" id="photoAdd"><span data-i="addPhoto"></span><input id="photoFile" type="file" accept="image/*" capture="environment" hidden></label>
+      </section>
+
+      <section class="sa-card" id="techCard" hidden>
+        <h3 data-i="techT"></h3>
+        <select id="techSel" class="sa-sel"></select>
+      </section>
+
+      <section class="sa-card" id="noteCard">
+        <h3 data-i="noteT"></h3>
+        <textarea class="sa-note" id="note" data-ph="notePh"></textarea>
+      </section>
+
+      <section class="sa-card" id="actCard" hidden>
+        <h3 data-i="actT"></h3>
+        <div class="sa-chips" id="acts" style="flex-wrap:wrap"></div>
       </section>
 
       <section class="sa-card">
-        <h3 data-i="photosT">صور قبل وبعد</h3>
-        <div class="sa-photos">
-          <button type="button" class="sa-photo" data-act="photo">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
-            <span data-i="phBefore">صورة قبل</span>
-          </button>
-          <button type="button" class="sa-photo" data-act="photo">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
-            <span data-i="phAfter">صورة بعد</span>
-          </button>
-        </div>
-      </section>
-
-      <section class="sa-card">
-        <h3 data-i="noteT">ملاحظات الفني</h3>
-        <textarea class="sa-note" id="note" data-ph="notePh" placeholder="اكتب أي حاجة حصلت في الموقع…"></textarea>
+        <h3 data-i="histT"></h3>
+        <div id="hist"></div>
       </section>
 
       <div class="sa-tip">
         <div class="sa-tip-art" id="tipArt" aria-hidden="true"></div>
-        <p><b data-i="botName">مساعد أونو</b><span id="tipText" data-i="tip">سجّل الوصول لما توصل فعلاً. التسجيل من بعيد بيخلي وقت الوصول غلط في تقرير العميل.</span></p>
+        <p><b data-i="botName">مساعد أونو</b><span id="tipText" data-i="tip"></span></p>
       </div>
 
     </div>
 
     <div class="sa-cta">
-      <button type="button" id="cta" data-act="checkin" data-i="ctaCheck">تسجيل الوصول</button>
+      <button type="button" id="cta" disabled hidden></button>
     </div>
 
     <div class="sa-toast" id="toast" role="status" aria-live="polite"></div>
@@ -102,107 +108,226 @@
 </div>
 
 <script src="assets/uno-bot.js?v=20261128g"></script>
+<script src="assets/config.js?v=1"></script>
+<script src="assets/pos2-api.js?v=2"></script>
 <script>
+/* staff2 shared client: session gate, Arabic/English, theme, nav, toast, error text. Server is the authority; nothing here invents data. */
 (function () {
   'use strict';
-  var root = document.getElementById('sa');
-  var toast = document.getElementById('toast');
-  var cta = document.getElementById('cta');
-  var lang = 'ar';
-  var state = 'idle';
-
-  var I18N = {
-    title: ['تفاصيل المهمة', 'Job detail'],
-    cust: ['عميل تجريبي 1', 'Demo customer 1'],
-    jobType: ['تركيب راك · أمر شغل WO-318', 'Rack install · work order WO-318'],
-    stNow: ['جارية', 'Now'],
-    slot: ['10:30 — 12:00 · اليوم', '10:30 — 12:00 · today'],
-    inMin: ['بعد ٦ دقائق', 'in 6 min'],
-    addr: ['عنوان تجريبي', 'Demo address'],
-    mapBtn: ['الاتجاهات', 'Directions'],
-    callBtn: ['اتصال', 'Call'],
-    stepsT: ['خطوات المهمة', 'Job steps'],
-    s1: ['تسجيل الوصول في الموقع', 'Check in on site'],
-    s2: ['استلام القطعة من المخزن', 'Collect the part from stores'],
-    s3: ['تركيب الراك وترتيب الكابلات', 'Install the rack and dress the cables'],
-    s4: ['اختبار الشبكة وتوقيع العميل', 'Test the network and get the customer signature'],
-    photosT: ['صور قبل وبعد', 'Before and after photos'],
-    phBefore: ['صورة قبل', 'Photo before'],
-    phAfter: ['صورة بعد', 'Photo after'],
-    noteT: ['ملاحظات الفني', 'Technician notes'],
-    notePh: ['اكتب أي حاجة حصلت في الموقع…', 'Write anything that happened on site…'],
+  var P = window.Pos2, SA = window.SA = {}, lang = 'ar', hooks = {}, I18N = {}, toast = document.getElementById('toast');
+  try { if (localStorage.getItem('uno-lang') === 'en') lang = 'en'; } catch (e) {}
+  var COMMON = {
     botName: ['مساعد أونو', 'Uno assistant'],
-    tip: ['سجّل الوصول لما توصل فعلاً. التسجيل من بعيد بيخلي وقت الوصول غلط في تقرير العميل.', 'Check in when you actually arrive. Checking in from a distance makes the arrival time wrong on the customer report.'],
-    ctaCheck: ['تسجيل الوصول', 'Check in'],
-    ctaDone: ['تسجيل الإنجاز', 'Complete job'],
-    ctaFinished: ['تم التسجيل (نموذج)', 'Recorded (prototype)'],
-    tCheck: ['نموذج — لم يُسجَّل وصول حقيقي، والوقت مش محفوظ', 'Prototype — no real check-in was recorded and no time was saved'],
-    tDone: ['نموذج — لم يُسجَّل إنجاز، والتقرير مش محفوظ', 'Prototype — the job was not completed and no report was saved'],
-    tBack: ['نموذج — رجوع لقائمة المهام', 'Prototype — back to the job list'],
-    tMap: ['نموذج — الخرائط مش موصولة', 'Prototype — maps are not connected'],
-    tCall: ['نموذج — الاتصال مش موصول', 'Prototype — calling is not connected'],
-    tPhoto: ['نموذج — الكاميرا مش موصولة', 'Prototype — the camera is not connected']
+    navHome: ['الرئيسية', 'Home'], navJobs: ['المهام', 'Jobs'], navScan: ['المسح', 'Scan'], navChats: ['المحادثات', 'Chats'], navMe: ['حسابي', 'Me'],
+    stNow: ['جارية', 'Now'], stNext: ['قادمة', 'Next'], stDone: ['تمّت', 'Done']
   };
-  function t(k) { var p = I18N[k]; return p ? p[lang === 'ar' ? 0 : 1] : k; }
+  var EN = { FORBIDDEN: 'You do not have permission for that', NOT_FOUND: 'Not found', STATE: 'That change is not allowed in the current state', CHECKLIST: 'Finish the checklist first',
+    STOCK: 'Not enough stock for one of the parts', ALREADY: 'Already recorded today', NO_CHECKIN: 'No check-in recorded today', TITLE: 'A title is required', QTY: 'Quantity must be above zero',
+    NAME: 'A part name is required', ITEM: 'Item not found', IMAGE: 'The image is invalid or too large', BODY: 'The message is empty', CODE: 'Type a code first',
+    NETWORK: 'Cannot reach the server', USER: 'Staff member not found', PRIORITY: 'Invalid priority', DATE: 'Invalid date', STATUS: 'Invalid status', PATH: 'Missing photo path', WAREHOUSE: 'No warehouse set up', LOGIN: 'Wrong email or password', NO_SESSION: 'Please sign in' };
+  var ST = { new: ['جديدة', 'New'], assigned: ['معيّنة', 'Assigned'], on_the_way: ['في الطريق', 'On the way'], in_progress: ['جارية', 'In progress'], waiting_parts: ['بانتظار قطع', 'Waiting parts'],
+    pending_approval: ['بانتظار الاعتماد', 'Awaiting approval'], approved: ['معتمدة', 'Approved'], closed: ['مغلقة', 'Closed'], cancelled: ['ملغاة', 'Cancelled'] };
+  var PR = { low: ['منخفضة', 'Low'], normal: ['عادية', 'Normal'], high: ['عالية', 'High'], urgent: ['عاجلة', 'Urgent'] };
+  var ROLE = { admin: ['مدير النظام', 'Administrator'], manager: ['مدير الفرع', 'Branch manager'], cashier: ['كاشير', 'Cashier'], technician: ['فني', 'Technician'] };
+  SA.ST = ST; SA.PR = PR;
+  SA.lang = function () { return lang; };
+  SA.t = function (p) { return p ? p[lang === 'ar' ? 0 : 1] : ''; };
+  SA.role = function (r) { return ROLE[r] ? SA.t(ROLE[r]) : r; };
+  SA.stLabel = function (s) { return ST[s] ? SA.t(ST[s]) : s; };
+  SA.stClass = function (s) { return s === 'on_the_way' || s === 'in_progress' ? 'is-now' : ['approved', 'closed', 'pending_approval'].indexOf(s) >= 0 ? 'is-done' : 'is-next'; };
+  SA.on = function (act, fn) { hooks[act] = fn; };
+  SA.el = function (tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  SA.loc = function () { return lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB'; };
+  var TZ = 'Africa/Cairo';
+  SA.hm = function (iso) { return iso ? new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: TZ }) : '—'; };
+  SA.dm = function (iso) { return iso ? new Date(iso).toLocaleDateString(SA.loc(), { day: 'numeric', month: 'short', timeZone: TZ }) : '—'; };
+  SA.dayOf = function (iso) { return new Date(iso).toLocaleDateString('en-CA', { timeZone: TZ }); };
+  SA.today = function () { return SA.dayOf(Date.now()); };
+  SA.num = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  SA.dur = function (min) { min = Math.max(0, Math.round(min || 0)); var h = Math.floor(min / 60), m = min % 60; return lang === 'ar' ? (h ? h + ' س ' : '') + m + ' د' : (h ? h + 'h ' : '') + m + 'm'; };
+  SA.flash = function (msg) { toast.textContent = msg; toast.classList.add('is-on'); clearTimeout(SA.flash.t); SA.flash.t = setTimeout(function () { toast.classList.remove('is-on'); }, 2800); };
+  SA.err = function (e) { var c = e && e.code; if (lang === 'en' && EN[c]) return EN[c]; return (e && (e.ar || e.message)) || 'error'; };
+  SA.demo = function () { return SA.el('span', 'sa-demo', SA.t(['بيانات تجريبية', 'Demo data'])); };
+  SA.rpc = function (n, a) {
+    return P.rpc(n, a).catch(function (e) { if (e && (e.code === 'NO_SESSION' || e.status === 401)) SA.login(); throw e; });
+  };
+  SA.cfgLine = function () { var c = P.cfg(); return c.url.replace(/^https?:\/\//, '') + (c.local ? '' : ' ⚠'); };
 
-  function paintCta() {
-    cta.textContent = state === 'idle' ? t('ctaCheck') : state === 'checkedIn' ? t('ctaDone') : t('ctaFinished');
-    cta.classList.toggle('is-done', state === 'done');
-    cta.setAttribute('data-act', state === 'done' ? 'noop' : state === 'idle' ? 'checkin' : 'complete');
-  }
+  SA.login = function () {
+    if (document.getElementById('saLogin')) return;
+    var root = document.getElementById('sa'), box = SA.el('form', 'sa-login'); box.id = 'saLogin';
+    box.appendChild(SA.el('img', 'sa-mark')).src = 'assets/logo-circle.png';
+    var h = SA.el('h2', '', ''), em = SA.el('input'), pw = SA.el('input'), btn = SA.el('button', 'sa-btn'), er = SA.el('p', 'sa-login-e'), cf = SA.el('p', 'sa-login-c num');
+    em.type = 'email'; em.autocomplete = 'username'; em.required = true; em.dir = 'ltr'; pw.type = 'password'; pw.autocomplete = 'current-password'; pw.required = true; pw.dir = 'ltr'; btn.type = 'submit';
+    var paint = function () { h.textContent = SA.t(['تسجيل الدخول', 'Sign in']); em.placeholder = SA.t(['البريد الإلكتروني', 'Email']); pw.placeholder = SA.t(['كلمة المرور', 'Password']); btn.textContent = SA.t(['دخول', 'Sign in']); cf.textContent = SA.cfgLine(); };
+    paint(); SA.onLoginLang = paint;
+    [h, em, pw, er, btn, cf].forEach(function (n) { box.appendChild(n); });
+    box.onsubmit = function (ev) {
+      ev.preventDefault(); btn.disabled = true; er.textContent = '';
+      P.auth.login(em.value.trim(), pw.value).then(function () { location.reload(); }, function (e) { btn.disabled = false; er.textContent = SA.err(e); });
+    };
+    root.appendChild(box); em.focus();
+  };
 
-  function applyLang(next) {
-    lang = next;
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
-    document.getElementById('langLabel').textContent = next === 'ar' ? 'EN' : 'ع';
-    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) {
-      var pair = I18N[el.getAttribute('data-i')];
-      if (pair) el.textContent = pair[next === 'ar' ? 0 : 1];
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function (el) {
-      var pair = I18N[el.getAttribute('data-ph')];
-      if (pair) el.setAttribute('placeholder', pair[next === 'ar' ? 0 : 1]);
-    });
-    paintCta();
+  function applyLang(next, keep) {
+    lang = next; document.documentElement.lang = next; document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+    if (!keep) { try { localStorage.setItem('uno-lang', next); } catch (e) {} }
+    var ll = document.getElementById('langLabel'); if (ll) ll.textContent = next === 'ar' ? 'EN' : 'ع';
+    [].forEach.call(document.querySelectorAll('[data-i]'), function (n) { var p = I18N[n.getAttribute('data-i')]; if (p) n.textContent = p[next === 'ar' ? 0 : 1]; });
+    [].forEach.call(document.querySelectorAll('[data-ph]'), function (n) { var p = I18N[n.getAttribute('data-ph')]; if (p) n.setAttribute('placeholder', p[next === 'ar' ? 0 : 1]); });
+    if (SA.onLoginLang) SA.onLoginLang();
+    if (SA.onLang) SA.onLang();
   }
-  function applyTheme(next) {
+  function applyTheme(next, keep) {
     document.documentElement.setAttribute('data-theme', next);
+    if (!keep) { try { localStorage.setItem('uno-theme', next); } catch (e) {} }
   }
-  function flash(msg) {
-    toast.textContent = msg;
-    toast.classList.add('is-on');
-    clearTimeout(flash.t);
-    flash.t = setTimeout(function () { toast.classList.remove('is-on'); }, 2400);
-  }
-
-  root.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-act]');
-    if (!b) return;
+  SA.nav = function () {
+    var bs = document.querySelectorAll('.sa-nav button'), map = bs.length === 5 ? ['staff2-home.html', 'staff2-jobs.html', 'staff2-scan.html', 'staff2-chats.html', 'staff2-me.html'] : ['staff2-home.html', 'staff2-jobs.html', 'staff2-scan.html', 'staff2-me.html'];
+    [].forEach.call(bs, function (b, i) { b.setAttribute('data-href', map[i]); });
+  };
+  document.getElementById('sa').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.getAttribute('data-act');
     if (act === 'lang') applyLang(lang === 'ar' ? 'en' : 'ar');
     else if (act === 'theme') applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    else if (act === 'back') flash(t('tBack'));
-    else if (act === 'map') flash(t('tMap'));
-    else if (act === 'call') flash(t('tCall'));
-    else if (act === 'photo') flash(t('tPhoto'));
-    else if (act === 'checkin') { state = 'checkedIn'; paintCta(); flash(t('tCheck')); }
-    else if (act === 'complete') { state = 'done'; paintCta(); flash(t('tDone')); }
+    else if (act === 'tab') { var h = b.getAttribute('data-href'); if (h && h !== location.pathname.split('/').pop()) location.href = h; }
+    else if (hooks[act]) hooks[act](b, e);
   });
-
-  root.addEventListener('change', function (e) {
-    var cb = e.target.closest('[data-step]');
-    if (cb) cb.closest('.sa-step').classList.toggle('is-done', cb.checked);
-  });
-
-  applyLang('ar');
-  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
-  paintCta();
-
-  if (window.UnoBot) {
-    var slot = document.getElementById('tipArt');
-    if (slot) UnoBot.mount(slot, { state: 'happy' });
+  /* page entry: SA.start({ i18n, render(me) }) ; render must be safe to call again (language switch) */
+  SA.start = function (cfg) {
+    for (var k in COMMON) I18N[k] = COMMON[k];
+    for (var k2 in (cfg.i18n || {})) I18N[k2] = cfg.i18n[k2];
+    SA.I18N = I18N; SA.nav();
+    var again = function () { if (SA.me && cfg.render) cfg.render(SA.me, true); };
+    SA.onLang = again;
+    applyLang(lang, true); applyTheme(document.documentElement.getAttribute('data-theme') || 'light', true);
+    if (window.UnoBot) { var slot = document.getElementById('tipArt'); if (slot) { slot.textContent = ''; UnoBot.mount(slot, { state: 'happy' }); } }
+    if (!P) { SA.flash('pos2-api.js missing'); return; }
+    /* a ?local=1 or ?api=<local url> run is remembered so the page-to-page links keep pointing at the local server (local URLs only) */
+    if (/[?&](local|api)=/.test(location.search) && P.isLocal()) { try { localStorage.setItem('uno_cfg_override', JSON.stringify({ url: P.cfg().url, key: P.cfg().key })); } catch (e) {} }
+    if (!P.auth.loggedIn()) { SA.login(); return; }
+    SA.rpc('staff_me').then(function (me) { SA.me = me; cfg.render(me, false); }, function (e) { if (!document.getElementById('saLogin')) SA.flash(SA.err(e)); });
+  };
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var id = (/[?&]id=([^&#]+)/.exec(location.search) || [])[1]; id = id && decodeURIComponent(id);
+  var J = null, photos = [], staff = [], items = {}, tmr = null, busy = false;
+  var I = {
+    title: ['تفاصيل المهمة', 'Job detail'], mapBtn: ['الاتجاهات', 'Directions'], callBtn: ['اتصال', 'Call'], stepsT: ['خطوات المهمة', 'Job steps'], partsT: ['القطع المستخدمة', 'Parts used'],
+    photosT: ['صور المهمة', 'Job photos'], addPhoto: ['إضافة صورة', 'Add photo'], noteT: ['ملاحظة (تُسجَّل مع تغيير الحالة)', 'Note (saved with the next status change)'], notePh: ['اكتب أي حاجة حصلت في الموقع…', 'Write anything that happened on site…'],
+    histT: ['السجل', 'History'], techT: ['الفني', 'Technician'], actT: ['إجراءات أخرى', 'Other actions'],
+    tip: ['سجّل الوصول لما توصل فعلًا. القطع المختارة من المخزن بتتخصم لما المدير يعتمد المهمة.', 'Log arrival when you actually arrive. Stock parts are deducted when the manager approves the job.'],
+    ctaArrive: ['تسجيل الوصول', 'Log arrival'], ctaDone: ['تسجيل الإنجاز', 'Complete job'], ctaResume: ['استئناف العمل', 'Resume work'], ctaApprove: ['اعتماد المهمة', 'Approve job'],
+    ctaClose: ['إغلاق المهمة', 'Close job'], ctaWait: ['بانتظار الاعتماد', 'Awaiting approval'], ctaEnded: ['المهمة منتهية', 'Job ended'], ctaNew: ['عيّن فنيًا أولًا', 'Assign a technician first'],
+    aWay: ['أنا في الطريق', 'On my way'], aParts: ['بانتظار قطع', 'Waiting for parts'], aBack: ['إعادة للفني', 'Send back'], aCancel: ['إلغاء المهمة', 'Cancel job'],
+    noSteps: ['لا توجد خطوات لهذه المهمة', 'No steps on this job'], noParts: ['لا توجد قطع مسجلة', 'No parts logged'], noPhotos: ['لا توجد صور', 'No photos yet'],
+    partPh: ['اسم القطعة', 'Part name'], deducted: ['تم الخصم من المخزون', 'deducted from stock'], onApproval: ['تُخصم عند الاعتماد', 'deducted on approval'], free: ['بدون خصم', 'no deduction'],
+    inStock: ['المتاح', 'In stock'], unassigned: ['غير معيّن', 'Unassigned'], noId: ['لم تُحدَّد مهمة', 'No job selected'], today: ['اليوم', 'today'], inMin: ['بعد', 'in'], agoMin: ['منذ', ''], min: ['د', 'min'], hr: ['س', 'h']
+  };
+  var ENDED = ['approved', 'closed', 'cancelled'];
+  var can = function (p) { return SA.me.perms.indexOf(p) >= 0 || SA.me.perms.indexOf('core') >= 0; };
+  function rel(iso) {
+    var m = Math.round((Date.parse(iso) - Date.now()) / 60000), a = Math.abs(m), t = a >= 60 ? Math.floor(a / 60) + ' ' + SA.t(I.hr) + (a % 60 ? ' ' + (a % 60) + ' ' + SA.t(I.min) : '') : a + ' ' + SA.t(I.min);
+    return SA.lang() === 'ar' ? (m >= 0 ? 'بعد ' : 'منذ ') + t : (m >= 0 ? 'in ' + t : t + ' ago');
   }
+  function row(icon, text, em, href, cls) {
+    var r = SA.el(href ? 'a' : 'div', 'sa-row'); if (href) { r.href = href; r.style.textDecoration = 'none'; r.style.color = 'inherit'; }
+    var i = SA.el('i'); i.innerHTML = icon; r.appendChild(i); r.appendChild(SA.el('span', cls || '', text)); if (em) r.appendChild(SA.el('em', '', em)); return r;
+  }
+  var IC = { clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8V12l3 1.8"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+    tel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v3a2 2 0 01-2 2A16.5 16.5 0 014.5 5.5a2 2 0 012-2z"/></svg>' };
+  function setStatus(to, b) {
+    if (busy) return; busy = true; if (b) b.disabled = true;
+    SA.rpc('job_set_status', { p_job: id, p_to: to, p_note: (document.getElementById('note').value || '').trim() || null }).then(load, function (e) { busy = false; if (b) b.disabled = false; SA.flash(SA.err(e)); }).then(function () { busy = false; });
+  }
+  function paint() {
+    var j = J, mine = j.assigned_to === SA.me.uid, ended = ENDED.indexOf(j.status) >= 0, mgr = SA.me.can_manage;
+    document.getElementById('cust').textContent = j.partner_name || j.title;
+    var jt = document.getElementById('jobType'); jt.textContent = j.title + ' · ' + j.job_no + ' · ' + SA.t(SA.PR[j.priority]); if (j.is_demo) jt.appendChild(SA.demo());
+    var st = document.getElementById('jobSt'); st.className = 'sa-st ' + SA.stClass(j.status); st.textContent = SA.stLabel(j.status);
+    var hero = document.getElementById('heroRows'); hero.textContent = '';
+    hero.appendChild(row(IC.clock, j.scheduled_at ? (SA.dayOf(j.scheduled_at) === SA.today() ? SA.t(I.today) : SA.dm(j.scheduled_at)) + ' · ' + SA.hm(j.scheduled_at) : '—', j.scheduled_at && !ended ? rel(j.scheduled_at) : ''));
+    if (j.site_address) hero.appendChild(row(IC.pin, j.site_address, SA.t(I.mapBtn), 'geo:0,0?q=' + encodeURIComponent(j.site_address)));
+    if (j.contact_phone) hero.appendChild(row(IC.tel, j.contact_phone, SA.t(I.callBtn), 'tel:' + j.contact_phone, 'num'));
+    if (j.details) hero.appendChild(SA.el('p', 'sa-note-s', j.details));
+    var steps = document.getElementById('steps'); steps.textContent = '';
+    if (!j.checklist.length) steps.appendChild(SA.el('p', 'sa-note-s', SA.t(I.noSteps)));
+    j.checklist.forEach(function (c) {
+      var l = SA.el('label', 'sa-step' + (c.done ? ' is-done' : '')), cb = SA.el('input'); cb.type = 'checkbox'; cb.checked = c.done; cb.disabled = ended || !(mine || can('jobs.assign'));
+      cb.onchange = function () { SA.rpc('job_check', { p_item: c.id, p_done: cb.checked }).then(function () { l.classList.toggle('is-done', cb.checked); c.done = cb.checked; }, function (e) { cb.checked = !cb.checked; SA.flash(SA.err(e)); }); };
+      l.appendChild(cb); l.appendChild(SA.el('span', '', c.label)); steps.appendChild(l);
+    });
+    var pl = document.getElementById('parts'); pl.textContent = '';
+    if (!j.parts.length) pl.appendChild(SA.el('p', 'sa-note-s', SA.t(I.noParts)));
+    j.parts.forEach(function (p) {
+      var ln = SA.el('p', 'sa-note-s'), nm = SA.el('b', '', p.name), q = SA.el('span', 'num', '×' + SA.num(p.qty));
+      nm.style.unicodeBidi = 'isolate'; q.style.unicodeBidi = 'isolate'; q.style.marginInline = '6px';
+      ln.appendChild(nm); ln.appendChild(q); ln.appendChild(SA.el('span', '', SA.t(p.item_id ? (p.consumed_at ? I.deducted : I.onApproval) : I.free)));
+      pl.appendChild(ln);
+    });
+    document.getElementById('partForm').hidden = ended || !(mine || can('jobs.assign'));
+    var pg = document.getElementById('photoGrid'); pg.textContent = '';
+    if (!photos.length) pg.appendChild(SA.el('p', 'sa-note-s', SA.t(I.noPhotos)));
+    photos.forEach(function (p) { if (!p.data) return; var im = SA.el('img', 'sa-pth'); im.src = p.data; im.alt = ''; pg.appendChild(im); });
+    document.getElementById('photoAdd').hidden = ended || !(mine || can('jobs.assign'));
+    var hs = document.getElementById('hist'); hs.textContent = '';
+    j.history.forEach(function (x) { hs.appendChild(SA.el('p', 'sa-note-s', SA.stLabel(x.to_status) + (x.note ? ' · ' + x.note : '') + ' · ' + SA.dm(x.at) + ' ' + SA.hm(x.at))); });
+    var tc = document.getElementById('techCard'); tc.hidden = !(staff.length && !ended); var ts = document.getElementById('techSel'); ts.textContent = '';
+    var o0 = SA.el('option', '', '—'); o0.value = ''; ts.appendChild(o0);
+    staff.forEach(function (u) { var o = SA.el('option', '', (u.name || u.email) + ' (' + SA.role(u.role) + ')'); o.value = u.user_id; if (u.user_id === j.assigned_to) o.selected = true; ts.appendChild(o); });
+    /* primary action + secondary actions */
+    var cta = document.getElementById('cta'), to = null, lbl = I.ctaEnded, dis = true;
+    if (j.status === 'new') { lbl = I.ctaNew; }
+    else if (['assigned', 'on_the_way'].indexOf(j.status) >= 0 && (mine || can('jobs.assign'))) { to = 'in_progress'; lbl = I.ctaArrive; dis = false; }
+    else if (j.status === 'in_progress' && (mine || can('jobs.assign'))) { to = 'pending_approval'; lbl = I.ctaDone; dis = false; }
+    else if (j.status === 'waiting_parts' && (mine || can('jobs.assign'))) { to = 'in_progress'; lbl = I.ctaResume; dis = false; }
+    else if (j.status === 'pending_approval') { if (can('jobs.approve')) { to = 'approved'; lbl = I.ctaApprove; dis = false; } else lbl = I.ctaWait; }
+    else if (j.status === 'approved' && can('jobs.approve')) { to = 'closed'; lbl = I.ctaClose; dis = false; }
+    cta.hidden = false; cta.textContent = SA.t(lbl); cta.disabled = dis; cta.classList.toggle('is-done', dis); cta.onclick = to ? function () { setStatus(to, cta); } : null;
+    var ac = document.getElementById('acts'); ac.textContent = '';
+    var add = function (to2, l) { var b = SA.el('button', 'sa-chip', SA.t(l)); b.type = 'button'; b.onclick = function () { setStatus(to2, b); }; ac.appendChild(b); };
+    if (j.status === 'assigned' && (mine || can('jobs.assign'))) add('on_the_way', I.aWay);
+    if (j.status === 'in_progress' && (mine || can('jobs.assign'))) add('waiting_parts', I.aParts);
+    if (j.status === 'pending_approval' && can('jobs.approve')) add('assigned', I.aBack);
+    if (!ended && can('jobs.assign')) add('cancelled', I.aCancel);
+    document.getElementById('actCard').hidden = !ac.children.length;
+    document.getElementById('noteCard').hidden = ended;
+  }
+  function load() {
+    return Promise.all([SA.rpc('job_get', { p_job: id }), SA.rpc('job_photos', { p_job: id }).catch(function () { return []; }),
+      SA.me.can_assign ? SA.rpc('jobs_staff').catch(function () { return []; }) : Promise.resolve([])]).then(function (r) { J = r[0]; photos = r[1]; staff = r[2]; paint(); if (location.hash === '#parts') { var e = document.getElementById('partsCard'); if (e) e.scrollIntoView(); } },
+      function (e) { SA.flash(SA.err(e)); });
+  }
+  function shrink(file) {
+    return new Promise(function (res, rej) {
+      var im = new Image(), u = URL.createObjectURL(file);
+      im.onload = function () {
+        var k = Math.min(1, 1024 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.7));
+      };
+      im.onerror = function () { rej({ ar: 'تعذر قراءة الصورة', code: 'IMAGE' }); }; im.src = u;
+    });
+  }
+  SA.on('back', function () { history.length > 1 && document.referrer ? history.back() : (location.href = 'staff2-jobs.html'); });
+  document.getElementById('photoFile').onchange = function () {
+    var f = this.files && this.files[0], inp = this; if (!f) return;
+    shrink(f).then(function (d) { return SA.rpc('job_photo_add', { p_job: id, p_path: id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.jpg', p_data: d }); }).then(load, function (e) { SA.flash(SA.err(e)); }).then(function () { inp.value = ''; });
+  };
+  document.getElementById('partName').oninput = function () {
+    var q = this.value.trim(); clearTimeout(tmr); if (q.length < 3) return;
+    tmr = setTimeout(function () { SA.rpc('jobs_items_search', { p_q: q }).then(function (r) { items = {}; var dl = document.getElementById('partList'); dl.textContent = ''; r.forEach(function (x) { items[x.name] = x; var o = SA.el('option'); o.value = x.name; o.label = SA.t(I.inStock) + ' ' + SA.num(x.stock); dl.appendChild(o); }); }, function () {}); }, 300);
+  };
+  document.getElementById('partAdd').onclick = function () {
+    var n = document.getElementById('partName'), q = document.getElementById('partQty'), it = items[n.value.trim()], b = this; b.disabled = true;
+    SA.rpc('job_add_part', { p_job: id, p_name: n.value.trim(), p_qty: Number(q.value), p_item: it ? it.id : null }).then(function () { n.value = ''; q.value = '1'; return load(); }, function (e) { SA.flash(SA.err(e)); }).then(function () { b.disabled = false; });
+  };
+  document.getElementById('techSel').onchange = function () { if (this.value) SA.rpc('job_assign', { p_job: id, p_user: this.value }).then(load, function (e) { SA.flash(SA.err(e)); }); };
+  SA.start({ i18n: I, render: function (m, again) { if (!id) { SA.flash(SA.t(I.noId)); return; } if (again) { if (J) paint(); return; } load(); } });
 })();
 </script>
 <script src="assets/uno2-a11y.js?v=1" defer></script>

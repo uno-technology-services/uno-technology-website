@@ -10,10 +10,10 @@ html[data-theme=dark] body input[type=password]:not(#x){background:rgb(51,44,39)
 html:not([data-theme=dark]) body .ni.on .n:not(#x){color:#A83A00}
 html:not([data-theme=dark]) body .sec:not(#x){color:#B03F00;border-color:#B03F00}
 html:not([data-theme=dark]) body .sub .on:not(#x){color:#B03F00}
-html body .mn div>button:not([class]):not([id]):not(#x){background:#C24600;color:#fff}
+html body .mn div>button:not([class]):not([id]):not(#x){background:#F65A00;color:#1C2530}
 html[data-theme=dark] body .ni.on .n:not(#x),html[data-theme=dark] body .sec:not(#x),html[data-theme=dark] body .sub .on:not(#x){color:#FF9E4A}
 html[data-theme=dark] body .sec:not(#x){border-color:#FF9E4A}
-html body button.uno-ar-sm:not(#x){background:#C24600;color:#fff}
+html body button.uno-ar-sm:not(#x){background:#F65A00;color:#1C2530}
 html[data-theme=dark] body header.top button:not(#x):not(.gh):not(.ni){color:#F6EFE8}
 html[data-theme=dark] body .dirty:not(#x){color:#FF8A7A}
 html[data-theme=dark] body .ql:not(#x){color:#B3A597}
@@ -26,7 +26,7 @@ html[data-theme=dark] body .rmx .rmx-p:not(#x){background:rgb(36,30,26);color:#F
 }
 html:not([data-theme=dark]) body legend:not(#x){color:#B03F00}
 html[data-theme=dark] body legend:not(#x){color:#FF9E4A}
-html body #b-pub:not(#x),html body #b-exp:not(#x){background:#C24600;color:#fff}
+html body #b-pub:not(#x),html body #b-exp:not(#x){background:#F65A00;color:#1C2530}
 html body header.top button:not(#x){line-height:1.15}
 html body #lk-btn.uno-ar-sm:not(#x){background:transparent}
 @media (max-width:560px){

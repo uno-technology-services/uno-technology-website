@@ -13,8 +13,10 @@
 <link rel="stylesheet" href="assets/staff2-app.css?v=1">
 <link rel="stylesheet" href="assets/uno2-a11y.css?v=1">
 <link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/uno-ui.css?v=1">
 <link rel="stylesheet" href="assets/uno-type.css?v=1">
 <link rel="stylesheet" href="assets/uno-type2.css?v=1">
+<link rel="stylesheet" href="assets/uno-stage-fix.css?v=1">
 </head>
 <body>
 
@@ -36,49 +38,42 @@
     <div class="sa-body" style="padding-bottom:96px">
 
       <section class="sa-card" style="display:flex;align-items:center;gap:12px">
-        <div class="sa-av" style="width:52px;height:52px;border-radius:16px;font-size:18px" data-i="initials">م</div>
+        <div class="sa-av" style="width:52px;height:52px;border-radius:16px;font-size:18px" id="initials"></div>
         <div style="min-width:0;flex:1 1 auto">
-          <b style="display:block;font-size:15px;font-weight:800" data-i="name">موظف تجريبي</b>
-          <span style="display:block;font-size:12px;color:var(--uno-text-2,#5B6470);margin-top:3px" data-i="role">فني شبكات</span>
+          <b style="display:block;font-size:15px;font-weight:800" id="name"></b>
+          <span style="display:block;font-size:12px;color:var(--uno-text-2,#5B6470);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="role"></span>
         </div>
-        <span class="sa-st is-done" data-i="active">نشط</span>
+        <span class="sa-st is-done" data-i="active"></span>
       </section>
 
       <section class="sa-card">
-        <h3 data-i="shiftT">وردية اليوم</h3>
-        <div class="sa-row" style="border-top:0"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8V12l3 1.8"/></svg></i><span data-i="started">بدأت 09:12</span><em id="elapsed">—</em></div>
-        <div class="sa-row"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17"/></svg></i><span data-i="machine">الجهاز تجريبي</span><em data-i="branch">الفرع</em></div>
+        <h3 data-i="shiftT"></h3>
+        <div id="shiftRows"></div>
+      </section>
+
+      <section class="sa-card" id="ovCard" hidden>
+        <h3 data-i="ovT"></h3>
+        <div id="ovRows"></div>
       </section>
 
       <section class="sa-card">
-        <h3 data-i="settingsT">الإعدادات</h3>
+        <h3 data-i="settingsT"></h3>
         <button type="button" class="sa-row" style="width:100%;background:none;border:0;border-top:0;font:inherit;color:inherit;cursor:pointer;text-align:start" data-act="langRow">
-          <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M4 12h16M12 3.6c2.4 2.3 2.4 14.5 0 16.8M12 3.6c-2.4 2.3-2.4 14.5 0 16.8"/></svg></i>
-          <span data-i="langRow">اللغة</span><em id="langVal">العربية</em>
+          <span data-i="langRow"></span><em id="langVal"></em>
         </button>
-        <button type="button" class="sa-row" style="width:100%;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:start" data-act="notif">
-          <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 10-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.5 20a2 2 0 003 0"/></svg></i>
-          <span data-i="notifRow">الإشعارات</span><em data-i="on">مفعّلة</em>
-        </button>
-        <button type="button" class="sa-row" style="width:100%;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:start" data-act="offline">
-          <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12.5a10 10 0 0114 0M8 15.5a6 6 0 018 0"/><circle cx="12" cy="19" r="1.2"/></svg></i>
-          <span data-i="offlineRow">العمل بدون إنترنت</span><em data-i="auto">تلقائي</em>
+        <button type="button" class="sa-row" style="width:100%;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:start" data-act="chats">
+          <span data-i="chatsRow"></span><em>›</em>
         </button>
       </section>
 
       <section class="sa-card">
-        <h3 data-i="secT">الأمان</h3>
-        <button type="button" class="sa-row" style="width:100%;background:none;border:0;border-top:0;font:inherit;color:inherit;cursor:pointer;text-align:start" data-act="pw">
-          <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2"/><path d="M8 10.5V7.8a4 4 0 018 0v2.7"/></svg></i>
-          <span data-i="pwRow">تغيير كلمة المرور</span><em>›</em>
-        </button>
-        <button type="button" class="sa-row" style="width:100%;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:start" data-act="out">
-          <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 17l5-5-5-5"/><path d="M20 12H9"/><path d="M12 4H6a2 2 0 00-2 2v12a2 2 0 002 2h6"/></svg></i>
-          <span data-i="outRow">تسجيل الخروج</span><em></em>
+        <h3 data-i="secT"></h3>
+        <button type="button" class="sa-row" style="width:100%;background:none;border:0;border-top:0;font:inherit;color:inherit;cursor:pointer;text-align:start" data-act="out">
+          <span data-i="outRow"></span><em></em>
         </button>
       </section>
 
-      <p style="margin:2px 4px 0;font-size:12px;color:var(--uno-text-3,#8A929C);line-height:1.6" data-i="foot">تطبيق الموظف — نموذج تصميم. مفيش جلسة حقيقية ولا حفظ بيانات.</p>
+      <p style="margin:2px 4px 0;font-size:12px;color:var(--uno-text-3,#8A929C);line-height:1.6" data-i="foot"></p>
 
           <div class="sa-tip">
         <div class="sa-tip-art" id="tipArt" aria-hidden="true"></div>
@@ -110,100 +105,160 @@
 </div>
 
 <script src="assets/uno-bot.js?v=20261128g"></script>
+<script src="assets/config.js?v=1"></script>
+<script src="assets/pos2-api.js?v=2"></script>
 <script>
+/* staff2 shared client: session gate, Arabic/English, theme, nav, toast, error text. Server is the authority; nothing here invents data. */
 (function () {
   'use strict';
-  var root = document.getElementById('sa');
-  var toast = document.getElementById('toast');
-  var lang = 'ar';
-
-  var I18N = {
+  var P = window.Pos2, SA = window.SA = {}, lang = 'ar', hooks = {}, I18N = {}, toast = document.getElementById('toast');
+  /* first letter for the avatar chip: drop the Arabic definite article so "المدير العام" shows م, not a bare alef stroke that reads as a Latin I */
+  SA.initial = function (n) { var s = String(n == null ? '' : n).trim().replace(/^\u0627\u0644/, ''); return (s.charAt(0) || '?').toUpperCase(); };
+  try { if (localStorage.getItem('uno-lang') === 'en') lang = 'en'; } catch (e) {}
+  var COMMON = {
     botName: ['مساعد أونو', 'Uno assistant'],
-    tip: ['بياناتك هنا للعرض. لو في حاجة غلط، قول لمديرك يعدّلها.', 'Your details here are read-only. If something is wrong, ask your manager to change it.'],
-    title: ['حسابي', 'Me'],
-    initials: ['م', 'D'],
-    name: ['موظف تجريبي', 'Demo staff'],
-    role: ['فني شبكات', 'Network technician'],
-    active: ['نشط', 'Active'],
-    shiftT: ['وردية اليوم', "Today's shift"],
-    started: ['بدأت 09:12', 'Started 09:12'],
-    machine: ['الجهاز: تجريبي', 'Terminal FAR-01'],
-    branch: ['الفرع', 'Branch'],
-    settingsT: ['الإعدادات', 'Settings'],
-    langRow: ['اللغة', 'Language'],
-    langAr: ['العربية', 'Arabic'],
-    langEn: ['الإنجليزية', 'English'],
-    notifRow: ['الإشعارات', 'Notifications'],
-    on: ['مفعّلة', 'On'],
-    offlineRow: ['العمل بدون إنترنت', 'Offline mode'],
-    auto: ['تلقائي', 'Automatic'],
-    secT: ['الأمان', 'Security'],
-    pwRow: ['تغيير كلمة المرور', 'Change password'],
-    outRow: ['تسجيل الخروج', 'Sign out'],
-    foot: ['تطبيق الموظف — نموذج تصميم. مفيش جلسة حقيقية ولا حفظ بيانات.', 'Staff app — design prototype. No real session and nothing is saved.'],
-    navHome: ['الرئيسية', 'Home'],
-    navJobs: ['المهام', 'Jobs'],
-    navScan: ['المسح', 'Scan'],
-    navMe: ['حسابي', 'Me'],
-    tNotif: ['نموذج — إعدادات الإشعارات مش موصولة', 'Prototype — notification settings are not connected'],
-    tOffline: ['نموذج — العمل بدون إنترنت مش مبني', 'Prototype — offline mode is not built'],
-    tPw: ['نموذج — شاشة تغيير كلمة المرور برة التطبيق', 'Prototype — the password screen lives outside the app'],
-    tOut: ['نموذج — لم يتم تسجيل خروج', 'Prototype — no sign-out happened'],
-    tTab: ['نموذج — الشاشة دي لسه ما اتبنتش', 'Prototype — that screen is not built yet']
+    navHome: ['الرئيسية', 'Home'], navJobs: ['المهام', 'Jobs'], navScan: ['المسح', 'Scan'], navChats: ['المحادثات', 'Chats'], navMe: ['حسابي', 'Me'],
+    stNow: ['جارية', 'Now'], stNext: ['قادمة', 'Next'], stDone: ['تمّت', 'Done']
   };
-  function t(k) { var p = I18N[k]; return p ? p[lang === 'ar' ? 0 : 1] : k; }
+  var EN = { FORBIDDEN: 'You do not have permission for that', NOT_FOUND: 'Not found', STATE: 'That change is not allowed in the current state', CHECKLIST: 'Finish the checklist first',
+    STOCK: 'Not enough stock for one of the parts', ALREADY: 'Already recorded today', NO_CHECKIN: 'No check-in recorded today', TITLE: 'A title is required', QTY: 'Quantity must be above zero',
+    NAME: 'A part name is required', ITEM: 'Item not found', IMAGE: 'The image is invalid or too large', BODY: 'The message is empty', CODE: 'Type a code first',
+    NETWORK: 'Cannot reach the server', USER: 'Staff member not found', PRIORITY: 'Invalid priority', DATE: 'Invalid date', STATUS: 'Invalid status', PATH: 'Missing photo path', WAREHOUSE: 'No warehouse set up', LOGIN: 'Wrong email or password', NO_SESSION: 'Please sign in' };
+  var ST = { new: ['جديدة', 'New'], assigned: ['معيّنة', 'Assigned'], on_the_way: ['في الطريق', 'On the way'], in_progress: ['جارية', 'In progress'], waiting_parts: ['بانتظار قطع', 'Waiting parts'],
+    pending_approval: ['بانتظار الاعتماد', 'Awaiting approval'], approved: ['معتمدة', 'Approved'], closed: ['مغلقة', 'Closed'], cancelled: ['ملغاة', 'Cancelled'] };
+  var PR = { low: ['منخفضة', 'Low'], normal: ['عادية', 'Normal'], high: ['عالية', 'High'], urgent: ['عاجلة', 'Urgent'] };
+  var ROLE = { admin: ['مدير النظام', 'Administrator'], manager: ['مدير الفرع', 'Branch manager'], cashier: ['كاشير', 'Cashier'], technician: ['فني', 'Technician'] };
+  SA.ST = ST; SA.PR = PR;
+  SA.lang = function () { return lang; };
+  SA.t = function (p) { return p ? p[lang === 'ar' ? 0 : 1] : ''; };
+  SA.role = function (r) { return ROLE[r] ? SA.t(ROLE[r]) : r; };
+  SA.stLabel = function (s) { return ST[s] ? SA.t(ST[s]) : s; };
+  SA.stClass = function (s) { return s === 'on_the_way' || s === 'in_progress' ? 'is-now' : ['approved', 'closed', 'pending_approval'].indexOf(s) >= 0 ? 'is-done' : 'is-next'; };
+  SA.on = function (act, fn) { hooks[act] = fn; };
+  SA.el = function (tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  SA.loc = function () { return lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB'; };
+  var TZ = 'Africa/Cairo';
+  SA.hm = function (iso) { return iso ? new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: TZ }) : '—'; };
+  SA.dm = function (iso) { return iso ? new Date(iso).toLocaleDateString(SA.loc(), { day: 'numeric', month: 'short', timeZone: TZ }) : '—'; };
+  SA.dayOf = function (iso) { return new Date(iso).toLocaleDateString('en-CA', { timeZone: TZ }); };
+  SA.today = function () { return SA.dayOf(Date.now()); };
+  SA.num = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  SA.dur = function (min) { min = Math.max(0, Math.round(min || 0)); var h = Math.floor(min / 60), m = min % 60; return lang === 'ar' ? (h ? h + ' س ' : '') + m + ' د' : (h ? h + 'h ' : '') + m + 'm'; };
+  SA.flash = function (msg) { toast.textContent = msg; toast.classList.add('is-on'); clearTimeout(SA.flash.t); SA.flash.t = setTimeout(function () { toast.classList.remove('is-on'); }, 2800); };
+  SA.err = function (e) { var c = e && e.code; if (lang === 'en' && EN[c]) return EN[c]; return (e && (e.ar || e.message)) || 'error'; };
+  SA.demo = function () { return SA.el('span', 'sa-demo', SA.t(['بيانات تجريبية', 'Demo data'])); };
+  SA.rpc = function (n, a) {
+    return P.rpc(n, a).catch(function (e) { if (e && (e.code === 'NO_SESSION' || e.status === 401)) SA.login(); throw e; });
+  };
+  SA.cfgLine = function () { var c = P.cfg(); return c.url.replace(/^https?:\/\//, '') + (c.local ? '' : ' ⚠'); };
 
-  function pad(n) { return (n < 10 ? '0' : '') + n; }
-  function tick() {
-    var now = new Date();
-    var start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 12, 0);
-    var s = Math.floor(Math.max(0, now - start) / 1000);
-    document.getElementById('elapsed').textContent = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60);
-  }
+  SA.login = function () {
+    if (document.getElementById('saLogin')) return;
+    var root = document.getElementById('sa'), box = SA.el('form', 'sa-login'); box.id = 'saLogin';
+    box.appendChild(SA.el('img', 'sa-mark')).src = 'assets/logo-circle.png';
+    var h = SA.el('h2', '', ''), em = SA.el('input'), pw = SA.el('input'), btn = SA.el('button', 'sa-btn'), er = SA.el('p', 'sa-login-e'), cf = SA.el('p', 'sa-login-c num');
+    em.type = 'email'; em.autocomplete = 'username'; em.required = true; em.dir = 'ltr'; pw.type = 'password'; pw.autocomplete = 'current-password'; pw.required = true; pw.dir = 'ltr'; btn.type = 'submit';
+    var paint = function () { h.textContent = SA.t(['تسجيل الدخول', 'Sign in']); em.placeholder = SA.t(['البريد الإلكتروني', 'Email']); pw.placeholder = SA.t(['كلمة المرور', 'Password']); btn.textContent = SA.t(['دخول', 'Sign in']); cf.textContent = SA.cfgLine(); };
+    paint(); SA.onLoginLang = paint;
+    [h, em, pw, er, btn, cf].forEach(function (n) { box.appendChild(n); });
+    box.onsubmit = function (ev) {
+      ev.preventDefault(); btn.disabled = true; er.textContent = '';
+      P.auth.login(em.value.trim(), pw.value).then(function () { location.reload(); }, function (e) { btn.disabled = false; er.textContent = SA.err(e); });
+    };
+    root.appendChild(box); em.focus();
+  };
 
-  function applyLang(next) {
-    lang = next;
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
-    document.getElementById('langLabel').textContent = next === 'ar' ? 'EN' : 'ع';
-    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) {
-      var pair = I18N[el.getAttribute('data-i')];
-      if (pair) el.textContent = pair[next === 'ar' ? 0 : 1];
-    });
-    document.getElementById('langVal').textContent = next === 'ar' ? t('langAr') : t('langEn');
+  function applyLang(next, keep) {
+    lang = next; document.documentElement.lang = next; document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+    if (!keep) { try { localStorage.setItem('uno-lang', next); } catch (e) {} }
+    var ll = document.getElementById('langLabel'); if (ll) ll.textContent = next === 'ar' ? 'EN' : 'ع';
+    [].forEach.call(document.querySelectorAll('[data-i]'), function (n) { var p = I18N[n.getAttribute('data-i')]; if (p) n.textContent = p[next === 'ar' ? 0 : 1]; });
+    [].forEach.call(document.querySelectorAll('[data-ph]'), function (n) { var p = I18N[n.getAttribute('data-ph')]; if (p) n.setAttribute('placeholder', p[next === 'ar' ? 0 : 1]); });
+    if (SA.onLoginLang) SA.onLoginLang();
+    if (SA.onLang) SA.onLang();
   }
-  function applyTheme(next) { document.documentElement.setAttribute('data-theme', next); }
-  function flash(msg) {
-    toast.textContent = msg;
-    toast.classList.add('is-on');
-    clearTimeout(flash.t);
-    flash.t = setTimeout(function () { toast.classList.remove('is-on'); }, 2400);
+  function applyTheme(next, keep) {
+    document.documentElement.setAttribute('data-theme', next);
+    if (!keep) { try { localStorage.setItem('uno-theme', next); } catch (e) {} }
   }
-
-  root.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-act]');
-    if (!b) return;
+  SA.nav = function () {
+    var bs = document.querySelectorAll('.sa-nav button'), map = bs.length === 5 ? ['staff2-home.html', 'staff2-jobs.html', 'staff2-scan.html', 'staff2-chats.html', 'staff2-me.html'] : ['staff2-home.html', 'staff2-jobs.html', 'staff2-scan.html', 'staff2-me.html'];
+    [].forEach.call(bs, function (b, i) { b.setAttribute('data-href', map[i]); });
+  };
+  document.getElementById('sa').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.getAttribute('data-act');
     if (act === 'lang') applyLang(lang === 'ar' ? 'en' : 'ar');
     else if (act === 'theme') applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    else if (act === 'langRow') applyLang(lang === 'ar' ? 'en' : 'ar');
-    else if (act === 'notif') flash(t('tNotif'));
-    else if (act === 'offline') flash(t('tOffline'));
-    else if (act === 'pw') flash(t('tPw'));
-    else if (act === 'out') flash(t('tOut'));
-    else if (act === 'tab') {
-      Array.prototype.forEach.call(document.querySelectorAll('.sa-nav button'), function (x) { x.classList.remove('is-on'); });
-      b.classList.add('is-on');
-      flash(t('tTab'));
-    }
+    else if (act === 'tab') { var h = b.getAttribute('data-href'); if (h && h !== location.pathname.split('/').pop()) location.href = h; }
+    else if (hooks[act]) hooks[act](b, e);
   });
-
-  applyLang('ar');
-  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
-  tick(); setInterval(tick, 1000);
+  /* page entry: SA.start({ i18n, render(me) }) ; render must be safe to call again (language switch) */
+  SA.start = function (cfg) {
+    for (var k in COMMON) I18N[k] = COMMON[k];
+    for (var k2 in (cfg.i18n || {})) I18N[k2] = cfg.i18n[k2];
+    SA.I18N = I18N; SA.nav();
+    var again = function () { if (SA.me && cfg.render) cfg.render(SA.me, true); };
+    SA.onLang = again;
+    applyLang(lang, true); applyTheme(document.documentElement.getAttribute('data-theme') || 'light', true);
+    if (window.UnoBot) { var slot = document.getElementById('tipArt'); if (slot) { slot.textContent = ''; UnoBot.mount(slot, { state: 'happy' }); } }
+    if (!P) { SA.flash('pos2-api.js missing'); return; }
+    /* a ?local=1 or ?api=<local url> run is remembered so the page-to-page links keep pointing at the local server (local URLs only) */
+    if (/[?&](local|api)=/.test(location.search) && P.isLocal()) { try { localStorage.setItem('uno_cfg_override', JSON.stringify({ url: P.cfg().url, key: P.cfg().key })); } catch (e) {} }
+    if (!P.auth.loggedIn()) { SA.login(); return; }
+    SA.rpc('staff_me').then(function (me) { SA.me = me; cfg.render(me, false); }, function (e) { if (!document.getElementById('saLogin')) SA.flash(SA.err(e)); });
+  };
 })();
 </script>
-<script>(function(){ if (window.UnoBot) { var s = document.getElementById("tipArt"); if (s) UnoBot.mount(s, { state: "happy" }); } })();</script>
+<script>
+(function () {
+  'use strict';
+  var ov = null, tick = null;
+  var I = {
+    title: ['حسابي', 'Me'], active: ['نشط', 'Active'], shiftT: ['حضور اليوم', "Today's attendance"], settingsT: ['الإعدادات', 'Settings'], langRow: ['اللغة', 'Language'],
+    chatsRow: ['المحادثات', 'Conversations'], secT: ['الأمان', 'Security'], outRow: ['تسجيل الخروج', 'Sign out'], ovT: ['نظرة عامة', 'Overview'],
+    tip: ['بياناتك هنا للعرض. لو في حاجة غلط، قول لمديرك يعدّلها.', 'Your details here are read-only. If something is wrong, ask your manager to change it.'],
+    notIn: ['لم تسجّل حضورًا اليوم', 'Not checked in today'], started: ['حضور', 'In'], ended: ['انصراف', 'Out'], branch: ['الفرع', 'Branch'],
+    oJobs: ['مهام جارية', 'Active jobs'], oUn: ['غير معيّنة', 'Unassigned'], oAp: ['للاعتماد', 'To approve'], oIn: ['داخل الآن', 'In now'], oOut: ['نواقص المخزون', 'Stock alerts'],
+    langAr: ['العربية', 'Arabic'], langEn: ['الإنجليزية', 'English'], foot: ['الأدوات الأخرى (تغيير كلمة المرور، الإشعارات) غير متاحة في النسخة المحلية.', 'Other tools (password change, notifications) are not available in the local build.']
+  };
+  function rowEl(txt, em, act) {
+    var r = SA.el(act ? 'button' : 'div', 'sa-row'); if (act) { r.type = 'button'; r.setAttribute('data-act', act); r.style.cssText = 'width:100%;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:start'; }
+    r.appendChild(SA.el('span', '', txt)); if (em != null) r.appendChild(SA.el('em', '', em)); return r;
+  }
+  function paint() {
+    var m = SA.me; clearInterval(tick);
+    document.getElementById('initials').textContent = SA.initial(m.name || m.email);
+    document.getElementById('name').textContent = m.name || m.email; document.getElementById('role').textContent = SA.role(m.role) + ' · ' + m.email;
+    var sc = document.getElementById('shiftRows'); sc.textContent = '';
+    var a = m.attendance, br = SA.lang() === 'ar' ? m.branch_ar : (m.branch_en || m.branch_ar);
+    if (!a) sc.appendChild(rowEl(SA.t(I.notIn), ''));
+    else {
+      var e = SA.el('em', 'num', '—'), r = SA.el('div', 'sa-row'); r.appendChild(SA.el('span', '', SA.t(I.started) + ' ' + SA.hm(a.check_in) + (a.check_out ? ' · ' + SA.t(I.ended) + ' ' + SA.hm(a.check_out) : ''))); r.appendChild(e); sc.appendChild(r);
+      var go = function () { var ms = (a.check_out ? Date.parse(a.check_out) : Date.now()) - Date.parse(a.check_in), s = Math.floor(ms / 1000), p = function (n) { return (n < 10 ? '0' : '') + n; }; e.textContent = p(Math.floor(s / 3600)) + ':' + p(Math.floor(s % 3600 / 60)) + ':' + p(s % 60); };
+      go(); if (!a.check_out) tick = setInterval(go, 1000);
+    }
+    if (br) sc.appendChild(rowEl(SA.t(I.branch), br));
+    document.getElementById('langVal').textContent = SA.t(SA.lang() === 'ar' ? I.langAr : I.langEn);
+    var oc = document.getElementById('ovCard'); oc.hidden = !ov; var ob = document.getElementById('ovRows'); ob.textContent = '';
+    if (ov) {
+      if (ov.jobs) { ob.appendChild(rowEl(SA.t(I.oJobs), SA.num(ov.jobs.active))); ob.appendChild(rowEl(SA.t(I.oUn), SA.num(ov.jobs.unassigned))); ob.appendChild(rowEl(SA.t(I.oAp), SA.num(ov.jobs.pending_approval))); }
+      if (ov.attendance) ob.appendChild(rowEl(SA.t(I.oIn), SA.num(ov.attendance.in)));
+      if (ov.stock) ob.appendChild(rowEl(SA.t(I.oOut), SA.num(ov.stock.out + ov.stock.low)));
+    }
+  }
+  SA.on('langRow', function () { document.querySelector('[data-act="lang"]').click(); });
+  SA.on('chats', function () { location.href = 'staff2-chats.html'; });
+  SA.on('out', function () { var P = window.Pos2; P.auth.logout(); location.reload(); });
+  SA.start({
+    i18n: I,
+    render: function (m, again) {
+      if (again) { paint(); return; }
+      (m.can_manage || m.perms.indexOf('hr.manage') >= 0 ? SA.rpc('mgr_overview').catch(function () { return null; }) : Promise.resolve(null)).then(function (o) { ov = o; paint(); });
+    }
+  });
+})();
+</script>
 <script src="assets/uno2-a11y.js?v=1" defer></script>
 </body>
 </html>

@@ -92,13 +92,23 @@
       }).catch(function () { return { valid: false, discount: 0 }; });
     },
     placeOrder: function (p) {
+      /* one key per checkout attempt chain: a double tap, a retry or a refresh re-sends the same
+         key and the server replays the first order instead of booking a second */
+      var idem = '';
+      try {
+        idem = sessionStorage.getItem('uno_order_idem') || '';
+        if (!idem) { idem = 'ord-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('uno_order_idem', idem); }
+      } catch (e) {}
       var body = {
+        idem: idem || undefined,
         items: (p.items || []).map(function (i) { return { variant_id: i.variant || i.id, qty: i.qty }; }),
         customer: { name: p.customer && p.customer.name, phone: p.customer && p.customer.phone },
         delivery: { method: 'home', governorate: p.address && p.address.governorate, city: p.address && p.address.city, address: p.address && p.address.line },
         payment: { method: p.payment_id || 'cod' }, coupon: p.coupon || '', lang: p.lang || 'ar'
       };
-      return rpc('store_order_create', body).then(function (r) { if (r && r.ok) { try { sessionStorage.setItem('uno_last_order', JSON.stringify({ no: String(r.number), totals: r.totals || null, items: r.items || [], t: Date.now() })); } catch (e) {} return { ok: true, order_no: r.number }; } return { ok: false, error: 'order_failed' }; })
+      /* the shopper confirms the total their page rendered; the server books only at that figure */
+      if (p.expected_total != null && isFinite(Number(p.expected_total))) body.expected_total = Math.round(Number(p.expected_total) * 100) / 100;
+      return rpc('store_order_create', body).then(function (r) { if (r && r.changed) { var nt = r.totals && isFinite(Number(r.totals.total)) ? Number(r.totals.total) : null; return { ok: false, changed: true, totals: r.totals || null, error: nt == null ? 'تغيّر إجمالي الطلب. راجع الطلب وأكّد من جديد.' : 'تغيّر السعر أو الشحن. الإجمالي الجديد ' + nt + ' ج.م. راجع طلبك وأكّد من جديد.' }; } if (r && r.ok) { try { sessionStorage.removeItem('uno_order_idem'); sessionStorage.setItem('uno_last_order', JSON.stringify({ no: String(r.number), totals: r.totals || null, items: r.items || [], t: Date.now() })); } catch (e) {} return { ok: true, order_no: r.number }; } return { ok: false, error: 'order_failed' }; })
         .catch(function (e) { var m = e && e.message ? String(e.message) : ''; return { ok: false, error: KNOWN_ERR.some(function (k) { return m.indexOf(k) === 0; }) ? m : 'order_failed' }; });
     }
   };

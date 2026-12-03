@@ -17,7 +17,7 @@
     if (stopped) return;
     /* never draw the bubble over the sign-in card, and never before the app has
        finished booting (the till hides the body while it loads) */
-    if (authOpen() || bodyHidden()) {
+    if (authOpen() || sheetOpen() || bodyHidden()) {
       if (box) { box.remove(); hi.remove(); box = hi = null; }
       setTimeout(show, 800);
       return;
@@ -54,12 +54,15 @@
     }
     return false;
   }
+  /* a sheet (open shift, payment, receipt) dims the till behind a scrim: a tour bubble drawn over it points at
+     controls the cashier cannot touch, so the tour waits for the sheet to close as well */
+  function sheetOpen() { var sc = document.getElementById('scrim'); return !!(sc && sc.classList.contains('is-open')); }
   /* the tour points at the till, so it waits while the sign-in screen is up
      instead of drawing its bubble over the login card */
   function whenSignedIn(cb) {
     var tries = 0;
     (function tick() {
-      if (authOpen()) { if (++tries < 900) setTimeout(tick, 400); return; }
+      if (authOpen() || sheetOpen()) { if (++tries < 900) setTimeout(tick, 400); return; }
       cb();
     })();
   }

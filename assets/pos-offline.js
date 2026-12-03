@@ -28,10 +28,11 @@
       var up = Math.round(prod ? (l.priceOverride ? l.unitPrice : prod.price) : l.unitPrice), q = l.qty;
       if (prod) prod.stock = Math.max(0, prod.stock - q);
       return { product_id: l.productId, line_id: 'off-' + l.productId, name_ar: prod ? prod.ar : (l.nameAr || l.name || 'صنف'), name_en: prod ? prod.en : (l.name || 'Item'), mono: prod ? prod.mono : '?',
-        qty: q, qty_kind: prod && prod.weighted ? 'weight' : 'unit', unit_price: up, unit_ar: prod && prod.weighted ? prod.unitAr : 'قطعة', unit_en: prod && prod.weighted ? prod.unitEn : 'pc', discount: 0, amount: Math.round(up * (prod && prod.weighted ? q / 1000 : q)) };
+        qty: q, qty_kind: prod && prod.weighted ? 'weight' : 'unit', unit_price: up, unit_ar: prod && prod.weighted ? prod.unitAr : 'قطعة', unit_en: prod && prod.weighted ? prod.unitEn : 'pc', discount: Math.round(l.discount || 0), amount: Math.round(up * (prod && prod.weighted ? q / 1000 : q)) };
     });
     var tendered = p.payments.reduce(function (s, x) { return s + x.amount; }, 0);
-    var inv = { id: 'off-' + p.idempotency_key, number: number, created_at: now, shift_id: state.shift && state.shift.id, device_id: CF && args.device_id, customer_id: null, customer_name: null, lines: lines,
+    var inv = { id: 'off-' + p.idempotency_key, number: number, created_at: now, shift_id: state.shift && state.shift.id, device_id: CF && args.device_id,
+      customer_id: p.customer_id || null, customer_name: p.customer_name || null, lines: lines,
       subtotal: lines.reduce(function (s, l) { return s + l.amount; }, 0), invoice_discount: totals.invoiceDiscount, total: totals.total, tax: taxOf(totals.total),
       payments: p.payments.map(function (x) { return { method: x.method, amount: x.amount }; }), tendered_total: tendered, paid_total: Math.min(tendered, totals.total), change_due: Math.max(0, tendered - totals.total), credit_amount: 0,
       note: T('فاتورة مؤقتة أوفلاين', 'Temporary offline invoice'), status: 'paid', idempotency_key: p.idempotency_key, returned_total: 0, offline: true };

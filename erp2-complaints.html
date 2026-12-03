@@ -11,10 +11,12 @@
 <title>الشكاوى · Complaints desk</title>
 <link rel="stylesheet" href="assets/uno2-a11y.css?v=1">
 <link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/uno-ui.css?v=1">
 <link rel="stylesheet" href="assets/erp2-crm.css?v=1">
 <link rel="stylesheet" href="assets/erp2-lists.css?v=2">
 <link rel="stylesheet" href="assets/uno-type.css?v=1">
 <link rel="stylesheet" href="assets/uno-type2.css?v=1">
+<link rel="stylesheet" href="assets/uno-stage-fix.css?v=1">
 </head>
 <body style="margin:0">
 <div class="ucrm" id="crm"></div>
@@ -121,7 +123,8 @@
         '<div class="u-side-foot"><button class="u-btn" data-lang>EN</button><button class="u-btn" data-theme>◐</button></div>' +
       '</aside>' +
       '<div class="u-main">' +
-        '<header class="u-top"><div><span class="u-crumb">' + esc(d('crumb')) + '</span><h1>' + esc(d('title')) + '</h1></div>' +
+        '<header class="u-top"><div><span class="u-crumb">' + esc(d('crumb')) + '</span><h1>' + esc(d('title')) +
+          (demo ? ' <span class="u-pill info">' + esc(lang() === 'ar' ? 'بيانات تجريبية' : 'DEMO data') + '</span>' : '') + '</h1></div>' +
           '<div class="u-search">' + esc(d('search')) + '</div>' +
           '<button class="u-btn is-primary">+ ' + esc(d('newCase')) + '</button></header>' +
         '<div class="u-body">' +

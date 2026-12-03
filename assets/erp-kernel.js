@@ -12,6 +12,10 @@
  * Data access: RPC only. UnoERP.api.call(name, args) never touches a table
  * directly. With no RPC bridge attached it runs in demo mode (labeled).
  */
+/* the shop's calendar day (Africa/Cairo, UNO_TZ override): a UTC date shows yesterday's figures
+   and dates a document to the day before after midnight. Business dates use this; timestamps stay UTC. */
+(function(g){ if (g.SHOPDAY) return; g.SHOPDAY = function (v) { return new Date(v === undefined ? Date.now() : v)
+  .toLocaleDateString('en-CA', { timeZone: g.UNO_TZ || 'Africa/Cairo' }); }; })(typeof window !== 'undefined' ? window : globalThis);
 (function () {
   'use strict';
 
@@ -85,8 +89,8 @@
   function debounce(fn, ms) {
     var t; return function () { var a = arguments, self = this; clearTimeout(t); t = setTimeout(function () { fn.apply(self, a); }, ms || 180); };
   }
-  function todayISO() { return new Date().toISOString().slice(0, 10); }
-  function addDays(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+  function todayISO() { return SHOPDAY(new Date()); }
+  function addDays(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return SHOPDAY(d); }
   function daysBetween(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000); }
   function download(name, text, mime) {
     var blob = new Blob(['\ufeff' + text], { type: mime || 'text/csv;charset=utf-8' });
@@ -226,6 +230,29 @@
       if (!iso) return '—';
       var p = String(iso).slice(0, 10).split('-');
       return p[2] + '/' + p[1] + '/' + p[0];
+    },
+    /* a date that cannot be reordered or split: LRI ... PDI isolates it from the surrounding right-to-left
+       text, and the parts are joined with no-break spaces. Without this, "2026-12-01" inside an Arabic sentence
+       displays as "01 - 12 - 2026" - the same digits, a different date to anyone reading it. */
+    dateUnit: function (iso) {
+      if (!iso) return '—';
+      var s = String(iso).slice(0, 10), p = s.split('-');
+      if (p.length !== 3) return s;
+      /* Day, month name and year as three separately isolated runs joined by no-break spaces. Isolating the
+         whole thing as one run is what reordered the month ("15 2026 نوفمبر"); isolating each part keeps the
+         order the sentence means, keeps the month spelled out, and cannot wrap. */
+      var month = fmt.dateLong(s).replace(/[0-9\u0660-\u0669]/g, '').replace(/^[\s\u00a0,،]+|[\s\u00a0,،]+$/g, '').trim() || p[1];
+      return '\u2066' + p[2] + '\u2069\u00a0' + '\u2066' + month + '\u2069\u00a0' + '\u2066' + p[0] + '\u2069';
+    },
+    /* the same three isolated parts, for markup: the wrapper keeps them on one line and in one direction */
+    dateUnitHTML: function (iso) {
+      if (!iso) return '—';
+      var s = String(iso).slice(0, 10), p = s.split('-');
+      if (p.length !== 3) return esc ? esc(s) : s;
+      var month = fmt.dateLong(s).replace(/[0-9\u0660-\u0669]/g, '').replace(/^[\s\u00a0,،]+|[\s\u00a0,،]+$/g, '').trim() || p[1];
+      /* no forced direction on the wrapper: the parts take the page's direction, so this reads in the same
+         order as the same date in a sentence or a note beside it */
+      return '<span class="u2-dateu"><bdi>' + p[2] + '</bdi>\u00a0<bdi>' + month + '</bdi>\u00a0<bdi>' + p[0] + '</bdi></span>';
     },
     dateLong: function (iso) {
       if (!iso) return '—';
@@ -455,7 +482,7 @@
   }
 
   var today = new Date();
-  function iso(d) { return d.toISOString().slice(0, 10); }
+  function iso(d) { return SHOPDAY(d); }
   function shift(n) { var d = new Date(today.getTime()); d.setDate(d.getDate() + n); return iso(d); }
 
   var BRANCHES = [
@@ -1462,8 +1489,12 @@
   };
 
   ui.steps = function (items, activeIdx) {
+    var last = items.length - 1;
+    var ai = Math.max(0, Math.min(Number(activeIdx) || 0, last));
     return '<ol class="steps">' + items.map(function (s, i) {
-      var st = i < activeIdx ? 'done' : i === activeIdx ? 'active' : 'todo';
+      /* the last step standing for the finished state (a paid invoice) reads as
+         done; an active dot there printed a bare step number instead of a check */
+      var st = i < ai ? 'done' : i === ai ? (i === last ? 'done' : 'active') : 'todo';
       return '<li class="step step--' + st + '"><span class="step-dot">' + (st === 'done' ? icon('check', 12) : (i + 1)) + '</span>' +
         '<span class="step-lbl">' + esc(s) + '</span></li>';
     }).join('') + '</ol>';
@@ -2298,6 +2329,16 @@
     };
   }
 
+  /* phones show the current screen name in the header; the shell is built once,
+     so the title has to move with every route change or it stays on the screen
+     the app happened to open with */
+  function syncTopbarTitle(root) {
+    var el = (root || rootEl() || {}).querySelector && (root || rootEl()).querySelector('.topbar .topbar-title');
+    if (!el) return;
+    var txt = currentTitle();
+    if (el.textContent !== txt) el.textContent = txt;
+  }
+
   var renderToken = 0;
   function renderScreen() {
     var root = rootEl();
@@ -2305,6 +2346,7 @@
     var page = root.querySelector('.page');
     if (!page) return;
     var s = currentScreen();
+    syncTopbarTitle(root);
     if (!s) {
       page.innerHTML = ui.empty({ title: t('app.empty'), hint: '', icon: 'grid' });
       return;

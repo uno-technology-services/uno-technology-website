@@ -301,11 +301,13 @@
      TREASURIES — the cash room
      ====================================================================== */
   var KINDS = {
-    receipt:      { ar: 'قبض', en: 'Receipt', tone: 'ok' },
-    payment:      { ar: 'صرف', en: 'Payment', tone: 'warn' },
-    expense:      { ar: 'مصروف', en: 'Expense', tone: 'warn' },
-    transfer_in:  { ar: 'تحويل وارد', en: 'Transfer in', tone: 'info' },
-    transfer_out: { ar: 'تحويل صادر', en: 'Transfer out', tone: 'info' }
+    receipt:         { ar: 'قبض', en: 'Receipt', tone: 'ok' },
+    payment:         { ar: 'صرف', en: 'Payment', tone: 'warn' },
+    expense:         { ar: 'مصروف', en: 'Expense', tone: 'warn' },
+    transfer_in:     { ar: 'تحويل وارد', en: 'Transfer in', tone: 'info' },
+    transfer_out:    { ar: 'تحويل صادر', en: 'Transfer out', tone: 'info' },
+    opening:         { ar: 'رصيد افتتاحي', en: 'Opening', tone: 'neutral' },
+    supplier_payment:{ ar: 'سداد مورد', en: 'Supplier payment', tone: 'warn' }
   };
   function kindOf(k) { return KINDS[k] || { ar: k || '—', en: k || '—', tone: 'neutral' }; }
   function tName(id) {
@@ -1354,7 +1356,9 @@
     return '<section class="u2l-strip">' +
       '<div class="u2l-cell u2l-main"><span>' + esc(T('قيمة المخزون بالتكلفة', 'Stock value at cost')) + '</span>' +
         '<b class="num">' + esc(m(s.stock_value || 0)) + '<em>' + esc(cur()) + '</em></b>' +
-        '<em>' + esc(T('بمتوسط التكلفة المتحرك', 'Moving-average cost')) + '</em></div>' +
+        /* the figure is the value the movements posted, summed and rounded once - the same basis the inventory
+           account is tied against. The old note still said "moving average", which this number is not. */
+        '<em>' + esc(T('بقيمة الحركات المرحّلة', 'Posted value of the movements')) + '</em></div>' +
       '<div class="u2l-cell"><span>' + esc(T('حركات الفترة', 'Movements')) + '</span>' +
         '<b class="num">' + esc(n(s.movement_count || 0)) + '</b>' +
         '<em>' + esc(lRangeLabel(d)) + '</em></div>' +
@@ -2174,6 +2178,15 @@
   function tbName(r) { return ar() ? (r.ar || r.en || r.code) : (r.en || r.ar || r.code); }
   function tbTypeLabel(t) { var x = TB_TYPE[t]; return x ? T(x[0], x[1]) : String(t || ''); }
   function tbDate(v) { var s = String(v || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '—'; }
+  function dateUnit(v) { return (U.fmt && U.fmt.dateUnit) ? U.fmt.dateUnit(v) : tbDate(v); }
+  function tbEcho(v) {
+    var s = tbDate(v);
+    if (s === '—') return '—';
+    try {
+      return new Intl.DateTimeFormat(T('ar', 'en') === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB',
+        { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(s + 'T12:00:00'));
+    } catch (e) { return s; }
+  }
 
   function loadTrial(ctx) {
     return U.api.call('erp_trial_balance', { as_of: ctx.filters.as_of || '' }).then(function (d) {
@@ -2199,8 +2212,12 @@
           'Every account balance from the start of the books to the date you pick. A debit balance sits in the debit column, a credit balance in the credit column, and the two columns must agree.')) + '</p>' +
       '</div>' +
       '<div class="u2d-head-act">' +
+        /* the picker shows the date in whatever order the device's locale uses (12/01/2026 on an en-US
+           phone), which reads as either 12 January or 1 December. The date the report is actually built on is
+           printed beside it with its month named, so there is nothing left to guess. */
         '<label class="u2tb-date"><span>' + esc(T('حتى تاريخ', 'As of')) + '</span>' +
-          '<input type="date" class="num" data-u2tb-date value="' + esc(tbDate(d.as_of)) + '"></label>' +
+          '<input type="date" class="num" data-u2tb-date value="' + esc(tbDate(d.as_of)) + '">' +
+          '<b class="u2tb-echo num" data-u2tb-echo>' + ((U.fmt && U.fmt.dateUnitHTML) ? U.fmt.dateUnitHTML(d.as_of) : esc(dateUnit(d.as_of))) + '</b></label>' +
         '<button type="button" class="u2d-btn u2d-btn-ghost" data-act="u2tb-export">' + U.icon('download', 16) +
           '<span>' + esc(T('تصدير', 'Export')) + '</span></button>' +
       '</div>' +
@@ -2210,8 +2227,18 @@
   function tbChecks(d) {
     var items = [
       [!!d.balanced, T('المدين يساوي الدائن', 'Debit equals credit')],
-      [!!d.ties_treasuries, T('الخزائن مطابقة لشاشة الخزائن', 'Treasury accounts match the Treasuries screen')],
-      [!!d.ties_inventory, T('حساب المخزون مطابق لحركات المخزن', 'Inventory account matches the stock ledger') + ' · ' + m(d.stock_value)]
+      /* the honest cash check: the books against the treasuries AND what the drawers hold. The treasury-only
+         flag reads red the moment a cash sale lands in a drawer, which is every trading day.
+         A red chip has to say what is wrong: "matches" next to a warning icon reads as a contradiction, and the
+         balance on its own does not say how far off it is. Green quotes the balance, red quotes the gap. */
+      [!!d.cash_ties, d.cash_ties
+        ? T('النقد مطابق للخزائن والدرج · ' + m(d.cash_gl), 'Cash matches treasuries and drawers · ' + m(d.cash_gl))
+        : T('النقد مش مطابق للخزائن والدرج · فرق ' + m(Math.abs(U.util.round(Number(d.cash_gl || 0) - (Number(d.treasury_cash || 0) + Number(d.drawer_cash || 0)), 2))),
+            'Cash does not match treasuries and drawers · off by ' + m(Math.abs(U.util.round(Number(d.cash_gl || 0) - (Number(d.treasury_cash || 0) + Number(d.drawer_cash || 0)), 2))))],
+      [!!d.ties_inventory, d.ties_inventory
+        ? T('حساب المخزون مطابق لحركات المخزن · ' + m(d.stock_value), 'Inventory account matches the stock ledger · ' + m(d.stock_value))
+        : T('حساب المخزون مش مطابق لحركات المخزن · فرق ' + m(Math.abs(U.util.round(Number(d.inventory_gl || 0) - Number(d.stock_value || 0), 2))),
+            'Inventory account does not match the stock ledger · off by ' + m(Math.abs(U.util.round(Number(d.inventory_gl || 0) - Number(d.stock_value || 0), 2))))]
     ];
     return '<section class="u2tb-checks">' + items.map(function (it) {
       return '<span class="u2tb-check' + (it[0] ? ' is-ok' : ' is-bad') + '">' + U.icon(it[0] ? 'check' : 'alert', 14) +
@@ -2224,13 +2251,27 @@
     var ok = Math.abs(diff) < 0.01 && d.balanced !== false;
     return '<section class="u2d-tip">' +
       '<span class="u2d-tip-bot" data-bot aria-hidden="true"></span>' +
-      '<div class="u2d-tip-txt"><b>' + esc(T('مساعد أونو', 'Uno assistant')) + '</b><p>' + esc(ok
-        ? T('الميزان متوازن: المدين والدائن ' + m(d.total_dr) + ' على ' + tbDate(d.as_of) + '.',
-            'The books balance: debit and credit are both ' + m(d.total_dr) + ' as of ' + tbDate(d.as_of) + '.')
-        : T('في فرق ' + m(Math.abs(diff)) + ' بين المدين والدائن. راجع قيد قبل ما تعتمد الميزان.',
-            'There is a ' + m(Math.abs(diff)) + ' gap between debit and credit. Check the entry before you sign this off.')) + '</p></div>' +
+      '<div class="u2d-tip-txt"><b>' + esc(T('مساعد أونو', 'Uno assistant')) + '</b><p>' + esc(tipText(d, ok, diff)) + '</p></div>' +
       '<button type="button" class="u2d-tip-act" data-act="u2tb-export">' + esc(T('صدّر الميزان', 'Export the sheet')) + '</button>' +
     '</section>';
+  }
+
+  /* the tip has to speak about the check that is failing, not only about the two columns adding up: a balanced
+     sheet with cash missing from a drawer is still a day that needs someone to look. */
+  function tipText(d, ok, diff) {
+    if (!ok) return T('في فرق ' + m(Math.abs(diff)) + ' بين المدين والدائن. راجع قيد قبل ما تعتمد الميزان.',
+      'There is a ' + m(Math.abs(diff)) + ' gap between debit and credit. Check the entry before you sign this off.');
+    if (d.cash_ties === false) {
+      var gap = U.util.round(Number(d.cash_gl || 0) - (Number(d.treasury_cash || 0) + Number(d.drawer_cash || 0)), 2);
+      return T('الميزان متوازن، لكن النقد مش مطابق: في فرق ' + m(Math.abs(gap)) + ' بين الحساب والخزائن والدرج. راجع حركة نقد بلا مستند.',
+        'The sheet balances, but cash does not: a ' + m(Math.abs(gap)) + ' gap between the account, the treasuries and the drawers. Look for a cash movement with no document.');
+    }
+    if (d.ties_inventory === false) {
+      return T('الميزان متوازن، لكن حساب المخزون مش مطابق لحركات المخزن (' + m(d.stock_value) + '). راجع حركة مخزون لم تُرحّل.',
+        'The sheet balances, but the inventory account does not match the stock ledger (' + m(d.stock_value) + '). Look for a stock movement that was never posted.');
+    }
+    return T('الميزان متوازن والنقد والمخزون مطابقين: المدين والدائن ' + m(d.total_dr) + ' على ' + dateUnit(d.as_of) + '.',
+      'The sheet balances and cash and stock agree: debit and credit are both ' + m(d.total_dr) + ' as of ' + dateUnit(d.as_of) + '.');
   }
 
   function tbStrip(d) {
@@ -2244,7 +2285,7 @@
       '<div class="u2tb-cell' + (bad ? ' is-bad' : '') + '"><span>' + esc(T('الفرق', 'Difference')) + '</span>' +
         '<b class="num">' + esc(m(Math.abs(diff))) + '</b><em>' + esc(bad ? T('الميزان مش متوازن', 'Out of balance') : T('متوازن', 'Balanced')) + '</em></div>' +
       '<div class="u2tb-cell"><span>' + esc(T('الحسابات', 'Accounts')) + '</span>' +
-        '<b class="num">' + esc(n(((d.rows) || []).length)) + '</b><em>' + esc(T('حتى ', 'as of ') + tbDate(d.as_of)) + '</em></div>' +
+        '<b class="num">' + esc(n(((d.rows) || []).length)) + '</b><em>' + esc(T('حتى ', 'as of ') + dateUnit(d.as_of)) + '</em></div>' +
     '</section>';
   }
 
@@ -2680,10 +2721,16 @@
   }
 
   function installAll() { var a = install(); var b = installTreasuries(); var c = installExpenses(); var d = installJournal(); var e = installVat(); var f = installSuppliers(); var g = installLedger(); var h = installBalances(); var i = installCount(); var j = installTrial(); var k = installPnl(); var l = installChart(); return a && b && c && d && e && f && g && h && i && j && k && l; }
+  /* Install as soon as the kernel has registered these screens. When that only happens on a retry the
+     app has already painted the old views, so re-render once afterwards: otherwise the module's own
+     screens (M7's) would never be what the user sees on a first load. */
   if (!installAll()) {
     var tries = 0;
     var t = setInterval(function () {
-      if (installAll() || ++tries > 40) clearInterval(t);
+      if (installAll()) {
+        clearInterval(t);
+        if (U.__render) { try { U.__render(); } catch (e) { console.warn(e); } }
+      } else if (++tries > 40) clearInterval(t);
     }, 50);
   }
 })();

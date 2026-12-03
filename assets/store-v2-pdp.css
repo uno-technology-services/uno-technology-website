@@ -1,5 +1,5 @@
 /* Uno store v2 (Orbit) layer for product page, buy panel and cart drawer. Own code. Loaded after store-ui/uno-pdp. Radii 12/20/999, one card recipe. */
-.us,.us-drawer{--v2-r1:12px;--v2-r2:20px;--v2-sh:0 8px 24px rgba(194,70,0,.12);--v2-fill:#C24600}
+.us,.us-drawer{--v2-r1:12px;--v2-r2:20px;--v2-sh:0 8px 24px rgba(194,70,0,.12);--v2-fill:#F65A00}
 html[data-theme=dark] .us,html[data-theme=dark] .us-drawer{--v2-sh:0 8px 24px rgba(0,0,0,.45)}
 /* gallery stage: orbit rings + warm glow behind the photo */
 .us-gal .main{border-radius:var(--v2-r2);background:radial-gradient(circle at 50% 42%,rgba(246,90,0,.16),transparent 62%),var(--s1);box-shadow:var(--v2-sh);isolation:isolate}
@@ -10,13 +10,13 @@ html[data-theme=dark] .us,html[data-theme=dark] .us-drawer{--v2-sh:0 8px 24px rg
 .us-pdp h1{font-weight:800;line-height:1.35}
 .us-pdp .us-pr b{font-size:clamp(1.5rem,5vw,2rem);color:var(--tx)}
 html[data-theme=light] .us-pdp .us-pr b{color:#1f1812}
-.us-pdp .us-pr .us-tag{background:var(--v2-fill);color:#fff;border-radius:999px}
+.us-pdp .us-pr .us-tag{background:var(--v2-fill);color:#1C2530;border-radius:999px}
 /* buy panel as one card */
 .us-pdp .us-buy{align-items:stretch;gap:10px}
-.us-pdp .us-buy .us-btn.pri{background:var(--v2-fill);border-color:var(--v2-fill);color:#fff;border-radius:var(--v2-r1);min-height:52px;font-weight:800;box-shadow:var(--v2-sh)}
+.us-pdp .us-buy .us-btn.pri{background:var(--v2-fill);border-color:var(--v2-fill);color:#1C2530;border-radius:var(--v2-r1);min-height:52px;font-weight:800;box-shadow:var(--v2-sh)}
 .us-pdp .us-qty{border-radius:var(--v2-r1);min-height:52px}
 .us-pdp .us-qty button{min-width:44px;min-height:44px}
-.us-sticky .us-btn.pri{background:var(--v2-fill);border-color:var(--v2-fill);color:#fff;border-radius:var(--v2-r1);min-height:48px}
+.us-sticky .us-btn.pri{background:var(--v2-fill);border-color:var(--v2-fill);color:#1C2530;border-radius:var(--v2-r1);min-height:48px}
 .us-sticky b{color:var(--tx)}
 /* support block: robot badge (official Uno robot asset, as is) */
 .uno-pdp-help{position:relative;border-radius:var(--v2-r2);padding-inline-start:78px;box-shadow:var(--v2-sh)}
@@ -29,7 +29,7 @@ html[dir=rtl] .us-drawer{border-radius:0 var(--v2-r2) var(--v2-r2) 0;box-shadow:
 .us-drawer .us-dh::after{content:"";position:absolute;inset-inline-end:-60px;top:-60px;width:160px;height:160px;border-radius:50%;border:1px solid rgba(246,90,0,.25);box-shadow:0 0 0 22px rgba(246,90,0,.06);pointer-events:none}
 .us-drawer .us-ci{border-radius:var(--v2-r1);background:var(--s1);border:1px solid var(--bd)}
 .us-drawer .us-qty button,.us-drawer .us-x{min-width:44px;min-height:44px}
-.us-drawer .us-btn.pri{background:var(--v2-fill);border-color:var(--v2-fill);color:#fff;border-radius:var(--v2-r1);min-height:48px;font-weight:800}
+.us-drawer .us-btn.pri{background:var(--v2-fill);border-color:var(--v2-fill);color:#1C2530;border-radius:var(--v2-r1);min-height:48px;font-weight:800}
 .us-drawer .us-row.tot b{color:var(--tx);font-size:1.15rem}
 html[data-theme=light] .us-drawer .us-row.tot,html[data-theme=light] .us-drawer .us-row.tot *,html[data-theme=light] .us-drawer .us-ci .us-pr b{color:#C24600}
 /* wishlist and compare (v2): the orbit rule "#app .us-wrap > div" made the grid and table wrapper flex on mobile; restore them, then apply the card recipe */
@@ -39,7 +39,7 @@ html[data-theme=light] .us-drawer .us-row.tot,html[data-theme=light] .us-drawer 
 .ud-wrap .ud-card{border-radius:var(--v2-r2,20px);box-shadow:var(--v2-sh,0 8px 24px rgba(194,70,0,.12))}
 .ud-wrap .ud-card-img{background:radial-gradient(circle at 50% 45%,rgba(246,90,0,.14),transparent 64%),var(--ud-s2)}
 .ud-wrap .ud-card-img img{object-fit:contain;padding:6%}
-.ud-wrap .ud-btn.pri,.ud-tray .ud-btn.pri{background:#C24600;border-color:#C24600;color:#fff;border-radius:12px;font-weight:800}
+.ud-wrap .ud-btn.pri,.ud-tray .ud-btn.pri{background:#F65A00;border-color:#F65A00;color:#1C2530;border-radius:12px;font-weight:800}
 .ud-wrap .ud-tw{border-radius:var(--v2-r2,20px);box-shadow:var(--v2-sh,0 8px 24px rgba(194,70,0,.12))}
 .ud-ch img{background:#fff}
 .ud-table{min-width:520px}

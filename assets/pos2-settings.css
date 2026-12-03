@@ -1,0 +1,31 @@
+/* pos2-settings.css — the backup screen. Only what pos2-shift.css does not already carry. */
+.bk-main{ align-items:start; }
+.bk-sum .sh-sum-main b{ font-size:26px; }
+.bk-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; max-height:340px; overflow:auto; }
+.bk-row{ display:grid; grid-template-columns:1fr auto auto; gap:8px; align-items:center; padding:8px 10px; border:1px solid var(--uno-line,#E7E0D8); border-radius:12px; background:var(--uno-surface,#fff); }
+.bk-row-n{ font-size:12.5px; font-weight:700; color:var(--uno-text,#17202A); direction:ltr; text-align:start; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bk-row-m{ font-size:11.5px; color:var(--uno-text-2,#5F646B); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.bk-row-b{ min-height:34px; padding:0 12px; border-radius:10px; border:1px solid var(--uno-line,#E7E0D8); background:var(--uno-surface-2,#F7F4F0); color:var(--uno-text,#17202A); font-size:12px; font-weight:700; cursor:pointer; }
+.bk-row-b[disabled]{ opacity:.55; cursor:default; }
+.bk-row.is-ok{ border-color:#BBE3C6; background:#F2FBF4; }
+.bk-row.is-bad{ border-color:#F3C3C3; background:#FFF6F6; }
+.bk-row-s{ grid-column:1/-1; font-size:11.5px; color:var(--uno-text-2,#5F646B); }
+.bk-steps{ margin:0; padding-inline-start:18px; display:flex; flex-direction:column; gap:6px; font-size:12.5px; color:var(--uno-text,#17202A); line-height:1.6; }
+.bk-veil{ position:fixed; inset:0; z-index:60; display:grid; place-items:center; background:rgba(12,16,20,.42); }
+.bk-veil[hidden]{ display:none; }
+.bk-veil-card{ background:var(--uno-surface,#fff); border-radius:14px; padding:16px 20px; min-width:240px; text-align:center; box-shadow:0 18px 44px rgba(20,10,0,.24); }
+.bk-veil-card b{ display:block; font-size:14px; color:var(--uno-text,#17202A); }
+.bk-veil-card p{ margin:6px 0 0; font-size:12.5px; color:var(--uno-text-2,#5F646B); }
+@media(max-width:860px){
+  .bk-row{ grid-template-columns:1fr auto; }
+  .bk-row-m{ grid-column:1/-1; }
+  .bk-list{ max-height:none; }
+}
+
+/* the status rows are a label/value table, not a label pushed to one edge and a value to the other */
+.bk-main .sh-kv{ display:grid; grid-template-columns:minmax(150px,260px) 1fr; gap:10px; align-items:baseline; }
+/* .num values carry direction:ltr, so text-align:start alone leaves them at the far edge: place the
+   item itself at the inline start of its column */
+.bk-main .sh-kv > b{ justify-self:start; text-align:start; }
+.bk-main .sh-sum-main em{ display:block; }
+@media(max-width:640px){ .bk-main .sh-kv{ grid-template-columns:1fr; gap:2px; } }

@@ -1,10 +1,14 @@
 /* Uno Staff: home extras. Date pill, today stat strip (existing report functions, read only) and the notifications screen behind the bell (existing overview data, read only). */
+/* the shop's calendar day (Africa/Cairo, UNO_TZ override): a UTC date shows yesterday's figures
+   and dates a document to the day before after midnight. Business dates use this; timestamps stay UTC. */
+(function(g){ if (g.SHOPDAY) return; g.SHOPDAY = function (v) { return new Date(v === undefined ? Date.now() : v)
+  .toLocaleDateString('en-CA', { timeZone: g.UNO_TZ || 'Africa/Cairo' }); }; })(typeof window !== 'undefined' ? window : globalThis);
 (function () {
   'use strict';
   var S = window.UNO_SA; if (!S) return;
   var T = S.T, esc = S.esc;
   function n(v) { return Number(v || 0).toLocaleString(S.lang() === 'en' ? 'en-US' : 'ar-EG-u-nu-latn', { maximumFractionDigits: 0 }); }
-  function today() { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+  function today() { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }); } catch (e) { return SHOPDAY(new Date()); } }
   function dateLabel() { try { return new Date().toLocaleDateString(S.lang() === 'en' ? 'en-GB' : 'ar-EG', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Africa/Cairo' }); } catch (e) { return today(); } }
   var CUR = function () { return T(['ج.م', 'EGP']); };
 

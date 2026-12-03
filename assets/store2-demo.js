@@ -2,7 +2,8 @@
    Implements the same interface the real adapter must provide. All values are placeholders and the data is flagged demo. Nothing is written anywhere except sessionStorage for the demo cart. */
 (function () {
   'use strict';
-  if (window.UNO_STORE) return;
+  /* never replace a real adapter - unless the page asked for the demo with ?demo=1 */
+  if (window.UNO_STORE && new URLSearchParams(location.search).get('demo') !== '1') return;
   var CK = 'uno_cart_demo';
   var cats = [
     { id: 'c1', name_ar: 'راوترات', name_en: 'Routers', children: [{ id: 'c1a', name_ar: 'راوتر منزلي', name_en: 'Home router' }, { id: 'c1b', name_ar: 'راوتر مكتبي', name_en: 'Office router' }, { id: 'c1c', name_ar: 'موسع شبكة', name_en: 'Range extender' }] },

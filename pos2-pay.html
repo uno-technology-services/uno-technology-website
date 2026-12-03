@@ -10,11 +10,15 @@
 <meta name="theme-color" content="#0E1318">
 <meta name="color-scheme" content="light dark">
 <title>UNO POS — الدفع والإيصال</title>
+<script src="assets/config.js?v=1"></script>
 <link rel="stylesheet" href="assets/pos2-pay.css?v=1">
+<link rel="stylesheet" href="assets/pos2-wire.css?v=2">
 <link rel="stylesheet" href="assets/uno2-a11y.css?v=1">
 <link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/uno-ui.css?v=1">
 <link rel="stylesheet" href="assets/uno-type.css?v=1">
 <link rel="stylesheet" href="assets/uno-type2.css?v=1">
+<link rel="stylesheet" href="assets/uno-stage-fix.css?v=1">
 </head>
 <body>
 
@@ -25,9 +29,9 @@
       <img src="assets/logo-circle.png" alt="" width="36" height="36" decoding="async">
       <div class="sh-brand-t">
         <span class="sh-brand-n" data-i="brand">أونو تكنولوجي</span>
-        <span class="sh-brand-s" data-i="branch">فرشوط · FAR-01</span>
+        <span class="sh-brand-s" data-i="branch">الفرع الرئيسي</span>
       </div>
-      <span class="sh-demo" data-i="demo">نموذج تجريبي</span>
+      <span class="sh-demo" data-i="demo">محلي</span>
     </div>
 
     <div class="sh-title">
@@ -56,20 +60,25 @@
 
   <main class="sh-main">
 
-    <section class="sh-pane is-on" data-pane="pay">
+    <section class="sh-pane is-on" data-pane="pay" id="payPane">
       <div class="sh-col">
 
         <article class="sh-card">
           <div class="py-due">
             <div>
               <div class="py-due-l" data-i="dueLabel">المطلوب</div>
-              <div class="py-due-v num">1,240.00 <i data-i="cur">ج.م</i></div>
-              <div class="py-due-c"><span data-i="dueSub">فاتورة INV-1025 · 3 أصناف · شامل الضريبة</span></div>
+              <div class="py-due-v num" id="dueVal">0.00 <i data-i="cur">ج.م</i></div>
+              <div class="py-due-c"><span id="dueSub" data-i="dueSub">شامل الضريبة</span></div>
             </div>
             <div class="py-due-r">
               <span data-i="shiftLbl">الوردية</span>
-              <b><span data-i="shiftOpenTxt">مفتوحة</span> · <span class="num">09:12</span></b>
+              <b><span data-i="shiftOpenTxt">مفتوحة</span> · <span class="num" id="shiftState">—</span></b>
             </div>
+          </div>
+
+          <div class="sh-acts" style="margin-bottom:10px">
+            <label class="sh-lab" for="custSel" style="margin:0;flex:1 1 100%" data-i="custLabel">العميل (للبيع الآجل)</label>
+            <select id="custSel" class="sh-in sh-sel" aria-label="customer"></select>
           </div>
 
           <label class="sh-lab" data-i="methodLabel">طريقة الدفع</label>
@@ -77,36 +86,50 @@
             <button type="button" class="rt-seg-b is-on" data-m="cash" data-i="mCash">نقدي</button>
             <button type="button" class="rt-seg-b" data-m="card" data-i="mCard">شبكة</button>
             <button type="button" class="rt-seg-b" data-m="wallet" data-i="mWallet">محفظة</button>
+            <button type="button" class="rt-seg-b" data-m="transfer" data-i="mTransfer">تحويل</button>
           </div>
 
           <div id="cashBox">
             <div class="py-row">
               <label class="sh-lab" for="tender" style="margin:0" data-i="tenderLabel">المبلغ المستلم</label>
-              <input id="tender" class="sh-in num" type="text" inputmode="decimal" autocomplete="off" value="1,300.00">
+              <input id="tender" class="sh-in num" type="text" inputmode="decimal" autocomplete="off" value="0.00">
             </div>
 
             <div class="py-quick" id="quick">
-              <button type="button" class="py-q" data-amt="1240" data-i="qExact">المبلغ بالضبط</button>
-              <button type="button" class="py-q is-on" data-amt="1300">1,300</button>
-              <button type="button" class="py-q" data-amt="1500">1,500</button>
-              <button type="button" class="py-q" data-amt="2000">2,000</button>
+              <button type="button" class="py-q is-on" data-amt="exact" data-i="qExact">بالضبط</button>
+              <button type="button" class="py-q" data-amt="50">50</button>
+              <button type="button" class="py-q" data-amt="100">100</button>
+              <button type="button" class="py-q" data-amt="200">200</button>
             </div>
 
             <div class="py-change" id="changeRow">
-              <span data-i="changeLabel">الباقي للعميل</span>
-              <b class="num" id="changeVal">60.00 <i>ج.م</i></b>
+              <span id="changeLabel" data-i="changeLabel">الباقي للعميل</span>
+              <b class="num" id="changeVal">0.00 <i>ج.م</i></b>
             </div>
           </div>
 
           <div id="deviceBox" class="py-change" style="display:none">
             <span data-i="deviceLabel">يُحصّل المبلغ على الجهاز</span>
-            <b class="num">1,240.00 <i data-i="cur">ج.م</i></b>
+            <b class="num" id="deviceAmt">0.00 <i data-i="cur">ج.م</i></b>
+          </div>
+
+          <div id="creditRow" hidden>
+            <div class="py-row">
+              <label class="sh-lab" for="creditAmt" style="margin:0" data-i="creditRest">الباقي على الحساب</label>
+              <input id="creditAmt" class="sh-in num" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            </div>
           </div>
 
           <div class="sh-acts">
-            <button type="button" class="sh-btn sh-btn-primary" data-act="confirm" data-i="confirmCta">تأكيد الدفع</button>
-            <button type="button" class="sh-btn sh-btn-ghost" data-act="hold" data-i="holdCta">تعليق الطلب</button>
+            <button type="button" class="sh-btn sh-btn-primary" data-act="confirm" id="confirmCta" data-i="confirmCta">تأكيد الدفع</button>
+            <button type="button" class="sh-btn sh-btn-ghost" data-act="hold" id="holdCta" data-i="holdCta">تعليق الطلب</button>
           </div>
+        </article>
+
+        <article class="sh-card">
+          <header class="sh-card-h"><h2 data-i="linesTitle">الأصناف</h2><span class="sh-chip" id="linesChip">0</span></header>
+          <div id="lineBody"></div>
+          <div class="sh-kv" style="margin-top:8px"><span data-i="discLabel">خصم على الفاتورة</span><b class="num" id="sumDisc">0.00</b></div>
         </article>
 
       </div>
@@ -115,17 +138,17 @@
         <article class="sh-card">
           <header class="sh-card-h">
             <h2 data-i="paySumTitle">ملخص الدفع</h2>
-            <span class="sh-chip sh-chip-bad" data-i="demoChip">قيم تجريبية</span>
+            <span class="sh-chip" data-i="demoChip">محلي</span>
           </header>
-          <div class="sh-kv"><span data-i="sumDue">المطلوب</span><b class="num">1,240.00</b></div>
+          <div class="sh-kv"><span data-i="sumDue">المطلوب</span><b class="num" id="sumDue">0.00</b></div>
           <div class="sh-kv"><span data-i="sumMethod">الطريقة</span><b id="sumMethod" data-i="mCash">نقدي</b></div>
-          <div class="sh-kv"><span data-i="sumTender">المستلم</span><b class="num" id="sumTender">1,300.00</b></div>
-          <div class="sh-kv is-strong"><span data-i="sumChange">الباقي</span><b class="num" id="sumChange">60.00</b></div>
+          <div class="sh-kv"><span data-i="sumTender">المستلم</span><b class="num" id="sumTender">0.00</b></div>
+          <div class="sh-kv is-strong"><span data-i="sumChange">الباقي</span><b class="num" id="sumChange">0.00</b></div>
         </article>
 
         <article class="sh-card">
-          <header class="sh-card-h"><h2 data-i="taxTitle">الضريبة</h2><span class="sh-chip sh-chip-bad" data-i="draftChip">مسودة</span></header>
-          <p class="rt-fine" style="margin-top:0" data-i="taxBody">الضريبة المعروضة في الإيصال قيمة تجريبية للمعاينة. النسبة الفعلية تُقرأ من إعدادات الشركة عند الربط، والشاشة لا تفترض نسبة.</p>
+          <header class="sh-card-h"><h2 data-i="taxTitle">الضريبة</h2><span class="sh-chip" data-i="draftChip">الخادم</span></header>
+          <p class="rt-fine" style="margin-top:0" data-i="taxBody">الضريبة تُحسب على الخادم من إعدادات الشركة وتظهر على الإيصال بعد الحفظ. الشاشة لا تفترض نسبة.</p>
         </article>
 
         <article class="sh-card sh-card-soft">
@@ -133,14 +156,14 @@
             <div class="sh-bot-art" id="botPay" aria-hidden="true"></div>
             <div class="sh-bot-t">
               <b data-i="botName">مساعد أونو</b>
-              <p data-i="botTip">العميل دفع 1,300 على 1,240 — الباقي 60 ج.م. اتأكد من الفكة قبل ما تأكد الدفع.</p>
+              <p data-i="botTip">راجع المبلغ المستلم قبل التأكيد — الباقي بيتحسب من الخادم.</p>
             </div>
           </div>
         </article>
       </aside>
     </section>
 
-    <section class="sh-pane" data-pane="receipt">
+    <section class="sh-pane" data-pane="receipt" id="receiptPane">
       <div class="sh-col">
 
         <article class="sh-card">
@@ -148,47 +171,45 @@
             <h2 data-i="rcTitle">الإيصال</h2>
             <span class="rc-head-r">
               <button type="button" class="rc-back" data-act="backPay" data-i="backPay">رجوع للدفع</button>
-              <span class="sh-chip" data-i="rcPreview">معاينة</span>
+              <span class="sh-chip" data-i="rcPreview">من الخادم</span>
             </span>
           </header>
 
           <div class="rc-paper">
             <div class="rc-top">
               <b data-i="brand">أونو تكنولوجي</b>
-              <span data-i="rcAddr">فرشوط · قنا · 0109 795 3917</span>
+              <span id="rcCompany"></span>
             </div>
 
-            <div class="rc-line"><span data-i="rcNo">رقم الفاتورة</span><b class="num">INV-1025</b></div>
-            <div class="rc-line"><span data-i="rcWhen">التاريخ</span><b class="num">28/11 · 14:36</b></div>
-            <div class="rc-line"><span data-i="rcCashier">الكاشير</span><b data-i="cashierName">حسام هاني</b></div>
+            <div class="rc-line"><span data-i="rcNo">رقم الفاتورة</span><b class="num" id="rcNo">—</b></div>
+            <div class="rc-line"><span data-i="rcWhen">التاريخ</span><b class="num" id="rcWhen">—</b></div>
+            <div class="rc-line"><span data-i="rcCashier">الكاشير</span><b id="rcCashier">—</b></div>
 
             <div class="rc-sep"></div>
 
-            <div class="rc-line"><span data-i="it1">سلك شاحن Type-C 25W × 2</span><b class="num">640.00</b></div>
-            <div class="rc-line"><span data-i="it2">سماعة بلوتوث أونو برو × 1</span><b class="num">450.00</b></div>
-            <div class="rc-line"><span data-i="it3">حافظة شاشة زجاج 9H × 1</span><b class="num">150.00</b></div>
+            <div id="rcLines"></div>
 
             <div class="rc-sep"></div>
 
-            <div class="rc-line"><span data-i="rcSub">الإجمالي قبل الضريبة</span><b class="num">1,087.72</b></div>
-            <div class="rc-line"><span data-i="rcTax">الضريبة (تجريبية)</span><b class="num">152.28</b></div>
-            <div class="rc-line rc-total"><span data-i="rcTotal">الإجمالي</span><b class="num">1,240.00</b></div>
+            <div class="rc-line"><span data-i="rcSub">الإجمالي قبل الضريبة</span><b class="num" id="rcSub">0.00</b></div>
+            <div class="rc-line"><span data-i="rcTax">الضريبة</span><b class="num" id="rcTax">0.00</b></div>
+            <div class="rc-line rc-total"><span data-i="rcTotal">الإجمالي</span><b class="num" id="rcTotal">0.00</b></div>
 
             <div class="rc-sep"></div>
 
-            <div class="rc-line"><span data-i="rcMethod">طريقة الدفع</span><b id="rcMethod" data-i="mCash">نقدي</b></div>
-            <div class="rc-line"><span data-i="rcTender">المستلم</span><b class="num" id="rcTender">1,300.00</b></div>
-            <div class="rc-line"><span data-i="rcChange">الباقي</span><b class="num" id="rcChange">60.00</b></div>
+            <div class="rc-line"><span data-i="rcMethod">طريقة الدفع</span><b id="rcMethod">—</b></div>
+            <div class="rc-line"><span data-i="rcTender">المستلم</span><b class="num" id="rcTender">0.00</b></div>
+            <div class="rc-line"><span data-i="rcChange">الباقي</span><b class="num" id="rcChange">0.00</b></div>
 
             <div class="rc-foot">
               <span data-i="rcThanks">شكرًا لزيارتكم</span><br>
-              <span data-i="rcProto">إيصال تجريبي — غير صالح للمحاسبة</span>
+              <span class="p-mono" id="rcFootNo"></span>
             </div>
           </div>
 
           <div class="rc-bar">
-            <button type="button" class="sh-btn sh-btn-primary" data-act="proto" data-i="printCta">طباعة</button>
-            <button type="button" class="sh-btn sh-btn-ghost" data-act="proto" data-i="waCta">إرسال واتساب</button>
+            <button type="button" class="sh-btn sh-btn-primary" data-act="print" data-i="printCta">طباعة</button>
+            <button type="button" class="sh-btn sh-btn-ghost" data-act="new" data-i="waCta">إيصال جديد</button>
           </div>
         </article>
 
@@ -196,15 +217,15 @@
 
       <aside class="sh-rail">
         <article class="sh-card">
-          <header class="sh-card-h"><h2 data-i="rcRailTitle">ماذا يحدث بعد التأكيد</h2></header>
-          <p class="rt-fine" style="margin-top:0" data-i="rcRailBody">في النسخة الحقيقية: يُسجَّل الدفع على الوردية، يُخصم المخزون، ويُطبع الإيصال أو يُرسل واتساب. في هذا النموذج لا يُحفظ شيء.</p>
+          <header class="sh-card-h"><h2 data-i="rcRailTitle">ماذا حدث بعد التأكيد</h2></header>
+          <p class="rt-fine" style="margin-top:0" data-i="rcRailBody">الفواتير محفوظة على الخادم، المخزون خُصم، والدفع مسجل على الوردية.</p>
         </article>
         <article class="sh-card sh-card-soft">
           <div class="sh-bot">
             <div class="sh-bot-art" id="botRc" aria-hidden="true"></div>
             <div class="sh-bot-t">
               <b data-i="botName">مساعد أونو</b>
-              <p data-i="botRcTip">الإيصال جاهز للمعاينة. لو العميل طلب نسخة واتساب، ابعت له بعد ما الدفع يتأكد فعليًا.</p>
+              <p data-i="botRcTip">الإيصال من الخادم بعد الحفظ — ده الرقم اللي العميل يقدر يرجع بيه.</p>
             </div>
           </div>
         </article>
@@ -216,202 +237,18 @@
   <div class="sh-dock">
     <div class="sh-dock-t">
       <span id="dockLabel" data-i="dueLabel">المطلوب</span>
-      <b class="num" id="dockAmt">1,240.00 <i>ج.م</i></b>
+      <b class="num" id="dockAmt">0.00 <i>ج.م</i></b>
     </div>
-    <button type="button" class="sh-btn sh-btn-primary sh-btn-dock" data-act="confirm" id="dockCta" data-i="confirmCta">تأكيد الدفع</button>
+    <button type="button" class="sh-btn sh-btn-primary sh-btn-dock" data-dock="confirm" id="dockCta" data-i="confirmCta">تأكيد الدفع</button>
   </div>
 
   <div class="sh-toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
 <script src="assets/uno-bot.js?v=20261128g"></script>
-<script>
-(function () {
-  'use strict';
-  var root = document.getElementById('py');
-  var lang = 'ar';
-  var toast = document.getElementById('toast');
-  var DUE = 1240;
-  var method = 'cash';
-
-  var I18N = {
-    brand: ['أونو تكنولوجي', 'Uno Technology'],
-    branch: ['فرشوط · FAR-01', 'Farshout · FAR-01'],
-    demo: ['نموذج تجريبي', 'Prototype'],
-    screen: ['الدفع والإيصال', 'Payment & receipt'],
-    tabPay: ['الدفع', 'Payment'],
-    tabRc: ['الإيصال', 'Receipt'],
-    dueLabel: ['المطلوب', 'Amount due'],
-    dueSub: ['فاتورة INV-1025 · 3 أصناف · شامل الضريبة', 'Invoice INV-1025 · 3 items · tax included'],
-    openShift: ['وردية مفتوحة', 'Shift open'],
-    shiftLbl: ['الوردية', 'Shift'],
-    shiftOpenTxt: ['مفتوحة', 'Open'],
-    cur: ['ج.م', 'EGP'],
-    methodLabel: ['طريقة الدفع', 'Payment method'],
-    mCash: ['نقدي', 'Cash'],
-    mCard: ['شبكة', 'Card'],
-    mWallet: ['محفظة', 'Wallet'],
-    tenderLabel: ['المبلغ المستلم', 'Amount received'],
-    qExact: ['بالضبط', 'Exact'],
-    changeLabel: ['الباقي للعميل', 'Change due'],
-    shortLabel: ['ناقص', 'Short by'],
-    deviceLabel: ['يُحصّل المبلغ على الجهاز', 'Collected on the device'],
-    confirmCta: ['تأكيد الدفع', 'Confirm payment'],
-    holdCta: ['تعليق الطلب', 'Hold order'],
-    paySumTitle: ['ملخص الدفع', 'Payment summary'],
-    demoChip: ['قيم تجريبية', 'Demo values'],
-    draftChip: ['مسودة', 'Draft'],
-    sumDue: ['المطلوب', 'Amount due'],
-    sumMethod: ['الطريقة', 'Method'],
-    sumTender: ['المستلم', 'Received'],
-    sumChange: ['الباقي', 'Change'],
-    taxTitle: ['الضريبة', 'Tax'],
-    taxBody: ['الضريبة المعروضة في الإيصال قيمة تجريبية للمعاينة. النسبة الفعلية تُقرأ من إعدادات الشركة عند الربط، والشاشة لا تفترض نسبة.', 'The tax shown on the receipt is a placeholder for the prototype. The real rate is read from company settings once wired; this screen does not assume a rate.'],
-    botName: ['مساعد أونو', 'Uno assistant'],
-    botTip: ['العميل دفع 1,300 على 1,240 — الباقي 60 ج.م. اتأكد من الفكة قبل ما تأكد الدفع.', 'The customer handed 1,300 for 1,240, so 60 EGP change. Check the change before confirming.'],
-    rcTitle: ['الإيصال', 'Receipt'],
-    rcPreview: ['معاينة', 'Preview'],
-    rcAddr: ['فرشوط · قنا · 0109 795 3917', 'Farshout · Qena · 0109 795 3917'],
-    rcNo: ['رقم الفاتورة', 'Invoice'],
-    rcWhen: ['التاريخ', 'Date'],
-    rcCashier: ['الكاشير', 'Cashier'],
-    cashierName: ['حسام هاني', 'Hossam Hany'],
-    it1: ['سلك شاحن Type-C 25W × 2', 'Type-C 25W charger cable × 2'],
-    it2: ['سماعة بلوتوث أونو برو × 1', 'Uno Pro bluetooth headset × 1'],
-    it3: ['حافظة شاشة زجاج 9H × 1', '9H glass screen guard × 1'],
-    rcSub: ['الإجمالي قبل الضريبة', 'Subtotal'],
-    rcTax: ['الضريبة (تجريبية)', 'Tax (demo)'],
-    rcTotal: ['الإجمالي', 'Total'],
-    rcMethod: ['طريقة الدفع', 'Method'],
-    rcTender: ['المستلم', 'Received'],
-    rcChange: ['الباقي', 'Change'],
-    rcThanks: ['شكرًا لزيارتكم', 'Thank you'],
-    rcProto: ['إيصال تجريبي — غير صالح للمحاسبة', 'Prototype receipt. Not valid for accounting.'],
-    printCta: ['طباعة', 'Print'],
-    waCta: ['إرسال واتساب', 'Send on WhatsApp'],
-    backPay: ['رجوع للدفع', 'Back to payment'],
-    rcRailTitle: ['ماذا يحدث بعد التأكيد', 'What happens after confirming'],
-    rcRailBody: ['في النسخة الحقيقية: يُسجَّل الدفع على الوردية، يُخصم المخزون، ويُطبع الإيصال أو يُرسل واتساب. في هذا النموذج لا يُحفظ شيء.', 'In the real build: the payment is recorded against the shift, stock is deducted, and the receipt is printed or sent on WhatsApp. In this prototype nothing is saved.'],
-    botRcTip: ['الإيصال جاهز للمعاينة. لو العميل طلب نسخة واتساب، ابعت له بعد ما الدفع يتأكد فعليًا.', 'The receipt is ready to preview. If the customer wants a WhatsApp copy, send it after the payment is actually confirmed.'],
-    protoToast: ['نموذج تجريبي — لم يتم حفظ أي دفعة أو طباعة إيصال', 'Prototype — no payment was saved and no receipt was printed'],
-    confirmToast: ['نموذج تجريبي — الدفع لم يُسجَّل، والمعاينة فقط', 'Prototype — the payment was not recorded, preview only'],
-    holdToast: ['نموذج تجريبي — لم يتم تعليق الطلب', 'Prototype — the order was not held']
-  };
-
-  function t(k) { var p = I18N[k]; return p ? p[lang === 'ar' ? 0 : 1] : k; }
-  function num(v) { return (Math.round(v * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function parse(v) { return parseFloat(String(v).replace(/[^\d.]/g, '')) || 0; }
-
-  function recalc() {
-    var tendered = method === 'cash' ? parse(document.getElementById('tender').value) : DUE;
-    var diff = tendered - DUE;
-    var row = document.getElementById('changeRow');
-    var val = document.getElementById('changeVal');
-    row.classList.toggle('is-short', diff < 0);
-    row.querySelector('span').textContent = diff < 0 ? t('shortLabel') : t('changeLabel');
-    val.innerHTML = num(Math.abs(diff)) + ' <i>' + t('cur') + '</i>';
-    document.getElementById('sumTender').textContent = num(tendered);
-    document.getElementById('sumChange').textContent = num(diff);
-    document.getElementById('sumMethod').textContent = t(method === 'cash' ? 'mCash' : method === 'card' ? 'mCard' : 'mWallet');
-    document.getElementById('rcMethod').textContent = document.getElementById('sumMethod').textContent;
-    document.getElementById('rcTender').textContent = num(tendered);
-    document.getElementById('rcChange').textContent = num(Math.max(0, diff));
-    document.getElementById('dockAmt').innerHTML = num(DUE) + ' <i>' + t('cur') + '</i>';
-  }
-
-  function setMethod(m) {
-    method = m;
-    Array.prototype.forEach.call(document.querySelectorAll('.rt-seg-b'), function (b) {
-      b.classList.toggle('is-on', b.getAttribute('data-m') === m);
-    });
-    document.getElementById('cashBox').style.display = m === 'cash' ? '' : 'none';
-    document.getElementById('deviceBox').style.display = m === 'cash' ? 'none' : '';
-    recalc();
-  }
-
-  function setTab(name) {
-    Array.prototype.forEach.call(document.querySelectorAll('.sh-tab'), function (b) {
-      var on = b.getAttribute('data-tab') === name;
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('.sh-pane'), function (p) {
-      p.classList.toggle('is-on', p.getAttribute('data-pane') === name);
-    });
-    document.getElementById('dockLabel').textContent = name === 'pay' ? t('dueLabel') : t('rcTotal');
-    document.getElementById('dockCta').textContent = name === 'pay' ? t('confirmCta') : t('printCta');
-    document.getElementById('dockCta').setAttribute('data-act', name === 'pay' ? 'confirm' : 'proto');
-    document.getElementById('dockAmt').innerHTML = num(DUE) + ' <i>' + t('cur') + '</i>';
-  }
-
-  function applyLang(next) {
-    lang = next;
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
-    document.getElementById('langLabel').textContent = next === 'ar' ? 'EN' : 'ع';
-    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) {
-      var pair = I18N[el.getAttribute('data-i')];
-      if (pair) el.textContent = pair[next === 'ar' ? 0 : 1];
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function (el) {
-      var pair = I18N[el.getAttribute('data-ph')];
-      if (pair) el.setAttribute('placeholder', pair[next === 'ar' ? 0 : 1]);
-    });
-    recalc();
-    var on = document.querySelector('.sh-pane.is-on');
-    setTab(on ? on.getAttribute('data-pane') : 'pay');
-  }
-
-  function applyTheme(next) {
-    document.documentElement.setAttribute('data-theme', next);
-    document.querySelectorAll('.sh-tool-ic')[0].classList.toggle('is-dark', next === 'dark');
-  }
-
-  function flash(msg) {
-    toast.textContent = msg;
-    toast.classList.add('is-on');
-    setTimeout(function () { toast.classList.remove('is-on'); }, 2400);
-  }
-
-  root.addEventListener('click', function (e) {
-    var q = e.target.closest('.py-q');
-    if (q) {
-      Array.prototype.forEach.call(document.querySelectorAll('.py-q'), function (x) { x.classList.remove('is-on'); });
-      q.classList.add('is-on');
-      document.getElementById('tender').value = num(parseFloat(q.getAttribute('data-amt')));
-      recalc();
-      return;
-    }
-    var seg = e.target.closest('.rt-seg-b');
-    if (seg) { setMethod(seg.getAttribute('data-m')); return; }
-    var tab = e.target.closest('[data-tab]');
-    if (tab) { setTab(tab.getAttribute('data-tab')); return; }
-    var b = e.target.closest('[data-act]');
-    if (!b) return;
-    var act = b.getAttribute('data-act');
-    if (act === 'lang') applyLang(lang === 'ar' ? 'en' : 'ar');
-    else if (act === 'theme') applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    else if (act === 'back') flash(lang === 'ar' ? 'رجوع إلى شاشة البيع (نموذج)' : 'Back to the sale screen (prototype)');
-    else if (act === 'backPay') setTab('pay');
-    else if (act === 'confirm') { flash(t('confirmToast')); setTab('receipt'); }
-    else if (act === 'hold') flash(t('holdToast'));
-    else flash(t('protoToast'));
-  });
-
-  document.getElementById('tender').addEventListener('input', recalc);
-
-  applyLang('ar');
-  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
-  setMethod('cash');
-
-  if (window.UnoBot) {
-    ['botPay', 'botRc'].forEach(function (id) {
-      var slot = document.getElementById(id);
-      if (slot) UnoBot.mount(slot, { state: 'happy' });
-    });
-  }
-})();
-</script>
+<script src="assets/pos2-api.js?v=2"></script>
+<script src="assets/pos2-ui.js?v=2"></script>
+<script src="assets/pos2-pay.js?v=2"></script>
 <script src="assets/uno2-a11y.js?v=1" defer></script>
 </body>
 </html>

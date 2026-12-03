@@ -5,6 +5,10 @@
  *            erp_stock_reconcile, erp_item_card, erp_stock_move, erp_stock_count
  * No table writes. Every quantity change goes through stock_move.
  */
+/* the shop's calendar day (Africa/Cairo, UNO_TZ override): a UTC date shows yesterday's figures
+   and dates a document to the day before after midnight. Business dates use this; timestamps stay UTC. */
+(function(g){ if (g.SHOPDAY) return; g.SHOPDAY = function (v) { return new Date(v === undefined ? Date.now() : v)
+  .toLocaleDateString('en-CA', { timeZone: g.UNO_TZ || 'Africa/Cairo' }); }; })(typeof window !== 'undefined' ? window : globalThis);
 (function () {
   'use strict';
   var U = window.UnoERP;
@@ -17,7 +21,7 @@
 
   H.range = function (f) {
     var today = new Date();
-    function d(offset) { var x = new Date(today.getTime()); x.setDate(x.getDate() + offset); return x.toISOString().slice(0, 10); }
+    function d(offset) { var x = new Date(today.getTime()); x.setDate(x.getDate() + offset); return SHOPDAY(x); }
     switch (f.range || 'month') {
       case 'today': return { from: d(0), to: d(0) };
       case 'yesterday': return { from: d(-1), to: d(-1) };

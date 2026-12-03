@@ -11,7 +11,7 @@
     '#urh .c{position:absolute;inset-block-end:66px;inset-inline-start:0;width:min(280px,calc(100vw - 28px));background:#fff;color:#1f1812;border:1px solid #ecd9c8;border-radius:20px;box-shadow:0 18px 44px rgba(194,70,0,.18);padding:16px;display:none}' +
     '#urh.on .c{display:block}#urh .c p{margin:0 0 12px;font-weight:700;line-height:1.6}' +
     '#urh .c a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font-weight:700;text-decoration:none;margin-top:8px}' +
-    '#urh .c a.p{background:#C24600;color:#fff}#urh .c a.s{border:1px solid #ecd9c8;color:#1f1812}' +
+    '#urh .c a.p{background:#F65A00;color:#1C2530}#urh .c a.s{border:1px solid #ecd9c8;color:#1f1812}' +
     'html[data-theme=dark] #urh .c{background:#1b1612;color:#f6efe9;border-color:#3a2f28}html[data-theme=dark] #urh .c a.s{color:#f6efe9;border-color:#3a2f28}' +
     '#urh .b:focus-visible,#urh a:focus-visible{outline:3px solid #C24600;outline-offset:2px}';
   document.head.appendChild(css);

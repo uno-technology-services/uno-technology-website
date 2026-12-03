@@ -43,22 +43,32 @@
     var tiles = grid.querySelectorAll('.tile');
     for (var i = 0; i < tiles.length; i++) {
       var t = tiles[i];
-      if (t.dataset.p2painted === '1') continue;
-      var key = 0;
       var id = t.getAttribute('data-id') || '';
-      for (var k = 0; k < id.length; k++) key = (key * 31 + id.charCodeAt(k)) % 997;
-      t.style.setProperty('--p2-thumb', 'var(' + THUMBS[key % THUMBS.length] + ')');
-      /* real product image, when the catalog carries one, fills the tile */
+      /* real product image, when the catalog carries one, fills the tile. Runs on every tick,
+         independent of the paint-once guard below: the catalog can land after the first paint, and a
+         retry costs nothing until the photo is on the tile. Swap only after the photo really loads:
+         a photo the device has not cached (offline, first view) keeps the painted fallback -
+         pastel thumb + category icon - instead of a blank tile. The IIFE pins each tile's own mono
+         and url: the loop's vars are function-scoped and shared, so without it every async load
+         would land on the last tile in the grid. */
       try {
         var prod = (posState() && posState().products || []).filter(function (x) { return x.id === id; })[0];
         var img = prod && (prod.image || prod.img || prod.photo || prod.photo_url || prod.thumb);
         var mono = t.querySelector('.mono');
-        if (img && mono && !mono.classList.contains('has-img')) {
-          mono.classList.add('has-img');
-          mono.style.backgroundImage = 'url("' + String(img).replace(/"/g, '') + '")';
-          mono.textContent = '';
+        if (img && mono && !mono.classList.contains('has-img') && t.dataset.p2img !== String(img)) {
+          t.dataset.p2img = String(img);
+          (function (monoEl, tileEl, url) {
+            var pre = new Image();
+            pre.onload = function () { monoEl.classList.add('has-img'); monoEl.style.backgroundImage = 'url("' + url + '")'; monoEl.textContent = ''; };
+            pre.onerror = function () { delete tileEl.dataset.p2img; };
+            pre.src = url;
+          })(mono, t, String(img).replace(/"/g, ''));
         }
       } catch (e) {}
+      if (t.dataset.p2painted === '1') continue;
+      var key = 0;
+      for (var k = 0; k < id.length; k++) key = (key * 31 + id.charCodeAt(k)) % 997;
+      t.style.setProperty('--p2-thumb', 'var(' + THUMBS[key % THUMBS.length] + ')');
       t.dataset.p2painted = '1';
       if (!reduce) {
         t.addEventListener('pointermove', function (ev) {

@@ -10,11 +10,15 @@
 <meta name="theme-color" content="#0E1318">
 <meta name="color-scheme" content="light dark">
 <title>UNO POS — مرتجع مبيعات</title>
+<script src="assets/config.js?v=1"></script>
 <link rel="stylesheet" href="assets/pos2-returns.css?v=1">
+<link rel="stylesheet" href="assets/pos2-wire.css?v=2">
 <link rel="stylesheet" href="assets/uno2-a11y.css?v=1">
 <link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/uno-ui.css?v=1">
 <link rel="stylesheet" href="assets/uno-type.css?v=1">
 <link rel="stylesheet" href="assets/uno-type2.css?v=1">
+<link rel="stylesheet" href="assets/uno-stage-fix.css?v=1">
 </head>
 <body>
 
@@ -25,9 +29,9 @@
       <img src="assets/logo-circle.png" alt="" width="36" height="36" decoding="async">
       <div class="sh-brand-t">
         <span class="sh-brand-n" data-i="brand">أونو تكنولوجي</span>
-        <span class="sh-brand-s" data-i="branch">فرشوط · FAR-01</span>
+        <span class="sh-brand-s" data-i="branch">الفرع الرئيسي</span>
       </div>
-      <span class="sh-demo" data-i="demo">نموذج تجريبي</span>
+      <span class="sh-demo" data-i="demo">محلي</span>
     </div>
 
     <div class="sh-title">
@@ -49,112 +53,43 @@
     </div>
   </header>
 
-  <main class="sh-main">
+  <main class="sh-main" id="retPane">
     <section class="sh-pane is-on">
       <div class="sh-col">
 
         <article class="sh-card">
           <header class="sh-card-h">
             <h2 data-i="invTitle">الفاتورة</h2>
-            <span class="sh-chip" data-i="invHint">فواتير اليوم · ابحث برقم الفاتورة</span>
+            <span class="sh-chip" data-i="invHint">ابحث برقم الفاتورة أو اسم العميل</span>
           </header>
 
           <div class="rt-search">
             <input id="invSearch" class="sh-in" type="text" inputmode="numeric" autocomplete="off"
-                   data-ph="invSearchPh" placeholder="مثال: 1024 أو امسح الباركود">
+                   data-ph="invSearchPh" placeholder="مثال: 1024">
             <button type="button" class="sh-btn sh-btn-ghost rt-search-btn" data-act="search" data-i="searchCta">بحث</button>
           </div>
 
-          <div class="rt-invs" id="invs">
-            <button type="button" class="rt-inv is-on" data-inv="INV-1024" data-total="1240">
-              <span class="rt-inv-no num">INV-1024</span>
-              <span class="rt-inv-meta"><span class="num">14:22</span> · <span data-i="cashierName">حسام هاني</span></span>
-              <span class="rt-inv-amt num">1,240.00</span>
-              <span class="sh-chip" data-i="mCard">شبكة</span>
-            </button>
-            <button type="button" class="rt-inv" data-inv="INV-1021" data-total="860">
-              <span class="rt-inv-no num">INV-1021</span>
-              <span class="rt-inv-meta"><span class="num">13:48</span> · <span data-i="cashierName">حسام هاني</span></span>
-              <span class="rt-inv-amt num">860.00</span>
-              <span class="sh-chip" data-i="mCash">نقدي</span>
-            </button>
-            <button type="button" class="rt-inv" data-inv="INV-1018" data-total="2,300">
-              <span class="rt-inv-no num">INV-1018</span>
-              <span class="rt-inv-meta"><span class="num">12:05</span> · <span data-i="cashierName">حسام هاني</span></span>
-              <span class="rt-inv-amt num">2,300.00</span>
-              <span class="sh-chip" data-i="mWallet">محفظة</span>
-            </button>
-          </div>
+          <div class="rt-invs" id="invs"></div>
         </article>
 
         <article class="sh-card">
           <header class="sh-card-h">
-            <h2 data-i="linesTitle">بنود الفاتورة</h2>
-            <span class="sh-chip" id="linesChip">3</span>
+            <h2 data-i="linesTitle">بنود الفاتورة <span class="num" id="invNo">—</span></h2>
+            <span class="sh-chip" id="linesChip">0</span>
           </header>
 
-          <div class="rt-lines" id="lines">
-            <div class="rt-line" data-price="320" data-max="2">
-              <label class="rt-pick">
-                <input type="checkbox" checked aria-label="اختيار البند">
-                <span class="rt-box"></span>
-              </label>
-              <div class="rt-line-t">
-                <b data-i="it1">سلك شاحن Type-C 25W</b>
-                <span><span class="num" data-i="it1meta">2 × 320.00</span></span>
-              </div>
-              <div class="rt-qty">
-                <button type="button" data-step="-1" aria-label="-">−</button>
-                <b class="num">2</b>
-                <button type="button" data-step="1" aria-label="+">+</button>
-              </div>
-              <b class="rt-line-amt num">640.00</b>
-            </div>
-
-            <div class="rt-line" data-price="450" data-max="1">
-              <label class="rt-pick">
-                <input type="checkbox" checked aria-label="اختيار البند">
-                <span class="rt-box"></span>
-              </label>
-              <div class="rt-line-t">
-                <b data-i="it2">سماعة بلوتوث أونو برو</b>
-                <span><span class="num" data-i="it2meta">1 × 450.00</span></span>
-              </div>
-              <div class="rt-qty">
-                <button type="button" data-step="-1" aria-label="-">−</button>
-                <b class="num">1</b>
-                <button type="button" data-step="1" aria-label="+">+</button>
-              </div>
-              <b class="rt-line-amt num">450.00</b>
-            </div>
-
-            <div class="rt-line" data-price="150" data-max="1">
-              <label class="rt-pick">
-                <input type="checkbox" checked aria-label="اختيار البند">
-                <span class="rt-box"></span>
-              </label>
-              <div class="rt-line-t">
-                <b data-i="it3">حافظة شاشة زجاج 9H</b>
-                <span><span class="num" data-i="it3meta">1 × 150.00</span></span>
-              </div>
-              <div class="rt-qty">
-                <button type="button" data-step="-1" aria-label="-">−</button>
-                <b class="num">1</b>
-                <button type="button" data-step="1" aria-label="+">+</button>
-              </div>
-              <b class="rt-line-amt num">150.00</b>
-            </div>
-          </div>
+          <div class="rt-lines" id="lines"></div>
         </article>
 
         <article class="sh-card">
           <header class="sh-card-h"><h2 data-i="reasonTitle">سبب الاسترجاع</h2></header>
 
           <select class="sh-in sh-sel" id="reason" aria-label="سبب الاسترجاع">
-            <option data-i="r1">منتج معيب</option>
-            <option data-i="r2">منتج خاطئ</option>
-            <option data-i="r3">العميل غيّر رأيه</option>
-            <option data-i="r4">خطأ في السعر</option>
+            <option value="defect" data-i="r1">منتج معيب</option>
+            <option value="wrong_item" data-i="r2">منتج خاطئ</option>
+            <option value="change_mind" data-i="r3">العميل غيّر رأيه</option>
+            <option value="wrong_price" data-i="r4">خطأ في السعر</option>
+            <option value="expired" data-i="r5">منتهي الصلاحية</option>
           </select>
 
           <label class="sh-lab" data-i="methodLabel" style="margin-top:14px">طريقة الاسترداد</label>
@@ -172,9 +107,11 @@
           </label>
 
           <div class="sh-acts">
-            <button type="button" class="sh-btn sh-btn-primary" data-act="proto" data-i="refundCta">إتمام الاسترجاع</button>
-            <button type="button" class="sh-btn sh-btn-ghost" data-act="proto" data-i="creditCta">طباعة إشعار دائن</button>
+            <button type="button" class="sh-btn sh-btn-primary" data-act="refund" id="refundCta" data-i="refundCta">إتمام الاسترجاع</button>
+            <button type="button" class="sh-btn sh-btn-ghost" data-act="printNote" id="creditCta" data-i="creditCta">طباعة إشعار دائن</button>
           </div>
+
+          <div id="resultBox" hidden style="margin-top:12px"></div>
         </article>
 
       </div>
@@ -186,19 +123,24 @@
             <h2 data-i="sumTitle">ملخص الاسترداد</h2>
             <span class="sh-chip sh-chip-on" id="sumChip" data-i="sumReady">جاهز</span>
           </header>
-          <div class="sh-kv"><span data-i="sumTotal">إجمالي الفاتورة</span><b class="num" id="sumTotal">1,240.00</b></div>
-          <div class="sh-kv"><span data-i="sumPrev">مرتجع سابق</span><b class="num">0.00</b></div>
-          <div class="sh-kv"><span data-i="sumLeft">المتبقي للاسترجاع</span><b class="num" id="sumLeft">1,240.00</b></div>
-          <div class="sh-kv is-strong"><span data-i="sumNow">المسترد الآن</span><b class="num" id="sumNow">1,240.00</b></div>
+          <div class="sh-kv"><span data-i="sumTotal">إجمالي الفاتورة</span><b class="num" id="sumTotal">0.00</b></div>
+          <div class="sh-kv"><span data-i="sumPrev">مرتجع سابق</span><b class="num" id="sumPrev">0.00</b></div>
+          <div class="sh-kv"><span data-i="sumLeft">المتبقي للاسترجاع</span><b class="num" id="sumLeft">0.00</b></div>
+          <div class="sh-kv is-strong"><span data-i="sumNow">المسترد الآن</span><b class="num" id="sumNow">0.00</b></div>
           <p class="rt-fine" data-i="sumFine">شامل الضريبة · يُخصم من درج الوردية المفتوحة عند الاسترداد النقدي</p>
         </article>
 
         <article class="sh-card">
-          <header class="sh-card-h"><h2 data-i="policyTitle">سياسة الاسترجاع</h2><span class="sh-chip sh-chip-bad" data-i="polDraft">مسودة · قيم تجريبية</span></header>
-          <div class="sh-kv"><span data-i="pol1">المدة المسموحة</span><b data-i="pol1v">14 يومًا</b></div>
+          <header class="sh-card-h"><h2 data-i="policyTitle">سياسة الاسترجاع</h2><span class="sh-chip" data-i="polDraft">من الخادم</span></header>
+          <div class="sh-kv"><span data-i="pol1">عمر الفاتورة</span><b id="pol1v">—</b></div>
           <div class="sh-kv"><span data-i="pol2">الفاتورة</span><b data-i="pol2v">مطلوبة</b></div>
-          <div class="sh-kv"><span data-i="pol3">المنتجات المفتوحة</span><b data-i="pol3v">تُخصم 20%</b></div>
-          <p class="rt-fine" data-i="polFine">السياسة محفوظة في الإعدادات — هذه الشاشة تعرضها فقط.</p>
+          <div class="sh-kv"><span data-i="pol3">الحد الكامل</span><b data-i="pol3v">يحتاج إذن مدير</b></div>
+          <p class="rt-fine" data-i="polFine">المدة والحد الكامل يقررهما الخادم من إعدادات الشركة، والشاشة تطلب إذن المدير عند الحاجة فقط.</p>
+        </article>
+
+        <article class="sh-card">
+          <header class="sh-card-h"><h2 data-i="prevReturns">مرتجعات سابقة</h2></header>
+          <div id="prevRet"></div>
         </article>
 
         <article class="sh-card sh-card-soft">
@@ -206,7 +148,7 @@
             <div class="sh-bot-art" id="botRet" aria-hidden="true"></div>
             <div class="sh-bot-t">
               <b data-i="botName">مساعد أونو</b>
-              <p data-i="botTip">الفاتورة داخل مدة الـ14 يوم والعميل معه الإيصال. لو رجّعت البنود للمخزون، النظام هيزوّد الكميات تلقائيًا بعد تأكيد الاسترجاع.</p>
+              <p data-i="botTip">المرتجع بيعكس الكمية للمخزون لو البند سليم، وبيخصم من الدرج لو الرد نقدي.</p>
             </div>
           </div>
         </article>
@@ -218,188 +160,18 @@
   <div class="sh-dock">
     <div class="sh-dock-t">
       <span data-i="sumNow">المسترد الآن</span>
-      <b class="num" id="dockAmt">1,240.00 <i>ج.م</i></b>
+      <b class="num" id="dockAmt">0.00 <i>ج.م</i></b>
     </div>
-    <button type="button" class="sh-btn sh-btn-primary sh-btn-dock" data-act="proto" data-i="refundCta">إتمام الاسترجاع</button>
+    <button type="button" class="sh-btn sh-btn-primary sh-btn-dock" data-act="refund" data-i="refundCta">إتمام الاسترجاع</button>
   </div>
 
   <div class="sh-toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
 <script src="assets/uno-bot.js?v=20261128g"></script>
-<script>
-(function () {
-  'use strict';
-  var root = document.getElementById('rt');
-  var lang = 'ar';
-  var toast = document.getElementById('toast');
-
-  var I18N = {
-    brand: ['أونو تكنولوجي', 'Uno Technology'],
-    branch: ['فرشوط · FAR-01', 'Farshout · FAR-01'],
-    demo: ['نموذج تجريبي', 'Prototype'],
-    screen: ['مرتجع مبيعات', 'Sales return'],
-    invTitle: ['الفاتورة', 'Invoice'],
-    invHint: ['فواتير اليوم · ابحث برقم الفاتورة', "Today's invoices · search by number"],
-    invSearchPh: ['مثال: 1024 أو امسح الباركود', 'e.g. 1024 or scan the barcode'],
-    searchCta: ['بحث', 'Search'],
-    cashierName: ['حسام هاني', 'Hossam Hany'],
-    mCash: ['نقدي', 'Cash'],
-    mCard: ['شبكة', 'Card'],
-    mWallet: ['محفظة', 'Wallet'],
-    mCredit: ['رصيد دائن', 'Store credit'],
-    linesTitle: ['بنود الفاتورة', 'Invoice lines'],
-    it1: ['سلك شاحن Type-C 25W', 'Type-C 25W charger cable'],
-    it1meta: ['2 × 320.00', '2 × 320.00'],
-    it2: ['سماعة بلوتوث أونو برو', 'Uno Pro bluetooth headset'],
-    it2meta: ['1 × 450.00', '1 × 450.00'],
-    it3: ['حافظة شاشة زجاج 9H', '9H glass screen guard'],
-    it3meta: ['1 × 150.00', '1 × 150.00'],
-    reasonTitle: ['سبب الاسترجاع', 'Return reason'],
-    r1: ['منتج معيب', 'Defective item'],
-    r2: ['منتج خاطئ', 'Wrong item'],
-    r3: ['العميل غيّر رأيه', 'Customer changed mind'],
-    r4: ['خطأ في السعر', 'Price error'],
-    methodLabel: ['طريقة الاسترداد', 'Refund method'],
-    restockLabel: ['إرجاع البنود إلى المخزون', 'Put the items back in stock'],
-    refundCta: ['إتمام الاسترجاع', 'Complete return'],
-    creditCta: ['طباعة إشعار دائن', 'Print credit note'],
-    sumTitle: ['ملخص الاسترداد', 'Refund summary'],
-    sumReady: ['جاهز', 'Ready'],
-    sumNone: ['لا يوجد بند', 'Nothing selected'],
-    sumTotal: ['إجمالي الفاتورة', 'Invoice total'],
-    sumPrev: ['مرتجع سابق', 'Previously returned'],
-    sumLeft: ['المتبقي للاسترجاع', 'Still returnable'],
-    sumNow: ['المسترد الآن', 'Refund now'],
-    sumFine: ['شامل الضريبة · يُخصم من درج الوردية المفتوحة عند الاسترداد النقدي', 'Tax included · cash refunds come out of the open shift drawer'],
-    policyTitle: ['سياسة الاسترجاع', 'Return policy'],
-    pol1: ['المدة المسموحة', 'Return window'],
-    pol1v: ['14 يومًا', '14 days'],
-    pol2: ['الفاتورة', 'Receipt'],
-    pol2v: ['مطلوبة', 'Required'],
-    pol3: ['المنتجات المفتوحة', 'Opened items'],
-    pol3v: ['تُخصم 20%', '20% deducted'],
-    polDraft: ['مسودة · قيم تجريبية', 'Draft · demo values'],
-    polFine: ['السياسة لم تُعتمد بعد: القيم أعلاه للمعاينة فقط، والسياسة الفعلية تُقرأ من الإعدادات عند الربط.', 'The policy is not final: the values above are placeholders for the prototype, and the real policy is read from settings once wired.'],
-    botName: ['مساعد أونو', 'Uno assistant'],
-    botTip: ['الفاتورة داخل مدة الـ14 يوم والعميل معه الإيصال. لو رجّعت البنود للمخزون، النظام هيزوّد الكميات تلقائيًا بعد تأكيد الاسترجاع.', 'The invoice is inside the 14-day window and the customer has the receipt. If you put the items back in stock, quantities update after the return is confirmed.'],
-    cur: ['ج.م', 'EGP'],
-    protoToast: ['نموذج تجريبي — لم يتم حفظ أي استرجاع', 'Prototype — no return was saved'],
-    searchToast: ['البحث يعمل على بيانات تجريبية فقط', 'Search runs on demo data only'],
-    backToast: ['رجوع إلى شاشة البيع (نموذج)', 'Back to the sale screen (prototype)']
-  };
-
-  function t(key) { var p = I18N[key]; return p ? p[lang === 'ar' ? 0 : 1] : key; }
-  function num(v) {
-    return (Math.round(v * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  var total = 1240;
-
-  function recalc() {
-    var sum = 0, count = 0;
-    Array.prototype.forEach.call(document.querySelectorAll('.rt-line'), function (line) {
-      var on = line.querySelector('input[type=checkbox]').checked;
-      var qty = parseInt(line.querySelector('.rt-qty b').textContent, 10) || 0;
-      var price = parseFloat(line.getAttribute('data-price'));
-      var max = parseInt(line.getAttribute('data-max'), 10);
-      var amt = on ? qty * price : 0;
-      line.classList.toggle('is-off', !on);
-      line.querySelector('.rt-line-amt').textContent = num(amt);
-      var minus = line.querySelector('[data-step="-1"]');
-      var plus = line.querySelector('[data-step="1"]');
-      minus.disabled = !on || qty <= 1;
-      plus.disabled = !on || qty >= max;
-      if (on) { sum += amt; count += 1; }
-    });
-    document.getElementById('sumNow').textContent = num(sum);
-    document.getElementById('sumLeft').textContent = num(total);
-    document.getElementById('dockAmt').innerHTML = num(sum) + ' <i>' + t('cur') + '</i>';
-    var chip = document.getElementById('sumChip');
-    chip.textContent = count ? t('sumReady') : t('sumNone');
-    chip.classList.toggle('sh-chip-on', !!count);
-    chip.classList.toggle('sh-chip-bad', !count);
-    var lc = document.getElementById('linesChip');
-    if (lc) lc.textContent = String(count) + ' / ' + String(document.querySelectorAll('.rt-line').length);
-  }
-
-  function applyLang(next) {
-    lang = next;
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
-    document.getElementById('langLabel').textContent = next === 'ar' ? 'EN' : 'ع';
-    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) {
-      var pair = I18N[el.getAttribute('data-i')];
-      if (pair) el.textContent = pair[next === 'ar' ? 0 : 1];
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function (el) {
-      var pair = I18N[el.getAttribute('data-ph')];
-      if (pair) el.setAttribute('placeholder', pair[next === 'ar' ? 0 : 1]);
-    });
-    recalc();
-  }
-
-  function applyTheme(next) {
-    document.documentElement.setAttribute('data-theme', next);
-    document.querySelectorAll('.sh-tool-ic')[0].classList.toggle('is-dark', next === 'dark');
-  }
-
-  function flash(msg) {
-    toast.textContent = msg;
-    toast.classList.add('is-on');
-    setTimeout(function () { toast.classList.remove('is-on'); }, 2200);
-  }
-
-  root.addEventListener('click', function (e) {
-    var step = e.target.closest('[data-step]');
-    if (step) {
-      var line = step.closest('.rt-line');
-      var b = line.querySelector('.rt-qty b');
-      var v = (parseInt(b.textContent, 10) || 1) + parseInt(step.getAttribute('data-step'), 10);
-      var max = parseInt(line.getAttribute('data-max'), 10);
-      b.textContent = String(Math.max(1, Math.min(max, v)));
-      recalc();
-      return;
-    }
-    var seg = e.target.closest('.rt-seg-b');
-    if (seg) {
-      Array.prototype.forEach.call(document.querySelectorAll('.rt-seg-b'), function (x) { x.classList.remove('is-on'); });
-      seg.classList.add('is-on');
-      return;
-    }
-    var inv = e.target.closest('.rt-inv');
-    if (inv) {
-      Array.prototype.forEach.call(document.querySelectorAll('.rt-inv'), function (x) { x.classList.remove('is-on'); });
-      inv.classList.add('is-on');
-      total = parseFloat(inv.getAttribute('data-total'));
-      document.getElementById('sumTotal').textContent = num(total);
-      recalc();
-      return;
-    }
-    var btn = e.target.closest('[data-act]');
-    if (!btn) return;
-    var act = btn.getAttribute('data-act');
-    if (act === 'lang') applyLang(lang === 'ar' ? 'en' : 'ar');
-    else if (act === 'theme') applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    else if (act === 'proto') flash(t('protoToast'));
-    else if (act === 'search') flash(t('searchToast'));
-    else if (act === 'back') flash(t('backToast'));
-  });
-
-  root.addEventListener('change', function (e) {
-    if (e.target.matches('.rt-line input[type=checkbox]') || e.target.id === 'restock') recalc();
-  });
-
-  applyLang('ar');
-  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
-  recalc();
-
-  if (window.UnoBot) {
-    var slot = document.getElementById('botRet');
-    if (slot) UnoBot.mount(slot, { state: 'happy' });
-  }
-})();
-</script>
+<script src="assets/pos2-api.js?v=2"></script>
+<script src="assets/pos2-ui.js?v=2"></script>
+<script src="assets/pos2-returns.js?v=2"></script>
 <script src="assets/uno2-a11y.js?v=1" defer></script>
 </body>
 </html>

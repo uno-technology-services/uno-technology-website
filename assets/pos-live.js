@@ -6,13 +6,19 @@
   var E = function (p) { return Math.round(Number(p || 0)) / 100; };
   function perr(code, ar) { return Object.assign(new Error(ar), { code: code, ar: ar, en: ar }); }
   function jwtSub(t) { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; } catch (e) { return null; } }
-  function http(method, path, body, extra) {
-    return CL.token().then(function (t) {
+  function tokErr(e) {
+    if (e && e.code === 'SESSION_EXPIRED') return perr('SESSION_EXPIRED', 'انتهت الجلسة. سجّل الدخول تاني.');
+    if (e && (e.code === 'NETWORK' || e.offline)) return perr('NETWORK', 'لا يوجد اتصال بالخادم. حاول مرة أخرى.');
+    return e;
+  }
+  function http(method, path, body, extra, retried) {
+    return CL.token().then(null, function (e) { throw tokErr(e); }).then(function (t) {
       var h = { apikey: C.key, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' };
       if (extra) for (var k in extra) h[k] = extra[k];
       return fetch(C.url + '/rest/v1/' + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
         return r.text().then(function (x) {
           var d = null; try { d = x ? JSON.parse(x) : null; } catch (e) { d = x; }
+          if (r.status === 401 && !retried) { /* server says the token is bad: force one refresh then retry once */ return CL.check().then(function () { return http(method, path, body, extra, true); }, function (e) { throw tokErr(e); }); }
           if (!r.ok) { var m = (d && (d.message || d.msg)) || ('HTTP ' + r.status); var c = /^([A-Z][A-Z_]{2,}):\s*/.exec(m); var pe = perr(c ? c[1] : 'ERR', c ? m.replace(c[0], '') : m); pe.status = r.status; throw pe; }
           return d;
         });
@@ -21,6 +27,32 @@
   }
   function rpc(name, args) { return http('POST', 'rpc/' + name, args || {}); }
   function get(path) { return http('GET', path); }
+
+  /* ---------- role -> UI permission keys ----------
+     Mirrors local/seed.sql perm_registry (the server enforces; this only decides which buttons ask for a manager PIN).
+     Unknown role: nothing granted (fail closed). 'admin'/'owner' hold everything ('core'). */
+  var ROLE_PERMS = {
+    owner: ['*'], admin: ['*'],
+    manager: ['pos.sale.discount', 'pos.sale.credit', 'pos.return.create', 'pos.return.full', 'pos.shift.close', 'pos.cart.line_delete', 'pos.invoice.void', 'pos.sale.price_override', 'pos.drawer.open_no_sale'],
+    cashier: ['pos.shift.close']
+  };
+  function uiKeys(role) {
+    var k = ROLE_PERMS[role] || [];
+    return k[0] === '*' ? ['pos.sale.discount', 'pos.sale.price_override', 'pos.sale.credit', 'pos.cart.line_delete', 'pos.invoice.void', 'pos.return.create', 'pos.return.full', 'pos.drawer.open_no_sale', 'pos.shift.close'] : k.slice();
+  }
+  function can(key) { return (L.keys || []).indexOf(key) >= 0; }
+
+  /* ---------- session lost while the till is open: sign in again in place, never lose the cart ---------- */
+  var relogging = false;
+  function onAuthLost(reason) {
+    if (relogging) return; relogging = true;
+    var prev = L.uid;
+    login().then(function () { relogging = false; return CL.check(); }).then(function (u) {
+      if (prev && u.id && u.id !== prev) { location.reload(); return; }   /* different person: start clean */
+      try { if (window.UNO_OFFLINE && UNO_OFFLINE.flush) UNO_OFFLINE.flush(); } catch (e) {}
+    }, function () { relogging = false; });
+  }
+  CL.onChange && CL.onChange(function (type, d) { if (type === 'lost' && L.uid) onAuthLost(d && d.reason); });
 
   /* ---------- login overlay ---------- */
   /* Shared Uno auth shell (assets/auth2-auth.css + auth2-auth.js): one front
@@ -69,7 +101,7 @@
         /* the shared shell is missing: a plain form still has to sign people in */
         overlay = document.createElement('div');
         overlay.className = 'pl-auth';
-        overlay.setAttribute('style', 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#FAF8F5;padding:16px');
+        overlay.setAttribute('style', 'visibility:visible;position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#FAF8F5;padding:16px');
         overlay.innerHTML = '<form style="width:100%;max-width:380px;background:#fff;border:1px solid #ECE8E1;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px">' +
           '<img src="assets/logo-uno-technology.png" alt="Uno" style="height:48px;width:auto;align-self:center">' +
           '<h1 style="margin:0;font-size:20px;text-align:center">UNO POS</h1>' +
@@ -83,7 +115,7 @@
           var m = overlay.querySelector('.pl-m'); m.textContent = '…';
           var em = overlay.querySelector('#plE');
           CL.login(window.UnoStaffEmail ? UnoStaffEmail.full(em.value) : em.value.trim(), overlay.querySelector('#plP').value)
-            .then(function () { cleanup(); resolve(); }, function (e) { m.textContent = 'فشل الدخول: ' + e.message; });
+            .then(function () { cleanup(); resolve(); }, function (e) { m.textContent = 'فشل الدخول: ' + (window.UnoAuth && UnoAuth.errMsg ? UnoAuth.errMsg(e, document.documentElement.lang === 'en' ? 'en' : 'ar') : e.message); });
         };
       }
       document.body.appendChild(overlay);
@@ -121,6 +153,8 @@
   }
   /* Measured items: UI quantity = thousandths of the unit; the server stores the real quantity (kg, m, L). */
   var UEN = { 'كجم': 'kg', 'جرام': 'g', 'متر': 'm', 'سم': 'cm', 'لتر': 'L' };
+  /* unit_code is a wire code (kg, l, m); the Arabic till must show the Arabic label, not the code */
+  var UAR = { kg: 'كجم', g: 'جرام', pc: 'قطعة', l: 'لتر', L: 'لتر', m: 'متر', cm: 'سم', كجم: 'كجم', قطعة: 'قطعة', لتر: 'لتر', متر: 'متر' };
   function prodOf(pid) { return pid ? state.products.filter(function (x) { return x.id === pid; })[0] : null; }
   function isMeasured(pid) { var p = prodOf(pid); return !!(p && p.weighted); }
   /* 0222c: cashiers cannot read drawer tables (empty list under RLS; a 403/42501 on a stricter setup): treat as nothing to sync, never as a load failure */
@@ -177,13 +211,21 @@
   function init() {
     state.products = []; state.customers = []; state.invoices = []; state.returns = []; state.cashMoves = []; state.held = []; state.outbox = []; state.shift = null;
     var go = function () {
-      return CL.check().then(function (u) { L.email = u.email || ''; return CL.token(); }).then(function (t) {
+      return CL.check().then(function (u) { L.email = u.email || ''; return CL.token(); }, function (e) { if (e && (e.code === 'NETWORK' || e.offline) && CL.profile()) throw perr('NETWORK', 'لا يوجد اتصال بالخادم. حاول مرة أخرى.'); throw e; }).then(function (t) {
         L.uid = jwtSub(t);
         return Promise.all([
           get('admin_roles?user_id=eq.' + L.uid + '&select=role,active&limit=1').catch(function () { return []; }),
           get('core_branches?kind=eq.warehouse&active=eq.true&select=id,name_ar&order=created_at.asc&limit=20'),
           get('categories?select=id,name_ar,name_en&order=sort.asc').catch(function () { return get('categories?select=id,name_ar,name_en').catch(function () { return []; }); }),
-          get('products?select=id,name_ar,name_en,price,barcode,scale_code,category_id,is_demo&active=eq.true&order=name_ar.asc&limit=1000'),
+          get('products?select=id,name_ar,name_en,price,barcode,scale_code,category_id,is_demo,image&active=eq.true&order=name_ar.asc&limit=1000').catch(function (e) {
+            /* a products table that has no image column yet answers 400 with PostgREST code 42703
+               (message names products.image): retry without the column so the till still loads its
+               catalogue (tiles just keep the designed fallback). Any OTHER 400 fails loud - a bad
+               request we do not recognize must not be silently retried. Applying the column to
+               production is a separate reviewed migration. */
+            if (e && e.status === 400 && (e.code === '42703' || /products\.image/.test(e.ar || e.message || ''))) return get('products?select=id,name_ar,name_en,price,barcode,scale_code,category_id,is_demo&active=eq.true&order=name_ar.asc&limit=1000');
+            throw e;
+          }),
           get('core_stock_levels?select=product_id,warehouse_id,qty'),
           get('core_partners?kind=in.(customer,both)&active=eq.true&select=id,name,phone,credit_limit,balance&order=name.asc&limit=500'),
           rpc('pos_item_units').catch(function () { return []; }),
@@ -192,13 +234,16 @@
         ]);
       }).then(function (r) {
         var role = (r[0][0] && r[0][0].active !== false) ? r[0][0].role : 'cashier'; L.role = role;
+        try { CL.setProfile({ role: role, email: L.email }); } catch (e) {}
         L.doc = r[7] || null; window.UNO_PRINTDEF = r[8] || null;
         L.whs = r[1] || []; L.wh = r[1][0] ? r[1][0].id : null;
         try { var sw = localStorage.getItem('uno_pos_wh'); if (sw && L.whs.some(function (x) { return x.id === sw; })) L.wh = sw; } catch (e) {}
         if (L.whs.length > 1) setTimeout(whPicker, 300);
         var nm = (L.email || '').split('@')[0];
         ROLES.cashier.nameAr = nm; ROLES.cashier.nameEn = nm; ROLES.manager.nameAr = nm; ROLES.manager.nameEn = nm;
-        if (role === 'owner' || role === 'admin') ROLES.cashier.keys = ROLES.manager.keys.slice();
+        /* UI gating from the role (server stays the authority: every RPC re-checks, and the PIN token covers the rest) */
+        ROLES.cashier.keys = uiKeys(role);
+        L.keys = ROLES.cashier.keys.slice();
         DEMO_CATEGORIES.length = 0; DEMO_CATEGORIES.push({ id: 'all', ar: 'الكل', en: 'All' });
         r[2].forEach(function (c) { DEMO_CATEGORIES.push({ id: c.id, ar: c.name_ar || c.name_en, en: c.name_en || c.name_ar }); });
         var stock = {}; r[4].forEach(function (s) { if (!L.wh || s.warehouse_id === L.wh) stock[s.product_id] = (stock[s.product_id] || 0) + Number(s.qty); });
@@ -206,7 +251,7 @@
         /* pos-fix v6 BEGIN: category name rides on mono after a bar; pos-fix.js turns it into a tile icon */ var CATN = {}; r[2].forEach(function (c) { CATN[c.id] = (c.name_en || '') + ' ' + (c.name_ar || ''); }); /* pos-fix v6 END */
         state.products = r[3].map(function (p) {
           var u = UN[p.id], ms = !!(u && u.sold_by && u.sold_by !== 'unit'), tag = p.is_demo ? ' (تجريبي)' : '';
-          return { id: p.id, cat: p.category_id || 'all', ar: (p.name_ar || p.name_en) + tag, en: (p.name_en || p.name_ar) + (p.is_demo ? ' (demo)' : ''), price: P(p.price), stock: ms ? Math.max(0, Math.round((stock[p.id] || 0) * 1000)) : Math.max(0, Math.floor(stock[p.id] || 0)), barcode: p.barcode || '', scale: p.scale_code || '', weighted: ms, step: ms ? Math.max(1, Math.round(Number(u.step || 0.001) * 1000)) : 1, unitAr: ms ? (u.unit || 'كجم') : 'قطعة', unitEn: ms ? (UEN[u.unit] || u.unit || 'kg') : 'pc', mono: (p.name_ar || p.name_en || '?').charAt(0) + '|' + (CATN[p.category_id] || '') };
+          return { id: p.id, cat: p.category_id || 'all', ar: (p.name_ar || p.name_en) + tag, en: (p.name_en || p.name_ar) + (p.is_demo ? ' (demo)' : ''), price: P(p.price), stock: ms ? Math.max(0, Math.round((stock[p.id] || 0) * 1000)) : Math.max(0, Math.floor(stock[p.id] || 0)), barcode: p.barcode || '', scale: p.scale_code || '', weighted: ms, step: ms ? Math.max(1, Math.round(Number(u.step || 0.001) * 1000)) : 1, unitAr: ms ? (UAR[u.unit] || u.unit || 'كجم') : 'قطعة', unitEn: ms ? (UEN[u.unit] || u.unit || 'kg') : 'pc', image: p.image || null, mono: (p.name_ar || p.name_en || '?').charAt(0) + '|' + (CATN[p.category_id] || '') };
         });
         state.customers = r[5].map(function (c) { return { id: c.id, ar: c.name, en: c.name, phone: c.phone || '', credit_limit: P(c.credit_limit), balance: P(c.balance), tier: 'retail' }; });
         /* receipt footer lines (promo, hours): empty and hidden unless the owner switches them on */
@@ -320,9 +365,27 @@
       state.held = (rows || []).map(function (h) { var pl = h.payload || {}; return { id: h.id, number: 'H-' + String(h.id).slice(0, 4).toUpperCase(), at: new Date(h.created_at).getTime(), customerId: h.customer_id || pl.customerId || null, lines: pl.lines || [], invoiceDiscount: pl.invoiceDiscount || 0, invoiceDiscountKind: pl.invoiceDiscountKind || 'amount', note: pl.note || '' }; });
     }).catch(function () {});
   }
-  function verifyPin(pin) { return rpc('verify_manager_pin', { p_pin: pin }).then(function (r) { return r && r.token; }); }
+  /* Manager PIN: the server limits 5 wrong tries per 5 min per cashier; the till mirrors that so a locked till does not even send. */
+  var pinFails = [];
+  function verifyPin(pin) {
+    var t = Date.now(); pinFails = pinFails.filter(function (x) { return t - x < 300000; });
+    if (pinFails.length >= 5) { var w = Math.ceil((300000 - (t - pinFails[0])) / 1000); return Promise.reject(perr('PIN_LOCKED', 'محاولات كثيرة، انتظر ' + Math.ceil(w / 60) + ' دقائق')); }
+    if (!/^\d{4,8}$/.test(String(pin || ''))) return Promise.reject(perr('PIN_FORMAT', 'رمز المدير أرقام فقط (4 إلى 8)'));
+    return rpc('verify_manager_pin', { p_pin: pin }).then(function (r) { pinFails = []; return r && r.token; }, function (e) {
+      if (e && e.code === 'NETWORK') throw perr('NETWORK', 'رمز المدير يحتاج اتصال بالخادم. الأوفلاين: كاش بدون موافقة مدير فقط.');
+      if (/غير صحيح/.test(e.ar || e.message || '')) pinFails.push(Date.now());
+      throw e;
+    });
+  }
+  function logout(opts) {
+    var q = 0; try { q = (window.UNO_OFFLINE && UNO_OFFLINE.queue ? UNO_OFFLINE.queue().length : 0); } catch (e) {}
+    if (q && !(opts && opts.force)) return Promise.reject(perr('PENDING_SALES', 'فيه ' + q + ' فاتورة لسه ما اترفعتش. ارفعها الأول (رجّع الاتصال) قبل الخروج.'));
+    CL.logout('signed_out'); L.uid = null; L.keys = [];
+    try { location.reload(); } catch (e) {}
+    return Promise.resolve(true);
+  }
 
-  window.UnoLive = { init: init, loadHolds: loadHolds, findInvoices: findInvoices, verifyPin: verifyPin, rpc: rpc, state: L };
+  window.UnoLive = { logout: logout, can: can, uiKeys: uiKeys, init: init, loadHolds: loadHolds, findInvoices: findInvoices, verifyPin: verifyPin, rpc: rpc, state: L };
   window.UNO_RPC_RAW = rpc;
   window.unoRpc = function (name, payload) { if (!API[name]) return Promise.reject(perr('NO_RPC', 'عملية غير معروفة')); return API[name](payload || {}); };
 })();

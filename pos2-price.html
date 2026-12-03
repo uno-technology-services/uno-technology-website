@@ -10,11 +10,15 @@
 <meta name="theme-color" content="#0E1318">
 <meta name="color-scheme" content="light dark">
 <title>UNO POS — فحص السعر</title>
+<script src="assets/config.js?v=1"></script>
 <link rel="stylesheet" href="assets/pos2-price.css?v=1">
+<link rel="stylesheet" href="assets/pos2-wire.css?v=2">
 <link rel="stylesheet" href="assets/uno2-a11y.css?v=1">
 <link rel="stylesheet" href="assets/uno-tokens.css?v=1">
+<link rel="stylesheet" href="assets/uno-ui.css?v=1">
 <link rel="stylesheet" href="assets/uno-type.css?v=1">
 <link rel="stylesheet" href="assets/uno-type2.css?v=1">
+<link rel="stylesheet" href="assets/uno-stage-fix.css?v=1">
 </head>
 <body>
 
@@ -25,9 +29,9 @@
       <img src="assets/logo-circle.png" alt="" width="36" height="36" decoding="async">
       <div class="sh-brand-t">
         <span class="sh-brand-n" data-i="brand">أونو تكنولوجي</span>
-        <span class="sh-brand-s" data-i="branch">فرشوط · FAR-01</span>
+        <span class="sh-brand-s" data-i="branch">الفرع الرئيسي</span>
       </div>
-      <span class="sh-demo" data-i="demo">نموذج تجريبي</span>
+      <span class="sh-demo" data-i="demo">محلي</span>
     </div>
 
     <div class="sh-title">
@@ -49,7 +53,7 @@
     </div>
   </header>
 
-  <main class="sh-main">
+  <main class="sh-main" id="pricePane">
 
     <section class="sh-pane is-on" data-pane="one">
       <div class="sh-col">
@@ -59,53 +63,53 @@
             <span class="pr-search-ic" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4 4"/></svg>
             </span>
-            <input id="q" class="pr-in num" type="text" inputmode="text" autocomplete="off" data-ph="searchPh" placeholder="امسح الباركود أو اكتب اسم الصنف">
+            <input id="q" class="pr-in num" type="text" inputmode="text" autocomplete="off" data-ph="searchPh" placeholder="امسح أو اكتب اسم الصنف">
             <button type="button" class="sh-btn sh-btn-ghost pr-clear" data-act="clear" data-i="clearCta">مسح</button>
           </div>
-          <div class="pr-hint" id="hint" data-i="searchHint">جرّب 6221031001234 أو اكتب "سماعة". الأصناف هنا بيانات تجريبية داخل النموذج.</div>
+          <div class="pr-hint" data-i="searchHint">امسح الباركود، أو اكتب أول حروف اسم الصنف. الباركود الوزني يقرأ الوزن من الكود.</div>
         </article>
 
-        <article class="sh-card" id="result">
+        <article class="sh-card" id="result" hidden>
           <div class="pr-head">
             <div class="pr-head-l">
-              <span class="pr-name" id="pName">سلك شاحن Type-C 25W</span>
-              <span class="pr-code num" id="pCode">6221031001234</span>
+              <span class="pr-name" id="pName">—</span>
+              <span class="pr-code num" id="pCode">—</span>
             </div>
-            <span class="pr-stock" id="pStock"><i class="pr-dot"></i><b id="pStockT">12 قطعة</b></span>
+            <span class="pr-stock" id="pStock"><i class="pr-dot"></i><b id="pStockT">—</b></span>
           </div>
 
           <div class="pr-price">
             <span data-i="priceLbl">السعر</span>
-            <b class="num" id="pPrice">320.00 <i data-i="cur">ج.م</i></b>
+            <b class="num" id="pPrice">0.00 <i data-i="cur">ج.م</i></b>
             <span class="pr-unit" id="pUnit">للقطعة</span>
           </div>
 
           <div class="pr-grid">
-            <div class="pr-cell"><span data-i="unitLbl">الوحدة</span><b data-i="unitPiece">قطعة</b></div>
-            <div class="pr-cell"><span data-i="taxLbl">الضريبة</span><b data-i="taxVal">شامل — تجريبي</b></div>
-            <div class="pr-cell"><span data-i="branchLbl">الفرع</span><b class="num">FAR-01</b></div>
-            <div class="pr-cell"><span data-i="lastLbl">آخر تعديل سعر</span><b class="num">12/11/2026</b></div>
+            <div class="pr-cell"><span data-i="unitLbl">الوحدة</span><b id="pUnitV">—</b></div>
+            <div class="pr-cell"><span data-i="taxLbl">الضريبة</span><b id="pTaxV">حسب الإعدادات</b></div>
+            <div class="pr-cell"><span data-i="branchLbl">الفرع</span><b class="num" id="pBranchV">POS-01</b></div>
+            <div class="pr-cell"><span data-i="lastLbl">الحالة</span><b id="pStatus">—</b></div>
           </div>
 
           <div class="sh-acts">
-            <button type="button" class="sh-btn sh-btn-primary" data-act="add" data-i="addCta">إضافة للبيع</button>
+            <button type="button" class="sh-btn sh-btn-primary" data-act="add" id="addCta" data-i="addCta">إضافة للبيع</button>
             <button type="button" class="sh-btn sh-btn-ghost" data-act="label" data-i="labelCta">طباعة ملصق</button>
+          </div>
+        </article>
+
+        <article class="sh-card" id="empty" hidden>
+          <div class="pr-empty">
+            <b data-i="emptyT">لا يوجد صنف بهذا الرقم</b>
+            <p data-i="emptyB">راجع الباركود أو ابحث بالاسم.</p>
           </div>
         </article>
 
         <article class="sh-card">
           <header class="sh-card-h">
             <h2 data-i="catT">الأصناف في هذا الفرع</h2>
-            <span class="sh-chip sh-chip-bad" data-i="demoChip">قيم تجريبية</span>
+            <span class="sh-chip" id="catCount">0</span>
           </header>
           <div class="pr-cat" id="cat"></div>
-        </article>
-
-        <article class="sh-card" id="empty" hidden>
-          <div class="pr-empty">
-            <b data-i="emptyT">لا يوجد صنف بهذا الرقم</b>
-            <p data-i="emptyB">راجع الباركود أو ابحث بالاسم. في النسخة الحقيقية يقرأ البحث من كتالوج الفرع.</p>
-          </div>
         </article>
 
       </div>
@@ -114,18 +118,14 @@
         <article class="sh-card">
           <header class="sh-card-h">
             <h2 data-i="recentT">آخر ما تم فحصه</h2>
-            <span class="sh-chip sh-chip-bad" data-i="demoChip">قيم تجريبية</span>
+            <span class="sh-chip" data-i="demoChip">محلي</span>
           </header>
-          <div class="pr-recent" id="recent">
-            <div class="pr-rec"><span data-i="rec1">شاحن جداري 33W</span><b class="num">275.00</b></div>
-            <div class="pr-rec"><span data-i="rec2">حافظة شاشة زجاج 9H</span><b class="num">150.00</b></div>
-            <div class="pr-rec"><span data-i="rec3">سماعة بلوتوث أونو برو</span><b class="num">450.00</b></div>
-          </div>
+          <div class="pr-recent" id="recent"></div>
         </article>
 
         <article class="sh-card">
-          <header class="sh-card-h"><h2 data-i="taxTitle">الضريبة</h2><span class="sh-chip sh-chip-bad" data-i="draftChip">مسودة</span></header>
-          <p class="rt-fine" style="margin-top:0" data-i="taxBody">حالة الضريبة هنا قيمة تجريبية للمعاينة. في النسخة الحقيقية تُقرأ من إعدادات الشركة على مستوى الصنف، والشاشة لا تفترض نسبة.</p>
+          <header class="sh-card-h"><h2 data-i="taxTitle">الضريبة</h2><span class="sh-chip" data-i="draftChip">الخادم</span></header>
+          <p class="rt-fine" style="margin-top:0" data-i="taxBody">حالة الضريبة تُقرأ من إعدادات الشركة على مستوى الصنف، والشاشة لا تفترض نسبة.</p>
         </article>
 
         <article class="sh-card sh-card-soft">
@@ -133,7 +133,7 @@
             <div class="sh-bot-art" id="botA" aria-hidden="true"></div>
             <div class="sh-bot-t">
               <b data-i="botName">مساعد أونو</b>
-              <p id="botTip" data-i="botTip">الصنف متاح في الفرع. لو العميل سأل عن فرع تاني، التحويل بين الفروع مش جزء من النموذج ده.</p>
+              <p id="botTip" data-i="botTip">الصنف متاح في الفرع.</p>
             </div>
           </div>
         </article>
@@ -145,7 +145,7 @@
   <div class="sh-dock">
     <div class="sh-dock-t">
       <span id="dockLabel" data-i="priceLbl">السعر</span>
-      <b class="num" id="dockAmt">320.00 <i>ج.م</i></b>
+      <b class="num" id="dockAmt">0.00 <i>ج.م</i></b>
     </div>
     <button type="button" class="sh-btn sh-btn-primary sh-btn-dock" data-act="label" id="dockCta" data-i="labelCta">طباعة ملصق</button>
   </div>
@@ -154,186 +154,10 @@
 </div>
 
 <script src="assets/uno-bot.js?v=20261128g"></script>
-<script>
-(function () {
-  'use strict';
-  var root = document.getElementById('py');
-  var lang = 'ar';
-  var toast = document.getElementById('toast');
-
-  var PRODUCTS = [
-    { code: '6221031001234', ar: 'سلك شاحن Type-C 25W', en: 'Type-C 25W charger cable', price: 320, stock: 12 },
-    { code: '6221031005678', ar: 'سماعة بلوتوث أونو برو', en: 'Uno Pro bluetooth headset', price: 450, stock: 5 },
-    { code: '6221031009012', ar: 'حافظة شاشة زجاج 9H', en: '9H glass screen guard', price: 150, stock: 40 },
-    { code: '6221031003456', ar: 'شاحن جداري 33W', en: '33W wall charger', price: 275, stock: 0 }
-  ];
-  var current = PRODUCTS[0];
-
-  var I18N = {
-    brand: ['أونو تكنولوجي', 'Uno Technology'],
-    branch: ['فرشوط · FAR-01', 'Farshout · FAR-01'],
-    demo: ['نموذج تجريبي', 'Prototype'],
-    screen: ['فحص السعر', 'Price check'],
-    searchPh: ['امسح الباركود أو اكتب اسم الصنف', 'Scan a barcode or type a product name'],
-    searchHint: ['جرّب 6221031001234 أو اكتب "سماعة". الأصناف هنا بيانات تجريبية داخل النموذج.', 'Try 6221031001234 or type "headset". The products here are demo data inside the prototype.'],
-    clearCta: ['مسح', 'Clear'],
-    priceLbl: ['السعر', 'Price'],
-    cur: ['ج.م', 'EGP'],
-    unitPiece: ['قطعة', 'Piece'],
-    unitLbl: ['الوحدة', 'Unit'],
-    taxLbl: ['الضريبة', 'Tax'],
-    taxVal: ['شامل — تجريبي', 'Included — demo'],
-    branchLbl: ['الفرع', 'Branch'],
-    lastLbl: ['آخر تعديل سعر', 'Price updated'],
-    inStock: ['قطعة متاحة', 'in stock'],
-    lowStock: ['قطعة — قارب النفاد', 'left — running low'],
-    outStock: ['غير متاح', 'Out of stock'],
-    addCta: ['إضافة للبيع', 'Add to sale'],
-    labelCta: ['طباعة ملصق', 'Print label'],
-    emptyT: ['لا يوجد صنف بهذا الرقم', 'No product with that code'],
-    emptyB: ['راجع الباركود أو ابحث بالاسم. في النسخة الحقيقية يقرأ البحث من كتالوج الفرع.', 'Check the barcode or search by name. In the real build the lookup reads the branch catalogue.'],
-    recentT: ['آخر ما تم فحصه', 'Recently checked'],
-    rec1: ['شاحن جداري 33W', '33W wall charger'],
-    rec2: ['حافظة شاشة زجاج 9H', '9H glass screen guard'],
-    rec3: ['سماعة بلوتوث أونو برو', 'Uno Pro bluetooth headset'],
-    catT: ['الأصناف في هذا الفرع', 'Products in this branch'],
-    demoChip: ['قيم تجريبية', 'Demo values'],
-    taxTitle: ['الضريبة', 'Tax'],
-    draftChip: ['مسودة', 'Draft'],
-    taxBody: ['حالة الضريبة هنا قيمة تجريبية للمعاينة. في النسخة الحقيقية تُقرأ من إعدادات الشركة على مستوى الصنف، والشاشة لا تفترض نسبة.', 'The tax status here is a placeholder. In the real build it is read from company settings per product; this screen does not assume a rate.'],
-    botName: ['مساعد أونو', 'Uno assistant'],
-    botTip: ['الصنف متاح في الفرع. لو العميل سأل عن فرع تاني، التحويل بين الفروع مش جزء من النموذج ده.', 'The product is available in this branch. If the customer asks about another branch, branch transfer is not part of this prototype.'],
-    botOut: ['الصنف غير متاح في الدرج أو المخزن. متقولش للعميل إنه متاح قبل ما تتأكد.', 'This product is out of stock. Do not tell the customer it is available before checking.'],
-    botLow: ['المخزون قارب النفاد. راجع الرف قبل ما تبيع.', 'Stock is running low. Check the shelf before selling.'],
-    addToast: ['نموذج تجريبي — لم يُضف شيء إلى الفاتورة', 'Prototype — nothing was added to the invoice'],
-    labelToast: ['نموذج تجريبي — لم يُطبع ملصق', 'Prototype — no label was printed'],
-    clearToast: ['نموذج تجريبي — البحث أُفرغ', 'Prototype — search cleared'],
-    protoToast: ['نموذج تجريبي — لا حفظ ولا طباعة', 'Prototype — nothing saved or printed']
-  };
-
-  function t(k) { var p = I18N[k]; return p ? p[lang === 'ar' ? 0 : 1] : k; }
-  function num(v) { return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-
-  function render(p) {
-    current = p;
-    document.getElementById('result').hidden = !p;
-    document.getElementById('empty').hidden = !!p;
-    if (!p) {
-      document.getElementById('dockAmt').innerHTML = '—';
-      document.getElementById('dockCta').disabled = true;
-      document.getElementById('botTip').textContent = t('emptyB');
-      paintCat();
-      return;
-    }
-    document.getElementById('dockCta').disabled = false;
-    document.getElementById('pName').textContent = lang === 'ar' ? p.ar : p.en;
-    document.getElementById('pCode').textContent = p.code;
-    document.getElementById('pPrice').innerHTML = num(p.price) + ' <i>' + t('cur') + '</i>';
-    var st = document.getElementById('pStock');
-    var cls = p.stock === 0 ? 'is-out' : p.stock <= 5 ? 'is-low' : 'is-in';
-    st.className = 'pr-stock ' + cls;
-    document.getElementById('pStockT').textContent = p.stock === 0
-      ? t('outStock')
-      : p.stock + ' ' + t(p.stock <= 5 ? 'lowStock' : 'inStock');
-    document.getElementById('botTip').textContent = p.stock === 0 ? t('botOut') : p.stock <= 5 ? t('botLow') : t('botTip');
-    document.getElementById('dockAmt').innerHTML = num(p.price) + ' <i>' + t('cur') + '</i>';
-    paintCat();
-  }
-
-  function paintCat() {
-    var box = document.getElementById('cat');
-    box.textContent = '';
-    PRODUCTS.forEach(function (p) {
-      var row = document.createElement('button');
-      row.type = 'button';
-      row.className = 'pr-cat-row' + (p === current ? ' is-on' : '');
-      row.setAttribute('data-code', p.code);
-
-      var nm = document.createElement('span');
-      nm.className = 'pr-cat-n';
-      nm.textContent = lang === 'ar' ? p.ar : p.en;
-
-      var pr = document.createElement('b');
-      pr.className = 'num pr-cat-p';
-      pr.textContent = num(p.price);
-
-      var st = document.createElement('i');
-      st.className = 'pr-cat-s ' + (p.stock === 0 ? 'is-out' : p.stock <= 5 ? 'is-low' : 'is-in');
-      st.textContent = p.stock === 0 ? t('outStock') : p.stock + ' ' + t(p.stock <= 5 ? 'lowStock' : 'inStock');
-
-      row.appendChild(nm); row.appendChild(st); row.appendChild(pr);
-      box.appendChild(row);
-    });
-  }
-
-  function search() {
-    var q = document.getElementById('q').value.trim().toLowerCase();
-    if (!q) { render(PRODUCTS[0]); return; }
-    var hit = PRODUCTS.filter(function (p) {
-      return p.code.indexOf(q) === 0 || p.ar.toLowerCase().indexOf(q) > -1 || p.en.toLowerCase().indexOf(q) > -1;
-    })[0];
-    render(hit || null);
-  }
-
-  function applyLang(next) {
-    lang = next;
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
-    document.getElementById('langLabel').textContent = next === 'ar' ? 'EN' : 'ع';
-    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) {
-      var pair = I18N[el.getAttribute('data-i')];
-      if (pair) el.textContent = pair[next === 'ar' ? 0 : 1];
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function (el) {
-      var pair = I18N[el.getAttribute('data-ph')];
-      if (pair) el.setAttribute('placeholder', pair[next === 'ar' ? 0 : 1]);
-    });
-    render(current);
-  }
-
-  function applyTheme(next) {
-    document.documentElement.setAttribute('data-theme', next);
-    document.querySelectorAll('.sh-tool-ic')[0].classList.toggle('is-dark', next === 'dark');
-  }
-
-  function flash(msg) {
-    toast.textContent = msg;
-    toast.classList.add('is-on');
-    setTimeout(function () { toast.classList.remove('is-on'); }, 2400);
-  }
-
-  root.addEventListener('click', function (e) {
-    var row = e.target.closest('.pr-cat-row');
-    if (row) {
-      var hit = PRODUCTS.filter(function (x) { return x.code === row.getAttribute('data-code'); })[0];
-      if (hit) { document.getElementById('q').value = hit.code; render(hit); }
-      return;
-    }
-    var b = e.target.closest('[data-act]');
-    if (!b) return;
-    var act = b.getAttribute('data-act');
-    if (act === 'lang') applyLang(lang === 'ar' ? 'en' : 'ar');
-    else if (act === 'theme') applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    else if (act === 'back') flash(lang === 'ar' ? 'رجوع إلى شاشة البيع (نموذج)' : 'Back to the sale screen (prototype)');
-    else if (act === 'clear') { document.getElementById('q').value = ''; search(); document.getElementById('q').focus(); }
-    else if (act === 'add') flash(t('addToast'));
-    else if (act === 'label') flash(t('labelToast'));
-    else flash(t('protoToast'));
-  });
-
-  document.getElementById('q').addEventListener('input', search);
-
-  applyLang('ar');
-  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
-
-  if (window.UnoBot) {
-    ['botA'].forEach(function (id) {
-      var slot = document.getElementById(id);
-      if (slot) UnoBot.mount(slot, { state: 'happy' });
-    });
-  }
-})();
-</script>
+<script src="assets/uno-barcode.js?v=1"></script>
+<script src="assets/pos2-api.js?v=2"></script>
+<script src="assets/pos2-ui.js?v=2"></script>
+<script src="assets/pos2-price.js?v=2"></script>
 <script src="assets/uno2-a11y.js?v=1" defer></script>
 </body>
 </html>

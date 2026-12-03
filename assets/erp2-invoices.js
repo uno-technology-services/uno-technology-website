@@ -25,7 +25,9 @@
     draft:                { ar: 'مسودة',           en: 'Draft',         tone: 'neutral' },
     awaiting_receipt:     { ar: 'بانتظار الاستلام', en: 'Awaiting receipt', tone: 'warn' },
     partially_received:   { ar: 'استلام جزئي',      en: 'Part received', tone: 'info' },
-    received:             { ar: 'مستلمة',           en: 'Received',      tone: 'info' },
+    /* a received bill is not finished business: it is waiting for the financial approval, which is the tab it
+       sits in and the reason it cannot be paid yet, so the row says both */
+    received:             { ar: 'مستلمة · بانتظار الاعتماد', en: 'Received · awaiting approval', tone: 'info' },
     financially_approved: { ar: 'معتمدة ماليًا',    en: 'Approved',      tone: 'ok' },
     paid:                 { ar: 'مدفوعة',           en: 'Paid',          tone: 'ok' },
     partially_paid:       { ar: 'مدفوعة جزئيًا',    en: 'Part paid',     tone: 'warn' },
@@ -37,6 +39,7 @@
     { id: 'all',       label: { ar: 'الكل', en: 'All' }, key: 'all' },
     { id: 'awaiting',  label: { ar: 'بانتظار الاستلام', en: 'Awaiting receipt' }, key: 'awaiting' },
     { id: 'approval',  label: { ar: 'بانتظار الاعتماد', en: 'Awaiting approval' }, key: 'approval' },
+    { id: 'settling',  label: { ar: 'قيد السداد', en: 'Awaiting settlement' }, key: 'settling' },
     { id: 'paid',      label: { ar: 'مدفوعة', en: 'Paid' }, key: 'paid' },
     { id: 'draft',     label: { ar: 'مسودات', en: 'Drafts' }, key: 'draft' },
     { id: 'cancelled', label: { ar: 'ملغاة', en: 'Cancelled' }, key: 'cancelled' }
@@ -48,7 +51,9 @@
   ];
 
   /* ------------------------------------------------------------ filters */
-  function iso(d) { return d.toISOString().slice(0, 10); }
+  /* the shop's calendar day, not UTC: a UTC date would end the range on yesterday and hide the
+     invoice just created after midnight in Cairo */
+  function iso(d) { return new Date(d || Date.now()).toLocaleDateString('en-CA', { timeZone: (typeof window !== 'undefined' && window.UNO_TZ) || 'Africa/Cairo' }); }
   function rangeFor(id) {
     var now = new Date();
     if (id === 'year') return { from: now.getFullYear() + '-01-01', to: iso(now) };
@@ -141,7 +146,9 @@
         n(s.count) + ' ' + plural(s.count, T('فاتورة', 'invoice'), T('فاتورة', 'invoices')) +
         ' · ' + T('بدون المسودات والملغاة', 'excl. drafts and cancelled')) +
       cell(T('المدفوع', 'Paid'), m(s.paid), '') +
-      cell(T('المتبقي للموردين', 'Due to suppliers'), m(s.remaining), '', 'is-due') +
+      /* the figure is what is owed on approved invoices only: a received-but-not-yet-approved bill is not a
+         payable yet, and saying so in the tile stops it reading as a missing amount */
+      cell(T('متبقي المعتمدة', 'Due (approved)'), m(s.remaining), T('الفواتير المعتمدة فقط', 'approved invoices only'), 'is-due') +
       cell(T('نسبة السداد', 'Settled'), fmt.pct(paidPct, 1), '') +
     '</section>';
   }

@@ -260,6 +260,7 @@
    * ------------------------------------------------------------------ */
   var KIND = {
     receipt: { ar: 'سند قبض', en: 'Receipt', tone: 'ok' }, payment: { ar: 'سند صرف', en: 'Payment', tone: 'warn' },
+    supplier_payment: { ar: 'سداد مورد', en: 'Supplier payment', tone: 'warn' },
     expense: { ar: 'مصروف', en: 'Expense', tone: 'warn' }, transfer_in: { ar: 'تحويل وارد', en: 'Transfer in', tone: 'info' },
     transfer_out: { ar: 'تحويل صادر', en: 'Transfer out', tone: 'info' }
   };
@@ -268,10 +269,34 @@
   function load(ctx) {
     var f = ctx.filters;
     if (!f.kind) f.kind = 'all';
+    /* the live backend filters kinds differently from the demo handlers: it knows no
+       combined 'transfer' tab (kinds are transfer_in / transfer_out) and its 'payment'
+       kind excludes supplier payments. For those two tabs fetch unfiltered and apply
+       the demo handler's own split client-side so the tabs match the demo contract. */
+    var clientFilter = f.kind === 'payment' || f.kind === 'transfer';
     return Promise.all([
       U.api.call('erp_treasury_list', {}),
-      U.api.call('erp_treasury_moves', { treasury_id: f.treasury || null, kind: f.kind, q: f.q || '' })
-    ]).then(function (r) { return { list: r[0], moves: r[1] }; });
+      U.api.call('erp_treasury_moves', { treasury_id: f.treasury || null, kind: clientFilter ? 'all' : f.kind, q: f.q || '' })
+    ]).then(function (r) {
+      var list = r[0], moves = r[1];
+      /* live rows carry `name` where demo rows carry ar/en; keep the screen's L() calls working */
+      (list.rows || []).forEach(function (x) { if (x.ar == null && x.name != null) { x.ar = x.name; x.en = x.name; } });
+      /* the live response totals lack the cash/bank split the KPI cards show; derive it from the rows */
+      if (list.totals && list.totals.cash == null) {
+        list.totals.cash = U.util.round(U.util.sum((list.rows || []).filter(function (x) { return x.kind === 'cash'; }), function (x) { return x.balance; }), 2);
+        list.totals.bank = U.util.round(U.util.sum((list.rows || []).filter(function (x) { return x.kind === 'bank'; }), function (x) { return x.balance; }), 2);
+      }
+      if (clientFilter) {
+        var rows = (moves.rows || []).filter(function (m) {
+          return f.kind === 'transfer' ? String(m.kind).indexOf('transfer') === 0
+            : (m.kind === 'payment' || m.kind === 'supplier_payment' || (m.amount < 0 && m.kind !== 'transfer_out'));
+        });
+        moves = { rows: rows, totals: { count: rows.length,
+          in: U.util.round(U.util.sum(rows.filter(function (m) { return m.amount > 0; }), function (m) { return m.amount; }), 2),
+          out: U.util.round(-U.util.sum(rows.filter(function (m) { return m.amount < 0; }), function (m) { return m.amount; }), 2) } };
+      }
+      return { list: list, moves: moves };
+    });
   }
 
   function view(ctx, d) {
@@ -315,14 +340,21 @@
       '<section class="card"><div class="tab-pad">' + tabs + '</div><div class="toolbar"><div class="search-inline">' + icon('search', 16) +
       '<input data-act="search" data-filter="q" value="' + esc(f.q || '') + '" placeholder="' + esc(AR('رقم السند أو الطرف…', 'Voucher no. or party…')) + '"></div>' +
       (f.treasury ? ui.btn(tName(f.treasury) + ' ✕', { act: 'a-clear', kind: 'ghost', size: 'sm' }) : '<span class="faint">' + esc(AR('اضغط خزينة لتصفية الحركات', 'Select a treasury to filter')) + '</span>') + '</div>' +
-      ui.table({ cols: cols, rows: d.moves.rows, rowId: function (r) { return r.id; }, empty: ui.empty({ title: t('app.empty'), hint: t('app.emptyHint'), icon: 'wallet' }) }) +
+      ui.table({ cols: cols, rows: d.moves.rows, rowId: function (r) { return r.id || r.no; }, empty: ui.empty({ title: t('app.empty'), hint: t('app.emptyHint'), icon: 'wallet' }) }) +
       ui.totalsStrip([{ label: AR('حركات', 'Movements'), value: fmt.num(d.moves.totals.count) }, { label: AR('وارد', 'In'), value: fmt.money(d.moves.totals.in) },
         { label: AR('صادر', 'Out'), value: fmt.money(d.moves.totals.out) }], AR('الأرقام بالجنيه المصري', 'Amounts in EGP')) + '</section>';
   }
 
+  /* One key per open sheet. A second tap while the first request is in flight must not post
+     twice, and a retry after a dropped connection reuses the key so the server recognises it. */
+  var SUB = {};
+  function subKey(scope) { if (!SUB[scope]) SUB[scope] = U.util.uid('ref'); return SUB[scope]; }
+  function subDone(scope) { delete SUB[scope]; }
+
   function sheet(ctx, type) {
     var root = document.querySelector('.uerp');
     if (root.querySelector('[data-ovl="vch"]')) return;
+    subDone('vch');
     var isT = type === 'transfer';
     var opts = U.state.meta.treasuries.map(function (x) { return { value: x.id, label: L(x) }; });
     var body = '<div class="form-grid">' +
@@ -337,10 +369,17 @@
   }
   function submit(ctx, type) {
     var root = document.querySelector('.uerp'), q = function (s) { return root.querySelector(s); };
-    var p = type === 'transfer' ? U.api.call('erp_treasury_transfer', { from_id: q('#v-from').value, to_id: q('#v-to').value, amount: q('#v-amt').value, note: q('#v-note').value, client_ref: U.util.uid('ref') })
-      : U.api.call('erp_voucher_create', { type: type, treasury_id: q('#v-tr').value, party: q('#v-party').value, amount: q('#v-amt').value, note: q('#v-note').value, client_ref: U.util.uid('ref') });
-    p.then(function () { var o = q('[data-ovl="vch"]'); if (o) o.remove(); ui.toast(AR('تم التسجيل', 'Posted'), 'ok'); ctx.reload(); })
-      .catch(function (e) { q('#v-err').innerHTML = ui.banner({ tone: 'bad', icon: 'alert', title: AR('لم يُسجَّل', 'Refused'), text: e.message }); });
+    var btn = root.querySelector('[data-act="a-submit"]');
+    if (btn && btn.getAttribute('aria-busy') === 'true') return;
+    if (btn) { btn.setAttribute('aria-busy', 'true'); btn.disabled = true; }
+    var key = subKey('vch');
+    var p = type === 'transfer' ? U.api.call('erp_treasury_transfer', { from_id: q('#v-from').value, to_id: q('#v-to').value, amount: q('#v-amt').value, note: q('#v-note').value, client_ref: key })
+      : U.api.call('erp_voucher_create', { type: type, treasury_id: q('#v-tr').value, party: q('#v-party').value, amount: q('#v-amt').value, note: q('#v-note').value, client_ref: key });
+    p.then(function () { subDone('vch'); var o = q('[data-ovl="vch"]'); if (o) o.remove(); ui.toast(AR('تم التسجيل', 'Posted'), 'ok'); ctx.reload(); })
+      .catch(function (e) {
+        if (btn) { btn.removeAttribute('aria-busy'); btn.disabled = false; }
+        var box = q('#v-err'); if (box) box.innerHTML = ui.banner({ tone: 'bad', icon: 'alert', title: AR('لم يُسجَّل', 'Refused'), text: e.message });
+      });
   }
 
   var A = {
@@ -401,6 +440,7 @@
   function expSheet() {
     var root = document.querySelector('.uerp');
     if (root.querySelector('[data-ovl="vch"]')) return;
+    subDone('exp');
     var body = '<div class="form-grid">' +
       '<div class="span2">' + ui.field({ label: AR('البند', 'Category'), type: 'select', id: 'x-cat', options: Object.keys(CAT_L).map(function (c) { return { value: c, label: catName(c) }; }) }) + '</div>' +
       '<div class="span2">' + ui.field({ label: AR('البيان / المستلم', 'Description / payee'), type: 'text', id: 'x-payee' }) + '</div>' +
@@ -500,11 +540,17 @@
   var X = Object.assign({}, A, {
     'x-cat': function (ctx, el) { ctx.filters.category = el.getAttribute('data-id'); ctx.reload(); }, 'x-range': function (ctx, el) { ctx.filters.range = el.getAttribute('data-id'); ctx.reload(); },
     'x-new': function () { expSheet(); },
-    'x-submit': function (ctx) {
+    'x-submit': function (ctx, el) {
       var root = document.querySelector('.uerp'), q = function (s) { return root.querySelector(s); };
-      U.api.call('erp_expense_create', { category: q('#x-cat').value, payee: q('#x-payee').value, amount: q('#x-amt').value, treasury_id: q('#x-tr').value, with_vat: q('#x-vat').checked, note: q('#x-note').value, client_ref: U.util.uid('ref') })
-        .then(function () { var o = q('[data-ovl="vch"]'); if (o) o.remove(); ui.toast(AR('تم التسجيل', 'Posted'), 'ok'); ctx.reload(); })
-        .catch(function (e) { q('#v-err').innerHTML = ui.banner({ tone: 'bad', icon: 'alert', title: AR('لم يُسجَّل', 'Refused'), text: e.message }); });
+      if (el && el.getAttribute('aria-busy') === 'true') return;
+      if (el) { el.setAttribute('aria-busy', 'true'); el.disabled = true; }
+      /* the local backend reads `description` (it has no payee field); send both so either side works */
+      U.api.call('erp_expense_create', { category: q('#x-cat').value, payee: q('#x-payee').value, description: q('#x-payee').value, amount: q('#x-amt').value, treasury_id: q('#x-tr').value, with_vat: q('#x-vat').checked, note: q('#x-note').value, client_ref: subKey('exp') })
+        .then(function () { subDone('exp'); var o = q('[data-ovl="vch"]'); if (o) o.remove(); ui.toast(AR('تم التسجيل', 'Posted'), 'ok'); ctx.reload(); })
+        .catch(function (e) {
+          if (el) { el.removeAttribute('aria-busy'); el.disabled = false; }
+          var box = q('#v-err'); if (box) box.innerHTML = ui.banner({ tone: 'bad', icon: 'alert', title: AR('لم يُسجَّل', 'Refused'), text: e.message });
+        });
     }
   });
   var J = Object.assign({}, A, { 'j-src': function (ctx, el) { ctx.filters.source = el.getAttribute('data-id'); ctx.reload(); }, 'j-range': function (ctx, el) { ctx.filters.range = el.getAttribute('data-id'); ctx.reload(); }, 'j-open': function (ctx, el) { jSheet(el.getAttribute('data-id')); } });
