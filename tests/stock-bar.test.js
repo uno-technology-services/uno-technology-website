@@ -22,20 +22,32 @@ ok('a large reorder point is not judged by a small one', S.of(400, 300).state ==
 /* no thresholds: a clear state, never a made-up ratio */
 const nb = S.of(12, 0);
 ok('no reorder point is the no-bounds state', nb.state === 'none' && nb.hasBounds === false);
-ok('no reorder point reports no percentage and no suggestion', nb.pct === 0 && nb.reorder === 0);
+ok('no reorder point reports no percentage and no suggestion', nb.pct === null && nb.reorder === 0);
+
+/* reorder point set, shelf top missing or unusable: the warning stands, the ratio does not */
+const mo = S.of(4, 10);
+ok('min only keeps the critical state', mo.state === 'crit' && mo.hasMin === true && mo.hasMax === false);
+ok('min only is not a bounded reading', mo.hasBounds === false);
+ok('min only claims no percentage', mo.pct === null && mo.minPct === null);
+ok('min only suggests no refill quantity', mo.reorder === 0);
+ok('min only still bands by the product reorder point', S.of(7, 10).state === 'low' && S.of(16, 10).state === 'ok');
+ok('a shelf top below the reorder point is not a shelf', S.of(20, 10, 5).hasMax === false && S.of(20, 10, 5).pct === null);
+ok('a shelf top equal to the reorder point is not a shelf', S.of(20, 10, 10).hasMax === false);
+ok('an unusable shelf top draws the min-only rail, not a fill', /is-minonly/.test(S.bar(4, 10, 0)) && !/--ssb-p/.test(S.bar(4, 10, 0)));
 
 /* scale and tick */
-ok('fill is qty over the shelf top', Math.round(S.of(25, 10).pct) === 100 || Math.round(S.of(20, 10).pct) === 100);
-ok('the shelf top defaults to twice the reorder point', S.of(10, 10).pct === 50);
-ok('the reorder point is drawn as a tick', Math.round(S.of(10, 10).minPct) === 50);
+ok('fill is qty over the shelf top', Math.round(S.of(25, 10, 50).pct) === 50 && Math.round(S.of(20, 10, 40).pct) === 50);
+ok('no shelf top means no fill at all', S.of(10, 10).pct === null && S.of(10, 10).hasBounds === false);
+ok('the reorder point is drawn as a tick', Math.round(S.of(10, 10, 20).minPct) === 50);
 ok('an explicit max sets both scale and tick', Math.round(S.of(20, 10, 40).pct) === 50 && Math.round(S.of(20, 10, 40).minPct) === 25);
-ok('fill never runs past the end', S.of(9999, 10).pct === 100);
-ok('the suggestion tops the shelf up', S.of(3, 10).reorder === 17 && S.of(19, 10).reorder === 1);
+ok('fill never runs past the end', S.of(9999, 10, 20).pct === 100);
+ok('the suggestion tops the shelf up', S.of(3, 10, 20).reorder === 17 && S.of(19, 10, 20).reorder === 1);
 
 /* markup */
-const bar = S.bar(7, 10);
+const bar = S.bar(7, 10, 20);
 ok('the bar carries its state', /data-state="low"/.test(bar));
 ok('the bar carries the fill and the tick as custom properties', /--ssb-p:35\.0%/.test(bar) && /--ssb-min:50\.0%/.test(bar));
+ok('a min-only bar keeps its state but no fill or tick', /data-state="low"/.test(S.bar(7, 10)) && /is-minonly/.test(S.bar(7, 10)) && !/--ssb-min/.test(S.bar(7, 10)));
 ok('a no-bounds bar draws no fill and no tick', !/--ssb-min/.test(S.bar(7, 0)) && /data-state="none"/.test(S.bar(7, 0)));
 ok('labels exist in both languages', S.word('low', false) === 'مخزون منخفض' && S.word('low', true) === 'Low');
 
@@ -52,7 +64,8 @@ ok('the fixed "under 10" rule is gone', !/p\.stock <= 10/.test(js));
 ok('weighted stock is compared in its own unit', /p\.weighted \? \(Number\(p\.min\) \|\| 0\) \* 1000/.test(js));
 ok('the catalogue carries the reorder point', /core_item_settings\?select=product_id,min_qty/.test(live) && /min: MIN\[p\.id\] \|\| 0/.test(live));
 ok('all four states have a colour', ['ok', 'watch', 'low', 'crit', 'out'].every((s) => css.includes('.ssb[data-state=' + s + ']')));
-ok('the no-bounds track is hatched, not filled', /\.ssb\[data-state=none\]\{[\s\S]{0,200}repeating-linear-gradient/.test(css));
+ok('the no-bounds track is hatched, not filled', /\.ssb\[data-state=none\],[\s\S]{0,80}repeating-linear-gradient/.test(css));
+ok('the min-only track is a rail with no fill', /\.ssb\.is-minonly\{ background:var\(--ssb-c/.test(css) && /\.ssb\.is-minonly \.ssb-fill/.test(css));
 ok('reduced motion drops the fill transition', /prefers-reduced-motion[\s\S]{0,120}\.ssb-fill\{ transition:none/.test(css));
 ok('the offline shell caches the component and its paint', sw.includes('assets/uno-stock.js') && sw.includes('assets/uno-stock.css'));
 ok('the till sizes the bar inside its tile', /\.tile \.t-ssb\{[^}]*align-self:stretch/.test(tillCss));

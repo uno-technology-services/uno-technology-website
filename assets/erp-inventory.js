@@ -229,12 +229,14 @@
     var word = S.word(st.state, !ar);
     var line = function (k, v) { return '<div class="ssb-line"><span>' + esc(k) + '</span><b class="num">' + esc(v) + '</b></div>'; };
     var body = line(ar ? 'الرصيد الحالي' : 'On hand', fmt.qty(r.qty))
-      + line(ar ? 'حد إعادة الطلب' : 'Reorder point', st.hasBounds ? fmt.qty(st.min) : (ar ? 'غير محدد' : 'Not set'))
-      + line(ar ? 'سقف المخزون' : 'Shelf top', st.hasBounds ? fmt.qty(st.max) : (ar ? 'غير محدد' : 'Not set'))
+      + line(ar ? 'حد إعادة الطلب' : 'Reorder point', st.hasMin ? fmt.qty(st.min) : (ar ? 'غير محدد' : 'Not set'))
+      + line(ar ? 'سقف المخزون' : 'Shelf top', st.hasMax ? fmt.qty(st.max) : (ar ? 'غير محدد' : 'Not set'))
       + line(ar ? 'الحالة' : 'State', word)
-      + (st.hasBounds
+      + (st.hasMax
         ? '<div class="ssb-sug">' + (ar ? 'اطلب ' : 'Order ') + '<b class="num">' + esc(fmt.qty(st.reorder)) + '</b> ' + (ar ? 'للرجوع للسقف' : 'to refill the shelf') + '</div>'
-        : '<div class="ssb-sug is-none">' + (ar ? 'الصنف ده مفيش له حدود مخزون متعرّفة، فمفيش اقتراح طلب. حدّد الحد الأدنى من إعدادات الصنف.' : 'No stock thresholds are set for this item, so there is no reorder suggestion. Set a minimum in the item settings.') + '</div>');
+        : st.hasMin
+          ? '<div class="ssb-sug is-none">' + (ar ? 'فيه حد أدنى بس مفيش سقف مخزون، فمفيش نسبة ولا اقتراح كمية. حدّد السقف من إعدادات الصنف.' : 'There is a reorder point but no shelf top, so there is no percentage and no refill quantity. Set the shelf top in the item settings.') + '</div>'
+          : '<div class="ssb-sug is-none">' + (ar ? 'الصنف ده مفيش له حدود مخزون متعرّفة، فمفيش اقتراح طلب. حدّد الحد الأدنى من إعدادات الصنف.' : 'No stock thresholds are set for this item, so there is no reorder suggestion. Set a minimum in the item settings.') + '</div>');
     return '<details class="ssb-cell"><summary aria-label="' + esc(word) + '">'
       + S.bar(r.qty, r.min_qty, r.max_qty, 'ssb-inline')
       + '<span class="ssb-word" data-state="' + st.state + '">' + esc(word) + '</span>'

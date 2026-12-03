@@ -1678,21 +1678,23 @@
       var st0 = qty <= 0 ? 'out' : (min && qty < min ? 'low' : 'ok');
       return '<div class="u2b-g"><span class="u2b-qty num is-' + esc(st0) + '">' + esc(q(qty)) + '</span></div>';
     }
-    var st = S.of(qty, min, null);
+    var st = S.of(qty, min, r.max_qty);
     var word = S.word(st.state, !ar);
     var line = function (k, v) { return '<div class="ssb-line"><span>' + esc(k) + '</span><b class="num">' + esc(v) + '</b></div>'; };
     var panel = '<div class="ssb-panel">'
       + line(ar ? 'الرصيد الحالي' : 'On hand', q(qty))
       + line(ar ? 'حد إعادة الطلب' : 'Reorder point', st.hasBounds ? q(st.min) : (ar ? 'غير محدد' : 'Not set'))
-      + line(ar ? 'سقف المخزون' : 'Shelf top', st.hasBounds ? q(st.max) : (ar ? 'غير محدد' : 'Not set'))
+      + line(ar ? 'سقف المخزون' : 'Shelf top', st.hasMax ? q(st.max) : (ar ? 'غير محدد' : 'Not set'))
       + line(ar ? 'الحالة' : 'State', word)
-      + (st.hasBounds
+      + (st.hasMax
         ? '<div class="ssb-sug">' + (ar ? 'اطلب ' : 'Order ') + '<b class="num">' + esc(q(st.reorder)) + '</b> ' + (ar ? 'للرجوع للسقف' : 'to refill the shelf') + '</div>'
-        : '<div class="ssb-sug is-none">' + (ar ? 'الصنف ده مفيش له حد أدنى متعرّف، فمفيش اقتراح طلب. حدّده من إعدادات الصنف.' : 'This item has no reorder point set, so there is no reorder suggestion. Set one in the item settings.') + '</div>')
+        : st.hasMin
+          ? '<div class="ssb-sug is-none">' + (ar ? 'فيه حد أدنى بس مفيش سقف مخزون، فمفيش نسبة ولا اقتراح كمية. حدّد السقف من إعدادات الصنف.' : 'There is a reorder point but no shelf top, so there is no percentage and no refill quantity. Set the shelf top in the item settings.') + '</div>'
+          : '<div class="ssb-sug is-none">' + (ar ? 'الصنف ده مفيش له حد أدنى متعرّف، فمفيش اقتراح طلب. حدّده من إعدادات الصنف.' : 'This item has no reorder point set, so there is no reorder suggestion. Set one in the item settings.') + '</div>')
       + '</div>';
     return '<details class="u2b-g u2b-gd"><summary class="u2b-gsum">'
       + '<span class="u2b-qty num is-' + esc(st.state) + '">' + esc(q(qty)) + '</span>'
-      + '<span class="u2b-track' + (st.hasBounds ? '' : ' is-none') + '"><i class="is-' + esc(st.state) + '" style="width:' + st.pct.toFixed(1) + '%"></i>'
+      + '<span class="u2b-track' + (st.hasBounds ? '' : (st.hasMin ? ' is-minonly' : ' is-none')) + '"><i class="is-' + esc(st.state) + '" style="width:' + (st.hasBounds ? st.pct.toFixed(1) : '0') + '%"></i>'
       + (st.hasBounds ? '<b style="inset-inline-start:' + st.minPct.toFixed(1) + '%"></b>' : '') + '</span>'
       + '<span class="ssb-word" data-state="' + esc(st.state) + '">' + esc(word) + '</span>'
       + '</summary>' + panel + '</details>';
@@ -1726,15 +1728,12 @@
           '<span class="u2b-gval num">' + esc(m(val)) + '</span></div>' +
         '<ul class="u2b-rows">' + list.map(function (r) {
           var prod = meta.prods[r.product_id] || {};
-          var status = r.status || (Number(r.qty) <= 0 ? 'out' : 'ok');
           return '<li class="u2b-r">' +
             '<span class="u2b-item"><b>' + esc(U.L(prod) || r.product_id) + '</b><em class="num">' + esc(prod.sku || '') + '</em></span>' +
             bGauge(r) +
             '<span class="u2b-min num"><i>' + esc(T('الحد', 'Min')) + '</i>' + esc(q(r.min_qty)) + '</span>' +
             '<span class="u2b-avg num"><i>' + esc(T('متوسط', 'Avg')) + '</i>' + esc(m(r.avg_cost)) + '</span>' +
             '<span class="u2b-cv num"><i>' + esc(T('قيمة', 'Value')) + '</i>' + esc(m(r.cost_value)) + '</span>' +
-            '<span class="u2b-st"><span class="u2l-pill is-' + (status === 'ok' ? 'ok' : status === 'low' ? 'warn' : 'bad') + '">' +
-              esc(status === 'ok' ? T('متوفر', 'In stock') : status === 'low' ? T('تحت الحد', 'Low') : T('نافد', 'Out')) + '</span></span>' +
           '</li>';
         }).join('') + '</ul>' +
       '</li>';
@@ -1743,8 +1742,7 @@
       '<div class="u2b-head"><span>' + esc(T('الصنف', 'Item')) + '</span><span>' + esc(T('الرصيد', 'On hand')) + '</span>' +
         '<span class="u2b-r2">' + esc(T('الحد الأدنى', 'Minimum')) + '</span>' +
         '<span class="u2b-r2">' + esc(T('متوسط التكلفة', 'Avg cost')) + '</span>' +
-        '<span class="u2b-r2">' + esc(T('قيمة التكلفة', 'Cost value')) + '</span>' +
-        '<span class="u2b-r2">' + esc(T('الحالة', 'Status')) + '</span></div>' +
+        '<span class="u2b-r2">' + esc(T('قيمة التكلفة', 'Cost value')) + '</span></div>' +
       '<ul class="u2b-list">' + body + '</ul>' +
     '</section>';
   }

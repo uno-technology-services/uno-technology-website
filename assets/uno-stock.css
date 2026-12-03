@@ -1,14 +1,10 @@
-/* Uno Smart Stock Bar v1: the paint for the reading in assets/uno-stock.js. Shared by the till and the
-   ERP so a bar means the same thing on every screen; loaded by both.
+/* Uno Smart Stock Bar v1: the paint for the reading in assets/uno-stock.js, loaded by the till and the
+   ERP so a bar means the same thing on every screen. Paint only - the numbers come from
+   assets/uno-stock.js and the stock path itself is untouched.
 
-   The fill is qty/max from the product's own settings and the tick is its reorder point, so two
-   products with the same quantity read differently when their thresholds differ. Nothing here invents
-   a scale: a product with no reorder point gets the hatched "unknown" track instead of a percentage. */
-   A product's stock as a level, not a number. The fill is qty/max from the product's own settings and
-   the tick is its reorder point, so two products with the same quantity read differently when their
-   thresholds differ. Nothing here invents a scale: a product with no reorder point gets the hatched
-   "unknown" track instead of a plausible-looking percentage. Paint only - the numbers come from
-   assets/uno-stock.js and the stock path itself is untouched. */
+   Three tracks, three meanings: a fill with a tick when the product has both a reorder point and a
+   shelf top; a plain state-coloured rail when it has a reorder point but no shelf top (the warning
+   stands, no percentage is claimed); a hatched empty track when it has no reorder point at all. */
 .ssb{
   display:block; position:relative; height:4px; border-radius:999px;
   background:var(--uno-surface-3); overflow:hidden;
@@ -29,12 +25,20 @@
 .ssb[data-state=low]{ --ssb-c:var(--uno-brand); }
 .ssb[data-state=crit],
 .ssb[data-state=out]{ --ssb-c:var(--uno-bad); }
+/* reorder point, no shelf top: no proportion to draw, so no fill and no tick - just the state colour,
+   which is the part the catalogue can actually support */
+.ssb.is-minonly{ background:var(--ssb-c,var(--uno-text-3)); }
+.ssb.is-minonly .ssb-fill,
+.ssb.is-minonly .ssb-tick{ display:none; }
 /* no reorder point: a hatched track says "we do not know", which is not the same as zero */
-.ssb[data-state=none]{
+.ssb[data-state=none],
+.ssb.is-none{
   background:repeating-linear-gradient(135deg, var(--uno-line-2) 0 3px, transparent 3px 6px);
 }
 .ssb[data-state=none] .ssb-fill,
-.ssb[data-state=none] .ssb-tick{ display:none; }
+.ssb[data-state=none] .ssb-tick,
+.ssb.is-none .ssb-fill,
+.ssb.is-none .ssb-tick{ display:none; }
 
 @media (prefers-reduced-motion: reduce){
   .ssb-fill{ transition:none; }
