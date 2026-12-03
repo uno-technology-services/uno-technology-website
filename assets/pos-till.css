@@ -2687,3 +2687,163 @@ html body .tile .mono.has-img::before { content: none; }
   html body .sheet .pay-grid > .pay-col > .quick { order: 4; }
   html body .sheet .pay-grid > .pay-col > .numpad { order: 9; }
 }
+
+/* ===== rail 3.0 (visual language: the category items) =====
+   Seven short Arabic words do not need seven small pictograms beside them: at 20px the glyphs read as
+   decoration, they compete with the names, and they push the rail wide for no gain in scanning speed.
+   So the rail is type-forward and the strength comes from one solid brand block that travels between
+   categories, a section label above the list, and the count as the one piece of data on the row.
+   The travelling pill, the keep-in-view pass and the edge masks from rail 2.0 are unchanged. */
+/* the rail now holds a name and a count side by side, so the column is wider than the 86px the
+   icon-and-word rail needed; the product grid gives up the difference and keeps its column count */
+@media (min-width: 1024px) { .app{ --rail-w: 132px; --p2-rail-w: 132px; } }
+@media (min-width: 1024px) and (max-width: 1279px) { .app{ --rail-w: 118px; --p2-rail-w: 118px; } }
+
+@media (min-width: 1024px) {
+  .rail{ position: relative; gap: 2px; padding: 8px 10px 12px; scroll-behavior: smooth; }
+  .rail .rail-h{
+    padding: 2px 12px 7px; margin-block-end: 6px; text-align: start;
+    font-size: 10.5px; font-weight: 800; letter-spacing: .04em;
+    color: var(--uno-text-3);
+    border-block-end: 1px solid var(--uno-line);
+  }
+  .rail .rail-ind{
+    position: absolute; inset-inline: 10px; top: 0; height: 0; z-index: 0;
+    border-radius: 12px; pointer-events: none;
+    background: var(--uno-brand);
+    box-shadow: 0 10px 18px -14px rgba(246,90,0,.85);
+    transition: transform var(--um-dur-4,320ms) var(--um-ease-arrive,cubic-bezier(.22,1,.36,1)),
+                height var(--um-dur-4,320ms) var(--um-ease-arrive,cubic-bezier(.22,1,.36,1));
+  }
+  .rail .cat{
+    position: relative; z-index: 1;
+    display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+    gap: 8px; min-height: 52px; padding: 0 12px; border-radius: 12px;
+    border: 0; background: transparent; color: var(--uno-text-2);
+    transition: color var(--um-dur-2,160ms) var(--uno-ease,ease),
+                background-color var(--um-dur-2,160ms) var(--uno-ease,ease);
+  }
+  .rail .cat:hover{ background: var(--uno-surface-2); color: var(--uno-text); }
+  .rail .cat:active{ transform: none; }           /* the pill carries the press, not the button */
+  .rail .cat.is-active,
+  .rail .cat.is-active:hover{
+    background: transparent; border-color: transparent; box-shadow: none; color: #fff;
+  }
+  .rail .cat.is-active::before{ display: none; }  /* the travelling block replaces the accent bar */
+  .rail .cat .cat-tx{
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.15;
+  }
+  .rail .cat.is-active .cat-tx{ font-weight: 750; }
+  .rail .cat .cat-count{
+    flex: 0 0 auto; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 7px;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums;
+    background: var(--uno-surface-2); color: var(--uno-text-3);
+    transition: background-color var(--um-dur-2,160ms) var(--uno-ease,ease),
+                color var(--um-dur-2,160ms) var(--uno-ease,ease);
+  }
+  .rail .cat.is-active .cat-count{ background: rgba(255,255,255,.22); color: #fff; }
+
+  /* the rail scrolls on short screens; a soft edge says there is more, and only when there is */
+  .rail:not(.has-back){ -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 14px), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 14px), transparent 100%); }
+  .rail:not(.has-more){ -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 100%); }
+  .rail.has-back.has-more,
+  .rail:not(.has-back):not(.has-more){ -webkit-mask-image: none; mask-image: none; }
+}
+
+/* phone and tablet: the strip. Each chip carries the name and the count; the active one is the single
+   solid brand mark on the screen, findable at a glance while scanning. */
+@media (max-width: 1023px) {
+  /* no scroll snapping on this strip: it fights "keep the active chip in view", and a cashier
+     half-way through the list should not be pulled back to a snap point */
+  .rail{ scroll-behavior: smooth; gap: 6px; }
+  .rail .rail-h{ display: none; }
+  .rail .rail-ind{ display: none; }
+  .rail .cat{
+    display: inline-flex; flex-direction: row; align-items: center; gap: 8px;
+    min-height: 46px; height: 46px; padding-inline: 14px; border-radius: 12px;
+    background: var(--uno-surface-2); border: 1px solid var(--uno-line);
+    color: var(--uno-text-2); scroll-margin-inline: 10px;
+    transition: background-color var(--um-dur-2,160ms) var(--uno-ease,ease),
+                color var(--um-dur-2,160ms) var(--uno-ease,ease),
+                border-color var(--um-dur-2,160ms) var(--uno-ease,ease);
+  }
+  .rail .cat .cat-tx{ font-size: 13px; font-weight: 700; letter-spacing: -.012em; }
+  .rail .cat .cat-count{
+    position: static; margin-inline-start: 0;
+    min-width: 20px; height: 18px; padding: 0 5px; border-radius: 6px;
+    display: grid; place-items: center; font-size: 10.5px; font-weight: 800;
+    background: var(--uno-surface-3); color: var(--uno-text-3); border: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .rail .cat.is-active{
+    background: var(--uno-brand); color: #fff; border-color: transparent;
+    box-shadow: 0 8px 16px -10px rgba(246,90,0,.85);
+  }
+  .rail .cat.is-active .cat-count{ background: rgba(255,255,255,.22); color: #fff; }
+  .rail .cat.is-active::before{ display: none; }
+  .rail:not(.has-back){ -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%); }
+  .rail:not(.has-more){ -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 100%); }
+  .rail.has-back.has-more,
+  .rail:not(.has-back):not(.has-more){ -webkit-mask-image: none; mask-image: none; }
+}
+
+/* the count is data, not a label: it takes the second ink in both themes and never the darkest one,
+   which the older rail rules had pinned to a fixed ink and which vanished on the dark rail */
+html body .rail .cat .cat-count{
+  color: var(--uno-text-2) !important;
+  -webkit-text-fill-color: var(--uno-text-2) !important;
+}
+html body .rail .cat.is-active .cat-count{
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+html body .app .rail .cat.is-active{ color: #fff !important; }
+
+@media (prefers-reduced-motion: reduce){
+  .rail{ scroll-behavior: auto; }
+  .rail .rail-ind{ transition: none; }
+}
+
+/* ===== sheet exit (motion screen 5) =====
+   leaving is quicker than arriving, and the panel settles out in place: a close must not read as
+   an undo of the open. Paired with SHEET_EXIT_MS in pos.js. Kept out of the embedded pos.css layer
+   so that layer stays byte-identical to its source file (tests/till-css.test.js checks that). */
+.sheet.is-closing {
+  opacity: 0;
+  transform: translateX(calc(var(--sheet-out, 24px) * .6));
+  pointer-events: none;
+  transition: opacity var(--um-dur-2) linear, transform var(--um-dur-2) var(--um-ease-leave);
+}
+.sheet.is-center.is-closing { transform: scale(.985); }
+
+/* ===== toast paint (motion screen 6) =====
+   the stack is rendered by assets/uno-motion.js into this same host, so the behaviour (three on
+   screen, action toasts kept, the leaving beat) is shared and only the paint lives here. Kept out of
+   the embedded pos.css layer so that layer stays byte-identical to its source (till-css checks it). */
+#toasts .um-toast {
+  width: 100%; min-height: 44px; padding: 8px 10px 8px 14px;
+  border-radius: var(--uno-radius);
+  background: var(--uno-surface-3); border: 1px solid var(--uno-line); color: var(--uno-text);
+  font-size: 13px; box-shadow: var(--uno-shadow-sheet);
+}
+#toasts .um-toast[data-tone=ok] { background: var(--uno-ok-soft); border-color: rgba(22, 163, 74, .35); color: var(--uno-ok-text); }
+#toasts .um-toast[data-tone=bad] { background: var(--uno-bad-soft); border-color: rgba(229, 72, 77, .35); color: var(--uno-bad-text); }
+#toasts .um-toast svg { flex: 0 0 auto; }
+#toasts .um-toast button {
+  margin-inline-start: auto; height: 30px; padding-inline: 10px; border-radius: 8px;
+  background: rgba(255, 255, 255, .08); color: inherit; font-size: 12px; font-weight: 700;
+  text-decoration: none; min-height: 30px;
+}
+
+
+/* the stock bar's paint lives in assets/uno-stock.css, which the till and the ERP both load. Only the
+   till's own sizing stays here: the tile is a centred flex column, so a block child would collapse to
+   zero width and the bar has to take the tile's width explicitly. */
+.tile .t-ssb{ align-self:stretch; width:100%; margin-top:6px; }
+

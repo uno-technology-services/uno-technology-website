@@ -17,16 +17,20 @@
 <link rel="stylesheet" href="assets/uno-type.css?v=1">
 <link rel="stylesheet" href="assets/uno-type2.css?v=1">
 <link rel="stylesheet" href="assets/uno-stage-fix.css?v=1">
+<link rel="stylesheet" href="assets/uno-motion.css?v=1">
 </head>
 <body style="margin:0">
 <div class="ucrm" id="crm"></div>
 <script src="assets/auth2-auth.js?v=1"></script>
+<script src="assets/uno-motion.js?v=1"></script>
 <script>
 (function () {
   var C = {"file": "erp2-contacts.html", "navk": "contacts", "title": ["جهات الاتصال", "Contacts"], "crumb": ["المبيعات ← جهات الاتصال", "Sales > Contacts"], "search": ["ابحث بالاسم أو الشركة…", "Search by name or company…"], "newb": ["جهة اتصال جديدة", "New contact"], "kpis": [["إجمالي الجهات", "All contacts"], ["عملاء", "Customers"], ["عملاء محتملون", "Leads"], ["بدون متابعة", "No follow-up"]], "cols": [["الاسم", "Name"], ["الشركة", "Company"], ["الحالة", "Status"], ["آخر تواصل", "Last contact"], ["المسؤول", "Owner"], ["الهاتف", "Phone"]], "rows": [[["جهة تجريبية 1", "Demo contact 1"], ["شركة تجريبية 1", "Demo company 1"], {"p": "ok", "t": ["عميل", "Customer"]}, ["منذ يومين", "2 days ago"], ["موظف تجريبي 1", "Demo staff 1"], {"n": "0000 000 0000"}], [["جهة تجريبية 2", "Demo contact 2"], ["شركة تجريبية 2", "Demo company 2"], {"p": "info", "t": ["محتمل", "Lead"]}, ["منذ أسبوع", "1 week ago"], ["موظف تجريبي 1", "Demo staff 1"], {"n": "0000 000 0000"}], [["جهة تجريبية 3", "Demo contact 3"], ["شركة تجريبية 1", "Demo company 1"], {"p": "warn", "t": ["بدون متابعة", "No follow-up"]}, ["منذ شهر", "1 month ago"], ["موظف تجريبي 2", "Demo staff 2"], {"n": "0000 000 0000"}]], "empty": ["لا توجد جهات اتصال", "No contacts yet"], "emptyS": ["هتظهر جهات الاتصال هنا لما النظام يوفّر بيانات العملاء.", "Contacts appear here once the system provides customer data."], "act": [["إضافة ملاحظة", "Add note"], ["جدولة متابعة", "Schedule follow-up"]], "kk": ["ok", "info", "warn"]}, NAV = [["crm", "العملاء والفرص", "Customers & deals", "erp2-crm.html", "crm"], ["contacts", "جهات الاتصال", "Contacts", "erp2-contacts.html", "crm"], ["tasks", "المهام", "Tasks", "erp2-tasks.html", "acc"], ["calendar", "التقويم", "Calendar", "erp2-calendar.html", "quote"], ["timeline", "سجل النشاط", "Activity timeline", "erp2-timeline.html", "crm"], ["complaints", "الشكاوى", "Complaints", "erp2-complaints.html", "compl"], ["sla", "التعيين والمهل", "Assignment and SLA", "erp2-sla.html", "compl"], ["escalations", "التصعيد", "Escalations", "erp2-escalations.html", "compl"], ["templates", "قوالب الردود", "Reply templates", "erp2-templates.html", "compl"], ["analytics", "تحليلات الشكاوى", "Complaint analytics", "erp2-analytics.html", "compl"], ["quotes", "عروض الأسعار", "Quotes", "erp2-quotes.html", "quote"], ["contracts", "العقود", "Contracts", "erp2-contracts.html", "quote"], null, ["accounts", "نظرة على الحسابات", "Accounts overview", "erp2-accounts.html", "acc"], ["products", "المنتجات", "Products", "erp2-products.html", "inv"], ["stock", "حركات المخزون", "Stock moves", "erp2-stock.html", "inv"], ["suppliers", "الموردون", "Suppliers", "erp2-suppliers.html", "purch"], ["payments", "المدفوعات", "Payments", "erp2-payments.html", "acc"], ["expenses", "المصروفات", "Expenses", "erp2-expenses.html", "acc"], ["fiscal", "الحسابات", "Accounting", "erp2-fiscal.html", "acc"]];
   var T = { ar: { brand:'أونو للخدمات التكنولوجية', brandSub:'النظام', navSales:'المبيعات', navFin:'المالية والمخزون', demoTag:'بيانات تجريبية', allStatus:'كل الحالات', note:'الأزرار هنا للعرض فقط ولا تنفّذ شيئًا في هذا النموذج.', drawer:'التفاصيل' },
             en: { brand:'Uno Technology Services', brandSub:'System', navSales:'Sales', navFin:'Finance and stock', demoTag:'DEMO data', allStatus:'All statuses', note:'These buttons are for display only and do nothing in this prototype.', drawer:'Details' } };
   var demo = new URLSearchParams(location.search).get('demo') === '1';
+  /* the list arrives once; every later render is a state change and must not replay the entrance */
+  var firstPaint = true;
   var lang = function () { return document.documentElement.lang === 'en' ? 'en' : 'ar'; };
   var L = function (a) { return a[lang() === 'en' ? 1 : 0]; };
   var t = function (k) { return T[lang()][k]; };
@@ -63,7 +67,8 @@
     }));
     var kp = C.kpis.map(function (k, i) { return '<div class="u-kpi"><span>' + esc(L(k)) + '</span><b>' + esc(kv[i]) + '</b><i>—</i></div>'; }).join('');
     var tr = demo ? rows.map(function (x, i) {
-      return '<tr data-i="' + i + '"' + (i === sel ? ' class="is-sel"' : '') + ' tabindex="0">' + x.map(function (c) { return '<td>' + cell(c) + '</td>'; }).join('') + '</tr>';
+      var cls = (i === sel ? 'is-sel ' : '') + (firstPaint ? 'um-reveal' : '');
+      return '<tr data-i="' + i + '" class="' + cls.trim() + '"' + (firstPaint ? ' style="--um-i:' + i + '"' : '') + ' tabindex="0">' + x.map(function (c) { return '<td>' + cell(c) + '</td>'; }).join('') + '</tr>';
     }).join('') : '';
     var dr = demo ? '<aside class="u-drawer"><h3>' + esc(t('drawer')) + '</h3><dl class="u-kv">' +
       C.cols.map(function (c, i) { return '<dt>' + esc(L(c)) + '</dt><dd>' + cell(r[i]) + '</dd>'; }).join('') +
@@ -106,6 +111,11 @@
       var go = function () { sel = Number(el.getAttribute('data-i')); render(); };
       el.onclick = go; el.onkeydown = function (e) { if (e.key === 'Enter') go(); };
     });
+    /* one entrance for the first paint only: rows rise in a short stagger, then the table is still */
+    if (firstPaint) {
+      firstPaint = false;
+      if (window.UnoMotion && UnoMotion.reveal) UnoMotion.reveal(root);
+    }
   }
   document.addEventListener('uno-lang', render);
   render();

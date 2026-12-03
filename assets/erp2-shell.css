@@ -1584,7 +1584,7 @@ html .uerp .u2b-chip.is-flag.is-on{ background:var(--bad-ink); color:#fff }
 
 html .uerp .u2b-wrap{ background:var(--surface); border:1px solid var(--line); border-radius:var(--u2-r-card); box-shadow:var(--u2-s1); overflow:hidden }
 html .uerp .u2b-head{
-  display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) 80px 100px 110px 90px; gap:12px; align-items:center;
+  display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1.15fr) 80px 100px 110px; gap:12px; align-items:center;
   padding:0 16px; height:38px; background:var(--surface-2); border-bottom:1px solid var(--line);
   font-size:12px; font-weight:800; color:var(--ink-3);
 }
@@ -1602,7 +1602,7 @@ html .uerp .u2b-glow{ color:var(--bad-ink); background:var(--bad-soft); padding:
 html .uerp .u2b-gval{ font-size:12px; font-weight:800; color:var(--ink-2) }
 html .uerp .u2b-rows{ list-style:none; margin:0; padding:0 }
 html .uerp .u2b-r{
-  display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) 80px 100px 110px 90px; gap:12px; align-items:center;
+  display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1.15fr) 80px 100px 110px; gap:12px; align-items:center;
   padding:9px 16px; min-height:52px; border-bottom:1px solid var(--line);
 }
 html .uerp .u2b-r:last-child{ border-bottom:0 }
@@ -1617,6 +1617,23 @@ html .uerp .u2b-track{ position:relative; flex:1 1 auto; height:6px; border-radi
 html .uerp .u2b-track i{ display:block; height:100%; border-radius:99px; background:linear-gradient(135deg,#2E9E6B,#4CC38A) }
 html .uerp .u2b-track i.is-low{ background:linear-gradient(135deg,#E0A100,#F0B62A) }
 html .uerp .u2b-track i.is-out{ background:linear-gradient(135deg,#C4341F,#E4573A) }
+/* the four readings of the Smart Stock Bar, plus the states the old three-colour bar never had */
+html .uerp .u2b-track i.is-watch{ background:linear-gradient(135deg,#D9A400,#F0C24A) }
+html .uerp .u2b-track i.is-crit{ background:linear-gradient(135deg,#C4341F,#E4573A) }
+html .uerp .u2b-track.is-none{ background:repeating-linear-gradient(135deg,var(--line-2) 0 3px,transparent 3px 6px) }
+/* reorder point set, shelf top missing: the state colour stands on the rail, and no fill claims a
+   percentage the catalogue cannot support */
+html .uerp .u2b-track.is-minonly{ background:var(--line-2) }
+html .uerp .u2b-track.is-minonly i{ width:100% !important; opacity:.34 }
+html .uerp .u2b-qty.is-watch{ color:#8A6400 }
+html .uerp .u2b-qty.is-crit{ color:var(--bad-ink) }
+html .uerp .u2b-qty.is-none{ color:var(--ink-3) }
+html .uerp .u2b-gd{ display:block }
+html .uerp .u2b-gd > summary{ display:flex; align-items:center; gap:10px; min-width:0; list-style:none; cursor:pointer; border-radius:8px }
+html .uerp .u2b-gd > summary::-webkit-details-marker{ display:none }
+html .uerp .u2b-gd > summary:focus-visible{ outline:2px solid var(--brand); outline-offset:2px }
+html .uerp .u2b-gd[open]{ margin-block-end:4px }
+html .uerp .u2b-gd .ssb-panel{ margin-top:8px }
 html .uerp .u2b-track b{ position:absolute; top:-2px; bottom:-2px; width:2px; background:var(--ink-3); opacity:.55 }
 html .uerp .u2b-min, html .uerp .u2b-avg, html .uerp .u2b-cv{ text-align:end; font-size:12.5px; font-weight:700; color:var(--ink-2) }
 html .uerp .u2b-min i, html .uerp .u2b-avg i, html .uerp .u2b-cv i{ display:none; font-style:normal }
@@ -1627,7 +1644,7 @@ html .uerp .u2b-st .u2l-pill{ font-size:12px }
   html .uerp .u2b-strip{ grid-template-columns:1fr 1fr }
   html .uerp .u2b-cell:nth-child(2){ border-inline-end:0 }
   html .uerp .u2b-cell:nth-child(3), html .uerp .u2b-cell:nth-child(4){ border-top:1px solid var(--line) }
-  html .uerp .u2b-head, html .uerp .u2b-r{ grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 100px 84px }
+  html .uerp .u2b-head, html .uerp .u2b-r{ grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 100px }
   html .uerp .u2b-min, html .uerp .u2b-avg, html .uerp .u2b-head .u2b-r2:nth-child(3), html .uerp .u2b-head .u2b-r2:nth-child(4){ display:none }
 }
 @media (max-width:600px){
@@ -1644,7 +1661,7 @@ html .uerp .u2b-st .u2l-pill{ font-size:12px }
   html .uerp .u2b-ghead .grow{ display:none }
   html .uerp .u2b-gval{ margin-inline-start:auto }
   html .uerp .u2b-r{
-    grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"item st" "g g" "cv cv"; row-gap:8px; padding:11px 14px;
+    grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"item item" "g g" "cv cv"; row-gap:8px; padding:11px 14px;
   }
   html .uerp .u2b-item{ grid-area:item }
   html .uerp .u2b-g{ grid-area:g }
@@ -2007,3 +2024,7 @@ html .uerp .u2ch-empty p{ margin:0; font-size:13px; font-weight:700 }
 @media (max-width:600px){
   html .uerp .topbar .icon-btn[data-act="toggle-lang"]{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
 }
+
+/* ledger: the balance a movement left, read against the product's own limits (assets/uno-stock.js) */
+html .uerp .u2l-bal .u2l-ssb{ display:block; width:56px; margin-top:4px; margin-inline-start:auto }
+@media (max-width:600px){ html .uerp .u2l-bal .u2l-ssb{ margin-inline:auto } }

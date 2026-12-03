@@ -644,7 +644,6 @@ function ico(name, size) {
   return `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 }
-const CAT_ICON = { all: 'grid', drinks: 'cup', dairy: 'bottle', bakery: 'bread', snacks: 'snack', grocery: 'bag', household: 'spray' };
 
 /* ------------------------------------------------------------ 9. Rendering */
 function renderAll() {
@@ -687,17 +686,75 @@ function renderTopbar() {
   el('searchInput').placeholder = T('ابحث بالاسم أو امسح باركود…', 'Search by name or scan a barcode…');
 }
 
+let railIndY = null;   /* where the active pill sat on the last render, so it can travel rather than jump */
+
 function renderRail() {
   const rail = el('rail');
-  rail.innerHTML = DEMO_CATEGORIES.map((c) => {
+  rail.innerHTML = `<div class="rail-h" aria-hidden="true">${T('الفئات', 'Categories')}</div>`
+    + DEMO_CATEGORIES.map((c) => {
     const count = c.id === 'all' ? state.products.length : state.products.filter((p) => p.cat === c.id).length;
     return `<button class="cat${state.category === c.id ? ' is-active' : ''}" data-act="cat" data-id="${c.id}"
       aria-pressed="${state.category === c.id}">
-      <span class="cat-count num">${count}</span>
-      <span class="cat-ico" aria-hidden="true">${ico(CAT_ICON[c.id] || 'grid', 20)}</span>
-      <span>${esc(c[LANG])}</span>
+      <span class="cat-tx">${esc(c[LANG])}</span>
+      <span class="cat-count num" aria-label="${count}">${count}</span>
     </button>`;
-  }).join('');
+  }).join('') + '<i class="rail-ind" aria-hidden="true"></i>';
+  placeRailIndicator();
+  railKeepActiveInView();
+  railScrollCue();
+}
+
+/* the active category is the cashier's place in the list: it stays inside the visible strip, whether
+   that is a vertical rail on a short screen or the horizontal strip on a phone */
+function railKeepActiveInView() {
+  const rail = el('rail');
+  const active = rail && rail.querySelector('.cat.is-active');
+  if (!rail || !active) return;
+  /* scrollIntoView lets the browser do the RTL arithmetic: in a right-to-left strip scrollLeft runs
+     the other way, and computing the delta by hand put the active chip half off the edge. */
+  /* inline:center, not nearest - a half-visible chip counts as visible to 'nearest', which left the
+     active category cut off at the strip's edge */
+  try { active.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' }); }
+  catch (e) { active.scrollIntoView(false); }
+}
+
+/* One pill travels between categories instead of each one lighting up on its own: the rail reads as a
+   position in a list, which is what a cashier is doing when they switch category mid-sale. */
+function placeRailIndicator() {
+  const rail = el('rail');
+  const ind = rail && rail.querySelector('.rail-ind');
+  const active = rail && rail.querySelector('.cat.is-active');
+  if (!ind || !active) return;
+  /* the pill only exists on the vertical rail; below 1024 the strip marks itself with a solid chip */
+  if (getComputedStyle(rail).flexDirection === 'row') { railIndY = null; return; }
+  const y = active.offsetTop, h = active.offsetHeight;
+  const moved = railIndY !== null && Math.abs(railIndY - y) > 0.5;
+  ind.style.height = h + 'px';
+  if (moved) {
+    ind.style.transition = 'none';
+    ind.style.transform = 'translateY(' + railIndY + 'px)';
+    void ind.offsetHeight;                 /* commit the old position before travelling from it */
+    ind.style.transition = '';
+  }
+  ind.style.transform = 'translateY(' + y + 'px)';
+  railIndY = y;
+}
+
+/* the rail scrolls on short screens: say so at the edge that still has content, and keep the active
+   category in view when the selection changes from elsewhere (a scan, a deep link) */
+function railScrollCue() {
+  const rail = el('rail');
+  if (!rail) return;
+  const row = getComputedStyle(rail).flexDirection === 'row';
+  const more = row
+    ? rail.scrollWidth - rail.clientWidth - Math.abs(rail.scrollLeft)
+    : rail.scrollHeight - rail.clientHeight - Math.abs(rail.scrollTop);
+  rail.classList.toggle('has-more', more > 4);
+  rail.classList.toggle('has-back', (row ? rail.scrollLeft : rail.scrollTop) > 4);
+  if (!rail.dataset.cue) {
+    rail.dataset.cue = '1';
+    rail.addEventListener('scroll', railScrollCue, { passive: true });
+  }
 }
 
 function visibleProducts() {
@@ -733,13 +790,20 @@ function renderGrid() {
   }
   grid.innerHTML = list.map((p) => {
     const inCart = state.cart.lines.filter((l) => l.productId === p.id).reduce((s, l) => s + l.qty, 0);
-    const low = p.weighted ? p.stock <= 5000 : p.stock <= 10;
+    /* the tile used to call anything under 10 units "low" whatever the item was. The reorder point is
+       the product's own number, so the reading is the product's too; weighted stock is carried in
+       thousandths, so its reorder point is scaled to match before comparing. */
+    const minQ = p.weighted ? (Number(p.min) || 0) * 1000 : (Number(p.min) || 0);
+    const maxQ = p.weighted ? (Number(p.max) || 0) * 1000 : (Number(p.max) || 0);
+    const si = window.UnoStock ? UnoStock.of(p.stock, minQ, maxQ) : null;
+    const low = si ? (si.state === 'low' || si.state === 'crit' || si.state === 'out') : false;
     return `<button class="tile${p.stock <= 0 ? ' is-oos' : ''}${inCart ? ' is-selected' : ''}"
       data-act="add" data-id="${p.id}" aria-label="${esc(p[LANG])} ${money(p.price)} ${cur()}">
       <span class="mono" aria-hidden="true">${esc(p.mono)}</span>
       <span class="t-name">${esc(p[LANG])}</span>
       <span class="t-foot"><span class="t-price">${money(p.price)}</span><i class="t-cur">${cur()}</i></span>
       <span class="t-stock${low ? ' is-low' : ''}">${p.weighted ? T('متاح ', 'Stock ') + nf(p.stock / 1000, 3) + ' ' + (LANG === 'ar' ? p.unitAr : p.unitEn) : T('متاح ', 'Stock ') + p.stock}</span>
+      ${si ? UnoStock.bar(p.stock, minQ, maxQ, 't-ssb') : ''}
       ${inCart && !p.weighted ? `<span class="t-step" aria-label="${T('الكمية', 'Quantity')}"><span class="t-sb" role="button" tabindex="0" data-act="tile-dec" data-id="${p.id}" aria-label="${T('نقص', 'Less')}">&minus;</span><b class="num">${inCart}</b><span class="t-sb" role="button" tabindex="0" data-act="tile-inc" data-id="${p.id}" aria-label="${T('زيادة', 'More')}">+</span></span>` : ''}
       ${inCart ? `<span class="t-badge num">${p.weighted ? nf(inCart / 1000, 3) : inCart}</span>` : ''}
       ${p.weighted ? `<span class="t-flag is-w">${ico('scale', 14)}</span>` : ''}
@@ -880,6 +944,7 @@ function addProduct(id, qty, opts) {
   buzz(12);
   renderCart(); renderGrid(); renderDock();
   flashTile(id);
+  flashLine(state.selected);   /* motion layer: the cart line the item landed in flashes once */
   announce(`${T('أضيف', 'Added')} ${p[LANG]}${line ? ', ' + T('الإجمالي', 'total') + ' ' + money(cartTotals().total) : ''}`);
   if (o.silent !== true) toast(`${p[LANG]} · ${money(amt)} ${cur()}`, 'ok', 1200);
 }
@@ -889,6 +954,15 @@ function flashTile(id) {
   if (!tile) return;
   tile.animate([{ transform: 'scale(1)' }, { transform: 'scale(.96)' }, { transform: 'scale(1)' }],
     { duration: 180, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+
+/* motion layer (docs/motion/README.md): one flash on the line that changed. Presentation only -
+   no state, no totals, no stock. Falls back to a plain WAAPI flash when the library is not loaded. */
+function flashLine(id) {
+  const row = document.querySelector('#cartLines .line[data-id="' + id + '"]');
+  if (!row) return;
+  if (window.UnoMotion) UnoMotion.flash(row);
+  else row.animate([{ background: 'rgba(246,90,0,.16)' }, { background: 'transparent' }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' });
 }
 
 function changeQty(lineId, d) {
@@ -904,6 +978,7 @@ function changeQty(lineId, d) {
   }
   line.qty = next;
   renderCart(); renderGrid(); renderDock();
+  flashLine(line.id);          /* motion layer: a quantity change reads as a change, not a re-render */
 }
 
 function removeLine(lineId, silent) {
@@ -981,28 +1056,27 @@ function restoreCart() {
 /* ----------------------------------------------------------- 11. Toasts */
 function toast(msg, kind, ms, action) {
   const host = el('toasts');
-  /* keep the stack short: at most three visible. A new toast past the cap retires the oldest one
-     that carries no action button, so an undo the cashier may still need is never pulled away. */
-  const MAX_TOASTS = 3;
-  const shown = Array.from(host.children);
-  if (shown.length >= MAX_TOASTS) {
-    const old = shown.find((n) => !n.querySelector('.t-act'));
-    if (old) old.remove();
+  if (!(window.UnoMotion && UnoMotion.toast)) {
+    /* the runtime ships with the page; if it ever fails to load the message still has to land */
+    const n = document.createElement('div');
+    n.className = 'toast' + (kind ? ' is-' + kind : '');
+    n.textContent = msg;
+    host.appendChild(n);
+    setTimeout(() => n.remove(), ms || 3000);
+    return;
   }
-  const node = document.createElement('div');
-  node.className = 'toast' + (kind ? ' is-' + kind : '');
-  node.innerHTML = `<span class="t-ico" aria-hidden="true">${kind === 'ok' ? ico('check', 16) : kind === 'bad' ? ico('alert', 16) : ico('info', 16)}</span>
-    <span>${esc(msg)}</span>`;
-  if (action) {
-    const b = document.createElement('button');
-    b.className = 't-act';
-    b.textContent = action.label;
-    b.onclick = () => { action.fn(); node.remove(); };
-    node.appendChild(b);
-  }
-  host.appendChild(node);
-  const life = ms || (kind === 'bad' ? 4200 : 2400);
-  setTimeout(() => { node.style.opacity = '0'; node.style.transition = 'opacity 160ms linear'; setTimeout(() => node.remove(), 200); }, life);
+  /* Behaviour lives in the shared layer (assets/uno-motion.js): three on screen, action toasts never
+     auto-retired, the leaving beat. The till keeps its own host, so its placement rules still apply,
+     and its own paint in pos-till.css. Lives: 2400ms plain, 4200ms for a failure. */
+  const opts = {
+    text: msg,
+    tone: kind === 'ok' ? 'ok' : kind === 'bad' ? 'bad' : null,
+    icon: true,
+    mount: host,
+    timeout: ms || (kind === 'bad' ? 4200 : 2400)
+  };
+  if (action) { opts.action = action.fn; opts.label = action.label; }
+  return UnoMotion.toast(opts);
 }
 
 function announce(text) {
@@ -1019,8 +1093,19 @@ function buzz(ms) {
 /* ------------------------------------------------------ 12. Sheet system */
 const SHEETS = {};   // registered by part 3
 
+/* the sheet system keeps one memory of where the open came from, so closing puts the
+   cursor back on the control that opened it instead of dropping focus on the page */
+let sheetSeq = 0, sheetReturnFocus = null;
+const SHEET_EXIT_MS = 180;   /* mirrors the leaving duration in pos-till.css */
+
+function canAnimateSheets() {
+  if (window.UnoMotion && UnoMotion.reduced) return !UnoMotion.reduced();
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 function openSheet(name, opts) {
   if (name === 'held' && !CFG.demo) loadHolds().then(() => { if (state.ui.sheet === 'held') refreshSheet(); });
+  if (!state.ui.sheet && document.activeElement && document.activeElement.focus) sheetReturnFocus = document.activeElement;
   state.ui.sheet = name;
   state.ui.sheetOpts = opts || {};
   mountSheet();
@@ -1032,10 +1117,44 @@ function openSheet(name, opts) {
 
 function closeSheet() {
   if (state.ui.sheet === 'receipt') state.ui.reprintN = 0;
+  const host = el('sheetHost');
+  const sheet = host.querySelector('.sheet');
+  const seq = ++sheetSeq;
+  const back = sheetReturnFocus;
   state.ui.sheet = null;
   state.ui.sheetOpts = null;
   el('scrim').classList.remove('is-open');
-  el('sheetHost').innerHTML = '';
+  if (sheet && canAnimateSheets()) {
+    /* leaving is quicker than arriving, and the panel settles out in place: a close
+       must not read as an undo of the open */
+    sheet.classList.remove('is-open');
+    sheet.classList.add('is-closing');
+    setTimeout(() => { if (seq === sheetSeq && !state.ui.sheet) host.innerHTML = ''; }, SHEET_EXIT_MS);
+  } else {
+    host.innerHTML = '';
+  }
+  if (back && back.isConnected && document.activeElement !== back) {
+    try { back.focus({ preventScroll: true }); } catch (e) {}
+  }
+}
+
+/* ------------------------------------------------ 12b. Hold to confirm
+   A destructive control that one tap can commit gets a press-and-hold instead.
+   The action still lives in onAction, so a browser without the motion runtime
+   keeps the plain click: the guard below only bites when the hold was armed. */
+const HOLD_ACTIONS = {
+  'shift-close': () => closeShift()
+};
+function armHold(node) {
+  if (!node || !window.UnoMotion || !UnoMotion.hold) return;
+  const key = node.dataset.hold;
+  node.dataset.umHold = '1';
+  UnoMotion.hold(node, () => { const fn = HOLD_ACTIONS[key]; if (fn) fn(); }, {
+    ms: 900,
+    hint: T('استمر بالضغط…', 'Keep holding…'),
+    idle: T('اضغط مطولاً للتأكيد', 'Hold to confirm'),
+    done: T('تم', 'Done')
+  });
 }
 
 function mountSheet() {
@@ -1045,6 +1164,7 @@ function mountSheet() {
   if (!def) return;
   const view = def(state.ui.sheetOpts || {});
   if (!view) { closeSheet(); return; }
+  sheetSeq++;
   el('sheetHost').innerHTML = `<section class="sheet${view.center ? ' is-center' : ''}${view.width ? '' : ''}" role="dialog" aria-modal="true"
       aria-labelledby="sheetTitle" ${view.width ? `style="width:min(${view.width}px,100vw)"` : ''}>
     <header class="sheet-head">
@@ -1058,6 +1178,8 @@ function mountSheet() {
     const s = el('sheetHost').querySelector('.sheet');
     if (s) s.classList.add('is-open');
   });
+  const holdNodes = el('sheetHost').querySelectorAll('[data-hold]');
+  for (let i = 0; i < holdNodes.length; i++) armHold(holdNodes[i]);
   if (view.onMount) view.onMount(el('sheetHost'));
 }
 
@@ -1220,13 +1342,24 @@ function handleScan(raw) {
     if (weight && prod.weighted) addProduct(prod.id, weight, { silent: true, exact: true });
     else addProduct(prod.id, undefined, { silent: true });
     const after = state.cart.lines.reduce((a, l) => a + l.qty, 0);
-    if (after !== before) { scanBar(prod); buzz(10); }
+    if (after !== before) {
+      scanBar(prod);
+      buzz(10);
+      /* the scan bar is the receipt for the scan: one sweep when the line moves */
+      const sb = document.getElementById('scanBar');
+      if (sb && window.UnoMotion) UnoMotion.flash(sb);
+    }
     if (state.ui.sheet === 'scan') refreshSheet();
   } else {
     buzz([18, 40, 18]);
     state.ui.scanMiss = code;
     if (state.ui.sheet !== 'scan') openSheet('scan');
     else refreshSheet();
+    /* a miss is the moment the cashier looks up: one sweep on the card that explains it */
+    requestAnimationFrame(() => {
+      const m = document.getElementById('scanMiss');
+      if (m && window.UnoMotion) UnoMotion.flash(m);
+    });
   }
 }
 
@@ -1341,6 +1474,8 @@ function openPayment() {
   state.ui.payError = null;
   state.ui.printReceipt = autoPrintOn();
   state.ui.sendWhatsapp = false;
+  state.ui.payShownChange = undefined;   /* a fresh sheet must not beat on open */
+  state.ui.payWasShort = undefined;
   openSheet('pay');
 }
 
@@ -1383,6 +1518,16 @@ SHEETS.pay = function () {
   const confirmLabel = creditNow
     ? `${T('آجل الباقي', 'Credit the rest')} ${money(s.remaining)}`
     : `${T('تأكيد ودفع', 'Confirm & pay')}`;
+
+  /* The change figure is the one number the cashier watches while typing a tender.
+     When it moves, it says so with one small settle; a flip from "still short" to
+     "enough" gets the same beat. Nothing else on this sheet animates. */
+  const shownChange = short ? s.remaining : s.change;
+  const flip = state.ui.payWasShort !== undefined && state.ui.payWasShort !== short;
+  const moved = state.ui.payShownChange !== undefined && state.ui.payShownChange !== shownChange;
+  const beat = (moved || flip) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? ' um-pop' : '';
+  state.ui.payShownChange = shownChange;
+  state.ui.payWasShort = short;
 
   const NOTES = [500, 1000, 2000, 5000, 10000, 20000];
   const roundUp = Math.ceil(t.total / 500) * 500;
@@ -1430,7 +1575,7 @@ SHEETS.pay = function () {
         </div>
         <div class="change-box${short ? ' is-short' : ''}">
           <span class="lbl">${short ? T('المتبقي', 'Remaining') : T('الباقي للعميل', 'Change due')}</span>
-          <span class="val">${money(short ? s.remaining : s.change)}</span>
+          <span class="val${beat}">${money(short ? s.remaining : s.change)}</span>
         </div>
         ${s.rows.length ? `<div class="splits">
           ${s.rows.map((r, i) => `<div class="split-row">
@@ -1533,7 +1678,9 @@ async function commitSale0(forceCredit) {
     note: state.cart.note || null
   };
   const btn = el('confirmPay');
-  if (btn) { btn.disabled = true; btn.textContent = T('جارٍ الحفظ…', 'Saving…'); }
+  /* motion layer: the pay button shows a spinner while the sale posts, so a slow connection reads as
+     "working", never as "nothing happened". The button is already disabled against double submit. */
+  if (btn) { btn.disabled = true; btn.textContent = T('جارٍ الحفظ…', 'Saving…'); btn.classList.add('um-busy'); }
   try {
     const res = await RPC.call('pos_sale', payload);
     const inv = res.invoice;
@@ -1557,6 +1704,7 @@ async function commitSale0(forceCredit) {
       if (okM) { state.cart.managerToken = state.ui.lastManagerToken || null; openSheet('pay'); return commitSale0(forceCredit); }
     }
     state.ui.payError = LANG === 'ar' ? (e.ar || e.message) : (e.en || e.message);
+    if (btn) btn.classList.remove('um-busy');
     refreshSheet();
     toast(state.ui.payError, 'bad');
   }
@@ -1579,6 +1727,9 @@ function showSuccess(inv) {
     </div>
   </div>`;
   overlay.classList.add('is-open');
+  /* motion layer: one 240ms beat on the paid card, so the eye lands on the number that matters */
+  const paidCard = overlay.querySelector('.success-card');
+  if (paidCard) { paidCard.classList.add('um-done'); setTimeout(() => paidCard.classList.remove('um-done'), 420); }
   if (autoPrintOn()) printViaFrame(inv);
 }
 function closeSuccess() { el('success').classList.remove('is-open'); }
@@ -2103,7 +2254,7 @@ SHEETS.shift = function () {
         ${!mgr ? '' : !revealed ? `<button class="btn is-block" data-act="shift-reveal" ${counted ? '' : 'disabled'}>${T('احسب الفرق', 'Reveal variance')}</button>`
           : `<button class="btn is-block is-ghost" data-act="shift-hide">${T('إخفاء المتوقع', 'Hide expected')}</button>`}
         ${seesCash() ? `<button class="btn is-block" data-act="print-z">${ico('printer', 16)} ${T('طباعة تقرير Z', 'Print Z report')}</button>` : ''}
-        <div class="hint">${T('الإغلاق يمنع البيع بعد كده لحد ما تفتح وردية جديدة.', 'Closing stops selling until a new shift is opened.')}</div>
+        <div class="hint">${T('الإغلاق يمنع البيع بعد كده لحد ما تفتح وردية جديدة.', 'Closing stops selling until a new shift is opened.')}<br>${T('اضغط مطولاً على زر التأكيد لحد ما يتملى.', 'Press and hold the confirm button until it fills.')}</div>
       </div>
     </div>`;
 
@@ -2113,8 +2264,9 @@ SHEETS.shift = function () {
     body, center: true, width: 820,
     foot: `<button class="btn is-ghost" data-act="close-sheet">${T('رجوع', 'Back')}</button>
       <div class="grow"></div>
-      <button class="btn is-primary is-lg" data-act="shift-close" ${(revealed || !mgr) && counted && !held.loading && !held.error && !held.count ? '' : 'disabled'}>
-        ${T('تأكيد إغلاق الوردية', 'Confirm shift close')}</button>`
+      <button class="btn is-primary is-lg um-hold" data-act="shift-close" data-hold="shift-close" ${(revealed || !mgr) && counted && !held.loading && !held.error && !held.count ? '' : 'disabled'}>
+        <span class="um-hold-fill" aria-hidden="true"></span>
+        <span class="um-hold-label">${T('تأكيد إغلاق الوردية', 'Confirm shift close')}</span></button>`
   };
 };
 
@@ -2544,7 +2696,7 @@ SHEETS.scan = function () {
         <button class="btn is-block" data-act="more">${ico('more', 16)} ${T('خيارات أكتر', 'More options')}</button>
       </div>
     </div>
-    ${miss ? `<div class="card" style="border-color:rgba(229,72,77,.4);background:var(--uno-bad-soft)">
+    ${miss ? `<div class="card" id="scanMiss" style="border-color:rgba(229,72,77,.4);background:var(--uno-bad-soft)">
       <div style="font-weight:700;color:var(--uno-bad-text);margin-bottom:2px">${ico('alert', 16)} ${T('الباركود غير موجود', 'Barcode not found')}</div>
       <div class="num" style="font-size:12px;color:var(--uno-text-2)">${esc(miss)}</div>
       <div class="row wrap" style="margin-top:10px">
@@ -3066,6 +3218,8 @@ function initActions() {
       return;
     }
     const act = node.dataset.act;
+    /* a press-and-hold control commits when the hold completes, not on the click that ends it */
+    if (node.dataset.umHold === '1' && window.UnoMotion && UnoMotion.hold) return;
     /* input-driven actions are handled on input/change, not click */
     if (['ret-search', 'count', 'move-amount', 'move-note', 'cust-search', 'disc-value', 'weight-input', 'weight-amount', 'manual-code'].includes(act)) return;
     if (act === 'ret-restock') return;
