@@ -12,21 +12,25 @@ const serve = require('./serve');
 const ROOT = path.join(__dirname, '..');
 let pass = 0, fail = 0;
 const ok = (n, c, x) => { if (c) { pass++; console.log('PASS', n); } else { fail++; console.log('FAIL', n, x == null ? '' : JSON.stringify(x).slice(0, 600)); } };
-const PAGE = 'erp2-products.html?demo=1';
+const PAGES = ['erp2-products.html', 'erp2-contacts.html', 'erp2-quotes.html', 'erp2-suppliers.html', 'erp2-expenses.html', 'erp2-contracts.html'];
 
 (async () => {
-  const html = fs.readFileSync(path.join(ROOT, 'erp2-products.html'), 'utf8');
-  ok('the products page loads the motion layer', /uno-motion\.css/.test(html) && /uno-motion\.js/.test(html));
-  ok('rows are marked for one entrance only', /firstPaint/.test(html));
+  for (const f of PAGES) {
+    const html = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    ok(f + ' loads the motion layer', /uno-motion\.css/.test(html) && /uno-motion\.js/.test(html));
+    ok(f + ' marks rows for one entrance only', /firstPaint/.test(html) && /UnoMotion\.reveal\(root\)/.test(html));
+  }
 
   const cfg = fs.readFileSync(path.join(ROOT, 'assets', 'config.js'), 'utf8');
   const stat = await serve.start(ROOT, { '/assets/config.js': cfg });
   const b = await chromium.launch();
   try {
-    for (const [w, h, nm] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
+    for (const [w, h, nm0] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
+     for (const page of PAGES) {
+      const nm = nm0 + ' ' + page.replace('erp2-', '').replace('.html', '');
       const ctx = await b.newContext({ viewport: { width: w, height: h }, locale: 'ar-EG' });
       const p = await ctx.newPage(); p.setDefaultTimeout(8000);
-      await p.goto('http://127.0.0.1:' + stat.port + '/' + PAGE, { waitUntil: 'load' });
+      await p.goto('http://127.0.0.1:' + stat.port + '/' + page + '?demo=1', { waitUntil: 'load' });
       await p.waitForSelector('.u-tbl-cases tbody tr', { timeout: 8000 });
       const first = await p.evaluate(() => {
         const rows = Array.from(document.querySelectorAll('.u-tbl-cases tbody tr'));
@@ -69,12 +73,13 @@ const PAGE = 'erp2-products.html?demo=1';
       ok(nm + ': hover adds a leading accent and does not lift the row', /inset/.test(hov.shadow) && (hov.tf === 'none' || hov.tf === 'matrix(1, 0, 0, 1, 0, 0)'), hov);
       ok(nm + ': the row background moves on the shared duration', /0\.16s|160ms/.test(hover.dur), hover.dur);
       await ctx.close();
+     }
     }
 
     /* reduced motion: no waiting for an entrance */
     const ctx2 = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ar-EG', reducedMotion: 'reduce' });
     const p2 = await ctx2.newPage(); p2.setDefaultTimeout(8000);
-    await p2.goto('http://127.0.0.1:' + stat.port + '/' + PAGE, { waitUntil: 'load' });
+    await p2.goto('http://127.0.0.1:' + stat.port + '/erp2-products.html?demo=1', { waitUntil: 'load' });
     await p2.waitForSelector('.u-tbl-cases tbody tr', { timeout: 8000 });
     const rm = await p2.evaluate(() => Array.from(document.querySelectorAll('.u-tbl-cases tbody tr'))
       .every((r) => parseFloat(getComputedStyle(r).opacity) > 0.95));
