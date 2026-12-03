@@ -169,3 +169,18 @@ html[data-um-motion=off] .um-skel,html[data-um-motion=off] .um-spin{animation:no
   --ua-ease:var(--um-ease-brand);
   --uno-ease-out:var(--um-ease-arrive);
 }
+
+/* ---------- surface piece: the till's sync moment (assets/pos-sync-ui.js) ---------- */
+.um-sync{position:fixed;inset-block-end:calc(88px + env(safe-area-inset-bottom));inset-inline:0;z-index:8800;
+  display:flex;justify-content:center;padding-inline:12px;pointer-events:none}
+@media (min-width:1024px){.um-sync{inset-block-end:24px}}
+.um-sync-card{pointer-events:auto;width:min(92vw,460px);background:var(--uno-surface);border:1px solid var(--uno-line);
+  border-radius:var(--uno-r);box-shadow:var(--uno-sh-3);padding:14px 16px;display:grid;gap:10px;
+  opacity:0;transform:translateY(var(--um-rise-lg));transition:opacity var(--um-dur-3) var(--um-ease-arrive),transform var(--um-dur-3) var(--um-ease-arrive)}
+.um-sync.is-in .um-sync-card{opacity:1;transform:none}
+.um-sync-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.um-sync-title{font-size:14px;font-weight:700;color:var(--uno-text)}
+.um-sync-count{font-size:12px;color:var(--uno-text-2);font-variant-numeric:tabular-nums}
+.um-sync-note{font-size:12px;color:var(--uno-text-2)}
+.um-sync[data-state=done] .um-sync-card{border-color:var(--uno-ok)}
+.um-sync[data-state=done] .um-sync-title{color:var(--uno-ok-ink)}
