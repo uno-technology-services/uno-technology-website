@@ -3,6 +3,8 @@
    projects, about and contact. Content still comes from window.UNO (assets/content.js / admin). */
 (function(){
 "use strict";
+function u3rendered(){try{document.dispatchEvent(new CustomEvent("u3:render"))}catch(e){}}
+
 var IC={
  sw:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
  net:'<circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M12 7.2v4.3M12 11.5L6.3 17M12 11.5l5.7 5.5"/>',
@@ -171,7 +173,7 @@ R.pages.home=function(H){
 
   o+=finalCta(H,x.contact.t,x.contact.d);
   o+='<div class="us-slot" data-uno-slot="home_top"></div>';
-  document.getElementById("app").innerHTML=o;
+  document.getElementById("app").innerHTML=o;u3rendered();
   guideBtns(H);offers(H);reveal(H);
 };
 function guideBtns(H){[].forEach.call(document.querySelectorAll("[data-u3-ask]"),function(b){b.onclick=function(){var t=b.getAttribute("data-u3-ask");if(window.UNO_openChat)t?window.UNO_openChat(true,t):window.UNO_openChat()}})}
@@ -193,7 +195,7 @@ R.pages.services=function(H){
   var HW=C.how||{steps:[]};
   o+='<section class="u3-sec u3-sec--alt" id="how"><div class="u3-w">'+head(H,{ar:"طريقتنا",en:"Our way"},x.how.t||x.how,HW.d)+'<ol class="u3-steps">'+HW.steps.map(function(st,i){return '<li class="u3-step rv"><b class="n u3-nums">'+(i+1)+'</b><h3>'+B(st.t)+'</h3><p>'+B(st.d)+'</p></li>'}).join("")+'</ol></div></section>';
   o+=finalCta(H,x.contact.t,x.contact.d);
-  document.getElementById("app").innerHTML=o;
+  document.getElementById("app").innerHTML=o;u3rendered();
   [].forEach.call(document.querySelectorAll(".u3-pill"),function(p){p.onclick=function(){[].forEach.call(document.querySelectorAll(".u3-pill"),function(y){y.setAttribute("aria-pressed","false")});p.setAttribute("aria-pressed","true");var f=p.dataset.f;[].forEach.call(document.querySelectorAll(".u3-svc-grid .u3-svc"),function(c){c.hidden=!(f==="all"||c.dataset.c===f)})}});
   reveal(H);
   if(location.hash&&/^#svc-\d+$/.test(location.hash)){var e=document.querySelector(location.hash);if(e)setTimeout(function(){e.scrollIntoView({block:"center"});e.style.borderColor="var(--o)"},300)}
@@ -208,7 +210,7 @@ R.pages.projects=function(H){
   o+='<section class="u3-sec" style="padding-top:clamp(28px,4vw,48px)"><div class="u3-w"><div class="u3-note">'+svg("info")+'<span>'+B({ar:"الصور المعروضة توضيحية وليست من مشاريع عملاء فعلية. هنضيف صور مشاريعنا الحقيقية قريبًا.",en:"The images shown are illustrative, not from real client projects. Real project photos are coming soon."})+'</span></div><div class="u3-proj">'+
    C.portfolio.map(function(p){return '<a class="u3-pj rv" href="#project/'+H.U(p.slug||"")+'"><div class="u3-pj-img">'+(p.img?'<img src="'+H.U(p.img)+'" alt="'+H.U(H.L(p.t))+'" loading="lazy" width="600" height="450"><em>'+B(C.portfolioSample||{ar:"",en:""})+'</em>':'')+'</div><div class="u3-pj-b"><h3>'+B(p.t)+'</h3>'+(p.d&&(p.d.ar||p.d.en)?'<p>'+B(p.d)+'</p>':'')+'<span class="u3-link">'+B({ar:"التفاصيل",en:"View details"})+svg("arr","u3-arr")+'</span></div></a>'}).join("")+'</div></div></section>';
   o+=finalCta(H,{ar:"عندك مشروع مشابه؟",en:"Have a similar project?"},{ar:"قولنا فكرتك ونرجع لك بالحل المناسب.",en:"Tell us your idea and we will come back with the right solution."});
-  document.getElementById("app").innerHTML=o;reveal(H);
+  document.getElementById("app").innerHTML=o;u3rendered();reveal(H);
   document.title=H.L(x.portfolio.t)+" | "+H.L(C.site.name);
   if(/^#project\//.test(location.hash))H.projRoute();
 };
@@ -233,7 +235,7 @@ R.pages.about=function(H){
   o+='<section class="u3-sec" id="leadership"><div class="u3-w">'+head(H,{ar:"الفريق",en:"The team"},x.founder,null)+'<div class="u3-lead" id="u3-lead" hidden></div></div></section>';
   o+='<section class="u3-sec u3-sec--alt u3-ptn" id="ptn" hidden></section>';
   o+=finalCta(H,x.contact.t,x.contact.d);
-  document.getElementById("app").innerHTML=o;
+  document.getElementById("app").innerHTML=o;u3rendered();
   leadership(H,document.getElementById("u3-lead"));H.ptnLoad();reveal(H);
   document.title=H.L(x.about.t)+" | "+H.L(S.name);
 };
@@ -241,7 +243,7 @@ R.pages.team=function(H){
   var C=H.C,B=H.B,x=C.sections,o="";
   o+=phero(H,x.founder,x.founder,{ar:"الناس اللي بتقود أونو.",en:"The people leading Uno."},"thumbs");
   o+='<section class="u3-sec"><div class="u3-w"><div class="u3-lead" id="u3-lead" hidden></div></div></section>';
-  document.getElementById("app").innerHTML=o;leadership(H,document.getElementById("u3-lead"));reveal(H);
+  document.getElementById("app").innerHTML=o;u3rendered();leadership(H,document.getElementById("u3-lead"));reveal(H);
   document.title=H.L(x.founder)+" | "+H.L(C.site.name);
 };
 
@@ -262,7 +264,7 @@ R.pages.contact=function(H){
    '<div class="u3-cta" style="margin:0"><button class="u3-btn u3-btn--lg" type="submit">'+B(F.send)+'</button><a class="u3-btn u3-btn--ghost u3-btn--lg" id="rq-wa" target="_blank" rel="noopener" href="#">'+svg("wa")+B(F.wa)+'</a></div><p id="rq-st" class="u3-status" role="status"></p></form>'+
    '<div class="u3-ways rv">'+ways.join("")+'<div class="u3-soc">'+H.socials("")+'</div></div></div></section>';
   o+='<section class="u3-sec u3-sec--alt" id="faq"><div class="u3-w">'+head(H,{ar:"قبل ما تسأل",en:"Before you ask"},x.faq.t||x.faq,null)+'<div class="u3-faq">'+(C.faq||[]).map(function(f){return '<details class="rv"><summary>'+B(f.q)+'</summary><p>'+B(f.a)+'</p></details>'}).join("")+'</div></div></section>';
-  document.getElementById("app").innerHTML=o;
+  document.getElementById("app").innerHTML=o;u3rendered();
   var f=document.getElementById("rq"),cfg=window.UNO_CFG;
   if(preSvc){var sel=f.querySelector("select[name=service]");if(sel)sel.value=preSvc}
   if(preMsg){f.querySelector("textarea").value=preMsg}
