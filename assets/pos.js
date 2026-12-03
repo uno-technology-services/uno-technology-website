@@ -790,13 +790,19 @@ function renderGrid() {
   }
   grid.innerHTML = list.map((p) => {
     const inCart = state.cart.lines.filter((l) => l.productId === p.id).reduce((s, l) => s + l.qty, 0);
-    const low = p.weighted ? p.stock <= 5000 : p.stock <= 10;
+    /* the tile used to call anything under 10 units "low" whatever the item was. The reorder point is
+       the product's own number, so the reading is the product's too; weighted stock is carried in
+       thousandths, so its reorder point is scaled to match before comparing. */
+    const minQ = p.weighted ? (Number(p.min) || 0) * 1000 : (Number(p.min) || 0);
+    const si = window.UnoStock ? UnoStock.of(p.stock, minQ) : null;
+    const low = si ? (si.state === 'low' || si.state === 'crit' || si.state === 'out') : false;
     return `<button class="tile${p.stock <= 0 ? ' is-oos' : ''}${inCart ? ' is-selected' : ''}"
       data-act="add" data-id="${p.id}" aria-label="${esc(p[LANG])} ${money(p.price)} ${cur()}">
       <span class="mono" aria-hidden="true">${esc(p.mono)}</span>
       <span class="t-name">${esc(p[LANG])}</span>
       <span class="t-foot"><span class="t-price">${money(p.price)}</span><i class="t-cur">${cur()}</i></span>
       <span class="t-stock${low ? ' is-low' : ''}">${p.weighted ? T('متاح ', 'Stock ') + nf(p.stock / 1000, 3) + ' ' + (LANG === 'ar' ? p.unitAr : p.unitEn) : T('متاح ', 'Stock ') + p.stock}</span>
+      ${si ? UnoStock.bar(p.stock, minQ, null, 't-ssb') : ''}
       ${inCart && !p.weighted ? `<span class="t-step" aria-label="${T('الكمية', 'Quantity')}"><span class="t-sb" role="button" tabindex="0" data-act="tile-dec" data-id="${p.id}" aria-label="${T('نقص', 'Less')}">&minus;</span><b class="num">${inCart}</b><span class="t-sb" role="button" tabindex="0" data-act="tile-inc" data-id="${p.id}" aria-label="${T('زيادة', 'More')}">+</span></span>` : ''}
       ${inCart ? `<span class="t-badge num">${p.weighted ? nf(inCart / 1000, 3) : inCart}</span>` : ''}
       ${p.weighted ? `<span class="t-flag is-w">${ico('scale', 14)}</span>` : ''}
