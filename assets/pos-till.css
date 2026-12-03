@@ -2727,7 +2727,7 @@ html body .tile .mono.has-img::before { content: none; }
   .rail .cat:active{ transform: none; }           /* the pill carries the press, not the button */
   .rail .cat.is-active,
   .rail .cat.is-active:hover{
-    background: transparent; border-color: transparent; box-shadow: none; color: #fff;
+    background: transparent; border-color: transparent; box-shadow: none; color: #1C2530;
   }
   .rail .cat.is-active::before{ display: none; }  /* the travelling block replaces the accent bar */
   .rail .cat .cat-tx{
@@ -2743,7 +2743,7 @@ html body .tile .mono.has-img::before { content: none; }
     transition: background-color var(--um-dur-2,160ms) var(--uno-ease,ease),
                 color var(--um-dur-2,160ms) var(--uno-ease,ease);
   }
-  .rail .cat.is-active .cat-count{ background: rgba(255,255,255,.22); color: #fff; }
+  .rail .cat.is-active .cat-count{ background: rgba(255,255,255,.22); color: #1C2530; }
 
   /* the rail scrolls on short screens; a soft edge says there is more, and only when there is */
   .rail:not(.has-back){ -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 14px), transparent 100%);
@@ -2793,17 +2793,6 @@ html body .tile .mono.has-img::before { content: none; }
   .rail:not(.has-back):not(.has-more){ -webkit-mask-image: none; mask-image: none; }
 }
 
-/* the count is data, not a label: it takes the second ink in both themes and never the darkest one,
-   which the older rail rules had pinned to a fixed ink and which vanished on the dark rail */
-html body .rail .cat .cat-count{
-  color: var(--uno-text-2) !important;
-  -webkit-text-fill-color: var(--uno-text-2) !important;
-}
-html body .rail .cat.is-active .cat-count{
-  color: #1C2530 !important;
-  -webkit-text-fill-color: #1C2530 !important;
-}
-html body .app .rail .cat.is-active{ color: #1C2530 !important; }
 
 @media (prefers-reduced-motion: reduce){
   .rail{ scroll-behavior: auto; }
