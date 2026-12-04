@@ -44,7 +44,11 @@ try{sl=localStorage.getItem("lang");st=localStorage.getItem("theme")}catch(e){}t
 
 /* ---------- shell ---------- */
 var PAGE=document.body.dataset.page||"home";
-function socials(cls){return (C.social||[]).filter(function(s){return s.url}).map(function(s){return '<a class="'+cls+'" href="'+esc(safeUrl(s.url))+'" target="_blank" rel="noopener">'+esc(s.name)+'</a>'}).join("")}
+/* TEMPORARY: skip the dead LinkedIn company page. The footer list comes from the Supabase site_content row id=1
+   (data.social), which overrides assets/content.js at runtime, so editing the file would not change the live site.
+   Remove this skip once that LinkedIn entry is cleared in the admin panel. It is not a design choice. */
+function deadSocial(u){return /linkedin\.com\/company\/unotechnologyservices\/?$/i.test(String(u||""))}
+function socials(cls){return (C.social||[]).filter(function(s){return s.url&&!deadSocial(s.url)}).map(function(s){return '<a class="'+cls+'" href="'+esc(safeUrl(s.url))+'" target="_blank" rel="noopener">'+esc(s.name)+'</a>'}).join("")}
 function HX(){return {C:C,B:B,L:L,U:U,esc:esc,intl:intl,h:h,PAGE:PAGE,socials:function(){return socials("")},reveal:reveal,ptnLoad:ptnLoad,normPort:normPort,projRoute:projRoute}}
 function header(){
   if(window.UNO3_R)return window.UNO3_R.header(HX());
