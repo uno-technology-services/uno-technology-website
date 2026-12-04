@@ -398,7 +398,10 @@
     ];
     var balCols = [
       { key: 'wh', label: t('app.warehouse'), cell: function (b) { return '<div class="id-cell"><div><div class="id-t">' + esc(H.whName(b.warehouse_id)) + '</div><div class="id-s">' + esc(H.branchOf(b.warehouse_id)) + '</div></div></div>'; } },
-      { key: 'qty', label: U.state.lang === 'ar' ? 'الرصيد' : 'On hand', align: 'end', cell: function (b) { return '<span class="num" style="font-weight:600">' + esc(fmt.qty(b.qty)) + '</span>'; } },
+      { key: 'qty', label: U.state.lang === 'ar' ? 'الرصيد' : 'On hand', align: 'end', cell: function (b) {
+        var v = '<span class="num" style="font-weight:600">' + esc(fmt.qty(b.qty)) + '</span>';
+        return (window.UnoStock && typeof window.UnoStock.bar === 'function') ? '<div class="ssb-led">' + v + window.UnoStock.bar(b.qty, p.min, p.max, 'ssb-inline') + '</div>' : v;
+      } },
       { key: 'avg', label: U.state.lang === 'ar' ? 'متوسط التكلفة' : 'Avg cost', align: 'end', cell: function (b) { return '<span class="num faint">' + esc(fmt.money(b.avg_cost)) + '</span>'; } },
       { key: 'val', label: U.state.lang === 'ar' ? 'القيمة (ج.م)' : 'Value (EGP)', align: 'end', cell: function (b) { return ui.money(b.value); } }
     ];

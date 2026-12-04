@@ -258,7 +258,7 @@ R.pages.contact=function(H){
   if(k.email)ways.push('<a class="u3-way" href="mailto:'+U(k.email)+'"><i>'+svg("ml")+'</i><span><small>'+B({ar:"البريد الإلكتروني",en:"Email"})+'</small><b dir="ltr">'+esc(k.email)+'</b></span></a>');
   if(k.address&&(k.address.ar||k.address.en))ways.push('<div class="u3-way"><i>'+svg("pin")+'</i><span><small>'+B({ar:"العنوان",en:"Address"})+'</small><b>'+B(k.address)+'</b></span></div>');
   o+='<section class="u3-sec" style="padding-top:clamp(28px,4vw,48px)" id="request"><div class="u3-w u3-contact"><form id="rq" class="u3-form rv" novalidate><h2>'+B(x.request.t||x.request)+'</h2>'+
-   '<div class="row"><label class="u3-fld">'+B(F.name)+'<input name="name" required maxlength="80" autocomplete="name"></label><label class="u3-fld">'+B(F.phone)+'<input name="phone" required maxlength="30" inputmode="tel" dir="ltr" autocomplete="tel"></label></div>'+
+   '<div class="row"><label class="u3-fld">'+B(F.name)+'<input name="name" required maxlength="80" autocomplete="name"></label><label class="u3-fld">'+B(F.phone)+'<input name="phone" type="tel" required maxlength="30" inputmode="tel" dir="ltr" autocomplete="tel" pattern="[0-9+٠-٩][0-9 +\\-\\(\\)٠-٩]{6,19}"></label></div>'+
    '<label class="u3-fld">'+B(F.service)+'<select name="service">'+C.services.map(function(sv){return '<option value="'+U(sv.t.en)+'" data-ar="'+U(sv.t.ar)+'" data-en="'+U(sv.t.en)+'">'+esc(L(sv.t))+'</option>'}).join("")+'<option value="Other" data-ar="'+U(F.other.ar)+'" data-en="'+U(F.other.en)+'">'+esc(L(F.other))+'</option></select></label>'+
    '<label class="u3-fld">'+B(F.msg)+'<textarea name="msg" rows="4" maxlength="800"></textarea></label>'+
    '<div class="u3-cta" style="margin:0"><button class="u3-btn u3-btn--lg" type="submit">'+B(F.send)+'</button><a class="u3-btn u3-btn--ghost u3-btn--lg" id="rq-wa" target="_blank" rel="noopener" href="#">'+svg("wa")+B(F.wa)+'</a></div><p id="rq-st" class="u3-status" role="status"></p></form>'+
@@ -272,7 +272,7 @@ R.pages.contact=function(H){
   function wa(){var n=intl(k.whatsapp||k.phone).replace("+","");return "https://wa.me/"+n+"?text="+encodeURIComponent(txt())}
   var a=document.getElementById("rq-wa");try{a.href=wa()}catch(e){}a.onclick=function(){a.href=wa()};
   f.onsubmit=function(e){e.preventDefault();var st=document.getElementById("rq-st"),d=new FormData(f);
-    if(!d.get("name").trim()||!d.get("phone").trim()){st.textContent=L({ar:"اكتب الاسم ورقم التليفون.",en:"Please enter your name and phone."});return}
+    if(!d.get("name").trim()||!d.get("phone").trim()){st.textContent=L({ar:"اكتب الاسم ورقم التليفون.",en:"Please enter your name and phone."});return}var ph=d.get("phone").trim();if(/[A-Za-z\u0621-\u064A]/.test(ph)){st.textContent=L({ar:"رقم التليفون لازم أرقام بس، مثلا 01012345678.",en:"That phone number needs to be digits, e.g. 01012345678."});return}
     st.textContent="...";
     fetch(cfg.url+"/rest/v1/requests",{method:"POST",headers:{apikey:cfg.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({name:d.get("name").trim(),phone:d.get("phone").trim(),service:d.get("service"),message:(d.get("msg")||"").trim(),lang:H.h.lang})}).then(function(r){if(!r.ok)throw 0;st.textContent=L(F.ok);f.reset()}).catch(function(){st.textContent=L(F.err)})};
   reveal(H);

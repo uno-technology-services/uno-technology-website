@@ -170,13 +170,13 @@ function openChat(greetOnly,topic){
   if(topic){user(L({ar:"عايز أسأل عن: ",en:"I'd like to ask about: "})+topic);setTimeout(function(){bot(brain(topic))},300)}
   setTimeout(function(){$("#ch-i").focus();[150,400,800].forEach(function(t){setTimeout(vvFit,t)})},50);
 }
-function vvFit(){var v=window.visualViewport,c=$("#chat");if(!c)return;if(v){c.style.setProperty("--vvh",v.height+"px");if(window.matchMedia("(max-width:820px)").matches){c.style.transform="";c.style.bottom="auto";c.style.top=(v.offsetTop||0)+"px";c.style.height=v.height+"px"}else{c.style.top="";c.style.bottom="";c.style.height=""}var b=$("#ch-b");if(b)b.scrollTop=b.scrollHeight}}
+function vvFit(){var v=window.visualViewport,c=$("#chat");if(!c)return;if(v){c.style.setProperty("--vvh",v.height+"px");if(window.matchMedia("(max-width:820px)").matches){c.style.transform="";c.style.bottom="auto";c.style.top=(v.offsetTop||0)+"px";c.style.height=v.height+"px"}else{c.style.top="";c.style.bottom="";c.style.height=""}var b=$("#ch-b");if(b)b.scrollTop=b.querySelector(".m")?b.scrollHeight:0}}
 if(window.visualViewport){visualViewport.addEventListener("resize",function(){if(chatOpen)vvFit()});visualViewport.addEventListener("scroll",function(){if(chatOpen)vvFit()})}
 function closeChat(){document.body.classList.remove("chat-open");$("#chat").style.removeProperty("--vvh");$("#chat").style.transform="";["top","bottom","height"].forEach(function(k){$("#chat").style[k]=""});chatOpen=false;$("#chat-fab").setAttribute("aria-expanded","false");$("#chat-fab").classList.remove("hid");try{$("#chat-fab").focus({preventScroll:true})}catch(e){}var _c=$("#chat");_c.classList.add("out");setTimeout(function(){if(!chatOpen){_c.hidden=true;_c.classList.remove("out")}},170)}
 window.UNO_openChat=openChat;chatUI();
 }
 function css(href){if(document.querySelector('link[href^="'+href+'"]'))return;var l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.appendChild(l)}
-css("assets/uno-chat-base.css?v=2");css("assets/chat-r1.css?v=5");
+css("assets/uno-chat-base.css?v=3");css("assets/chat-r1.css?v=6");
 if(window.UNO&&window.UNO.chatbot)boot();
 else{var s=document.createElement("script");s.src="assets/content.js?v=20261129c5";s.onload=boot;document.head.appendChild(s)}
 })();
