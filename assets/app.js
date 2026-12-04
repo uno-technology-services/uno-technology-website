@@ -44,7 +44,11 @@ try{sl=localStorage.getItem("lang");st=localStorage.getItem("theme")}catch(e){}t
 
 /* ---------- shell ---------- */
 var PAGE=document.body.dataset.page||"home";
-function socials(cls){return (C.social||[]).filter(function(s){return s.url}).map(function(s){return '<a class="'+cls+'" href="'+esc(safeUrl(s.url))+'" target="_blank" rel="noopener">'+esc(s.name)+'</a>'}).join("")}
+/* TEMPORARY: skip the dead LinkedIn company page. The footer list comes from the Supabase site_content row id=1
+   (data.social), which overrides assets/content.js at runtime, so editing the file would not change the live site.
+   Remove this skip once that LinkedIn entry is cleared in the admin panel. It is not a design choice. */
+function deadSocial(u){return /linkedin\.com\/company\/unotechnologyservices\/?$/i.test(String(u||""))}
+function socials(cls){return (C.social||[]).filter(function(s){return s.url&&!deadSocial(s.url)}).map(function(s){return '<a class="'+cls+'" href="'+esc(safeUrl(s.url))+'" target="_blank" rel="noopener">'+esc(s.name)+'</a>'}).join("")}
 function HX(){return {C:C,B:B,L:L,U:U,esc:esc,intl:intl,h:h,PAGE:PAGE,socials:function(){return socials("")},reveal:reveal,ptnLoad:ptnLoad,normPort:normPort,projRoute:projRoute}}
 function header(){
   if(window.UNO3_R)return window.UNO3_R.header(HX());
@@ -127,7 +131,7 @@ function home(){
   o+='<section class="alt-bg" id="faq"><div class="wrap"><h2>'+B(x.faq.t||x.faq)+'</h2><div class="faq">'+(C.faq||[]).map(function(f){return '<details class="rv"><summary>'+B(f.q)+'</summary><p>'+B(f.a)+'</p></details>'}).join("")+'</div></div></section>';
   var F=C.form||{};
   o+='<section id="ptn" class="ptn" hidden></section>';
-  o+='<section id="request"><div class="wrap"><h2>'+B(x.request.t||x.request)+'</h2><form id="rq" class="rq" novalidate><label>'+B(F.name)+'<input name="name" required maxlength="80" autocomplete="name"></label><label>'+B(F.phone)+'<input name="phone" type="tel" required maxlength="30" inputmode="tel" dir="ltr" autocomplete="tel" pattern="[0-9+٠-٩][0-9 +\\-\\(\\)٠-٩]{6,19}"></label><label>'+B(F.service)+'<select name="service">'+C.services.map(function(sv){return '<option value="'+U(sv.t.en)+'" data-ar="'+U(sv.t.ar)+'" data-en="'+U(sv.t.en)+'">'+esc(L(sv.t))+'</option>'}).join("")+'<option value="Other" data-ar="'+U(F.other.ar)+'" data-en="'+U(F.other.en)+'">'+esc(L(F.other))+'</option></select></label><label>'+B(F.msg)+'<textarea name="msg" rows="4" maxlength="800"></textarea></label><div class="btns"><button class="btn" type="submit">'+B(F.send)+'</button><a class="btn alt" id="rq-wa" target="_blank" rel="noopener" href="#">'+B(F.wa)+'</a></div><p id="rq-st" class="rq-st" role="status"></p></form></div></section>';
+  o+='<section id="request"><div class="wrap"><h2>'+B(x.request.t||x.request)+'</h2><form id="rq" class="rq" novalidate><label>'+B(F.name)+'<input name="name" required maxlength="80" autocomplete="name"></label><label>'+B(F.phone)+'<input name="phone" type="tel" required maxlength="30" inputmode="tel" dir="ltr" autocomplete="tel" pattern="[0-9+\\(٠-٩][0-9 +\\-\\(\\)٠-٩]{6,19}"></label><label>'+B(F.service)+'<select name="service">'+C.services.map(function(sv){return '<option value="'+U(sv.t.en)+'" data-ar="'+U(sv.t.ar)+'" data-en="'+U(sv.t.en)+'">'+esc(L(sv.t))+'</option>'}).join("")+'<option value="Other" data-ar="'+U(F.other.ar)+'" data-en="'+U(F.other.en)+'">'+esc(L(F.other))+'</option></select></label><label>'+B(F.msg)+'<textarea name="msg" rows="4" maxlength="800"></textarea></label><div class="btns"><button class="btn" type="submit">'+B(F.send)+'</button><a class="btn alt" id="rq-wa" target="_blank" rel="noopener" href="#">'+B(F.wa)+'</a></div><p id="rq-st" class="rq-st" role="status"></p></form></div></section>';
   o+='<section id="contact" class="alt-bg"><div class="wrap"><div class="cta"><h2>'+B(x.contact.t)+'</h2><p style="margin-top:14px">'+B(x.contact.d)+'</p><div class="cinfo">'+contactItems()+'</div><div class="soccs">'+socials("soc")+'</div></div></div></section>';
   $("#app").innerHTML=o;
   

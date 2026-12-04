@@ -16,7 +16,7 @@ html[data-theme=dark] .s2{--bg:#121110;--sf:#1B1917;--sf2:#24211E;--ln:#2E2A26;-
 .s2 .sr{flex:1;min-width:0;height:42px;border:1px solid var(--ln);background:var(--sf2);border-radius:99px;padding:0 16px;display:flex;align-items:center;gap:8px;color:var(--tx2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .s2 .ib{color:inherit;text-decoration:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--ln);background:var(--sf);display:grid;place-items:center;position:relative;flex:none}
 .s2 .ib svg,.s2 .tb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.s2 .bd{position:absolute;top:-3px;inset-inline-end:-3px;min-width:20px;height:20px;border-radius:99px;background:var(--orink);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.s2 .bd{position:absolute;top:-3px;inset-inline-end:-3px;min-width:20px;height:20px;border-radius:99px;background:#F65A00;color:#1C2530;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 4px}
 .s2 .bd[hidden]{display:none}
 .s2 .hd .only-d{display:none}
 /* demo tag */
@@ -30,8 +30,8 @@ html[data-theme=dark] .s2 .demo{background:rgba(217,119,6,.2);color:#FFD08A}
 .s2 .chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none}
 .s2 .chips::-webkit-scrollbar{display:none}
 .s2 .chip{flex:none;border:1px solid var(--ln2);background:var(--sf);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--tx)}
-.s2 .chip[aria-pressed=true]{background:var(--orink);border-color:var(--orink);color:#fff}
-html[data-theme=dark] .s2 .chip[aria-pressed=true]{background:#FF8A3D;border-color:#FF8A3D;color:#2A1200}
+.s2 .chip[aria-pressed=true]{background:#F65A00;border-color:#F65A00;color:#1C2530}
+html[data-theme=dark] .s2 .chip[aria-pressed=true]{background:#F65A00;border-color:#F65A00;color:#1C2530}
 .s2 .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px;color:var(--tx2);padding:2px 0 10px}
 .s2 .sel{border:1px solid var(--ln2);background:var(--sf);border-radius:12px;padding:8px 10px;font:inherit;font-size:13px;color:var(--tx)}
 /* grid + card */
@@ -49,8 +49,8 @@ html[data-theme=dark] .s2 .chip[aria-pressed=true]{background:#FF8A3D;border-col
 .s2 .br{font-size:12px;color:var(--tx2)}
 .s2 .pr{font-weight:800;font-size:16px}
 .s2 .pr small{font-weight:600;color:var(--tx2);font-size:12px}
-.s2 .add{margin-top:auto;min-height:44px;border-radius:12px;border:0;background:var(--orink);color:#fff;font-weight:800;font-size:14px}
-html[data-theme=dark] .s2 .add{background:#FF8A3D;color:#2A1200}
+.s2 .add{margin-top:auto;min-height:44px;border-radius:12px;border:0;background:#F65A00;color:#1C2530;font-weight:800;font-size:14px}
+html[data-theme=dark] .s2 .add{background:#F65A00;color:#1C2530}
 .s2 .ghost{min-height:44px;border-radius:12px;border:1px solid var(--ln2);background:var(--sf);font-weight:700;padding:0 14px}
 /* empty */
 .s2 .empty{text-align:center;padding:40px 16px;background:var(--sf);border:1px dashed var(--ln2);border-radius:20px;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -60,7 +60,7 @@ html[data-theme=dark] .s2 .add{background:#FF8A3D;color:#2A1200}
 .s2 .pd{display:grid;gap:16px;padding-top:6px}
 .s2 .gal .main{aspect-ratio:1/1;border-radius:22px;background:linear-gradient(145deg,var(--sf2),var(--ln));display:grid;place-items:center;border:1px solid var(--ln)}
 .s2 .gal .main>svg{width:40%;height:40%;stroke:var(--tx2);opacity:.45;fill:none;stroke-width:1.1}
-.s2 .th{display:flex;gap:8px;margin-top:8px;overflow-x:auto}
+.s2 .th{display:flex;gap:8px;margin-top:8px;overflow-x:auto;scrollbar-width:none}.s2 .th::-webkit-scrollbar{display:none}
 .s2 .th button{flex:none;width:64px;height:64px;border-radius:14px;border:2px solid var(--ln);background:var(--sf2)}
 .s2 .th button[aria-pressed=true]{border-color:var(--or)}
 .s2 .box{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px}
@@ -99,8 +99,8 @@ html[data-theme=dark] .s2 .opt[aria-pressed=true]{background:rgba(246,90,0,.16)}
 .s2 .tb[aria-current=page]{color:var(--orink)}
 html[data-theme=dark] .s2 .tb[aria-current=page]{color:#FF8A3D}
 .s2 .tb .bd{top:0;inset-inline-end:calc(50% - 22px)}
-.s2 .bot{transition:opacity .16s ease,transform .16s ease}
-.s2 .bot.is-away{opacity:0;transform:scale(.86);pointer-events:none}
+.s2 .bot{transition:opacity .16s ease,transform .16s ease,visibility 0s}
+.s2 .bot.is-away{opacity:0;transform:scale(.86);pointer-events:none;visibility:hidden;transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s}
 .s2 .bot{position:fixed;inset-inline-start:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:24;width:46px;height:46px;border-radius:50%;border:2px solid var(--or);background:var(--sf) center/cover no-repeat;box-shadow:var(--uno-glow,0 8px 20px -8px rgba(246,90,0,.6))}
 .s2.has-buy .bot,.s2.has-buy .tip{display:none}
 .s2 .tip{position:fixed;inset-inline:12px;bottom:calc(144px + env(safe-area-inset-bottom));z-index:30;background:var(--sf);border:1px solid var(--ln2);border-radius:16px;padding:12px 14px;box-shadow:var(--uno-sh-3,0 20px 40px -20px rgba(0,0,0,.4));line-height:1.7;font-size:13.5px}
@@ -180,7 +180,7 @@ html[data-theme=dark] .s2{background-image:radial-gradient(900px 380px at 50% -1
 html[data-theme=dark] .s2 .sh a{color:#FF8A3D}
 .s2 .sh svg.in{width:20px;height:20px;stroke:var(--or);fill:none;stroke-width:1.8}
 .s2 .cd{background:var(--tx);color:var(--bg);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px;letter-spacing:.06em}
-.s2 .hs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 12px;scrollbar-width:thin}
+.s2 .hs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 12px;scrollbar-width:none}.s2 .hs::-webkit-scrollbar{display:none}
 .s2 .hs .card{flex:0 0 min(62vw,230px);scroll-snap-align:start}
 .s2 .ct{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .s2 .cat{display:flex;align-items:center;gap:10px;padding:16px;border-radius:18px;background:var(--sf);border:1px solid var(--ln);text-decoration:none;color:inherit;min-height:64px;transition:.15s}
@@ -217,7 +217,7 @@ html[data-theme=dark] .s2 .stk.ok{background:rgba(22,163,74,.18);color:#8FE3B1}h
 .s2 .tool{display:flex;gap:8px;align-items:center;margin:2px 0 8px}
 .s2 .tool .ghost{display:flex;align-items:center;gap:6px}.s2 .tool svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
 .s2 .tool .sel{flex:1;min-height:44px}.s2 .vt{display:flex;gap:4px}
-.s2 .bd2{background:var(--orink);color:#fff;border-radius:99px;min-width:20px;height:20px;display:inline-grid;place-items:center;font-size:12px}
+.s2 .bd2{background:#F65A00;color:#1C2530;border-radius:99px;min-width:20px;height:20px;display:inline-grid;place-items:center;font-size:12px}
 .s2 .chip.on{background:var(--sf2);border-color:var(--or)}.s2 .chips.act{padding-top:0}
 .s2 .ctray{position:fixed;inset-inline:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:22;background:var(--tx);color:var(--bg);border-radius:18px;padding:8px 10px;display:flex;gap:8px;align-items:center;justify-content:space-between;box-shadow:var(--uno-sh-3,0 20px 40px -20px rgba(0,0,0,.5))}
 .s2 .ctray .row{flex:1;min-width:0;overflow-x:auto;flex-wrap:nowrap}.s2 .ctray .chip{background:rgba(255,255,255,.12);color:inherit;border-color:transparent;white-space:nowrap}
@@ -252,7 +252,7 @@ html[data-theme=dark] .s2 .stk.ok{background:rgba(22,163,74,.18);color:#8FE3B1}h
 .s2 .steps li::before{content:"";position:absolute;top:17px;inset-inline-start:calc(50% + 20px);inset-inline-end:calc(-50% + 20px);height:2px;background:var(--ln2)}
 .s2 .steps li:last-child::before{display:none}.s2 .steps li.done::before{background:var(--or)}
 .s2 .steps .dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--ln2);background:var(--sf);display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--tx2)}
-.s2 .steps li.now .dot{border-color:var(--or);color:#fff;background:var(--orink);box-shadow:var(--uno-glow,0 6px 16px -6px rgba(246,90,0,.7))}
+.s2 .steps li.now .dot{border-color:var(--or);color:#1C2530;background:#F65A00;box-shadow:var(--uno-glow,0 6px 16px -6px rgba(246,90,0,.7))}
 .s2 .steps li.done .dot{background:var(--or);border-color:var(--or);color:#fff}.s2 .steps .dot svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:3}
 .s2 .steps li.now b{color:var(--tx)}
 .s2 .fg{display:grid;grid-template-columns:1fr;gap:12px}
@@ -306,7 +306,7 @@ html[data-theme=dark] .s2 .err{color:#FDA29B}
 .s2 .add.lk{display:grid;place-items:center;text-decoration:none}
 .s2 .ghost.lk{display:inline-grid;place-items:center;text-decoration:none}
 /* v4 accessibility layer */
-.s2 .skip{position:absolute;inset-inline-start:8px;top:-60px;z-index:100;background:var(--orink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.s2 .skip{position:absolute;inset-inline-start:8px;top:-60px;z-index:100;background:#F65A00;color:#1C2530;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .s2 .skip:focus{top:8px}
 .s2 main:focus{outline:none}
 .s2 :focus-visible{outline:3px solid #C24100;outline-offset:2px}
@@ -357,3 +357,74 @@ html[data-theme=dark] .s2 .slide.sll{background:linear-gradient(120deg,var(--sf)
 .s2 .bootload .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--ln,#ECE8E1);border-top-color:var(--or);animation:s2spin 1s linear infinite}
 @keyframes s2spin{to{transform:rotate(360deg)}}
 .s2 main{padding-bottom:96px}
+
+/* ===== 2026-12-04: defects seen on the live store from a phone (categories sheet, home hero, listing) =====
+   Each rule answers one thing Hossam sent a screenshot of. Keep this block last: it overrides the earlier
+   store2 rules, and where a shared sheet (uno-type2.css) wins with !important the fix changes the fill,
+   not the ink, so nothing has to out-specify it. */
+
+/* 1. Hero / empty-state CTA. uno-type2.css forces dark ink on .add.cta (!important) while this sheet painted
+   it --orink #C24100, so the label sat at 2.99:1. The brand's primary orange #F65A00 with that same ink is
+   4.73:1 and is the colour Hossam decided for primary buttons, so the button takes the brand fill. */
+.s2 .add.cta{background:#F65A00}
+.s2 .add.cta:hover{background:#F26A14}
+html[data-theme=dark] .s2 .add.cta{background:#F65A00;color:#1C2530}
+
+/* 2. The "new" badge was #1A47C2 - a blue that appears nowhere in the brand and shouted louder than the
+   product. Ink chip, the same treatment .cd already uses. */
+.s2 .bg.new{background:#1C2530;color:#fff}
+html[data-theme=dark] .s2 .bg.new{background:#F3EFEA;color:#1C2530}
+
+/* 3. Categories sheet. It was a full-height drawer with half a phone screen of white under five cards,
+   and the track link was a bare <a> in a grid cell with no styling, so it rendered as the browser's blue
+   underlined link and stranded the first category next to it. On a phone it is now a bottom sheet as tall
+   as its content, and the track link is a real row across the top. */
+@media(max-width:759px){
+ .s2 .mega,.s2 dialog.mega{inset:auto 0 0 0;width:100%;max-height:88vh;border-radius:22px 22px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom))}
+ [dir=rtl] .s2 .mega{inset:auto 0 0 0}
+ .s2 .mega::before{content:"";display:block;width:44px;height:4px;border-radius:99px;background:var(--ln2);margin:0 auto 10px}
+}
+.s2 .mg > a.mt{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:48px;padding:12px 14px;border-radius:14px;background:var(--sf2);border:1px solid var(--ln);color:var(--tx);font-weight:800;font-size:14px;text-decoration:none}
+.s2 .mg > a.mt svg{width:20px;height:20px;stroke:var(--or);fill:none;stroke-width:1.8;flex:none}
+.s2 .mg > a.mt svg.ch{margin-inline-start:auto;width:18px;height:18px;stroke:var(--tx2)}
+.s2 .mg > a.mt:hover{border-color:var(--or);box-shadow:var(--uno-glow,0 8px 20px -8px rgba(246,90,0,.5))}
+/* five categories in a two-column grid left the last card alone in a row; when the count is odd it takes
+   the full width instead of leaving a hole. The track row is child 1, so an odd count ends on an even child. */
+.s2 .mg > .mc:last-of-type:nth-child(even){grid-column:1/-1}
+/* the same hole on the home page: an odd count leaves the fifth card alone at half width */
+.s2 .ct > .cat:last-child:nth-child(odd){grid-column:1/-1}
+
+/* 4. Filter chips: the row scrolls, but the chip at the cut edge was clipped mid-word and read as broken.
+   Fading the edge says "there is more" instead. */
+[dir=rtl] .s2 .chips{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent)}
+[dir=ltr] .s2 .chips{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}
+.s2 .chips{scroll-snap-type:x proximity}
+.s2 .chip{scroll-snap-align:start}
+
+/* 5. Breadcrumb was pressed against the sticky header with the title immediately under it. */
+.s2 .ph{padding-top:12px}
+.s2 .crumb{line-height:1.7;margin:0 0 4px}
+.s2 .ph h1{line-height:1.35;row-gap:8px}
+.s2 .ph h1 .demo{font-size:11.5px;align-self:center}
+
+/* 6. No anchor in the store may fall back to the browser's own blue underlined link. */
+.s2 a{color:inherit;text-decoration:none}
+
+/* 7. The image slot. A product without a photo painted a grey gradient with the same cube on every card,
+   which is the strongest "not a real shop" signal on the page. It is now an on-brand plate carrying the
+   category's own art (see catArt() in store2.js); a photo that fails to load falls back to the same art. */
+.s2 .im{background-color:#FFF4EC;background-image:linear-gradient(145deg,#FFF4EC,#FFDFC8);color:#C24100}
+.s2 .im > svg{width:38%;height:38%;max-width:120px;fill:none;stroke:#C24100;stroke-width:1.4;opacity:1}
+.s2 .im.im-fell{background-position:center;background-repeat:no-repeat;background-size:78%}
+html[data-theme=dark] .s2 .im{background-color:#2B1B11;background-image:linear-gradient(145deg,#2B1B11,#3B2112);color:#FF8A3D}
+html[data-theme=dark] .s2 .im > svg{stroke:#FF8A3D}
+
+/* 8. Skip link in dark mode: white on #FF8A3D was 2.35:1. */
+html[data-theme=dark] .s2 .skip{color:#1C2530}
+
+/* ===== 2026-12-05: --orink (#C24100) is a text, border and focus-ring token, never a fill =====
+   Hossam, Dec 1: buttons are the brand #F65A00 with dark ink #1C2530, light and dark. These controls took their
+   fill from --orink with white ink (5.19:1 on light, about 2.3:1 once dark mode lightened the token). The dark
+   theme rules above were changed in place to the same pair, and so were the original rules (.add, .chip pressed, .bd,
+   .bd2, .steps li.now .dot, .skip): nothing is overridden, the fills are fixed where they were declared. The .slide hero gradients still end on #C24100:
+   that is a banner surface carrying white text, not a control. */

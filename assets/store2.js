@@ -34,9 +34,56 @@
     eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', cmp: '<path d="M8 3L4 7l4 4M4 7h12M16 21l4-4-4-4M20 17H8"/>', menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', flt: '<path d="M4 5h16M7 12h10M10 19h4"/>',
     grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>', list: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     x: '<path d="M6 6l12 12M18 6L6 18"/>', chk: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', star: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/>', truck: '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19h.01M17 19h.01"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', undo: '<path d="M9 7L4 12l5 5M4 12h11a5 5 0 010 10"/>',
-    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', plus: '<path d="M12 5v14M5 12h14"/>', bolt: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>'
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', plus: '<path d="M12 5v14M5 12h14"/>', bolt: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
+    /* one icon per category, so five categories stop reading as five identical cubes */
+    net: '<rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 17h.01M10 17h.01M12 14V9M12 9a5 5 0 015-5M12 9a5 5 0 00-5-5"/>',
+    cam: '<rect x="2.5" y="6" width="13" height="8" rx="2"/><path d="M15.5 9.5L21 7v8l-5.5-2.5M6 14v6"/>',
+    pos: '<rect x="4" y="3" width="16" height="10" rx="2"/><path d="M9 17h6M12 13v4M7.5 7h6"/>',
+    pc: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7 14h10"/>',
+    print: '<path d="M7 8V3.5h10V8M7 17H4.5A1.5 1.5 0 013 15.5V10h18v5.5A1.5 1.5 0 0119.5 17H17M7 13h10v7.5H7z"/>',
+    chev: '<path d="M15 5l-7 7 7 7"/>'
   };
   function ic(n, c) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (c ? ' class="' + c + '"' : '') + '>' + (I[n] || I.box) + '</svg>'; }
+  /* A category carries its own icon and its own plate art. Every card used to draw the same cube, which is
+     the thing that made the store read as a placeholder (Hossam, Dec 4). Matched on the category id the
+     adapter returns (networking, cameras, pos, accessories, printing) and on the Arabic/English name, so a
+     new category added in admin still lands on a sensible icon. */
+  function catKey(c) {
+    if (!c) return '';
+    /* a product carries its category slug; a category carries its own id. Read the slug first, or a product's
+       own id ('d') would be matched instead of the category it belongs to. */
+    var s = String((c.category || c.slug || c.id || '') + ' ' + (c.name_ar || '') + ' ' + (c.name_en || '')).toLowerCase();
+    if (/networking|network|شبك|router|راوتر|switch|سويتش/.test(s)) return 'net';
+    if (/camera|cctv|كامير|مراقب/.test(s)) return 'cam';
+    if (/\bpos\b|point of sale|نقاط|بيع|كاشير/.test(s)) return 'pos';
+    if (/print|طبع|ورق|حبر|ink|toner|مستلزمات/.test(s)) return 'print';
+    if (/accessor|إكسسوار|اكسسوار|computer|كمبيوتر|لابتوب|laptop/.test(s)) return 'pc';
+    return 'box';
+  }
+  function catIcon(c) { return catKey(c); }
+  function catArt(c) {
+    var k = catKey(c), ART = { net: 'assets/pimg-net.svg', cam: 'assets/pimg-cam.svg', pos: 'assets/pimg-pos.svg', print: 'assets/pimg-print.svg', pc: 'assets/pimg-acc.svg' };
+    if (ART[k]) return ART[k];
+    /* No category to read (a product filed under nothing, or a demo record): pick a plate from the same set by
+       the product's own id, so a grid of them is varied instead of the same cube eight times. Decorative only -
+       a product with a real photo still shows the photo. */
+    var s = String((c && (c.id || c.name_ar || '')) || ''), h = 0, set = [ART.net, ART.cam, ART.pos, ART.pc, ART.print];
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    return set[Math.abs(h) % set.length];
+  }
+  /* A photo that fails to load (slow hosting, a deleted file) used to leave an empty grey slot. Put the
+     category art there instead, once per slot. */
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'IMG' || !t.closest) return;
+    var host = t.closest('.s2 .im');
+    if (!host || host.getAttribute('data-fell')) return;
+    host.setAttribute('data-fell', '1');
+    var a = host.getAttribute('data-art');
+    if (t.parentNode) t.parentNode.removeChild(t);
+    if (a) { host.classList.add('im-fell'); host.style.backgroundImage = 'url("' + a + '")'; }
+    else host.innerHTML = ic('box');
+  }, true);
   function cur() { return lang === 'en' ? (ST.currency_en || '') : (ST.currency_ar || ''); }
   function fmt(n) { try { return new Intl.NumberFormat(lang === 'ar' ? 'en-EG' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n); } catch (e) { return String(n); } }
   function money(n) { return has(n) && isFinite(n) ? '<span class="num">' + fmt(n) + '</span> <small>' + esc(cur()) + '</small>' : ''; }
@@ -90,8 +137,11 @@
     if (u && /assets\/pimg-[a-z]+\.svg$/.test(u)) { var nn = nm(x); if (x.name && typeof x.name === 'object') nn += ' ' + (x.name.ar || '') + ' ' + (x.name.en || ''); nn = String(nn).toLowerCase(); if (/فلاش|flash|usb/.test(nn)) u = 'assets/pimg-flash.svg'; else if (/ورق|paper/.test(nn)) u = 'assets/pimg-paper.svg'; else if (/حبر|تونر|ink|toner/.test(nn)) u = 'assets/pimg-ink.svg'; } return u;
   }
   function img(x, c) {
-    var u = ph(x, x && x.images && safe(x.images[0]));
-    return '<div class="im ' + (c || '') + '">' + (u ? '<img src="' + esc(u) + '" alt="' + esc(nm(x)) + '" loading="lazy">' : ic('box')) + '</div>';
+    var u = ph(x, x && x.images && safe(x.images[0])), art = catArt(x);
+    return '<div class="im ' + (c || '') + '"' + (art ? ' data-art="' + esc(art) + '"' : '') + '>' +
+      (u ? '<img src="' + esc(u) + '" alt="' + esc(nm(x)) + '" loading="lazy">'
+        : art ? '<img src="' + esc(art) + '" alt="' + esc(nm(x)) + '" loading="lazy">'
+          : ic(catIcon(x))) + '</div>';
   }
   function stars(r) {
     if (!has(r) || !isFinite(r)) return '';
@@ -136,8 +186,8 @@
   function mega() {
     if (U.panel !== 'mega') return '';
     var pr = ST.promo;
-    return dlg('mega', L('الأقسام', 'Categories'), '<div class="mh"><b>' + L('الأقسام', 'Categories') + '</b><button class="ib" data-a="panel" data-v="" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x') + '</button></div><div class="mg">' + '<a class="mt" href="/store/track">' + ic('truck') + L('تتبع طلبك', 'Track your order') + '</a>' +
-      CATS.map(function (c) { return '<div class="mc"><a class="mt" href="' + href('listing', { cat: c.id }) + '">' + ic('box') + esc(nm(c)) + '</a>' + (c.children || []).map(function (s) { return '<a href="' + href('listing', { cat: s.id }) + '">' + esc(nm(s)) + '</a>'; }).join('') + '</div>'; }).join('') +
+    return dlg('mega', L('الأقسام', 'Categories'), '<div class="mh"><b>' + L('الأقسام', 'Categories') + '</b><button class="ib" data-a="panel" data-v="" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x') + '</button></div><div class="mg">' + '<a class="mt" href="' + CP.track + '">' + ic('truck') + L('تتبع طلبك', 'Track your order') + ic('chev', 'ch') + '</a>' +
+      CATS.map(function (c) { return '<div class="mc"><a class="mt" href="' + href('listing', { cat: c.id }) + '">' + ic(catIcon(c)) + esc(nm(c)) + '</a>' + (c.children || []).map(function (s) { return '<a href="' + href('listing', { cat: s.id }) + '">' + esc(nm(s)) + '</a>'; }).join('') + '</div>'; }).join('') +
       (pr ? '<a class="promo" href="' + linkTo(pr.link) + '"><b>' + esc(tx(pr, 'title')) + '</b><span>' + esc(tx(pr, 'text')) + '</span></a>' : '') + '</div>');
   }
   function tabbar() {
@@ -206,7 +256,7 @@
     if (!bn.length && CATS.length) h += '<section class="hero"><div class="hs-track"><div class="slide sll"><div class="hud"></div><div class="st"><h2 class="ht">' + L('متجر أونو', 'Uno Store') + '</h2><p>' + esc(CATS.slice(0, 4).map(function (c) { return nm(c); }).join(L('، ', ', '))) + '</p><a class="add cta" href="' + href('listing') + '">' + L('تسوق الآن', 'Shop now') + '</a></div></div></div></section>';
     if (bn.length) h += '<section class="hero" aria-roledescription="carousel"><div class="hs-track">' + bn.map(function (s, k) { var im = s.image && safe(s.image); return '<div class="slide sl' + (k % 3) + '"><div class="hud"></div><div class="st">' + (ST.demo ? '<span class="demo">' + L('بيانات تجريبية', 'Demo data') + '</span>' : '') + '<h2 class="ht">' + esc(tx(s, 'title')) + '</h2>' + (tx(s, 'text') ? '<p>' + esc(tx(s, 'text')) + '</p>' : '') + (s.link ? '<a class="add cta" href="' + linkTo(s.link) + '">' + L('تسوق الآن', 'Shop now') + '</a>' : '') + '</div>' + (im ? '<img class="rb" src="' + esc(im) + '" alt="">' : '') + '</div>'; }).join('') + '</div>' +
       (bn.length > 1 ? '<div class="dots">' + bn.map(function (s, k) { return '<button data-a="hero" data-i="' + k + '" aria-label="' + (k + 1) + '" aria-pressed="' + (k === U.hero) + '"></button>'; }).join('') + '</div>' : '') + '</section>';
-    if (CATS.length) h += '<section class="sec"><div class="sh"><h2>' + L('تسوق حسب القسم', 'Shop by category') + '</h2></div><div class="ct">' + CATS.map(function (c) { return '<a class="cat" href="' + href('listing', { cat: c.id }) + '">' + ic('box') + '<b>' + esc(nm(c)) + '</b></a>'; }).join('') + '</div></section>';
+    if (CATS.length) h += '<section class="sec"><div class="sh"><h2>' + L('تسوق حسب القسم', 'Shop by category') + '</h2></div><div class="ct">' + CATS.map(function (c) { return '<a class="cat" href="' + href('listing', { cat: c.id }) + '">' + ic(catIcon(c)) + '<b>' + esc(nm(c)) + '</b></a>'; }).join('') + '</div></section>';
     if (D.offers && D.offers.length) h += '<section class="sec"><div class="sh"><h2>' + ic('bolt', 'in') + L('عروض', 'Offers') + '</h2></div><div class="hs">' + D.offers.map(function (x) { return card(x); }).join('') + '</div></section>';
     h += trust(ST.trust) + row(L('من منتجاتنا', 'From our products'), D.sel) + row(L('الأعلى تقييما', 'Top rated'), (D.pop || []).filter(function (x) { return has(x.rating); })) + row(L('وصل حديثا', 'New arrivals'), D.fresh);
     if (ST.brands && ST.brands.length) h += '<section class="sec"><div class="sh"><h2>' + L('الماركات', 'Brands') + '</h2></div><div class="brands">' + ST.brands.map(function (b) { return '<a class="brand" href="' + href('listing', { q: b }) + '">' + esc(b) + '</a>'; }).join('') + '</div></section>';
@@ -241,7 +291,7 @@
     if (D.error) return h + errBox() + '</div>';
     if (!x) return h + empty(L('المنتج غير متاح', 'Product not available'), L('افتح منتج من المتجر عشان تشوف تفاصيله.', 'Open a product from the store to see its details.'), '<a class="add cta" href="' + href('listing') + '">' + L('للمتجر', 'To the store') + '</a>') + foot() + '</div>';
     var imgs = (x.images || []).map(safe).filter(Boolean).map(function (u) { return ph(x, u); }), g = imgs[U.gal] || '', out = stockState(x) === 'out', pr = priceOf(x, U.variant), vs = x.variants || [];
-    h += '<div class="ph"><div class="crumb">' + L('الرئيسية', 'Home') + ' / ' + L('المتجر', 'Store') + ' / ' + esc(nm(x)) + '</div>' + dtag() + '</div><div class="pd"><div class="gal"><button class="main" data-a="zoom" ' + (g ? '' : 'disabled ') + 'aria-label="' + L('تكبير الصورة', 'Zoom image') + '">' + (g ? '<img src="' + esc(g) + '" alt="' + esc(nm(x)) + '">' : ic('box')) + (g ? '<span class="zh">' + ic('search') + L('اضغط للتكبير', 'Tap to zoom') + '</span>' : '') + '</button>' +
+    h += '<div class="ph"><div class="crumb">' + L('الرئيسية', 'Home') + ' / ' + L('المتجر', 'Store') + ' / ' + esc(nm(x)) + '</div>' + dtag() + '</div><div class="pd"><div class="gal"><button class="main" data-a="zoom" ' + (g ? '' : 'disabled ') + 'aria-label="' + L('تكبير الصورة', 'Zoom image') + '">' + (g ? '<img src="' + esc(g) + '" alt="' + esc(nm(x)) + '">' : (catArt(x) ? '<img src="' + esc(catArt(x)) + '" alt="' + esc(nm(x)) + '">' : ic(catIcon(x)))) + (g ? '<span class="zh">' + ic('search') + L('اضغط للتكبير', 'Tap to zoom') + '</span>' : '') + '</button>' +
       (imgs.length > 1 ? '<div class="th">' + imgs.map(function (u, i) { return '<button data-a="gal" data-i="' + i + '" aria-pressed="' + (i === U.gal) + '" aria-label="' + (i + 1) + '"><img src="' + esc(u) + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') + '</div>';
     h += '<div class="info"><div class="box hud-box"><div class="row">' + (x.brand ? '<span class="br">' + esc(x.brand) + '</span>' : '') + badges(x) + stockChip(x) + '</div><h1 class="pt">' + esc(nm(x)) + '</h1>' + (has(x.rating) ? '<div class="row">' + stars(x.rating) + '</div>' : '') +
       (has(pr) ? '<div class="price">' + money(pr) + (onSale(x) ? ' <s class="op">' + money(x.old_price) + '</s>' : '') + '</div>' : '') + '</div>';
@@ -250,7 +300,7 @@
     h += '<div class="buy">' + (has(pr) ? '<div class="pr">' + money(pr) + '</div>' : '') + '<button class="add" data-a="addp" ' + (out ? 'disabled' : '') + '>' + (out ? L('نفد', 'Out of stock') : L('أضف للسلة', 'Add to cart')) + '</button>' + (out ? '' : '<button class="ghost" data-a="buynow">' + L('اشتري الآن', 'Buy now') + '</button>') + '<button class="fv bare" data-a="fav" data-id="' + esc(x.id) + '" aria-pressed="' + fav(x.id) + '" aria-label="' + L('المفضلة', 'Favorites') + '">' + ic('fav') + '</button></div>' + trust(ST.trust, 1) + payline() + '</div></div>';
     if (D.bund.length) {
       var all = [x].concat(D.bund), chosen = all.filter(function (y) { return y.id === x.id || U.bundle[y.id]; }), tot = chosen.every(function (y) { return has(y.price); }) ? chosen.reduce(function (a, y) { return a + y.price; }, 0) : null;
-      h += '<section class="box" style="margin-top:16px"><h2>' + L('يشترى معه عادة', 'Frequently bought together') + '</h2><div class="bund">' + all.map(function (y, k) { return (k ? '<span class="pl">' + ic('plus') + '</span>' : '') + '<label class="bi">' + (k ? '<input type="checkbox" data-a="bundle" data-id="' + esc(y.id) + '"' + (U.bundle[y.id] ? ' checked' : '') + '>' : '<span style="height:20px"></span>') + '<span class="bth">' + (y.images && safe(y.images[0]) ? '<img src="' + esc(safe(y.images[0])) + '" alt="">' : ic('box')) + '</span><span class="bn">' + esc(nm(y)) + '</span></label>'; }).join('') +
+      h += '<section class="box" style="margin-top:16px"><h2>' + L('يشترى معه عادة', 'Frequently bought together') + '</h2><div class="bund">' + all.map(function (y, k) { return (k ? '<span class="pl">' + ic('plus') + '</span>' : '') + '<label class="bi">' + (k ? '<input type="checkbox" data-a="bundle" data-id="' + esc(y.id) + '"' + (U.bundle[y.id] ? ' checked' : '') + '>' : '<span style="height:20px"></span>') + '<span class="bth">' + (y.images && safe(y.images[0]) ? '<img src="' + esc(safe(y.images[0])) + '" alt="">' : (catArt(y) ? '<img src="' + esc(catArt(y)) + '" alt="">' : ic(catIcon(y)))) + '</span><span class="bn">' + esc(nm(y)) + '</span></label>'; }).join('') +
         '<div class="bs">' + (has(tot) ? '<span class="br">' + L('إجمالي الحزمة', 'Bundle total') + '</span><div class="pr">' + money(tot) + '</div>' : '') + '<button class="add" data-a="addbundle">' + L('أضف الحزمة', 'Add bundle') + '</button></div></div></section>';
     }
     var sp = specRows(x), desc = tx(x, 'description'), tabs = [];

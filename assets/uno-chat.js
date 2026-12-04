@@ -176,7 +176,7 @@ function closeChat(){document.body.classList.remove("chat-open");$("#chat").styl
 window.UNO_openChat=openChat;chatUI();
 }
 function css(href){if(document.querySelector('link[href^="'+href+'"]'))return;var l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.appendChild(l)}
-css("assets/uno-chat-base.css?v=3");css("assets/chat-r1.css?v=6");
+css("assets/uno-chat-base.css?v=3");css("assets/chat-r1.css?v=7");
 if(window.UNO&&window.UNO.chatbot)boot();
 else{var s=document.createElement("script");s.src="assets/content.js?v=20261129c5";s.onload=boot;document.head.appendChild(s)}
 })();

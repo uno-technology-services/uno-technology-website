@@ -41,7 +41,7 @@ var IC={
 };
 function svg(k,c){return '<svg class="'+(c||"")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[k]||IC.info)+'</svg>'}
 var SVCI=["sw","net","cam","pc","pos","des","prt","cld","chip","mkt","sup","tel","biz"];
-var TOOLI={"💻":"pc","📱":"sw","📹":"cam","💾":"box","📶":"net","🔋":"chip","🛠":"tools","📝":"book"};
+var TOOLI={"💻":"pc","📱":"ph","📹":"cam","💾":"box","📶":"net","🔋":"chip","🛠":"tools","📝":"book"};
 
 function T(){return window.UNO3_H}
 var R={pages:{}};
@@ -115,9 +115,9 @@ function phero(H,crumb,title,sub,pose){
   return '<div class="u3-phero"><div class="u3-w u3-phero-in"><div><div class="u3-crumb"><a href="index.html">'+H.B({ar:"الرئيسية",en:"Home"})+'</a><span aria-hidden="true">/</span><span>'+H.B(crumb)+'</span></div><h1>'+H.B(title)+'</h1><p>'+H.B(sub)+'</p></div><img class="u3-phero-bot" src="assets/uno-pose-'+(pose||"thumbs")+'.webp" alt="" width="220" height="288"></div></div>';
 }
 function svcCard(H,s,i,big,link){
-  var poses=["laptop","","shield"];
+  var poseBy={sw:"laptop",pc:"laptop",cam:"shield"};  /* art follows what the card is, never its position */
   var items=(s.items||[]).slice(0,big?4:3).map(function(x){return '<li>'+H.B(x)+'</li>'}).join("");
-  return '<a class="u3-svc rv'+(big?' big':'')+'" href="'+link+'"><span class="u3-ico">'+svg(SVCI[i]||"info")+'</span><h3>'+H.B(s.t)+'</h3><ul>'+items+'</ul><span class="u3-link">'+H.B({ar:"التفاصيل",en:"Details"})+svg("arr","u3-arr")+'</span>'+(big&&poses[i%3]?'<img class="u3-pose" src="assets/uno-pose-'+poses[i%3]+'.webp" alt="" loading="lazy" width="150" height="196">':'')+'</a>';
+  return '<a class="u3-svc rv'+(big?' big':'')+'" href="'+link+'"><span class="u3-ico">'+svg(SVCI[i]||"info")+'</span><h3>'+H.B(s.t)+'</h3><ul>'+items+'</ul><span class="u3-link">'+H.B({ar:"التفاصيل",en:"Details"})+svg("arr","u3-arr")+'</span>'+(big&&poseBy[SVCI[i]]?'<img class="u3-pose" src="assets/uno-pose-'+poseBy[SVCI[i]]+'.webp" alt="" loading="lazy" width="150" height="196">':'')+'</a>';
 }
 function finalCta(H,title,text){
   var k=H.C.contact||{},wa=k.whatsapp?'https://wa.me/'+H.U(H.intl(k.whatsapp).replace("+","")):"";
@@ -258,7 +258,7 @@ R.pages.contact=function(H){
   if(k.email)ways.push('<a class="u3-way" href="mailto:'+U(k.email)+'"><i>'+svg("ml")+'</i><span><small>'+B({ar:"البريد الإلكتروني",en:"Email"})+'</small><b dir="ltr">'+esc(k.email)+'</b></span></a>');
   if(k.address&&(k.address.ar||k.address.en))ways.push('<div class="u3-way"><i>'+svg("pin")+'</i><span><small>'+B({ar:"العنوان",en:"Address"})+'</small><b>'+B(k.address)+'</b></span></div>');
   o+='<section class="u3-sec" style="padding-top:clamp(28px,4vw,48px)" id="request"><div class="u3-w u3-contact"><form id="rq" class="u3-form rv" novalidate><h2>'+B(x.request.t||x.request)+'</h2>'+
-   '<div class="row"><label class="u3-fld">'+B(F.name)+'<input name="name" required maxlength="80" autocomplete="name"></label><label class="u3-fld">'+B(F.phone)+'<input name="phone" type="tel" required maxlength="30" inputmode="tel" dir="ltr" autocomplete="tel" pattern="[0-9+٠-٩][0-9 +\\-\\(\\)٠-٩]{6,19}"></label></div>'+
+   '<div class="row"><label class="u3-fld">'+B(F.name)+'<input name="name" required maxlength="80" autocomplete="name"></label><label class="u3-fld">'+B(F.phone)+'<input name="phone" type="tel" required maxlength="30" inputmode="tel" dir="ltr" autocomplete="tel" pattern="[0-9+\\(٠-٩][0-9 +\\-\\(\\)٠-٩]{6,19}"></label></div>'+
    '<label class="u3-fld">'+B(F.service)+'<select name="service">'+C.services.map(function(sv){return '<option value="'+U(sv.t.en)+'" data-ar="'+U(sv.t.ar)+'" data-en="'+U(sv.t.en)+'">'+esc(L(sv.t))+'</option>'}).join("")+'<option value="Other" data-ar="'+U(F.other.ar)+'" data-en="'+U(F.other.en)+'">'+esc(L(F.other))+'</option></select></label>'+
    '<label class="u3-fld">'+B(F.msg)+'<textarea name="msg" rows="4" maxlength="800"></textarea></label>'+
    '<div class="u3-cta" style="margin:0"><button class="u3-btn u3-btn--lg" type="submit">'+B(F.send)+'</button><a class="u3-btn u3-btn--ghost u3-btn--lg" id="rq-wa" target="_blank" rel="noopener" href="#">'+svg("wa")+B(F.wa)+'</a></div><p id="rq-st" class="u3-status" role="status"></p></form>'+

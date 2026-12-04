@@ -439,3 +439,6 @@
 
 /* sw180: one label color on brand fills: white, bold */
 .us-btn.pri,.us-btn.pri *,a.us-btn.pri,.uo-btn--primary,.uo-btn--primary *,a.uo-btn--primary,.us-card .act .us-btn.pri{color:#fff !important;font-weight:800}
+
+/* legal-qa: header phone link keeps a 44x44 touch target when the number is hidden on phones */
+.uo-head__support { min-width: 44px; min-height: 44px; justify-content: center; }
