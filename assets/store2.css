@@ -180,7 +180,7 @@ html[data-theme=dark] .s2{background-image:radial-gradient(900px 380px at 50% -1
 html[data-theme=dark] .s2 .sh a{color:#FF8A3D}
 .s2 .sh svg.in{width:20px;height:20px;stroke:var(--or);fill:none;stroke-width:1.8}
 .s2 .cd{background:var(--tx);color:var(--bg);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px;letter-spacing:.06em}
-.s2 .hs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 12px;scrollbar-width:thin}
+.s2 .hs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 12px;scrollbar-width:none}.s2 .hs::-webkit-scrollbar{display:none}
 .s2 .hs .card{flex:0 0 min(62vw,230px);scroll-snap-align:start}
 .s2 .ct{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .s2 .cat{display:flex;align-items:center;gap:10px;padding:16px;border-radius:18px;background:var(--sf);border:1px solid var(--ln);text-decoration:none;color:inherit;min-height:64px;transition:.15s}
