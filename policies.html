@@ -4,24 +4,36 @@
 :root{--bg:#15110e;--card:#201a16;--tx:#f6efe9;--mu:#b9aba0;--bd:#3a2f28;--or:#F65A00;--wr:#ffb020}
 html[data-theme=light]{--bg:#fffaf6;--card:#fff;--tx:#241a14;--mu:#6c5e54;--bd:#ecdccf}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tajawal,system-ui,sans-serif;line-height:1.8}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:#F65A00;color:#1C2530;font-weight:800}
-.hd a,.hd button{color:#1C2530;text-decoration:none;background:rgba(255,255,255,.18);border:0;border-radius:10px;min-height:44px;padding:0 14px;font:inherit;font-weight:700;display:inline-flex;align-items:center;cursor:pointer}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd);min-height:64px}
+.hd .brand{display:inline-flex;align-items:center;min-height:44px;background:none;border:0;padding:0}
+.hd .brand img{height:34px;width:auto;display:block}
+html[data-theme=dark] .hd .brand img{background:#fff;border-radius:10px;padding:4px 10px;height:38px}
+.hd .act{display:flex;gap:8px;align-items:center}
+.hd .act a,.hd .act button{color:var(--tx);text-decoration:none;background:transparent;border:1px solid var(--bd);border-radius:10px;min-height:44px;padding:0 14px;font:inherit;font-weight:700;display:inline-flex;align-items:center;cursor:pointer}
+.hd .act a:focus-visible,.hd .act button:focus-visible,.hd .brand:focus-visible,.ft a:focus-visible{outline:3px solid #F65A00;outline-offset:3px}
+.ft{border-top:1px solid var(--bd);background:var(--card);padding:22px 16px 28px;text-align:center}
+.ft img{height:32px;width:auto;display:block;margin:0 auto 12px}
+html[data-theme=dark] .ft img{background:#fff;border-radius:10px;padding:4px 10px;height:36px}
+.ft ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px}
+.ft a{color:var(--tx);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:10px}
+.ft a:hover{color:var(--or)}
 main{max-width:820px;margin:0 auto;padding:24px 16px 80px}h1{margin:0 0 6px;font-size:1.7rem}.sub{color:var(--mu);margin:0 0 22px}
 nav.t{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}nav.t a{color:var(--tx);border:1px solid var(--bd);border-radius:999px;padding:6px 14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 section{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;margin-bottom:16px;scroll-margin-top:12px}h2{margin:0 0 8px;font-size:1.25rem}
 .ph{display:inline-block;background:var(--wr);color:#2a1d12;font-size:.78rem;font-weight:800;border-radius:8px;padding:1px 10px;margin-inline-start:8px;vertical-align:middle}p{margin:0}
 </style><link rel="canonical" href="https://unotechnologyservices.com/policies.html"></head><body>
-<div class="hd"><span>UNO · أونو</span><span style="display:flex;gap:8px"><a href="/store" id="bk">المتجر</a><button id="lg">English</button></span></div>
+<header class="hd"><a class="brand" href="/store" aria-label="Uno Technology"><img src="assets/logo-uno-technology.png" alt="Uno Technology" width="83" height="34"></a><span class="act"><a href="/store" id="bk">المتجر</a><button id="lg">English</button></span></header>
 <main><h1 id="t1"></h1><p class="sub" id="t2"></p><nav class="t" id="nv"></nav><div id="ps"></div></main>
+<footer class="ft" role="contentinfo"><img src="assets/logo-uno-technology.png" alt="Uno Technology" width="78" height="32"><ul id="fl"></ul></footer>
 <script src="assets/config.js?v=20261128w"></script><script src="assets/store-rpc.js?v=20261128w"></script>
 <script>
-var T={ar:{h:'سياسات المتجر',s:'الاسترجاع والشحن والضمان والشروط.',ph:'مسودة',bk:'المتجر',lg:'English',terms:'الشروط والأحكام',tt:'نص الشروط والأحكام قيد الإعداد من فريق أونو وسيُنشر هنا قريبًا.',err:'تعذّر تحميل السياسات. حاول مرة أخرى.'},
-en:{h:'Store policies',s:'Returns, shipping, warranty and terms.',ph:'Draft',bk:'Store',lg:'العربية',terms:'Terms and conditions',tt:'The terms and conditions text is being prepared by the Uno team and will be published here soon.',err:'Could not load the policies. Please try again.'}};
+var T={ar:{h:'سياسات المتجر',s:'الاسترجاع والشحن والضمان والشروط.',ph:'مسودة',bk:'المتجر',lg:'English',terms:'الشروط والأحكام',tt:'نص الشروط والأحكام قيد الإعداد من فريق أونو وسيُنشر هنا قريبًا.',err:'تعذّر تحميل السياسات. حاول مرة أخرى.',fl:[['/store','المتجر'],['contact.html','تواصل معنا'],['returns.html','الاسترجاع'],['warranty.html','الضمان'],['privacy.html','سياسة الخصوصية'],['order-tracking.html','تتبع الطلب']]},
+en:{h:'Store policies',s:'Returns, shipping, warranty and terms.',ph:'Draft',bk:'Store',lg:'العربية',terms:'Terms and conditions',tt:'The terms and conditions text is being prepared by the Uno team and will be published here soon.',err:'Could not load the policies. Please try again.',fl:[['/store','Store'],['contact.html','Contact'],['returns.html','Returns'],['warranty.html','Warranty'],['privacy.html','Privacy policy'],['order-tracking.html','Track an order']]}};
 var q=new URLSearchParams(location.search),lang=q.get('lang')||(localStorage.getItem('lang')||localStorage.getItem('uno_lang'))||'ar',data=null;
 document.documentElement.dataset.theme=(q.get('theme')||localStorage.getItem('theme'))==='dark'?'dark':'light';
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function draw(){var t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
- t1.textContent=t.h;t2.textContent=t.s;bk.textContent=t.bk;lg.textContent=t.lg;
+ fl.innerHTML=t.fl.map(function(l){return'<li><a href="'+l[0]+'">'+esc(l[1])+'</a></li>'}).join('');t1.textContent=t.h;t2.textContent=t.s;bk.textContent=t.bk;lg.textContent=t.lg;
  if(!data){ps.innerHTML='<p>'+esc(t.err)+'</p>';return}
  var items=['returns','shipping','warranty','terms'].filter(function(k){return data[k]}).map(function(k){var p=data[k];return{id:k,title:p.title[lang]||p.title.ar,body:p.placeholder!==false?(lang==='en'?'This policy is being prepared and will be published here soon.':'هذه السياسة قيد الإعداد وسيتم نشرها هنا قريبًا.'):(p.body[lang]||p.body.ar),ph:false}});
  if(!data.terms)items.push({id:'terms',title:t.terms,body:t.tt,ph:false});
