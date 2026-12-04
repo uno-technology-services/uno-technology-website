@@ -41,7 +41,7 @@ var IC={
 };
 function svg(k,c){return '<svg class="'+(c||"")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[k]||IC.info)+'</svg>'}
 var SVCI=["sw","net","cam","pc","pos","des","prt","cld","chip","mkt","sup","tel","biz"];
-var TOOLI={"💻":"pc","📱":"sw","📹":"cam","💾":"box","📶":"net","🔋":"chip","🛠":"tools","📝":"book"};
+var TOOLI={"💻":"pc","📱":"ph","📹":"cam","💾":"box","📶":"net","🔋":"chip","🛠":"tools","📝":"book"};
 
 function T(){return window.UNO3_H}
 var R={pages:{}};
