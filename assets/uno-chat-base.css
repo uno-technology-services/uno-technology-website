@@ -255,3 +255,14 @@ html:not([data-theme=dark]) .chip:hover,
 html:not([data-theme=dark]) .hcta,
 html:not([data-theme=dark]) .steps .n,
 html:not([data-theme=dark]) .ch-h{background:var(--od);border-color:var(--od)}
+
+/* QA 16:09 — tab row: keep both labels on one line and the active tab inside its strip */
+#chat #ch-tabs{padding:8px 6px}
+#chat #ch-tabs button{flex:1 1 auto;min-width:0;overflow:hidden}
+#chat #ch-tabs button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:1.2}
+#chat #ch-tabs button i{flex:0 0 auto;line-height:1.4}
+#chat #ch-tabs button.on{box-shadow:0 3px 9px rgba(246,90,0,.22)}
+#chat #ch-tabs button[data-m=live].on{box-shadow:0 3px 9px rgba(16,185,129,.22)}
+
+@media(max-width:430px){#chat #ch-tabs button i{display:none}}
+@media(max-width:360px){#chat #ch-tabs button svg{display:none}}
