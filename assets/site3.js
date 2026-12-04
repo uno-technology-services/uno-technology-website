@@ -115,9 +115,9 @@ function phero(H,crumb,title,sub,pose){
   return '<div class="u3-phero"><div class="u3-w u3-phero-in"><div><div class="u3-crumb"><a href="index.html">'+H.B({ar:"الرئيسية",en:"Home"})+'</a><span aria-hidden="true">/</span><span>'+H.B(crumb)+'</span></div><h1>'+H.B(title)+'</h1><p>'+H.B(sub)+'</p></div><img class="u3-phero-bot" src="assets/uno-pose-'+(pose||"thumbs")+'.webp" alt="" width="220" height="288"></div></div>';
 }
 function svcCard(H,s,i,big,link){
-  var poses=["laptop","","shield"];
+  var poseBy={sw:"laptop",pc:"laptop",cam:"shield"};  /* art follows what the card is, never its position */
   var items=(s.items||[]).slice(0,big?4:3).map(function(x){return '<li>'+H.B(x)+'</li>'}).join("");
-  return '<a class="u3-svc rv'+(big?' big':'')+'" href="'+link+'"><span class="u3-ico">'+svg(SVCI[i]||"info")+'</span><h3>'+H.B(s.t)+'</h3><ul>'+items+'</ul><span class="u3-link">'+H.B({ar:"التفاصيل",en:"Details"})+svg("arr","u3-arr")+'</span>'+(big&&poses[i%3]?'<img class="u3-pose" src="assets/uno-pose-'+poses[i%3]+'.webp" alt="" loading="lazy" width="150" height="196">':'')+'</a>';
+  return '<a class="u3-svc rv'+(big?' big':'')+'" href="'+link+'"><span class="u3-ico">'+svg(SVCI[i]||"info")+'</span><h3>'+H.B(s.t)+'</h3><ul>'+items+'</ul><span class="u3-link">'+H.B({ar:"التفاصيل",en:"Details"})+svg("arr","u3-arr")+'</span>'+(big&&poseBy[SVCI[i]]?'<img class="u3-pose" src="assets/uno-pose-'+poseBy[SVCI[i]]+'.webp" alt="" loading="lazy" width="150" height="196">':'')+'</a>';
 }
 function finalCta(H,title,text){
   var k=H.C.contact||{},wa=k.whatsapp?'https://wa.me/'+H.U(H.intl(k.whatsapp).replace("+","")):"";
