@@ -18,7 +18,11 @@ let pass = 0, fail = 0;
 const ok = (n, c) => { if (c) { pass++; console.log('PASS', n); } else { fail++; console.log('FAIL', n); } };
 const norm = html.replace(/\s+/g, ' ');
 ok('the splash is a body-level overlay before #app (survives render for the fade-out)', /<body[^>]*>\s*<div id="u3splash"/.test(html) && html.indexOf('id="u3splash"') < html.indexOf('<main id="app">'));
-ok('the splash carries the real 3D mascot (uno-pose webp) with an inlined placeholder so the slot is never empty', /<div class="u3-splash-botwrap"[^>]*><img class="u3-splash-bot" src="assets\/uno-pose-support\.webp"[^>]*fetchpriority="high"/.test(html) && /\.u3-splash-botwrap\{[^}]*background:url\(data:image\/webp;base64,/.test(html));
+/* Dec 4 2026: the inlined placeholder used to be a 25x37 webp stretched behind the robot. On a white splash it
+   painted a grey-white rectangle around the mascot - the first thing anyone saw of Uno. The slot is reserved by
+   the wrap's own width/height and the img carries width/height, so first paint still never shifts; nothing is
+   drawn behind the robot. */
+ok('the splash carries the real 3D mascot (uno-pose webp) and reserves its slot by size, not a stretched bitmap', /<div class="u3-splash-botwrap"[^>]*><img class="u3-splash-bot" src="assets\/uno-pose-support\.webp"[^>]*fetchpriority="high"/.test(html) && /\.u3-splash-botwrap\{[^}]*width:\d+px[^}]*height:\d+px/.test(html) && /<img class="u3-splash-bot"[^>]*width="\d+" height="\d+"/.test(html) && !/\.u3-splash-botwrap\{[^}]*background:url\(data:image/.test(html));
 ok('the mascot is preloaded so first paint never waits on it', /<link rel="preload" as="image" href="assets\/uno-pose-support\.webp" fetchpriority="high">/.test(html));
 ok('splash text renders in Alexandria from first paint (inlined minimal woff2 subsets)', (html.match(/@font-face\{font-family:'Alexandria Splash'/g) || []).length === 2 && /data:font\/woff2;base64,/.test(html) && /font-family:'Alexandria Splash',Alexandria,Inter/.test(html));
 ok('the Arabic subset covers Arabic, the Latin subset covers Latin and the ellipsis', /unicode-range:U\+0600-06FF/.test(html) && /unicode-range:U\+0000-00FF,U\+2000-206F/.test(html));
