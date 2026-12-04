@@ -367,7 +367,7 @@ html[data-theme=dark] .s2 .slide.sll{background:linear-gradient(120deg,var(--sf)
    it --orink #C24100, so the label sat at 2.99:1. The brand's primary orange #F65A00 with that same ink is
    4.73:1 and is the colour Hossam decided for primary buttons, so the button takes the brand fill. */
 .s2 .add.cta{background:#F65A00}
-.s2 .add.cta:hover{background:#E15200}
+.s2 .add.cta:hover{background:#F26A14}
 html[data-theme=dark] .s2 .add.cta{background:#F65A00;color:#1C2530}
 
 /* 2. The "new" badge was #1A47C2 - a blue that appears nowhere in the brand and shouted louder than the

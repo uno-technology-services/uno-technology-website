@@ -53,6 +53,37 @@ const PAGES = ['store2-home.html', 'store2-listing.html', 'store2-product.html',
     }
     await ctx.close();
   }
+
+  /* every state of the filled controls: rest, :hover, :active, :focus-visible, light and dark, each >= 4.5:1 with its own ink */
+  const lumOf = (c) => { const a = c.match(/\d+/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; };
+  for (const theme of ['light', 'dark']) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, locale: 'ar-EG' });
+    const p = await ctx.newPage();
+    await p.goto('http://127.0.0.1:' + st.port + '/store2-home.html', { waitUntil: 'load' });
+    await p.waitForTimeout(1200);
+    await p.evaluate((theme) => {
+      if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      const host = document.createElement('div'); host.className = 's2'; host.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;background:#fff;padding:8px;display:flex;gap:12px';
+      host.innerHTML = '<a class="add cta" id="p1" href="#x">1</a><button class="add" id="p2">2</button><button class="chip" id="p3" aria-pressed="true">3</button>';
+      host.addEventListener('click', (e) => e.preventDefault(), true);
+      document.body.prepend(host);
+    }, theme);
+    for (const id of ['p1', 'p2', 'p3']) {
+      const read = () => p.evaluate((id) => { const c = getComputedStyle(document.getElementById(id)); return { bg: c.backgroundColor, ink: c.color }; }, id);
+      const states = {};
+      await p.mouse.move(300, 700); states.rest = await read();
+      await p.hover('#' + id); states.hover = await read();
+      await p.mouse.down(); states.active = await read(); await p.mouse.up();
+      await p.mouse.move(300, 700);
+      await p.keyboard.press('Tab'); await p.evaluate((id) => document.getElementById(id).focus(), id); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab');
+      states.focus = await read();
+      for (const [name, v] of Object.entries(states)) {
+        const l1 = lumOf(v.bg), l2 = lumOf(v.ink), ratio = +((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2);
+        ok(theme + ' #' + id + ' ' + name + ': ' + v.bg + ' on ' + v.ink + ' = ' + ratio + ' >= 4.5', ratio >= 4.5, v);
+      }
+    }
+    await ctx.close();
+  }
   const list = [...offenders];
   ok('no rule fills a surface with the ring token (' + PAGES.length + ' pages)', list.length === 0, list);
   await browser.close();
