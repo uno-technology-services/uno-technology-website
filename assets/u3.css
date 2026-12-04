@@ -490,3 +490,6 @@ body.u3x .pgrid3>a:nth-child(3n) .pci{background-image:url(uno-pose-support.webp
   #chat-fab .ch-lbl,#chat-fab span:not(.dot){display:none!important}
   #top-btn{display:none!important}
 }
+/* 44px touch target: header-buttons */
+.u3-ib{min-width:44px;min-height:44px}
+.u3-lang{min-width:44px;min-height:44px}
