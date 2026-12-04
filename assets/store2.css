@@ -391,6 +391,8 @@ html[data-theme=dark] .s2 .bg.new{background:#F3EFEA;color:#1C2530}
 /* five categories in a two-column grid left the last card alone in a row; when the count is odd it takes
    the full width instead of leaving a hole. The track row is child 1, so an odd count ends on an even child. */
 .s2 .mg > .mc:last-of-type:nth-child(even){grid-column:1/-1}
+/* the same hole on the home page: an odd count leaves the fifth card alone at half width */
+.s2 .ct > .cat:last-child:nth-child(odd){grid-column:1/-1}
 
 /* 4. Filter chips: the row scrolls, but the chip at the cut edge was clipped mid-word and read as broken.
    Fading the edge says "there is more" instead. */
