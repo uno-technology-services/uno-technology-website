@@ -60,7 +60,7 @@ html[data-theme=dark] .s2 .add{background:#FF8A3D;color:#2A1200}
 .s2 .pd{display:grid;gap:16px;padding-top:6px}
 .s2 .gal .main{aspect-ratio:1/1;border-radius:22px;background:linear-gradient(145deg,var(--sf2),var(--ln));display:grid;place-items:center;border:1px solid var(--ln)}
 .s2 .gal .main>svg{width:40%;height:40%;stroke:var(--tx2);opacity:.45;fill:none;stroke-width:1.1}
-.s2 .th{display:flex;gap:8px;margin-top:8px;overflow-x:auto}
+.s2 .th{display:flex;gap:8px;margin-top:8px;overflow-x:auto;scrollbar-width:none}.s2 .th::-webkit-scrollbar{display:none}
 .s2 .th button{flex:none;width:64px;height:64px;border-radius:14px;border:2px solid var(--ln);background:var(--sf2)}
 .s2 .th button[aria-pressed=true]{border-color:var(--or)}
 .s2 .box{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px}
