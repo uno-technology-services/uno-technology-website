@@ -239,3 +239,5 @@ html[data-theme=dark] #chat .ch-wel .cw-sug button:hover{background:var(--cr,#F6
 
 @media(max-width:430px){#chat #ch-tabs button i{display:none}}
 @media(max-width:360px){#chat #ch-tabs button svg{display:none}}
+/* 44px touch target for the chat mode tabs */
+#chat #ch-tabs button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
