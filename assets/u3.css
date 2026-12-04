@@ -496,3 +496,5 @@ body.u3x .pgrid3>a:nth-child(3n) .pci{background-image:url(uno-pose-support.webp
 /* 44px touch target: footer-links */
 .u3-ft a{min-height:44px;min-width:44px}
 .u3-ft-bar button{min-height:44px;min-width:44px;padding-inline:14px}
+/* 44px touch target: u3-link */
+.u3-link{min-height:44px}
