@@ -336,8 +336,8 @@ html[dir=ltr] .u3-final{background:radial-gradient(80% 140% at 0 0,#FF8A3D 0,tra
 @media(max-width:700px){.u3-poses{grid-template-columns:repeat(3,1fr)}}
 
 /* leadership (reuses data from site_team) */
-.u3-lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,260px));gap:20px;justify-content:center}
-.u3-lead[hidden]{display:none}
+div.u3-lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,260px));gap:20px;justify-content:center}
+div.u3-lead[hidden]{display:none}
 .u3-lead article{border:1px solid var(--ln);border-radius:var(--r2);background:var(--card);overflow:hidden;box-shadow:var(--sh1)}
 .u3-lead img,.u3-lead .ph{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top;background:var(--o-soft)}
 .u3-lead .ph{display:grid;place-items:center;font-size:4rem;font-weight:800;color:var(--o-ink)}
