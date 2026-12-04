@@ -357,3 +357,65 @@ html[data-theme=dark] .s2 .slide.sll{background:linear-gradient(120deg,var(--sf)
 .s2 .bootload .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--ln,#ECE8E1);border-top-color:var(--or);animation:s2spin 1s linear infinite}
 @keyframes s2spin{to{transform:rotate(360deg)}}
 .s2 main{padding-bottom:96px}
+
+/* ===== 2026-12-04: defects seen on the live store from a phone (categories sheet, home hero, listing) =====
+   Each rule answers one thing Hossam sent a screenshot of. Keep this block last: it overrides the earlier
+   store2 rules, and where a shared sheet (uno-type2.css) wins with !important the fix changes the fill,
+   not the ink, so nothing has to out-specify it. */
+
+/* 1. Hero / empty-state CTA. uno-type2.css forces dark ink on .add.cta (!important) while this sheet painted
+   it --orink #C24100, so the label sat at 2.99:1. The brand's primary orange #F65A00 with that same ink is
+   4.73:1 and is the colour Hossam decided for primary buttons, so the button takes the brand fill. */
+.s2 .add.cta{background:#F65A00}
+.s2 .add.cta:hover{background:#E15200}
+html[data-theme=dark] .s2 .add.cta{background:#FF8A3D;color:#2A1200}
+
+/* 2. The "new" badge was #1A47C2 - a blue that appears nowhere in the brand and shouted louder than the
+   product. Ink chip, the same treatment .cd already uses. */
+.s2 .bg.new{background:#1C2530;color:#fff}
+html[data-theme=dark] .s2 .bg.new{background:#F3EFEA;color:#1C2530}
+
+/* 3. Categories sheet. It was a full-height drawer with half a phone screen of white under five cards,
+   and the track link was a bare <a> in a grid cell with no styling, so it rendered as the browser's blue
+   underlined link and stranded the first category next to it. On a phone it is now a bottom sheet as tall
+   as its content, and the track link is a real row across the top. */
+@media(max-width:759px){
+ .s2 .mega,.s2 dialog.mega{inset:auto 0 0 0;width:100%;max-height:88vh;border-radius:22px 22px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom))}
+ [dir=rtl] .s2 .mega{inset:auto 0 0 0}
+ .s2 .mega::before{content:"";display:block;width:44px;height:4px;border-radius:99px;background:var(--ln2);margin:0 auto 10px}
+}
+.s2 .mg > a.mt{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:48px;padding:12px 14px;border-radius:14px;background:var(--sf2);border:1px solid var(--ln);color:var(--tx);font-weight:800;font-size:14px;text-decoration:none}
+.s2 .mg > a.mt svg{width:20px;height:20px;stroke:var(--or);fill:none;stroke-width:1.8;flex:none}
+.s2 .mg > a.mt svg.ch{margin-inline-start:auto;width:18px;height:18px;stroke:var(--tx2)}
+.s2 .mg > a.mt:hover{border-color:var(--or);box-shadow:var(--uno-glow,0 8px 20px -8px rgba(246,90,0,.5))}
+/* five categories in a two-column grid left the last card alone in a row; when the count is odd it takes
+   the full width instead of leaving a hole. The track row is child 1, so an odd count ends on an even child. */
+.s2 .mg > .mc:last-of-type:nth-child(even){grid-column:1/-1}
+
+/* 4. Filter chips: the row scrolls, but the chip at the cut edge was clipped mid-word and read as broken.
+   Fading the edge says "there is more" instead. */
+[dir=rtl] .s2 .chips{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent)}
+[dir=ltr] .s2 .chips{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}
+.s2 .chips{scroll-snap-type:x proximity}
+.s2 .chip{scroll-snap-align:start}
+
+/* 5. Breadcrumb was pressed against the sticky header with the title immediately under it. */
+.s2 .ph{padding-top:12px}
+.s2 .crumb{line-height:1.7;margin:0 0 4px}
+.s2 .ph h1{line-height:1.35;row-gap:8px}
+.s2 .ph h1 .demo{font-size:11.5px;align-self:center}
+
+/* 6. No anchor in the store may fall back to the browser's own blue underlined link. */
+.s2 a{color:inherit;text-decoration:none}
+
+/* 7. The image slot. A product without a photo painted a grey gradient with the same cube on every card,
+   which is the strongest "not a real shop" signal on the page. It is now an on-brand plate carrying the
+   category's own art (see catArt() in store2.js); a photo that fails to load falls back to the same art. */
+.s2 .im{background-color:#FFF4EC;background-image:linear-gradient(145deg,#FFF4EC,#FFDFC8);color:#C24100}
+.s2 .im > svg{width:38%;height:38%;max-width:120px;fill:none;stroke:#C24100;stroke-width:1.4;opacity:1}
+.s2 .im.im-fell{background-position:center;background-repeat:no-repeat;background-size:78%}
+html[data-theme=dark] .s2 .im{background-color:#2B1B11;background-image:linear-gradient(145deg,#2B1B11,#3B2112);color:#FF8A3D}
+html[data-theme=dark] .s2 .im > svg{stroke:#FF8A3D}
+
+/* 8. Skip link in dark mode: white on #FF8A3D was 2.35:1. */
+html[data-theme=dark] .s2 .skip{color:#2A1200}
