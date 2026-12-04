@@ -500,3 +500,5 @@ body.u3x .pgrid3>a:nth-child(3n) .pci{background-image:url(uno-pose-support.webp
 .u3-link{min-height:44px}
 /* 44px touch target: breadcrumb */
 .u3-crumb a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+/* 44px touch target: logo */
+.u3-hdr a.u3-logo{min-height:44px;min-width:44px}
